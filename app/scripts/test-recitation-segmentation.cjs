@@ -130,6 +130,40 @@ test('stop cancels a pending partial, delivers final first, and cannot leak it i
   assert.ok(f.messages.indexOf(results[0]) < f.messages.findIndex(m => m.type === 'stopped'));
 });
 
+test('diagnostics start emits onset, endpoint and decode events for the same fixture', async () => {
+  const f = fixture();
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  await f.audio(tone(1.2, 0.6));
+  await f.audio(new Float32Array(16000 * 0.62));
+  await f.audio(new Float32Array(320));
+  const diagnostic = f.messages.filter(m => m.type === 'diagnostic');
+  assert.ok(diagnostic.length >= 3);
+  assert.ok(diagnostic.every(m => m.sessionId === 'test'));
+  assert.equal(diagnostic.find(m => m.event === 'speech-onset') !== undefined, true);
+  const endpoint = diagnostic.find(m => m.event === 'endpoint');
+  assert.equal(endpoint.reason, 'pause');
+  assert.equal(typeof endpoint.phraseSeconds, 'number');
+  assert.equal(typeof endpoint.noiseFloor, 'number');
+  const decodes = diagnostic.filter(m => m.event === 'decode');
+  assert.ok(decodes.length >= 1);
+  const final = decodes.at(-1);
+  assert.equal(final.isFinal, true);
+  assert.equal(final.text, 'recognized');
+  assert.equal(typeof final.gain, 'number');
+  assert.equal(typeof final.inferenceMs, 'number');
+});
+
+test('without diagnostics the worker never emits a diagnostic message', async () => {
+  const f = fixture();
+  await f.start('test');
+  await f.audio(tone(1.2, 0.6));
+  await f.audio(new Float32Array(16000 * 0.62));
+  await f.audio(new Float32Array(320));
+  f.flush();
+  await f.stop();
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic').length, 0);
+});
+
 test('continuous input remains bounded and every forced-boundary sample is retained exactly once', async () => {
   const f = fixture(); await f.start('test');
   const audio = tone(10);

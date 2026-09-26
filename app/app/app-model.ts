@@ -66,6 +66,8 @@ export type Preferences = {
   testingVibrate: boolean;
   saveAudio: boolean;
   allowTraining: boolean;
+  voiceDiagnostics: boolean;
+  rawMicrophone: boolean;
   language: string;
   theme: 'Auto' | 'Light' | 'Dark';
   readingLayout: 'Book' | 'Quran Text' | 'Translation / Transliteration';
@@ -96,6 +98,8 @@ export const defaultPreferences: Preferences = {
   testingVibrate: true,
   saveAudio: false,
   allowTraining: false,
+  voiceDiagnostics: false,
+  rawMicrophone: false,
   language: 'English',
   theme: 'Auto',
   readingLayout: 'Book',

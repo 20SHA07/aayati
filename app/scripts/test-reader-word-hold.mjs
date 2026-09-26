@@ -74,6 +74,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async startSample() { voiceStatus = 'listening'; inputKind = 'sample'; dirty = true; return true; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, load() {}, removePack() {},
+    diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {} },
   });
   const warningSheet = 'VoicePackSheet';
   const practiceSheet = 'ReaderPracticeSheet';

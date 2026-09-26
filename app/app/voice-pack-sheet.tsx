@@ -5,12 +5,14 @@ import { Sheet } from './ui';
 import type { VoiceStatus } from './use-offline-recitation';
 import { OfflineReadingDownload } from './offline-reading-download';
 
-export function VoicePackSheet({ status, progress, error, cacheWarning, transcript, onLoad, onStart, onSample, onStop, onCancel, onRemove, onClose }: {
+export function VoicePackSheet({ status, progress, error, cacheWarning, transcript, diagnostics, diagnosticsEnabled, onLoad, onStart, onSample, onStop, onCancel, onRemove, onClose }: {
   status: VoiceStatus;
   progress: { loaded: number; total: number };
   error: string | null;
   cacheWarning: string | null;
   transcript: string;
+  diagnostics?: { available: boolean; seconds: number; events: number; download: () => void };
+  diagnosticsEnabled?: boolean;
   onLoad: () => void;
   onStart: () => void;
   onSample: () => void;
@@ -35,6 +37,8 @@ export function VoicePackSheet({ status, progress, error, cacheWarning, transcri
     {ready ? <p className="voice-pack-ready" role="status">Voice engine ready on this device</p> : null}
     {transcript ? <details className="voice-pack-transcript"><summary>Last recognized phrase</summary><p dir="rtl" lang="ar">{transcript}</p></details> : null}
     <button className="primary-action" type="button" disabled={status === 'stopping'} onClick={busy ? onCancel : status === 'listening' || status === 'starting' ? onStop : ready ? onStart : onLoad}>{busy ? 'Cancel' : status === 'listening' || status === 'starting' ? 'Stop recitation' : ready ? 'Start reciting' : status === 'stopping' ? 'Finishing…' : status === 'error' ? 'Retry voice pack' : 'Download / load voice pack'}</button>
+    {diagnostics?.available ? <button className="voice-pack-secondary" type="button" onClick={diagnostics.download}>Save diagnostic files (JSON + WAV)<small>{Math.round(diagnostics.seconds)}s of audio · {diagnostics.events} events · kept in memory only until you leave</small></button> : null}
+    {diagnosticsEnabled && !diagnostics?.available ? <p className="voice-pack-note">Diagnostic recording is on. After you stop, you can save this session&rsquo;s audio and recognition log.</p> : null}
     {ready ? <button className="voice-pack-secondary" type="button" onClick={onSample}>Try a sample · Al-Fatihah</button> : null}
     {ready || status === 'error' || status === 'unloaded' ? <button className="voice-pack-secondary" type="button" onClick={onRemove}>Remove downloaded voice pack</button> : null}
     <OfflineReadingDownload />

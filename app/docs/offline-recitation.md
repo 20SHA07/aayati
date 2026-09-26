@@ -22,6 +22,20 @@ After the starting place is established, word following is sequential. A likely 
 
 A gentle 260 ms two-note cue plays once per unresolved word after a final microphone result. Changing partial guesses do not sound or rearm it; a settled correction or a new session does. Normal stop, navigation, hidden tabs, and sample tests are silent. Settings → Mistake Feedback controls the sound and its Bounce/Chime/Soft effect; its preview uses the same synthesis. Sound is generated locally in a separate output-only AudioContext prepared from the start gesture. It is never digitally connected to recognition input. Browser playback restrictions may still keep it silent, so the word and repeat prompt remain visible.
 
+## Diagnostics
+
+Settings → Recitation → **Troubleshooting → Record a diagnostic log** is an opt-in capture for one recitation session. While it is on, the app keeps in memory: the 16 kHz mono microphone PCM actually delivered (up to ten minutes; extra audio is dropped and counted), every recognized partial and final, worker telemetry (speech onset, phrase endpoint reasons, per-decode inference time and gain, skipped decodes), microphone constraints and settings, and reader events such as locating, page turns, and alignment summaries. **Raw microphone** disables the browser's echo cancellation, noise suppression, and automatic gain for the next session when browser processing is suspected of distorting recitation.
+
+Nothing is uploaded or written to site storage; the recording lives only in memory for the current session and is replaced by the next session. After stopping, open the voice panel and choose **Save diagnostic files (JSON + WAV)** to download `hifz-voice-diagnostic-<timestamp>.json` and `.wav`, or leave to discard them.
+
+Replay a saved WAV through the real worker and model offline:
+
+```sh
+node scripts/benchmark-recitation-worker.cjs --wav <exported.wav> --expected 2:1-5 --label owner-2026-09-27 --output ../research/<dir>/replay.json
+```
+
+`--expected <chapter>:<firstVerse>-<lastVerse>` builds the canonical word list for that range from the page data. The report scores normalized exact-word coverage like the bundled fixtures.
+
 ## Downloads and offline use
 
 - Model and runtime files are pinned and checked against SHA-256 hashes. Completed files are reused after cancellation or retry. A storage failure is shown to the user.

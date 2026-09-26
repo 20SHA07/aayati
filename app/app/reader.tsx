@@ -264,7 +264,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive);
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone });
   const warning = useRecitationWarning(preferences.mistakeSound, isActive);
   const { elapsed, micLevel } = voice;
   const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';
@@ -454,6 +454,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const session = journalRef.current.getSnapshot();
     if (!reference || !page || !session || !readerMountedRef.current || !isActive) return;
     cancelLocationJump();
+    voice.diagnostics.note('page', { page, reason: 'locate' });
     const request = new AbortController(); locationJumpRef.current = request;
     locationPageRetryRef.current = { wordKey, sessionId: session.id };
     void loadPage(page, reference, undefined, true, request.signal).then((loaded) => {
@@ -469,6 +470,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const searching = startLocatorRef.current;
     if (searching) {
       const found = searching.locator.accept(result);
+      voice.diagnostics.note('locator', { status: found.status, located: found.status === 'located', wordKey: found.match?.wordKey ?? null, utteranceId: result.utteranceId });
       if (found.status !== 'located' || !found.match) {
         if (journalRef.current.isListening && readerMountedRef.current && isActive) setFindingStart(found.status === 'located' ? 'listening' : found.status);
         return;
@@ -504,6 +506,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const snapshot = alignerRef.current?.update(result);
     if (!snapshot) return;
     setAlignment(snapshot);
+    voice.diagnostics.note('aligner', { isFinal: result.isFinal, utteranceId: result.utteranceId, confirmed: snapshot.confirmedWordKeys.length, tentative: snapshot.tentativeWordKeys.length, matched: snapshot.matchedWordKeys.length, blocked: snapshot.blockedWordKey, issue: snapshot.issue ? { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey } : null, ignoredTokens: snapshot.ignoredTokenCount, next: snapshot.nextWordKey });
     // A revised partial can clear a visual hold. Only a settled correction
     // rearms sound, so changing hypotheses cannot repeatedly warn for one gap.
     // Final audio draining on exit is saved silently.
@@ -550,6 +553,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (!confirmedPage || confirmedPage <= pageNumber || autoTurnRef.current || locationJumpRef.current || manualNavigationRef.current !== null || pageLoading || pageError || overlay || contextVerse || voicePackOpen || practiceOpen || view !== 'reader' || !isActive) return;
     const next = pageNumber + 1;
     autoTurnRef.current = next;
+    voice.diagnostics.note('page', { page: next, reason: 'auto-turn' });
     void turnPage(next).finally(() => { autoTurnRef.current = null; });
   });
   useEffect(() => {
@@ -607,6 +611,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const started = await voice.start();
     if (intent !== recordingIntentRef.current) return;
     if (started) {
+      voice.diagnostics.note('session', { wordKey, findStart, resume, hidden: hiddenLive, page: pageNumber, practiceRange: !!practiceRangeRef.current });
       pendingDraftRef.current = null;
       if (!persistSession(journalRef.current.begin({ sessionId: draftId, segmentId: crypto.randomUUID(), kind: 'recitation', wordKey, memorization: hiddenLive, hintedWordKeys: segmentHints, resume: true }, sessionClock()))) { setVoicePackOpen(true); return; }
       setVoicePackOpen(false); setSessionActionsOpen(false);
@@ -635,6 +640,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (readerMountedRef.current) setReferenceLoading(false);
     discardPendingDraft();
     if (journalRef.current.isListening) checkpointSession(status);
+    voice.diagnostics.note('stop', { status });
     await voice.stop(immediate);
     if (startLocatorRef.current === searching) startLocatorRef.current = null;
     const session = journalRef.current.getSnapshot();
@@ -981,7 +987,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {voiceSearch ? <div className="voice-search-message" role="status"><Mic size={42} /><h2>Recite a few words</h2><p>I will look for them in the Quran. Your voice stays on this device.</p><button type="button" onClick={() => { void stopVoiceSearch(); }}>Stop voice search</button></div> : null}
       <form className="search-dock" onSubmit={(event) => { event.preventDefault(); if (searchResults[0]) openSearchResult(searchResults[0]); }}><label><Search size={26} /><input ref={searchInputRef} aria-label="Search by chapter, verse, Arabic words, or English meaning" autoFocus enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(event.target.value); }} placeholder="Chapter, 1:4, Arabic words, English meaning…" />{query ? <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); searchInputRef.current?.focus(); }}><X size={17} /></button> : null}</label><button type="button" aria-label="Voice search" onClick={() => { searchInputRef.current?.blur(); if (voiceSearch) void stopVoiceSearch(); else void startVoiceSearch(); }}><Mic size={24} /></button></form>
       {toast ? <Toast>{toast}</Toast> : null}
-      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} /> : null}
+      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
     </main>
   );
 
@@ -1036,7 +1042,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       </section>
       {practiceOpen && isActive ? <ReaderPracticeSheet reference={selectedReference ?? displayReference} preferences={preferences} updatePreferences={updatePreferences} onPractice={(range, signal) => preparePractice(range, false, signal)} onTest={(range, signal) => preparePractice(range, true, signal)} onClose={() => setPracticeOpen(false)} /> : null}
       {preferences.similarPhrases && isActive ? <Sheet className="reader-similar-sheet" onClose={() => updatePreferences({ similarPhrases: false })}><SimilarPhrasesPanel reference={displayReference} onSelect={(chapter, verse) => { updatePreferences({ similarPhrases: false }); changeReference(chapter, verse); }} onClose={() => updatePreferences({ similarPhrases: false })} /></Sheet> : null}
-      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error ?? storageError} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startRecitation(); }} onSample={() => { void trySample(); }} onStop={() => { void stopRecitation(); }} onCancel={() => { interruptSession(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} /> : null}
+      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error ?? storageError} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startRecitation(); }} onSample={() => { void trySample(); }} onStop={() => { void stopRecitation(); }} onCancel={() => { interruptSession(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
       {toast ? <Toast>{toast}</Toast> : null}
       {contextVerse ? <div className="verse-context" role="dialog" aria-label={`Verse ${contextVerse.chapterId}:${contextVerse.verseId} actions`}><span>{contextVerse.chapterId}:{contextVerse.verseId}</span><button type="button" onClick={() => toggleBookmark(contextVerse)}><Bookmark size={17} />{bookmarks.some((item) => item.chapterId === contextVerse.chapterId && item.verseId === contextVerse.verseId) ? 'Remove bookmark' : 'Bookmark verse'}</button><button type="button" onClick={() => { void selectRecitationVerse(contextVerse); }}><Mic size={17} />Recite from here</button><button type="button" onClick={() => setContextVerse(null)} aria-label="Close verse actions"><X size={17} /></button></div> : null}
       {overlay === 'navigation' ? <NavigationDrawer chapterId={chapterId} recentReads={recentReads} navTab={navTab} setNavTab={setNavTab} sortOrder={sortOrder} setSortOrder={setSortOrder} sortOpen={sortOpen} setSortOpen={setSortOpen} expandedJuz={expandedJuz} setExpandedJuz={setExpandedJuz} bookmarks={bookmarks} onSelect={changeReference} onHome={() => { stopRecitation(); onBack(); }} onClose={() => { setDrawerOffset(0); setSortOpen(false); setOverlay(null); }} offset={drawerOffset} setOffset={setDrawerOffset} startYRef={drawerStartY} /> : null}

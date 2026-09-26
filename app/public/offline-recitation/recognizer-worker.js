@@ -36,6 +36,8 @@ const energyHistory = [];
 let noiseFloor = 0.00006;
 let voiceLevel = 0;
 let energyFrames = 0;
+let diagnostics = false;
+let lastGain = 1;
 
 function cancelPartial() {
   if (partialTimer !== null) clearTimeout(partialTimer);
@@ -63,7 +65,12 @@ function freeStream() {
   if (stream) stream.free();
   stream = null;
   sessionId = null;
+  diagnostics = false;
   resetPhrase();
+}
+
+function diag(event, data) {
+  if (diagnostics && sessionId) send({ type: 'diagnostic', sessionId, event, ...data });
 }
 
 function frameHasSpeech(block) {
@@ -155,7 +162,7 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
 }
 
 async function load() {
-  if (recognizer) { send({ type: 'ready' }); return; }
+  if (recognizer) { send({ type: 'ready', packVersion: manifest?.packVersion }); return; }
   if (loading) return loading;
   const currentGeneration = generation;
   abortController = new AbortController();
@@ -280,7 +287,7 @@ async function load() {
       }
     } else send({ type: 'cache-warning', message: 'The voice pack is ready for this session, but this browser could not save the complete pack for offline use.' });
     send({ type: 'progress', phase: 'loading', loaded: 1, total: 1 });
-    send({ type: 'ready' });
+    send({ type: 'ready', packVersion: manifest.packVersion });
   }).catch(error => {
     if (error.name !== 'AbortError' && generation === currentGeneration) {
       send({ type: 'error', message: error.message || 'The voice pack could not load. Please retry.' });
@@ -306,16 +313,19 @@ function recognitionPcm() {
   // The model is not fully gain-invariant at low microphone levels. Normalize
   // only a phrase already classified as voiced, and bound amplification. Keep
   // the captured PCM unchanged so repeated decodes never compound the gain.
-  const gain = peak > 0 ? Math.min(32, Math.max(1, 0.5 / peak)) : 1;
-  if (gain === 1) return samples;
-  return Float32Array.from(samples, sample => sample * gain);
+  lastGain = peak > 0 ? Math.min(32, Math.max(1, 0.5 / peak)) : 1;
+  if (lastGain === 1) return samples;
+  return Float32Array.from(samples, sample => sample * lastGain);
 }
 
 function decodePhrase(isFinal) {
   cancelPartial();
   if (!sessionId || !phraseLength) return;
   if (!hasSpeech && !lastText) {
-    if (isFinal) resetPhrase();
+    if (isFinal) {
+      diag('skip-decode', { phraseSeconds: phraseLength / SAMPLE_RATE });
+      resetPhrase();
+    }
     return;
   }
   let text = '';
@@ -330,6 +340,7 @@ function decodePhrase(isFinal) {
       text = (recognizer.getResult(stream).text || '').trim();
     } finally { stream.free(); stream = null; }
     lastInferenceMs = performance.now() - began;
+    diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, text });
     // Leave headroom for capture and final decoding on slower devices. Never
     // repeatedly decode obsolete prefixes faster than this CPU can consume them.
     decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 2.5)));
@@ -362,13 +373,19 @@ function acceptAudio(samples) {
   // This is phrase transcription with cumulative partials, not cache streaming.
   for (let offset = 0; offset < samples.length; offset += 320) {
     const block = samples.subarray(offset, Math.min(offset + 320, samples.length));
-    if (phraseLength + block.length > phrase.length) decodePhrase(true);
+    if (phraseLength + block.length > phrase.length) {
+      diag('endpoint', { reason: 'max-phrase', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
+      decodePhrase(true);
+    }
     phrase.set(block, phraseLength);
     phraseLength += block.length;
     const speech = frameHasSpeech(block);
     if (speech) {
       candidateSpeech += block.length;
-      if (candidateSpeech >= SAMPLE_RATE * 0.06) hasSpeech = true;
+      if (!hasSpeech && candidateSpeech >= SAMPLE_RATE * 0.06) {
+        hasSpeech = true;
+        diag('speech-onset', { phraseSeconds: phraseLength / SAMPLE_RATE, noiseFloor, voiceLevel });
+      }
       trailingSilence = 0;
       speechSamples += block.length;
     } else { trailingSilence += block.length; candidateSpeech = 0; }
@@ -382,6 +399,7 @@ function acceptAudio(samples) {
       // room sound/reverb does not immediately become a new spoken phrase.
       const quietFrames = energyHistory.slice(-Math.max(1, Math.floor(trailingSilence / 320))).sort((a, b) => a - b);
       if (quietFrames.length && voiceLevel > 0) noiseFloor = Math.max(0.00004, Math.min(voiceLevel * 0.08, quietFrames[Math.floor(quietFrames.length / 2)]));
+      diag('endpoint', { reason: phraseLength >= SAMPLE_RATE * TUNING.longPhraseSeconds ? 'long-pause' : 'pause', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
       decodePhrase(true);
     } else if (!hasSpeech && phraseLength > SAMPLE_RATE) {
       // Retain a brief lead-in; do not grow a buffer while the room is quiet.
@@ -401,6 +419,7 @@ self.onmessage = async ({ data }) => {
         if (!recognizer) throw new Error('Download the voice pack before starting recitation.');
         freeStream();
         sessionId = data.sessionId;
+        diagnostics = data.diagnostics === true;
         utteranceId = 0;
         energyHistory.length = 0;
         noiseFloor = 0.00006;
@@ -417,6 +436,7 @@ self.onmessage = async ({ data }) => {
         break;
       case 'stop':
         if (data.sessionId !== sessionId || !recognizer) return;
+        diag('endpoint', { reason: 'stop', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
         decodePhrase(true);
         freeStream();
         send({ type: 'stopped', sessionId: data.sessionId });

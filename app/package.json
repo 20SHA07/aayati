@@ -12,7 +12,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "validate:quran": "node scripts/validate-quran-mushaf.mjs",
     "validate:quran:geometry": "python scripts/validate_quran_font_geometry.py",
-    "test:recitation": "node --experimental-strip-types scripts/test-recitation-alignment.mjs && node scripts/test-recitation-audio.mjs && node --experimental-strip-types scripts/test-recitation-protocol.mjs && node --experimental-strip-types --test scripts/test-recitation-capture.mjs scripts/test-recitation-segmentation.cjs scripts/test-recitation-warning.mjs scripts/test-recitation-cache.cjs scripts/test-recitation-reference.mjs scripts/test-recitation-locator.mjs",
+    "test:recitation": "node --experimental-strip-types scripts/test-recitation-alignment.mjs && node scripts/test-recitation-audio.mjs && node --experimental-strip-types scripts/test-recitation-protocol.mjs && node --experimental-strip-types --test scripts/test-recitation-capture.mjs scripts/test-recitation-segmentation.cjs scripts/test-recitation-warning.mjs scripts/test-recitation-cache.cjs scripts/test-recitation-reference.mjs scripts/test-recitation-locator.mjs scripts/test-recitation-diagnostics.mjs",
     "test:offline": "node scripts/test-offline-support.mjs",
     "test:sessions": "node --experimental-strip-types --test scripts/test-recitation-sessions.mjs scripts/test-reader-session.mjs scripts/test-reader-word-hold.mjs scripts/test-review-management.mjs",
     "test:practice": "node --experimental-strip-types --test scripts/test-practice-tools.mjs scripts/test-reader-practice.mjs scripts/test-quran-search.mjs scripts/test-settings-capabilities.mjs"

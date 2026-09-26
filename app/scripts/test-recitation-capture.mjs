@@ -11,6 +11,8 @@ import { PcmResampler } from '../public/audio/pcm-resampler.js';
 
 const captureSource = readFileSync(new URL('../public/audio/recitation-capture.js', import.meta.url), 'utf8').replace(/^import .+;\r?$/m, '');
 const hookSource = ts.transpileModule(readFileSync(new URL('../app/use-offline-recitation.ts', import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
+const diagnosticsExports = {};
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../app/recitation-diagnostics.ts', import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, { exports: diagnosticsExports, performance });
 const tick = async () => { for (let index = 0; index < 12; index++) await Promise.resolve(); };
 
 function captureProcessor(rate = 16000) {
@@ -58,7 +60,7 @@ function hookHost(environment, results) {
     },
   };
   const exports = {};
-  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { assert.equal(name, 'react'); return react; } });
+  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { if (name === './recitation-diagnostics') return diagnosticsExports; assert.equal(name, 'react'); return react; } });
   let active = true;
   return {
     render(nextActive = active) {

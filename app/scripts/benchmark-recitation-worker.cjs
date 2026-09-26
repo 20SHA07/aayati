@@ -16,7 +16,9 @@ function option(name, fallback) { const index = args.indexOf(name); return index
 const workerPath = path.resolve(option('--worker', path.join(assets, 'recognizer-worker.js')));
 const outputPath = path.resolve(option('--output', path.join(app, '../research/voice-improvement/worker-benchmark.json')));
 const fixtureManifestPath = option('--fixtures', null);
-let cases = option('--cases', fixtureManifestPath ? '' : 'normal,quiet04,quiet02,continuous').split(',').filter(Boolean);
+const wavPath = option('--wav', null);
+const expectedRange = option('--expected', null);
+let cases = option('--cases', wavPath ? '' : fixtureManifestPath ? '' : 'normal,quiet04,quiet02,continuous').split(',').filter(Boolean);
 const workerSource = fs.readFileSync(workerPath, 'utf8');
 const pack = JSON.parse(fs.readFileSync(path.join(assets, 'model-manifest.json'), 'utf8'));
 const round = value => Math.round(value * 1000) / 1000;
@@ -191,15 +193,31 @@ async function main() {
     quiet02: { samples: original.map(value => value * .02), expected: words, description: 'Same waveform at 0.02 amplitude (-34 dB), no added noise; 2 s trailing silence.' },
     continuous: { samples: continuous, expected: Array.from({ length: copies }, () => words).flat(), description: `Synthetic ${copies}x repetition of sample; runs below .003 RMS capped at 100 ms to prevent long-pause endpoints, then 2 s trailing silence. This is a compute stress test, not natural recitation accuracy.` },
   };
-  if (fixtureManifestPath) {
-    const manifestPath = path.resolve(fixtureManifestPath);
-    const extra = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.ok(Array.isArray(extra.fixtures), 'Fixture manifest must contain a fixtures array');
+  const canonicalWords = () => {
     const canonical = [];
     for (let page = 1; page <= 604; page++) {
       const data = JSON.parse(fs.readFileSync(path.join(app, `public/quran-pages-v1/${page}.json`), 'utf8'));
       canonical.push(...data.words.filter(word => word.charType === 'word').map(word => ({ key: `${word.chapterId}:${word.verseId}:${word.position}`, text: word.text, chapterId: word.chapterId, verseId: word.verseId })));
     }
+    return canonical;
+  };
+  if (wavPath) {
+    assert.ok(expectedRange, '--wav requires --expected <chapter>:<firstVerse>-<lastVerse>');
+    const match = /^(\d+):(\d+)-(\d+)$/.exec(expectedRange);
+    assert.ok(match, '--expected must look like 2:1-5');
+    const [, chapterId, firstVerse, lastVerse] = match.map(Number);
+    const expected = canonicalWords().filter(word => word.chapterId === chapterId && word.verseId >= firstVerse && word.verseId <= lastVerse);
+    assert.ok(expected.length, 'Expected range has no canonical words');
+    const filename = path.resolve(wavPath);
+    const name = option('--label', path.basename(filename, path.extname(filename)));
+    fixtures[name] = { samples: readWav(filename), expected, description: `Exported diagnostic WAV replay; ${chapterId}:${firstVerse}-${lastVerse}.`, source: { path: filename, sha256: createHash('sha256').update(fs.readFileSync(filename)).digest('hex') } };
+    cases = [name];
+  }
+  if (fixtureManifestPath) {
+    const manifestPath = path.resolve(fixtureManifestPath);
+    const extra = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    assert.ok(Array.isArray(extra.fixtures), 'Fixture manifest must contain a fixtures array');
+    const canonical = canonicalWords();
     for (const item of extra.fixtures) {
       assert.ok(typeof item.id === 'string' && typeof item.path === 'string' && Number.isInteger(item.chapterId) && Array.isArray(item.verseIds), 'Fixture requires id/path/chapterId/verseIds');
       const filename = path.resolve(path.dirname(manifestPath), item.path);
