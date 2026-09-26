@@ -1,0 +1,59 @@
+{
+  "runtime": "sherpa-onnx native",
+  "loadSeconds": 1.2339836999963154,
+  "inferenceSeconds": 1.9192229000036605,
+  "audioSeconds": 16.137375,
+  "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم",
+  "partials": [
+    {
+      "atSeconds": 2,
+      "inferenceSeconds": 0.07025679999787826,
+      "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+      "atSeconds": 4,
+      "inferenceSeconds": 0.09730709999712417,
+      "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+      "atSeconds": 6,
+      "inferenceSeconds": 0.16541390000202227,
+      "text": "بسم الله الرحمن الرحيم"
+    },
+    {
+      "atSeconds": 8,
+      "inferenceSeconds": 0.18532930000219494,
+      "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
+    },
+    {
+      "atSeconds": 10,
+      "inferenceSeconds": 0.2310152999998536,
+      "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
+    },
+    {
+      "atSeconds": 12,
+      "inferenceSeconds": 0.25607770000351593,
+      "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
+    },
+    {
+      "atSeconds": 14,
+      "inferenceSeconds": 0.33288919999904465,
+      "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم"
+    },
+    {
+      "atSeconds": 16.137375,
+      "inferenceSeconds": 0.33133709999674466,
+      "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم"
+    }
+  ],
+  "silenceResults": [
+    {
+      "seconds": 2,
+      "text": ""
+    },
+    {
+      "seconds": 8,
+      "text": ""
+    }
+  ]
+}

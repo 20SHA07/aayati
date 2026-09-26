@@ -1,0 +1,22 @@
+{
+  "fixtures": [
+    {
+      "id": "white-noise",
+      "path": "white-noise.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1
+      ],
+      "reciter": "Synthetic noise; no spoken words; ignore canonical score"
+    },
+    {
+      "id": "hum",
+      "path": "hum.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1
+      ],
+      "reciter": "Synthetic tone; no spoken words; ignore canonical score"
+    }
+  ]
+}

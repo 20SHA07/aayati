@@ -1,0 +1,33 @@
+.reader-practice-sheet { width: min(100%, 580px); padding: 30px 26px max(26px, env(safe-area-inset-bottom)); max-height: 92dvh; overflow-y: auto; color: #eee8f1; }
+.reader-similar-sheet { width: min(100%, 620px); max-height: 88dvh; overflow-y: auto; padding: 15px 8px; }
+.reader-similar-sheet > .sheet-close { display: none; }
+.practice-eyebrow { display: block; color: #b8e79b; font-size: 10px; letter-spacing: .15em; margin-bottom: 10px; }
+.reader-practice-sheet h1 { font-size: 25px; line-height: 1.2; margin: 0 28px 12px 0; }
+.reader-practice-sheet > p { font-size: 13px; line-height: 1.6; color: #bcb2c5; }
+.practice-fields { border: 0; padding: 0; margin: 23px 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; min-width: 0; }
+.practice-fields legend { font-weight: 600; font-size: 14px; padding: 0 0 15px; }
+.practice-fields label { display: grid; gap: 7px; font-size: 11px; color: #c6bdcd; min-width: 0; }
+.practice-fields .practice-chapter { grid-column: 1 / -1; }
+.practice-fields select,.practice-fields input { width: 100%; min-width: 0; height: 43px; padding: 0 10px; background: #302936; border: 1px solid #504257; border-radius: 9px; color: #f0eaf5; font-size: 13px; }
+.practice-fields:disabled { opacity: .6; }
+.reader-practice-sheet .primary-action { width: 100%; gap: 8px; }
+.practice-start-actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 9px; margin-top: 10px; }
+.practice-start-actions button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 9px; border: 1px solid #66566e; border-radius: 11px; background: transparent; color: #e9ddf3; font-size: 12px; }
+.practice-play-status { display: flex; gap: 10px; align-items: center; margin: 15px 0; padding: 13px; background: #304032; color: #c3ebc4; border-radius: 11px; font-size: 12px; }
+.practice-play-status small { display: block; color: #b8ccb8; margin-top: 4px; }
+.reader-practice-sheet .practice-error { background: #56312f; color: #ffd2c9; border-radius: 10px; padding: 12px; }
+.reader-practice-sheet .practice-note { margin-top: 18px; font-size: 11px; }
+.reader-word-hold { pointer-events: auto; }
+.reader-word-hold > button { flex: 0 0 auto; background: #52432e; border: 1px solid #8e7450; color: #ffe8bf; padding: 8px; border-radius: 8px; font-size: 11px; min-height: 36px; }
+.reader-practice-strip { flex: 0 0 auto; width: min(calc(100% - 28px),840px); margin: 4px auto 8px; padding: 10px 12px; border: 1px solid #4e4458; border-radius: 12px; background: #2b2432; color: #e6ddec; display: flex; align-items: center; gap: 9px; font-size: 11px; }
+.reader-practice-strip > span { flex: 1; min-width: 0; }
+.reader-practice-strip small { display: block; color: #b5a7bf; margin-top: 3px; font-size: 10px; }
+.reader-practice-strip > button { padding: 6px 8px; min-height: 33px; background: #3b3044; color: #dec3ed; border-radius: 7px; }
+.reader-practice-strip.complete { border-color: #4c7650; background: #27382a; color: #c5f0bd; }
+.mushaf-token.corrected-word:not(.hidden-word),.flow-arabic .corrected-word:not(.hidden-flow-word) { color: #c7ffd3; background: #38794688; text-decoration: none; box-shadow: 0 0 0 2px #5daa6a33; }
+.mushaf-token.hinted-word:not(.hidden-word),.flow-arabic .hinted-word:not(.hidden-flow-word) { color: #dfbf98; text-decoration: underline dotted #bf9f76; text-underline-offset: .15em; }
+.theme-light .reader-practice-sheet { background: #faf7fc; color: #302333; }
+.theme-light .reader-practice-sheet > p,.theme-light .practice-fields label { color: #65556c; }
+.theme-light .practice-fields input,.theme-light .practice-fields select { background: #fff; color: #382b3f; border-color: #bdb0c5; }
+.theme-light .practice-start-actions button { color: #4b355a; border-color: #bfb0ca; }
+@media (max-width: 400px) { .reader-word-hold { gap: 8px; padding-inline: 10px; }.reader-word-hold > strong { font-size: 21px; }.reader-word-hold > button { font-size: 10px; }.reader-practice-sheet { padding-inline: 18px; }.practice-start-actions { grid-template-columns: 1fr; } }

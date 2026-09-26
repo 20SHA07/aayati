@@ -1,0 +1,234 @@
+{
+  "label": "audit-noise-2026-09-16",
+  "createdAt": "2026-09-16T00:30:45.898Z",
+  "workerPath": "C:\\Users\\Alame\\Documents\\ChatGPT\\Quran\\app\\public\\offline-recitation\\recognizer-worker.js",
+  "workerSha256": "04ad9284a422063137f74c80713298c9617032e69042ba71eaf9f1cc75a358d8",
+  "sampleSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+  "model": "dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-sherpa",
+  "revision": "2efcdd746b5470480de0787ba781e5622c080fc1",
+  "environment": {
+    "node": "v22.18.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H"
+  },
+  "method": "Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.",
+  "load": {
+    "wallMs": 8209.948,
+    "cpuMs": 8156
+  },
+  "scenarios": [
+    {
+      "name": "white-noise",
+      "description": "Synthetic noise; no spoken words; ignore canonical score 1:1 from existing local audio; 2 s trailing silence.",
+      "source": {
+        "id": "white-noise",
+        "path": "C:\\Users\\Alame\\Documents\\ChatGPT\\Quran\\research\\recitation-audit-2026-09-16\\white-noise.wav",
+        "chapterId": 1,
+        "verseIds": [
+          1
+        ],
+        "reciter": "Synthetic noise; no spoken words; ignore canonical score",
+        "sha256": "fda365a41c178442db4cecc703e25277f5762416073d6ab095977ee9d4908da1"
+      },
+      "audioSeconds": 5,
+      "maxSimulatedBacklogMs": 2035.592,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "white-noise",
+          "utteranceId": 0,
+          "text": "نهاية الدرس",
+          "isFinal": false,
+          "audioSeconds": 0.8,
+          "processingElapsedMs": 644.977,
+          "simulatedAvailableMs": 1432.948
+        },
+        {
+          "type": "result",
+          "sessionId": "white-noise",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": false,
+          "audioSeconds": 2.4,
+          "processingElapsedMs": 1415.333,
+          "simulatedAvailableMs": 3164.64
+        },
+        {
+          "type": "result",
+          "sessionId": "white-noise",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": true,
+          "audioSeconds": 5.4,
+          "processingElapsedMs": 4457.542,
+          "simulatedAvailableMs": 7435.496
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.8,
+          "windowSeconds": 0.8,
+          "wallMs": 604.647,
+          "cpuMs": 750
+        },
+        {
+          "audioSeconds": 2.4,
+          "windowSeconds": 2.4,
+          "wallMs": 715.955,
+          "cpuMs": 719
+        },
+        {
+          "audioSeconds": 4.4,
+          "windowSeconds": 4.4,
+          "wallMs": 1329.038,
+          "cpuMs": 1922
+        },
+        {
+          "audioSeconds": 5.4,
+          "windowSeconds": 5.28,
+          "wallMs": 1500.197,
+          "cpuMs": 1250
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 35,
+      "processingWallMs": 4465.235,
+      "processingCpuMs": 5141,
+      "simulatedFinishMs": 7443.001,
+      "firstTextAudioSeconds": 0.8,
+      "firstTextSimulatedAvailableMs": 1432.948,
+      "firstFinalAudioSeconds": null,
+      "finalText": "",
+      "coverage": {
+        "expectedWords": 4,
+        "predictedWords": 0,
+        "matchedWordOccurrences": 0,
+        "canonicalWordCoverage": 0,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 0,
+        "sequencePrecision": 0,
+        "wordErrorRate": 1
+      },
+      "decodeCount": 4,
+      "decodeWallMs": 4149.837,
+      "maxDecodeWallMs": 1500.197,
+      "computeRealTimeFactor": 0.638
+    },
+    {
+      "name": "hum",
+      "description": "Synthetic tone; no spoken words; ignore canonical score 1:1 from existing local audio; 2 s trailing silence.",
+      "source": {
+        "id": "hum",
+        "path": "C:\\Users\\Alame\\Documents\\ChatGPT\\Quran\\research\\recitation-audit-2026-09-16\\hum.wav",
+        "chapterId": 1,
+        "verseIds": [
+          1
+        ],
+        "reciter": "Synthetic tone; no spoken words; ignore canonical score",
+        "sha256": "62106c514006d48b0064e337a66c357128bcc559e1c806319e7e97ff1339da1a"
+      },
+      "audioSeconds": 5,
+      "maxSimulatedBacklogMs": 1586.729,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "hum",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": true,
+          "audioSeconds": 5.4,
+          "processingElapsedMs": 4047.551,
+          "simulatedAvailableMs": 6986.572
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.8,
+          "windowSeconds": 0.8,
+          "wallMs": 417.861,
+          "cpuMs": 437
+        },
+        {
+          "audioSeconds": 2,
+          "windowSeconds": 2,
+          "wallMs": 772.586,
+          "cpuMs": 704
+        },
+        {
+          "audioSeconds": 4.2,
+          "windowSeconds": 4.2,
+          "wallMs": 1201.94,
+          "cpuMs": 1078
+        },
+        {
+          "audioSeconds": 5.4,
+          "windowSeconds": 5.28,
+          "wallMs": 1331.782,
+          "cpuMs": 1156
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 35,
+      "processingWallMs": 4048.416,
+      "processingCpuMs": 3547,
+      "simulatedFinishMs": 7000.098,
+      "firstTextAudioSeconds": null,
+      "firstTextSimulatedAvailableMs": null,
+      "firstFinalAudioSeconds": null,
+      "finalText": "",
+      "coverage": {
+        "expectedWords": 4,
+        "predictedWords": 0,
+        "matchedWordOccurrences": 0,
+        "canonicalWordCoverage": 0,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 0,
+        "sequencePrecision": 0,
+        "wordErrorRate": 1
+      },
+      "decodeCount": 4,
+      "decodeWallMs": 3724.169,
+      "maxDecodeWallMs": 1331.782,
+      "computeRealTimeFactor": 0.578
+    }
+  ],
+  "rawResultExamples": [
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "نهاية الدرس",
+        "timestamps": [
+          0.08,
+          0.64,
+          0.64
+        ],
+        "durations": [],
+        "tokens": [
+          " نهاية",
+          " ال",
+          "درس"
+        ],
+        "ys_log_probs": [
+          -0.297756,
+          -0.465233,
+          -0.000671
+        ],
+        "words": []
+      }
+    }
+  ]
+}

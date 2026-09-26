@@ -1,0 +1,78 @@
+{
+  "fixtures": [
+    {
+      "id": "fatihah-48k",
+      "rate": 48000,
+      "gain": 1,
+      "source": "public/offline-recitation/sample.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "Alafasy",
+      "path": "fatihah-48k.wav",
+      "sourceSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "sha256": "7182730e2518df52f4d5545fc12e23adbd69c78430b42a8aa7670e4d7dabf26a",
+      "conversionMs": 283.4776,
+      "processing": "Linear interpolation of the original 16 kHz fixture to the indicated rate, optional gain/tone, then actual shipped FIR resampler in 128-frame blocks. Synthetic conversion regression, not raw high-rate microphone capture."
+    },
+    {
+      "id": "fatihah-quiet-44k",
+      "rate": 44100,
+      "gain": 0.02,
+      "source": "public/offline-recitation/sample.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "Alafasy",
+      "path": "fatihah-quiet-44k.wav",
+      "sourceSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "sha256": "a0b1a81fd896d5e4bdbb50416e53e2ff03679793f2c7eed1c98770b66b991656",
+      "conversionMs": 290.4684,
+      "processing": "Linear interpolation of the original 16 kHz fixture to the indicated rate, optional gain/tone, then actual shipped FIR resampler in 128-frame blocks. Synthetic conversion regression, not raw high-rate microphone capture."
+    },
+    {
+      "id": "husary-96k",
+      "rate": 96000,
+      "gain": 1,
+      "source": "../research/voice-improvement/fixtures/Husary_128kbps-112-complete.wav",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "reciter": "Husary",
+      "path": "husary-96k.wav",
+      "sourceSha256": "c359af2068ec3ebcf90d30f734ddacbffa48d084a5b4127e4d1f5443540a4d7d",
+      "sha256": "d091bf82f64881242918679a21ee250508c916ec9bbabe6713a59b3f03243cde",
+      "conversionMs": 874.5034000000003,
+      "processing": "Linear interpolation of the original 16 kHz fixture to the indicated rate, optional gain/tone, then actual shipped FIR resampler in 128-frame blocks. Synthetic conversion regression, not raw high-rate microphone capture."
+    },
+    {
+      "id": "fatihah-48k-high-tone",
+      "rate": 48000,
+      "gain": 1,
+      "noise": 0.15,
+      "source": "public/offline-recitation/sample.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "Alafasy",
+      "path": "fatihah-48k-high-tone.wav",
+      "sourceSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "sha256": "296bce043a51eb797bb35b1daf541e7b1f66b0be3be46013e11a1f884db7d491",
+      "conversionMs": 261.0344,
+      "processing": "Linear interpolation of the original 16 kHz fixture to the indicated rate, optional gain/tone, then actual shipped FIR resampler in 128-frame blocks. Synthetic conversion regression, not raw high-rate microphone capture."
+    }
+  ]
+}

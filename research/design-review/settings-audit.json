@@ -1,0 +1,234 @@
+[
+  {
+    "page": "Recitation",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- paragraph: Hold down the green button on the Quran screen to switch between recitation and listening.",
+      "- switch \"Detect mistakes\" [checked]",
+      "- switch \"Detect Tashkeel (diacritics) mistakes\" [checked]",
+      "- switch \"Don't progress until mistake is fixed\"",
+      "- switch \"Resumable Sessions\""
+    ]
+  },
+  {
+    "page": "Listening",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- paragraph: Hold down the green button on the Quran screen to switch between recitation and listening.",
+      "- button \"Mahmoud Husary (Mujawwad)\":",
+      "- button \"Manage downloads\":",
+      "- button \"0.5x\"",
+      "- button \"0.75x\"",
+      "- button \"1x\" [pressed]",
+      "- button \"1.25x\"",
+      "- button \"1.5x\"",
+      "- button \"1.75x\""
+    ]
+  },
+  {
+    "page": "Mushaf Layout",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- paragraph: Tap the layout button in the Quran screen action bar to quickly switch between reading layouts.",
+      "- radio \"Book Madani Mushaf (1405)\" [checked]:",
+      "- radio \"Quran Text Resizable Quran Text\":",
+      "- radio \"Translation / Transliteration Saheeh International · English\":",
+      "- button \"MUSHAF LAYOUT AND FONT Choose the different Mushaf you wish to use.\":"
+    ]
+  },
+  {
+    "page": "Hidden Verses",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Hide Verses\" [checked]",
+      "- switch \"Hide verse markers\""
+    ]
+  },
+  {
+    "page": "Marking",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- button \"About Show Tajweed Colors\":",
+      "- switch \"Show Tajweed Colors\"",
+      "- switch \"Highlight mistake history\"",
+      "- switch \"Color similar phrases\""
+    ]
+  },
+  {
+    "page": "Language",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- radio \"English\" [checked]:",
+      "- radio \"العربية\":",
+      "- radio \"Français\":",
+      "- radio \"Bahasa Melayu\":",
+      "- radio \"Bahasa Indonesia\":",
+      "- radio \"Русский\":",
+      "- radio \"Türkçe\":",
+      "- radio \"Español\":",
+      "- radio \"Deutsch\":",
+      "- radio \"Hausa\":",
+      "- radio \"اردو\":",
+      "- radio \"Português\":"
+    ]
+  },
+  {
+    "page": "Theme",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- radio \"Auto (Light/Dark)\" [checked]:",
+      "- radio \"Light\":",
+      "- radio \"Dark\":"
+    ]
+  },
+  {
+    "page": "Reminders",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Streak Reminder\""
+    ]
+  },
+  {
+    "page": "Mistake Feedback",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Play a sound\" [checked]",
+      "- button \"Sound effect Bounce\":",
+      "- switch \"Vibrate my device\" [checked]"
+    ]
+  },
+  {
+    "page": "Session Start & Stop",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Play a sound\" [checked]",
+      "- switch \"Vibrate my device\" [checked]"
+    ]
+  },
+  {
+    "page": "Dropped Connection",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Play a sound\" [checked]",
+      "- switch \"Vibrate my device\" [checked]"
+    ]
+  },
+  {
+    "page": "Spot Testing",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Play a sound\" [checked]",
+      "- button \"Sound effect Hasbuk\":",
+      "- switch \"Vibrate my device\" [checked]"
+    ]
+  },
+  {
+    "page": "Reciters",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- button \"Abdul Basit Abd us-Samad (Mujawwad)\":",
+      "- button \"Abdul Basit Abd us-Samad (Murattal)\":",
+      "- button \"Abdul-Rahman Al-Sudais\":",
+      "- button \"Abu Bakr Al-Shatri\":",
+      "- button \"Ahmad Alnufais\":",
+      "- button \"Khalifa Al-Tunaiji\":",
+      "- button \"Maher Al-Muaiqly\":",
+      "- button \"Mahmoud Husary (Muallim)\":",
+      "- button \"Mahmoud Husary (Mujawwad)\":",
+      "- button \"Mahmoud Husary (Murattal)\":",
+      "- button \"Mansour Al Salimi\":",
+      "- button \"Mishari Al-Afasy\":",
+      "- button \"Muhammad Siddiq Al Minshawy (Murattal)\":",
+      "- button \"Saad Ghamadi\":",
+      "- button \"Saud Al-Shuraim\":",
+      "- button \"Yasser Al-Dosari\":"
+    ]
+  },
+  {
+    "page": "Translations",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- button \"English\" [expanded]:",
+      "- button \"Dr. Mustafa Khattab, The Clear Quran English\":",
+      "- button \"Sayyid Abul Ala Maududi English\":",
+      "- button \"Professor Shaykh Hasan Al-Fatih Qaribullah English\":",
+      "- button \"Rowwad Translation Center English\":",
+      "- button \"Sahih International English\":",
+      "- button \"Muhammad Sarwar English\":",
+      "- button \"Mufti Taqi Usmani English\":",
+      "- button \"Maulana Wahiduddin Khan English\":",
+      "- button \"Abdullah Yusuf Ali English\":",
+      "- button \"Maarif-ul-Quran English\":",
+      "- button \"A. J. Arberry English\":",
+      "- button \"Abdul Majid Daryabadi English\":",
+      "- button \"Muhammad Asad English\":",
+      "- button \"Fadel Soliman, Bridges’ translation English\":",
+      "- button \"Dr. Ghali English\":",
+      "- button \"M. A. S. Abdel Haleem English\":",
+      "- button \"Dr. Muhammad Taqi-ud-Din al-Hilali and Dr. Muhammad Muhsin Khan English\":",
+      "- button \"Dr. T. B. Irving English\":",
+      "- button \"Mohammed Marmaduke William Pickthall English\":",
+      "- button \"Mohammad Habib Shakir English\":"
+    ]
+  },
+  {
+    "page": "Tafsir",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- button \"العربية\" [expanded]:",
+      "- button \"تفسير ابن كثير العربية\":",
+      "- button \"التفسير الميسر العربية\":",
+      "- button \"تفسير الطبري العربية\":",
+      "- button \"تفسير القرطبي العربية\":",
+      "- button \"تفسير التحرير والتنوير العربية\":",
+      "- button \"التفسير الوسيط العربية\":",
+      "- button \"تفسير البغوي العربية\":",
+      "- button \"تفسير السعدي العربية\":",
+      "- button \"المختصر في تفسير القرآن الكريم العربية\":",
+      "- button \"English\":",
+      "- button \"Bahasa Indonesia\":",
+      "- button \"বাংলা\":",
+      "- button \"اردو\":",
+      "- button \"Türkçe\":",
+      "- button \"فارسی\":",
+      "- button \"Français\":",
+      "- button \"Русский\":",
+      "- button \"Español\":",
+      "- button \"Italiano\":",
+      "- button \"অসমীয়া\":"
+    ]
+  },
+  {
+    "page": "Data Usage",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- switch \"Save audio data\"",
+      "- switch \"Allow AI training\""
+    ]
+  },
+  {
+    "page": "Delete All Audio Data",
+    "visibleTitle": true,
+    "controls": [
+      "- button \"Go back\":",
+      "- button \"Continue\"",
+      "- button \"Not Now\""
+    ]
+  }
+]

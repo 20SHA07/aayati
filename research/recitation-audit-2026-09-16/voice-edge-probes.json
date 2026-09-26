@@ -1,0 +1,53 @@
+{
+  "oversizedCache": {
+    "errors": [
+      "The downloaded voice pack has the wrong size. Please retry.",
+      "The downloaded voice pack has the wrong size. Please retry."
+    ],
+    "deletions": 0,
+    "networkFetches": 0
+  },
+  "interruptedUpgrade": {
+    "bootstrapPackVersion": "new-incomplete",
+    "oldAssetStillCached": true,
+    "errors": [
+      "network unavailable",
+      "network unavailable"
+    ]
+  },
+  "energyGate": {
+    "description": "Five seconds of deterministic white noise, no speech, peak .005. Fake recognizer proves gate entry only.",
+    "decodeLengths": [
+      80000
+    ],
+    "results": [
+      {
+        "type": "result",
+        "sessionId": "noise",
+        "utteranceId": 0,
+        "text": "fake transcript",
+        "isFinal": true
+      }
+    ]
+  },
+  "resampler": [
+    {
+      "inputFrequencyHz": 1000,
+      "outputFrequencyHz": 1000,
+      "rms": 0.703073845374852,
+      "relativeDb": -0.04968119717341504
+    },
+    {
+      "inputFrequencyHz": 10000,
+      "outputFrequencyHz": 6000,
+      "rms": 0.35771072259050873,
+      "relativeDb": -5.919060871798503
+    },
+    {
+      "inputFrequencyHz": 14000,
+      "outputFrequencyHz": 2000,
+      "rms": 0.11369378814323437,
+      "relativeDb": -15.87496530524545
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Hifz — Quran memorization companion",
+  "short_name": "Hifz",
+  "description": "A privacy-first Quran memorization, revision, recitation, and study companion.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#121214",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education", "lifestyle"]
+}

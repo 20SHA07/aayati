@@ -1,0 +1,42 @@
+[
+  {
+    "path": "app/app/reader.tsx",
+    "sha256": "8c97a9e3215e73ba34bcd78ba2a4245dedc71dd42871c8f177b369c3936b8258"
+  },
+  {
+    "path": "app/app/recitation-alignment.ts",
+    "sha256": "4a9faa624fd0af0f0196f8043b778c9ac67ecfcf586b2ce2ab6aedda95fb8446"
+  },
+  {
+    "path": "app/app/reader-session.ts",
+    "sha256": "3aa969960becce6697874ebb8868100186cf89c32a4e7935bfdf825a01d2be78"
+  },
+  {
+    "path": "app/app/recitation-sessions.ts",
+    "sha256": "3d8444bd7e36d9f42a8c558b8ad5163c10f6a2e3cc7fc5ab8e996c6c15660dd2"
+  },
+  {
+    "path": "app/app/use-offline-recitation.ts",
+    "sha256": "1d879becd5e5e51dd67022a632b052819b6d9bed87958d0bd8a111e0636c3d5c"
+  },
+  {
+    "path": "app/public/offline-recitation/recognizer-worker.js",
+    "sha256": "04ad9284a422063137f74c80713298c9617032e69042ba71eaf9f1cc75a358d8"
+  },
+  {
+    "path": "app/public/audio/pcm-resampler.js",
+    "sha256": "4e66c9ef6ccc214192934e98efa8c577d0d134ee4fbb8245437dd4817f95ca23"
+  },
+  {
+    "path": "app/app/reader-practice.tsx",
+    "sha256": "a21989aec418055b24925b57ff226082e10a323de33a193cc457ca92ac9a0301"
+  },
+  {
+    "path": "app/app/settings-pages.tsx",
+    "sha256": "25b5a28e944fed4c267512973950e579a69c666df501f17414122fa73f38faa2"
+  },
+  {
+    "path": "app/package.json",
+    "sha256": "d39bd1c0eb8c9d017fe5c644e66bdbe38eed4db6b6e8090010feb73e83da4c2a"
+  }
+]

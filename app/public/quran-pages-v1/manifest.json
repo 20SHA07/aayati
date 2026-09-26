@@ -1,0 +1,14 @@
+{
+  "layout": "King Fahd Complex Madinah Mushaf 1405H, QCF V1",
+  "pages": 604,
+  "linesPerFullPage": 15,
+  "chapters": 114,
+  "quranWords": 77429,
+  "verseEndMarkers": 6236,
+  "fontBytes": 47949744,
+  "sources": {
+    "content": "https://api.quran.com/api/v4",
+    "fonts": "https://verses.quran.foundation/fonts/quran/hafs/v1/woff2",
+    "documentation": "https://github.com/quran/qf-api-docs/blob/main/docs/tutorials/fonts/font-rendering.md"
+  }
+}

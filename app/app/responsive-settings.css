@@ -1,0 +1,267 @@
+/* Keep the recorded phone composition; let larger surfaces use their space. */
+.account-overview,
+.account-information { display: contents; }
+
+@media (min-width: 441px) {
+  .settings-hub .subpage-scroll,
+  .setting-detail .subpage-scroll,
+  .account-page .subpage-scroll { padding: 24px 24px 48px; }
+  .settings-tutorials { grid-auto-columns: 76%; margin-right: -24px; padding-right: 24px; }
+  .settings-tutorial { min-height: 196px; }
+  .settings-tutorial p { max-width: 290px; font-size: 15px; line-height: 1.35; }
+  .settings-tutorial h2 { font-size: 18px; }
+  .settings-hub .settings-group { margin-top: 24px; border-radius: 13px; }
+  .settings-hub .setting-row { min-height: 62px; }
+  .settings-detail-section { margin-bottom: 28px; }
+  .settings-detail-section > h2 { font-size: 17px; }
+  .preference-control { min-height: 64px; gap: 13px; }
+  .preference-row > p,
+  .settings-explanation { font-size: 15px; line-height: 1.5; }
+  .preference-row > p { margin-bottom: 15px; }
+  .setting-detail .speed-grid { gap: 10px; }
+  .setting-detail .speed-grid button { min-height: 40px; }
+  .reading-layout-option { min-height: 66px; }
+  .layout-option-copy > small { margin-top: 5px; font-size: 13px; line-height: 1.3; }
+  .setting-detail .mushaf-preview { width: 100%; max-width: 520px; margin-inline: auto; }
+  .account-page .account-profile { gap: 25px; padding-bottom: 24px; }
+  .account-facts > div { min-height: 52px; }
+  .account-purchase { min-height: 50px; }
+  .account-page .social-grid { gap: 16px; }
+  .account-page .social-grid > button { flex-basis: 42px; width: 42px; height: 42px; min-height: 42px; }
+  .account-link { min-height: 56px; }
+  .premium-page { padding-bottom: 0; }
+  .premium-scroll { padding: 0 24px 28px; }
+  .premium-trial-copy { margin: 20px 0; line-height: 1.5; }
+  .premium-feature-carousel { margin-right: -24px; padding-right: 24px; }
+  .premium-feature-carousel article > p { height: 98px; font-size: 15px; line-height: 1.35; }
+  .premium-page .comparison-card > div { min-height: 40px; }
+  .premium-subscribe-footer { position: sticky; left: auto; bottom: 0; width: 100%; padding: 14px 24px max(20px, env(safe-area-inset-bottom)); transform: none; }
+  .premium-subscribe-footer .subscribe-button { display: block; max-width: 420px; margin-inline: auto; }
+  .session-field { min-height: 64px; gap: 12px; }
+  .session-field > b { font-size: 15px; line-height: 1.4; }
+  .add-session-sheet .quick-duration { gap: 9px; }
+  .add-session-sheet .quick-duration > button { flex: 1; min-height: 34px; font-size: 12px; }
+}
+
+@media (min-width: 680px) {
+  .settings-hub .subpage-scroll,
+  .account-page .subpage-scroll { width: 100%; max-width: 1120px; margin-inline: auto; padding: 28px 32px 64px; }
+  .setting-detail .subpage-scroll { width: 100%; max-width: 960px; margin-inline: auto; padding: 28px 32px 64px; }
+  .settings-hub .subpage-scroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+  .settings-tutorials { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 24px; margin: 0 0 4px; padding: 0; overflow: visible; }
+  .settings-tutorial { min-width: 0; min-height: 224px; padding: 22px; border-radius: 18px; }
+  .settings-tutorial h2 { max-width: 85%; margin-bottom: 13px; font-size: 20px; line-height: 1.2; }
+  .settings-tutorial p { width: 78%; max-width: 370px; font-size: 15px; line-height: 1.45; }
+  .settings-tutorial button { margin-top: 22px; font-size: 13px; }
+  .settings-tutorial .tutorial-sculpture { bottom: 26px; right: -10px; transform: scale(1.13) rotate(-3deg); }
+  .settings-tutorial .tutorial-sculpture.is-tutorial { right: -6px; bottom: 18px; transform: scale(1.15) rotate(13deg); }
+  .settings-hub .settings-group { min-width: 0; width: 100%; margin: 0; border-radius: 14px; }
+  .settings-hub .settings-group > h2 { margin: 0; padding: 17px 18px; background: var(--surface-2); font-size: 18px; font-weight: 550; }
+  .settings-hub .settings-group > div { padding: 0 16px; background: var(--surface); }
+  .settings-hub .setting-row { min-height: 67px; padding: 14px 2px; gap: 13px; }
+  .settings-hub .setting-row b { font-size: 17px; line-height: 1.4; }
+  .settings-hub .setting-row-icon { width: 30px; }
+  .settings-hub .setting-row-icon svg { width: 23px; height: 23px; }
+  .settings-hub .settings-group:last-child { grid-column: 1 / -1; }
+  .settings-hub .settings-group:last-child > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .settings-hub .settings-group:last-child .setting-row { border-bottom: 0; }
+
+  .setting-detail .experience-card { min-height: 122px; margin: 0 0 30px; padding: 22px; grid-template-columns: 76px minmax(0, 1fr); gap: 22px; border-radius: 14px; }
+  .experience-card > div { align-self: center; }
+  .experience-card b { display: block; margin-bottom: 8px; font-size: 19px; }
+  .experience-card p { max-width: 64ch; font-size: 15px; line-height: 1.5; }
+  .setting-detail .detail-card { border-radius: 13px; }
+  .settings-detail-section { margin-bottom: 30px; }
+  .settings-detail-section > h2 { margin: 0 0 13px; font-size: 18px; font-weight: 550; }
+  .preference-row { padding-inline: 22px; }
+  .preference-control { min-height: 72px; gap: 16px; }
+  .preference-control > b { font-size: 18px; }
+  .preference-row > p { max-width: 72ch; margin-top: -3px; margin-bottom: 20px; padding-right: 60px; color: var(--muted); }
+  .preference-info { width: 36px; height: 40px; }
+  .preference-control .switch { flex-basis: 47px; width: 47px; height: 28px; }
+  .preference-control .switch > i { width: 22px; height: 22px; top: 3px; left: 3px; }
+  .preference-control .switch.on > i { left: 22px; }
+  .settings-explanation { max-width: 75ch; margin: 12px 0 0; color: var(--muted); }
+  .settings-service-note { margin: 24px 0; font-size: 14px; }
+  .setting-recitation .settings-detail-section,
+  .setting-marking .settings-detail-section,
+  .setting-data-usage .settings-detail-section { margin-bottom: 30px; }
+  .reciter-section .detail-card { padding: 22px; }
+  .reciter-select { min-height: 54px; padding: 13px 16px; }
+  .reciter-select span { font-size: 17px; }
+  .setting-detail .manage-downloads { min-height: 46px; margin-top: 13px; padding-inline: 16px; }
+  .setting-detail .speed-grid { padding: 22px; gap: 14px; }
+  .setting-detail .speed-grid button { min-height: 44px; border-radius: 7px; font-size: 16px; }
+  .sound-effect-row { min-height: 55px; padding: 0 22px 17px; }
+  .standalone-radio-list { gap: 12px; }
+  .setting-detail .standalone-radio-list > .radio-row { min-height: 68px; padding: 19px 22px; border-radius: 12px; }
+  .setting-language .standalone-radio-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .setting-language .standalone-radio-list > .settings-service-note { grid-column: 1 / -1; }
+  .setting-language .radio-row b { font-size: 17px; }
+  .setting-theme .standalone-radio-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .setting-theme .standalone-radio-list > .radio-row { min-height: 100px; padding-inline: 18px; }
+  .setting-theme .radio-row b { font-size: 17px; }
+  .reading-layout-options { gap: 12px; }
+  .reading-layout-option { min-height: 76px; padding: 15px 18px; border-radius: 12px; }
+  .layout-option-copy > b { font-size: 18px; line-height: 1.3; }
+  .mushaf-font-choice { min-height: 65px; padding: 12px 2px; margin-bottom: 27px; }
+  .mushaf-font-choice b { font-size: 14px; }
+  .mushaf-font-choice small { margin-top: 6px; font-size: 14px; line-height: 1.4; }
+  .setting-detail .mushaf-preview { max-width: 500px; padding: 32px; border-radius: 14px; }
+  .preview-surah { height: 37px; }
+  .preview-basmala { height: 36px; }
+  .setting-detail .adaptive-preview { padding: 26px; }
+  .setting-detail .adaptive-preview p.translation-preview-copy { font-size: 16px; }
+  .reminder-time { min-height: 80px; padding: 20px 22px; }
+  .reminder-time input { min-width: 150px; min-height: 44px; }
+
+  .download-browser > h2 { margin: 0 0 18px; font-size: 18px; font-weight: 500; }
+  .download-browser.translations > h2:not(:first-child) { margin-top: 32px; }
+  .download-browser .download-group-title { min-height: 52px; padding: 14px 18px; font-size: 16px; }
+  .download-browser .download-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px 24px; }
+  .download-browser .download-groups > section { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .download-browser .download-groups > section:has(> .download-items) { grid-column: 1 / -1; }
+  .download-browser .download-groups > section > .download-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .download-browser .download-groups .empty-downloads { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+  .download-browser .download-items { padding: 8px 18px; border-radius: 12px; }
+  .download-browser .download-items > button { min-height: 64px; padding: 13px 6px; }
+  .download-browser .download-items b { font-size: 16px; line-height: 1.4; }
+  .download-browser .download-items small { font-size: 13px; line-height: 1.4; }
+  .download-browser .download-items.reciter-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; padding: 8px 22px; }
+  .download-browser .reciter-items > button { min-height: 68px; padding: 15px 0; font-size: 16px; line-height: 1.4; }
+  .download-browser .reciter-items > button:nth-last-child(2) { border-bottom: 0; }
+  .empty-downloads { padding: 18px; font-size: 15px; }
+  .delete-audio-page { max-width: 680px; margin-inline: auto; padding: 0 0 24px; }
+  .audio-data-illustration { margin-bottom: 20px; }
+  .delete-audio-page > p,
+  .delete-audio-page .audio-deletion-warning p { font-size: 16px; line-height: 1.65; }
+  .audio-deletion-warning { margin: 24px 0; padding-top: 22px; }
+  .delete-audio-page > h2 { margin-bottom: 16px; font-size: 17px; }
+  .delete-audio-page > ul { margin-bottom: 24px; }
+  .delete-audio-page > ul > li { min-height: 44px; font-size: 16px; }
+  .delete-audio-page .primary-action { min-height: 50px; }
+
+  .account-page .subpage-scroll { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; }
+  .account-overview,
+  .account-information { display: block; min-width: 0; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .account-page .account-profile { min-height: 0; flex-direction: column; align-items: center; gap: 20px; padding: 3px 0 27px; text-align: center; }
+  .account-profile > span { flex-basis: 88px; background: var(--green-dark); color: var(--green); }
+  .account-profile h1 { font-size: 28px; }
+  .account-profile p { font-size: 16px; color: var(--muted); overflow-wrap: anywhere; }
+  .account-facts { margin: 0 0 22px; }
+  .account-facts > div { gap: 16px; min-height: 57px; font-size: 15px; }
+  .account-facts dd { text-align: right; color: var(--muted); }
+  .account-purchase { min-height: 50px; padding: 12px 18px; font-size: 16px; }
+  .restore-purchases { min-height: 48px; margin-top: 8px; font-size: 15px; color: var(--muted); }
+  .account-actions { gap: 12px; margin: 20px 0 0; padding-top: 23px; border-top: 1px solid var(--line); }
+  .account-actions > button { width: 100%; min-width: 0; min-height: 46px; padding-inline: 12px; font-size: 12px; }
+  .account-page .social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 14px; margin: 0; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .account-page .social-grid > button { width: 44px; height: 44px; min-height: 44px; background: var(--surface-3); color: var(--text); }
+  .account-page .account-links { margin: 10px 0 0; }
+  .account-link { min-height: 59px; gap: 16px; padding: 14px 0; font-size: 15px; line-height: 1.4; }
+  .account-link:last-child { border-bottom: 0; }
+  .account-link > svg { width: 21px; height: 21px; }
+  .theme-light .account-purchase { color: #fff; }
+
+  .premium-page { width: 100%; max-width: 1240px; margin-inline: auto; }
+  .premium-hero { position: relative; min-height: 306px; padding: 107px 36px 38px; background: radial-gradient(ellipse at 83% 85%, #60ffab 0, transparent 37%), linear-gradient(120deg, #06392d, #10805d 58%, #3de78a); }
+  .premium-hero > .brand-glyph { left: 36px; top: 37px; }
+  .premium-hero > button { top: 32px; right: 32px; width: 40px; height: 40px; }
+  .premium-hero h1 { margin: 0; font-size: clamp(30px, 3.8vw, 45px); line-height: 1.12; letter-spacing: -.03em; }
+  .premium-hero h1 > span { font-size: 34px; }
+  .premium-hero h2 { margin-top: 17px; font-size: 19px; font-weight: 500; letter-spacing: .025em; }
+  .premium-thunder { right: 12%; top: -9px; width: 225px; height: 320px; }
+  .premium-scroll { max-width: 1080px; margin-inline: auto; padding: 8px 32px 32px; }
+  .premium-trial-copy { max-width: 65ch; margin: 22px 0 27px; font-size: 17px; }
+  .premium-feature-carousel { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 24px; margin: 0; padding: 0; overflow: visible; }
+  .premium-feature-carousel article { display: flex; flex-direction: column; min-width: 0; min-height: 352px; border-radius: 16px; }
+  .premium-feature-carousel article::before { height: 182px; }
+  .premium-feature-carousel h2 { min-height: 60px; padding: 18px 20px; font-size: 21px; line-height: 1.2; }
+  .premium-feature-carousel article > p { height: auto; min-height: 127px; flex: 1; padding: 16px 20px 22px; font-size: 16px; line-height: 1.5; }
+  .premium-phone-art,
+  .premium-plan-art { flex-shrink: 0; width: 67%; max-width: 270px; min-height: 211px; margin-bottom: -29px; }
+  .premium-phone-art { padding: 16px 12px; }
+  .premium-phone-art > div:first-child { gap: 9px; font-size: 11px; }
+  .premium-phone-art > p { font-size: 23px; }
+  .premium-mini-feedback > span { font-size: 11px; }
+  .premium-plan-art { padding: 16px; }
+  .premium-plan-art > div { padding-block: 11px; }
+  .premium-plan-art span { font-size: 12px; }
+  .premium-page .comparison-card { margin-top: 32px; border-radius: 16px; }
+  .premium-page .comparison-card > header,
+  .premium-page .comparison-card > div { grid-template-columns: minmax(0, 1fr) minmax(88px, 19%) minmax(100px, 22%); column-gap: 16px; padding-inline: 24px; }
+  .premium-page .comparison-card > header { min-height: 104px; padding-block: 24px; background: var(--surface-2); }
+  .premium-page .comparison-card > header > span { font-size: 22px; font-weight: 500; line-height: 1.3; color: var(--text); }
+  .premium-page .comparison-card > header > span br { display: none; }
+  .premium-page .comparison-card > header > b { font-size: 15px; }
+  .premium-page .comparison-card .premium-label { padding: 8px 14px; font-size: 13px; }
+  .premium-page .comparison-card > h2 { margin: 24px 24px 12px; font-size: 20px; }
+  .premium-page .comparison-card > div { min-height: 49px; padding-block: 9px; }
+  .premium-page .comparison-card > div:nth-of-type(even) { background: color-mix(in srgb, var(--surface-2) 40%, transparent); }
+  .premium-page .comparison-card > div > span { font-size: 17px; line-height: 1.4; }
+  .premium-page .comparison-card > div > i { width: 27px; height: 27px; }
+  .premium-page .full-premium-list { min-height: 58px; margin-top: 22px; padding: 15px 24px; font-size: 16px; }
+  .premium-subscribe-footer { padding: 18px 32px max(18px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--app-bg) 94%, transparent); backdrop-filter: blur(18px); }
+  .premium-subscribe-footer .subscribe-button { max-width: 380px; min-height: 54px; font-size: 18px; }
+  .theme-light .premium-page .comparison-card > div > i.included { color: #fff; }
+
+  .settings-notice p,
+  .notice-copy { font-size: 16px; line-height: 1.6; }
+  .settings-notice .notice-muted { font-size: 14px; }
+  .settings-notice .primary-action { min-height: 50px; }
+  .session-field { min-height: 70px; }
+  .session-field > span { font-size: 17px; }
+  .session-field > b { font-size: 16px; }
+  .add-session-sheet .quick-duration { gap: 12px; margin-bottom: 23px; }
+  .add-session-sheet .quick-duration > button { min-height: 42px; padding-inline: 9px; font-size: 13px; border-radius: 7px; }
+  .add-session-sheet .memory-check { min-height: 68px; font-size: 17px; }
+  .add-session-sheet > h2 { margin-top: 14px; margin-bottom: 13px; font-size: 14px; }
+  .add-session-sheet > .primary-action { min-height: 50px; font-size: 17px; }
+  .bottom-sheet.streak-sheet > p { max-width: 60ch; font-size: 18px; line-height: 1.65; }
+}
+
+@media (min-width: 900px) {
+  .setting-mushaf .subpage-scroll { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(340px, 1.1fr); grid-template-rows: auto min-content 1fr; align-items: start; gap: 26px; }
+  .setting-mushaf .experience-card { grid-column: 1 / -1; margin-bottom: 6px; }
+  .setting-mushaf .settings-detail-section:not(.preview-section) { grid-column: 1; grid-row: 2; margin: 0; }
+  .setting-mushaf .mushaf-font-choice { grid-column: 1; grid-row: 3; align-self: start; margin: 0; }
+  .setting-mushaf .preview-section { grid-column: 2; grid-row: 2 / 4; margin: 0; }
+  .setting-mushaf .reading-layout-option { min-height: 88px; }
+  .account-page .subpage-scroll { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 28px; }
+  .account-overview,
+  .account-information { padding: 30px; }
+  .account-page .account-profile { flex-direction: row; align-items: center; text-align: left; gap: 20px; }
+  .account-profile > span { flex-basis: 78px; width: 78px; height: 78px; font-size: 36px; }
+  .account-profile h1 { font-size: 25px; }
+  .account-facts > div { font-size: 16px; }
+  .account-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .account-page .social-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .account-page .social-grid > button { width: 44px; height: 44px; min-height: 44px; }
+  .account-link { font-size: 16px; }
+}
+
+@media (min-width: 1100px) {
+  .settings-hub .subpage-scroll,
+  .account-page .subpage-scroll { padding: 36px 40px 72px; }
+  .setting-detail .subpage-scroll { padding: 36px 40px 72px; }
+  .settings-tutorial { min-height: 224px; }
+  .settings-tutorial p { width: 76%; }
+  .settings-hub .setting-row { min-height: 68px; }
+  .account-overview { position: sticky; top: 106px; }
+  .premium-hero { padding-left: max(40px, calc((100% - 1000px) / 2)); min-height: 332px; }
+  .premium-hero > .brand-glyph { left: max(40px, calc((100% - 1000px) / 2)); }
+  .premium-thunder { right: 13%; width: 248px; height: 355px; }
+  .premium-scroll { padding: 16px 40px 40px; }
+  .premium-feature-carousel article > p { min-height: 123px; }
+}
+
+@media (hover: hover) and (min-width: 680px) {
+  .settings-hub .setting-row:hover,
+  .account-link:hover { color: var(--green); }
+  .settings-hub .setting-row:hover .setting-row-icon,
+  .account-link:hover > svg { color: var(--green); }
+  .account-page .social-grid > button:hover { background: var(--green-dark); color: var(--green); }
+  .settings-tutorial button:hover,
+  .account-purchase:hover,
+  .premium-subscribe-footer .subscribe-button:hover { filter: brightness(1.08); }
+}

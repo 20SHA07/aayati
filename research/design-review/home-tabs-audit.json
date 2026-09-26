@@ -1,0 +1,34 @@
+[
+  {
+    "section": "Goals",
+    "headings": [
+      "    - button \"START A NEW GOAL\":",
+      "    - heading \"Active\" [level=1]"
+    ]
+  },
+  {
+    "section": "Memorization",
+    "headings": [
+      "    - button \"Memorization Completion 0.2%\":",
+      "    - heading \"Goals\" [level=1]"
+    ]
+  },
+  {
+    "section": "Activity",
+    "headings": [
+      "    - button \"Session History 8\":",
+      "    - heading \"Achievements\" [level=2]",
+      "    - heading \"Activity Tracker\" [level=2]",
+      "    - heading \"Pages\" [level=2]",
+      "    - heading \"Engagement\" [level=2]",
+      "    - heading \"Statistics\" [level=2]"
+    ]
+  },
+  {
+    "section": "Community",
+    "headings": [
+      "    - heading \"My Groups\" [level=2]",
+      "    - heading \"Global Group Leaderboard\" [level=1]"
+    ]
+  }
+]

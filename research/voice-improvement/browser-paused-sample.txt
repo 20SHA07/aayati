@@ -1,0 +1,33 @@
+- main:
+  - button "Go back":
+  - heading "Sample Test" [active] [level=1]
+  - generic: Paused · progress saved
+  - heading "Al-Fatihah 1 · word 1" [level=2]
+  - paragraph: Engine test with the supplied recording. Excluded from your progress, goals, streaks and review list.
+  - term:
+    - text: Confirmed words
+  - definition: "10"
+  - term:
+    - text: Verses completed
+  - definition: "3"
+  - term:
+    - text: Listening time
+  - definition: 0m 13s
+  - term:
+    - text: Words to review
+  - definition: —
+  - heading "Saved place" [level=3]
+  - term: Last confirmed word
+  - definition: Al-Fatihah 3 · word 2
+  - term: Continue from
+  - definition: Al-Fatihah 4 · word 1
+  - term: Started
+  - definition: 9/11/2026, 1:37:50 AM
+  - term: Last saved
+  - definition: 9/11/2026, 1:38:04 AM
+  - button "Open starting passage":
+    - text: Open starting passage
+  - paragraph:
+    - text: Saved on this device. No microphone recording is stored. Downloaded voice files are kept separately.
+  - button "Remove this session":
+    - text: Remove this session

@@ -1,0 +1,113 @@
+.session-next-actions { display: grid; gap: 10px; margin: 18px 0; min-width: 0; }
+.session-next-actions > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 92px; padding: 15px; border: 1px solid color-mix(in srgb, var(--green) 28%, var(--line)); border-radius: 12px; background: var(--green-dark); color: var(--text); text-align: left; }
+.session-next-actions > button > span:not(.session-next-icon) { flex: 1; min-width: 0; }
+.session-next-actions :is(b, small, em) { display: block; }
+.session-next-actions b { font-size: 18px; font-weight: 550; margin: 4px 0; }
+.session-next-actions :is(small, em) { font-size: 13px; line-height: 1.45; color: var(--muted); font-style: normal; }
+.session-next-actions svg { flex-shrink: 0; color: var(--green); }
+.session-next-icon { display: grid; place-items: center; width: 43px; height: 43px; flex-shrink: 0; border-radius: 50%; background: color-mix(in srgb, var(--green) 13%, transparent); }
+.session-next-actions .review-queue-card { min-height: 76px; background: var(--surface); border-color: var(--line); }
+.session-next-actions .review-queue-card b { font-size: 16px; }
+.streak-unstarted { filter: grayscale(1); opacity: .6; }
+.session-empty { display: grid; justify-items: start; gap: 9px; padding: 22px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); }
+.session-empty > svg { color: var(--green); }
+.session-empty > b { font-size: 18px; font-weight: 500; }
+.session-empty > p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.session-empty .home-secondary { margin: 5px 0 0; }
+.refined-session .session-mode { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.refined-session .session-mode small { font-size: 12px; color: var(--muted); }
+.refined-session .session-copy { min-width: 0; }
+.refined-session .session-copy b { display: block; overflow-wrap: anywhere; line-height: 1.4; }
+.refined-session footer small { font-size: 12px; }
+.dashboard-progress .progress-grid small { white-space: normal; font-size: 13px; line-height: 1.3; }
+.dashboard-progress .progress-grid strong { font-size: 18px; }
+.dashboard-progress .home-helper { margin: 12px 0 0; }
+.session-goal-progress { display: grid !important; gap: 7px !important; margin-top: 11px; width: 100%; }
+.session-goal-progress > span { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.session-goal-progress svg { color: var(--green); }
+.session-goal-progress progress { display: block; width: 100%; height: 5px; border: 0; border-radius: 10px; overflow: hidden; appearance: none; background: var(--surface-3); accent-color: var(--green); }
+.session-goal-progress progress::-webkit-progress-bar { background: var(--surface-3); border-radius: 10px; }
+.session-goal-progress progress::-webkit-progress-value { background: var(--green); border-radius: 10px; }
+.session-goal-progress progress::-moz-progress-bar { background: var(--green); border-radius: 10px; }
+.dashboard-saved-goal > span { min-width: 0; }
+.goal-progress-summary { padding: 15px; margin-bottom: 20px; background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line); }
+.goal-progress-summary .session-goal-progress { margin-top: 0; }
+.goal-progress-summary > p { margin: 12px 0 4px; font-size: 15px; }
+.goal-progress-summary > small { color: var(--muted); font-size: 13px; }
+.achievement-row button { height: 132px; }
+.achievement-row small { white-space: normal; font-size: 12px; }
+.achievement-row em { display: block; font-size: 10px; font-style: normal; color: var(--green); margin-top: 3px; }
+.achievement-row .milestone-pending .medal, .achievement-detail > .milestone-pending { filter: grayscale(1); opacity: .55; }
+.achievement-row .milestone-pending em, .earned-badge.milestone-pending { color: var(--muted); }
+.memory-coverage-summary { padding: 18px; margin: 0 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.memory-coverage-summary h2 { font-size: 19px; font-weight: 500; margin: 0 0 14px; }
+.memory-coverage-summary p { line-height: 1.5; font-size: 15px; }
+.memory-coverage-summary strong { color: var(--green); font-size: 24px; font-weight: 500; }
+.memory-coverage-summary .home-secondary { margin-top: 12px; }
+.memory-coverage-numbers { display: flex; gap: 24px; }
+.memory-coverage-numbers span { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.memory-coverage-numbers strong { display: block; font-size: 28px; }
+.memorization-page .memory-coverage-summary { margin-top: 18px; }
+.memorization-page .completion-card > i em { min-width: 0; }
+.memorization-detail .chapter-progress-list small { color: var(--muted); line-height: 1.5; font-size: 12px; }
+.real-activity-page .refined-history-link small { display: block; color: var(--muted); margin-top: 5px; font-size: 12px; }
+.real-calendar { padding: 14px; min-height: 0; color: var(--text); }
+.real-calendar > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.real-calendar > header b { font-weight: 500; font-size: 16px; }
+.real-calendar > header button { display: grid; place-items: center; width: 38px; height: 38px; background: transparent; color: var(--muted); border-radius: 8px; }
+.real-calendar > header button:disabled { opacity: .3; }
+.calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekdays { margin: 13px 0 8px; font-size: 11px; color: var(--muted); text-align: center; }
+.calendar-days > button, .calendar-days > span { position: relative; min-width: 0; min-height: 36px; aspect-ratio: 1.12; }
+.calendar-days > button { padding: 4px; font-size: 13px; color: var(--muted); border: 1px solid transparent; border-radius: 7px; background: var(--surface-2); }
+.calendar-days > button.has-activity { background: var(--green-dark); color: var(--green); }
+.calendar-days > button.is-today { border-color: var(--green); }
+.calendar-days > button[aria-pressed=true] { outline: 2px solid var(--green); outline-offset: 1px; }
+.calendar-days > button:disabled { opacity: .32; }
+.calendar-days > button i { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; background: currentColor; border-radius: 50%; }
+.real-calendar .tracker-selection { min-height: 35px; margin: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.chart-range-control { position: relative; display: flex; align-items: center; max-width: 50%; }
+.chart-range-control select { appearance: none; padding: 9px 25px 9px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; max-width: 100%; }
+.chart-range-control > svg { position: absolute; pointer-events: none; right: 7px; color: var(--muted); }
+.session-chart .analytics-heading { gap: 8px; }
+.session-chart h2 { font-size: 19px; }
+.session-chart .chart-canvas { grid-template-columns: 38px minmax(0, 1fr); }
+.session-chart .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.session-chart .chart-axis-labels { font-size: 10px; color: var(--muted); }
+.session-chart .mini-bars { gap: 8px; }
+.session-chart .mini-bars small { font-size: 9px; color: var(--muted); }
+.session-chart .mini-bars i { border: 0; background: color-mix(in srgb, var(--green) 60%, transparent); border-radius: 3px 3px 0 0; }
+.session-chart .home-helper { font-size: 12px; margin: 10px 0 0; line-height: 1.5; }
+.session-history-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.session-history-filters button { padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 13px; }
+.session-history-filters button[aria-pressed=true] { border-color: var(--green); color: var(--green); background: var(--green-dark); }
+.session-history-list > button { min-height: 92px; color: var(--text); }
+.session-history-list > button > svg:first-child { color: var(--green); flex-shrink: 0; }
+.session-history-list small { font-size: 13px; color: var(--muted); }
+.home-storage-warning, .home-storage-loading { max-width: 1216px; margin: 12px 24px; padding: 12px 15px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.5; color: var(--muted); }
+.home-storage-warning { color: var(--text); border: 1px solid var(--line); }
+@media (min-width: 680px) {
+  .dashboard-page:has(> .session-next-actions) { grid-template-areas: 'welcome welcome' 'streak streak' 'next next' 'highlights highlights' 'goals progress' 'groups activity' 'groups achievements' 'help help'; }
+  .dashboard-page > .session-next-actions { grid-area: next; margin: 0; }
+  .session-next-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .session-next-actions > button:only-child { grid-column: 1 / -1; }
+  .real-activity-page > .session-next-actions { grid-column: 1 / -1; margin: 0; }
+  .memorization-page > .memory-coverage-summary { grid-column: 1 / -1; margin: 0; }
+  .memorization-detail .memory-coverage-summary { max-width: 760px; }
+  .calendar-days > button, .calendar-days > span { aspect-ratio: 1.25; max-height: 56px; }
+  .real-calendar { min-height: 0; }
+  .session-chart .chart-canvas { height: 250px; }
+  .session-chart .mini-bars small { font-size: 10px; }
+  .real-activity-page .stats-list > div { min-height: 100px; }
+}
+@media (min-width: 900px) {
+  .dashboard-page:has(> .session-next-actions) { grid-template-areas: 'welcome welcome' 'streak goals' 'next next' 'highlights highlights' 'progress groups' 'activity groups' 'achievements groups' 'help help'; }
+}
+@media (max-width: 380px) {
+  .session-next-actions > button { padding: 12px; gap: 9px; }
+  .session-next-actions b { font-size: 16px; }
+  .dashboard-progress .progress-grid small { font-size: 11px; }
+  .session-chart h2 { font-size: 17px; }
+  .real-calendar { padding: 10px; }
+  .calendar-days > button, .calendar-days > span { min-height: 32px; }
+}
