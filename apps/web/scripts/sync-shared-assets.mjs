@@ -1,10 +1,13 @@
 // Mirror shared package assets into public/ so vite/vinext serves them at
 // their original URL paths. Runs via predev/prebuild/pretest.
-// Incremental: files are hard-linked (copy fallback) only when size or mtime
-// changed; nothing is ever deleted here.
-import { existsSync, linkSync, copyFileSync, readdirSync, statSync } from 'node:fs';
+// Incremental: files are synced only when size or mtime changed; nothing is
+// ever deleted here.
+// Hard links are used ONLY for large immutable binaries (models, fonts, WASM)
+// — anything a tool might overwrite (JSON/JS/MD/WAV/SVG) is copied, so a write
+// through the mirror can never modify the tracked package source.
+import { existsSync, linkSync, copyFileSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,7 +20,9 @@ const MIRRORS = [
   [join(root, 'packages/voice-pack/offline-recitation'), join(app, 'public/offline-recitation')],
 ];
 
-let linked = 0;
+const LINKABLE = new Set(['.onnx', '.wasm', '.ttf', '.woff', '.woff2']);
+
+let synced = 0;
 let skipped = 0;
 
 function mirrorFile(src, dst) {
@@ -30,12 +35,19 @@ function mirrorFile(src, dst) {
     }
   } catch { /* missing destination */ }
   mkdirSync(dirname(dst), { recursive: true });
-  try {
-    linkSync(src, dst);
-  } catch {
-    copyFileSync(src, dst);
+  const s = statSync(src);
+  if (LINKABLE.has(extname(src).toLowerCase())) {
+    try {
+      linkSync(src, dst);
+      synced++;
+      return;
+    } catch { /* cross-volume or existing link mismatch — fall back to copy */ }
   }
-  linked++;
+  copyFileSync(src, dst);
+  // Copies get a fresh mtime; restore the source mtime so the size+mtime
+  // incremental check above keeps working on the next run.
+  utimesSync(dst, s.atime, s.mtime);
+  synced++;
 }
 
 function mirrorDir(src, dst) {
@@ -49,4 +61,4 @@ function mirrorDir(src, dst) {
 }
 
 for (const [src, dst] of MIRRORS) mirrorDir(src, dst);
-console.log(`sync-shared-assets: ${linked} linked, ${skipped} unchanged`);
+console.log(`sync-shared-assets: ${synced} synced, ${skipped} unchanged`);

@@ -138,7 +138,12 @@ export class QuranTranscriptAligner {
   private readonly minSkipEvidence: number;
   private readonly maxTokens: number;
 
+  /** Non-production instrumentation: populated only while the conformance
+   * recorder flag is set, letting the Dart port replay identical inputs. */
+  readonly __ctorArgs?: readonly [readonly RecitationReferenceWord[], AlignmentOptions];
+
   constructor(referenceWords: readonly RecitationReferenceWord[], options: AlignmentOptions = {}) {
+    if ((globalThis as { __RECORD_CONFORMANCE__?: boolean }).__RECORD_CONFORMANCE__) this.__ctorArgs = [referenceWords, options];
     this.maxSkip = boundedOption(options.maxSkipWords, 3, 0, 8);
     this.maxBacktrack = boundedOption(options.maxBacktrackWords, 8, 0, 24);
     this.minSkipEvidence = boundedOption(options.minSkipEvidenceWords, 2, 2, 6);

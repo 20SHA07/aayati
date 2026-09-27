@@ -1,0 +1,15 @@
+name: recitation_core
+description: >-
+  Pure Dart port of @hifz/recitation-core: recitation transcript alignment,
+  starting-position location, and Quran reference windowing.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  unorm_dart: ^0.3.2
+
+dev_dependencies:
+  test: ^1.24.0

@@ -10,7 +10,11 @@ const source = readFileSync(new URL('../src/recitation-locator.ts', import.meta.
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
   .replace("'./recitation-alignment.ts'", JSON.stringify(new URL('../src/recitation-alignment.ts', import.meta.url).href))
   .replace("'./quran-word-index.js'", JSON.stringify(new URL('../src/quran-word-index.js', import.meta.url).href));
-const { QuranRecitationLocator } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+// The conformance hook can only wrap prototypes on the real module, so
+// recording mode imports it directly; normal runs keep the transpiled copy.
+const { QuranRecitationLocator } = globalThis.__RECORD_CONFORMANCE__
+  ? await import('../src/recitation-locator.ts')
+  : await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 const corpus = JSON.parse(readFileSync(new URL('../../quran-data/assets/quran-reference-v1.json', import.meta.url), 'utf8')).words;
 const keys = [];
 VERSE_WORD_COUNTS.forEach((verses, chapter) => verses.forEach((count, verse) => {

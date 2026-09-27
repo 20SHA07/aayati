@@ -168,7 +168,7 @@ async function main() {
   await second.dispose(); second = null;
   const report = { runtime: 'real worker source + actual WASM in Node VM', elapsedSeconds: (performance.now()-began)/1000, checks, sampleFinalText: text };
   const outputIndex = process.argv.indexOf('--output');
-  const output = outputIndex >= 0 ? path.resolve(process.argv[outputIndex + 1]) : path.join(root, 'worker-smoke-result.json');
+  const output = outputIndex >= 0 ? path.resolve(process.argv[outputIndex + 1]) : path.join(require('node:os').tmpdir(), 'worker-smoke-result.json');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

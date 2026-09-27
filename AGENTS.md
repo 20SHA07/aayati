@@ -40,6 +40,24 @@ npm run validate:quran  # 604 pages / fonts / ayah counts (packages/quran-data)
 Per-suite web tests (from root, `-w @hifz/web`):
 `test:recitation`, `test:sessions`, `test:practice`, `test:offline`.
 
+## Dart port of recitation-core
+
+`packages/recitation-core/dart` (`recitation_core`) mirrors the TS sources.
+Behavioural parity is proven by recorded fixtures, not guesswork:
+
+```sh
+# Re-record fixtures after ANY change to packages/recitation-core/src:
+cd packages/recitation-core
+node --experimental-strip-types test/record-conformance.mjs
+
+# Replay them against the Dart port:
+cd dart && dart pub get && dart analyze && dart test
+```
+
+Rule: when changing recitation-core TS, re-record fixtures and run the Dart
+conformance test. Fixtures live in `fixtures/conformance/*.jsonl.gz`; the Dart
+tests read `packages/quran-data/assets` at runtime — never copy that data.
+
 ## Recognition tooling
 
 ```sh

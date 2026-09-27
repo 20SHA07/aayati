@@ -43,6 +43,8 @@ dependencies:
   http: ^1.6.0
   quran_data:
     path: ../../packages/quran-data
+  recitation_core:
+    path: ../../packages/recitation-core/dart
 
 dev_dependencies:
   flutter_test:

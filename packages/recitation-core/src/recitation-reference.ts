@@ -45,7 +45,12 @@ export class RecitationReferenceWindow {
   private offset: number;
   private readonly end: number;
   private readonly text: readonly string[];
+  /** Non-production instrumentation: populated only while the conformance
+   * recorder flag is set, letting the Dart port replay identical inputs. */
+  readonly __ctorArgs?: readonly [readonly string[], string, string?];
+
   constructor(text: readonly string[], firstKey: string, lastKey?: string) {
+    if ((globalThis as { __RECORD_CONFORMANCE__?: boolean }).__RECORD_CONFORMANCE__) this.__ctorArgs = [text, firstKey, lastKey];
     this.text = text; this.offset = referenceOrdinal(firstKey);
     this.end = lastKey ? referenceOrdinal(lastKey) + 1 : text.length;
     if (this.end <= this.offset) throw new Error('Invalid recitation range');

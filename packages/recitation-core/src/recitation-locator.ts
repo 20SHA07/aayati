@@ -179,7 +179,14 @@ export class QuranRecitationLocator {
   private buffer: string[] = [];
   private snapshot: RecitationLocatorSnapshot = { status: 'listening' };
 
-  constructor(corpus: readonly string[]) { this.corpus = prepare(corpus); }
+  /** Non-production instrumentation: populated only while the conformance
+   * recorder flag is set, letting the Dart port replay identical inputs. */
+  readonly __ctorArgs?: readonly [readonly string[]];
+
+  constructor(corpus: readonly string[]) {
+    if ((globalThis as { __RECORD_CONFORMANCE__?: boolean }).__RECORD_CONFORMANCE__) this.__ctorArgs = [corpus];
+    this.corpus = prepare(corpus);
+  }
 
   getSnapshot(): RecitationLocatorSnapshot {
     const match = this.snapshot.match;

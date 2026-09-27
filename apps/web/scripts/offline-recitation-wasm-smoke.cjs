@@ -81,7 +81,7 @@ async function main() {
   const report = { runtime: 'sherpa-onnx offline WASM HF revision 9d5fc71d88ab1222ed1af2274fb194592af48455 in Node', loadSeconds: (loaded-start)/1000,
     inferenceSeconds: (performance.now()-loaded)/1000, audioSeconds: audio.length/16000,
     text: partials.at(-1).text, partials, silenceResults };
-  fs.writeFileSync(path.join(root, 'wasm-smoke-result.json'), JSON.stringify(report, null, 2));
+  fs.writeFileSync(path.join(require('node:os').tmpdir(), 'wasm-smoke-result.json'), JSON.stringify(report, null, 2));
   console.log(report);
   recognizer.free();
   if (report.text.normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g, '').trim() !== 'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم') throw new Error('Sample transcription changed');
