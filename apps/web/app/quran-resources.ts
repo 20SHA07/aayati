@@ -46,17 +46,22 @@ function memoized<K, V>(load: (key: K) => Promise<V>) {
   };
 }
 
+function memoizedOnce<V>(load: () => Promise<V>) {
+  let request: Promise<V> | undefined;
+  return () => (request ??= load().catch((error) => { request = undefined; throw error; }));
+}
+
 const emptyTranslations: TranslationCatalog = { version: 1, translations: [] };
 const emptyTafsirs: TafsirCatalog = { version: 1, tafsirs: [] };
 
-export const fetchTranslationCatalog = memoized(async (_key?: void): Promise<TranslationCatalog> => (await fetchJson('/translations/catalog.json')) ?? emptyTranslations);
-export const fetchTafsirCatalog = memoized(async (_key?: void): Promise<TafsirCatalog> => (await fetchJson('/tafsir/catalog.json')) ?? emptyTafsirs);
+export const fetchTranslationCatalog = memoizedOnce(async (): Promise<TranslationCatalog> => (await fetchJson('/translations/catalog.json')) ?? emptyTranslations);
+export const fetchTafsirCatalog = memoizedOnce(async (): Promise<TafsirCatalog> => (await fetchJson('/tafsir/catalog.json')) ?? emptyTafsirs);
 
 export const fetchTranslation = memoized((id: string) => fetchJson<TranslationData>(`/translations/${encodeURIComponent(id)}.json`));
 
 /** chapter → revelation order (1 = first revealed). From Tanzil
  * metadata/revelation-data.csv; generated as assets/revelation-order-v1.json. */
-export const fetchRevelationOrder = memoized(async (_key?: void) => (await fetchJson<Record<string, number>>('/revelation-order-v1.json')) ?? {});
+export const fetchRevelationOrder = memoizedOnce(async () => (await fetchJson<Record<string, number>>('/revelation-order-v1.json')) ?? {});
 
 export const fetchTafsirChapter = memoized((key: string) => {
   const [id, chapter] = key.split('::');

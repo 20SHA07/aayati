@@ -1239,7 +1239,8 @@ function PreferenceRowLike({ title, value, onChange }: { title: string; value: b
 
 function TafsirSheet({ reference, preferences, updatePreferences, onClose }: { reference: VerseReference; preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onClose: () => void }) {
   const [catalog, setCatalog] = useState<TafsirCatalog | null>(null);
-  const [chapter, setChapter] = useState<{ id: string; ayahs: string[] } | 'loading' | 'error' | 'empty'>('loading');
+  const requestKey = `${preferences.tafsirId}::${reference.chapterId}`;
+  const [loaded, setLoaded] = useState<{ key: string; value: { id: string; ayahs: string[] } | 'error' | 'empty' } | null>(null);
   useEffect(() => {
     let active = true;
     void fetchTafsirCatalog().then((value) => { if (active) setCatalog(value); });
@@ -1247,12 +1248,12 @@ function TafsirSheet({ reference, preferences, updatePreferences, onClose }: { r
   }, []);
   useEffect(() => {
     let active = true;
-    setChapter('loading');
-    void fetchTafsirChapter(`${preferences.tafsirId}::${reference.chapterId}`)
-      .then((data) => { if (active) setChapter(data ? { id: data.id, ayahs: data.ayahs } : 'empty'); })
-      .catch(() => { if (active) setChapter('error'); });
+    void fetchTafsirChapter(requestKey)
+      .then((data) => { if (active) setLoaded({ key: requestKey, value: data ? { id: data.id, ayahs: data.ayahs } : 'empty' }); })
+      .catch(() => { if (active) setLoaded({ key: requestKey, value: 'error' }); });
     return () => { active = false; };
-  }, [preferences.tafsirId, reference.chapterId]);
+  }, [requestKey]);
+  const chapter = loaded?.key === requestKey ? loaded.value : 'loading';
   const tafsir = catalog?.tafsirs.find((entry) => entry.id === preferences.tafsirId) ?? catalog?.tafsirs[0];
   const html = chapter === 'loading' || chapter === 'error' || chapter === 'empty' ? null : chapter.ayahs[reference.verseId - 1] ?? null;
   return <Sheet onClose={onClose} className="tafsir-sheet">

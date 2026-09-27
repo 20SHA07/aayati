@@ -37,6 +37,15 @@ try {
   });
 } catch { /* The web default is only relevant outside fixtures. */ }
 
+// createSpotTestBag falls back to Math.random; the draws are recorded as
+// arguments, so the replay is deterministic either way, but re-recording must
+// be idempotent or every run produces a spurious fixture diff. Seeded LCG.
+let randomState = 0x2545f491;
+Math.random = () => {
+  randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+  return randomState / 0x100000000;
+};
+
 // Pure-function calls recorded by the apps/web re-export shims land in the
 // same per-suite JSONL file as {function:...} records.
 globalThis.__recordConformance = (name, args, result) => {

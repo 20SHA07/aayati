@@ -117,6 +117,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'] };
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
   dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
+  dependencies['./quran-resources'] = { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) };
   dependencies['./use-word-audio'] = { SEGMENT_RECITERS: {}, useWordAudio: () => wordAudioStub };
   if (realWarning) {
     const context = { state:'running', currentTime:0, destination:{}, close(){ this.state='closed'; return Promise.resolve(); },

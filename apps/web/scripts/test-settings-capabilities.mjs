@@ -28,6 +28,7 @@ const dependencies = {
   './use-recitation-warning': { previewRecitationWarning: noop },
   './practice-tools': practiceTools,
   './mushaf-scripts': { defaultMushafScriptId: 'qpc-v1' },
+  './quran-resources': { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) },
   './ui': {
     BrandMark: icon,
     Sheet: ({ children }) => React.createElement('section', null, children),
