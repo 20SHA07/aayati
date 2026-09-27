@@ -818,3 +818,76 @@ test('an unsuccessful restart cannot move a pending repeated-word repair to a co
   assert.deepEqual(retry.confirmedWordKeys, held.confirmedWordKeys);
   assert.equal(update(aligner, 'الرحيم', true, 'repair').nextWordKey, '1:2:1');
 });
+
+test('an anchored near-miss spelling of a long word is accepted', () => {
+  const aligner = new QuranTranscriptAligner(opening());
+  const result = update(aligner, 'بسم الله الرحمان الرحيم', true);
+  assert.deepEqual(result.confirmedWordKeys, keys(opening()));
+  assert.equal(result.issue, null);
+  assert.equal(result.uncertain, false);
+  // One edit on a 6-letter word, anchored by its exact neighbours.
+  const fifth = new QuranTranscriptAligner(verse(1, 5));
+  const accepted = update(fifth, 'اياك نعبد واياك نستعيم', true);
+  assert.deepEqual(accepted.confirmedWordKeys, keys(verse(1, 5)));
+  assert.equal(accepted.uncertain, false);
+});
+
+test('a leading near-miss is accepted only when the following word anchors it', () => {
+  // A one-edit slip of اياك (4 letters) with the next word exact.
+  const result = update(new QuranTranscriptAligner(verse(1, 5)), 'ايباك نعبد واياك نستعين', true);
+  assert.deepEqual(result.confirmedWordKeys, keys(verse(1, 5)));
+  // The same slip alone has no anchor and earns nothing.
+  const alone = update(new QuranTranscriptAligner(verse(1, 5)), 'ايباك', true);
+  assert.deepEqual(alone.confirmedWordKeys, []);
+  assert.equal(alone.issue, null);
+});
+
+test('near-matching never applies to short words', () => {
+  const aligner = new QuranTranscriptAligner(verse(112, 1));
+  const result = update(aligner, 'قل هو الله أعلم', true);
+  assert.deepEqual(result.issue, { kind: 'different', wordKey: '112:1:4', heardText: 'اعلم' });
+  assert.equal(result.confirmedWordKeys.includes('112:1:4'), false);
+  // One edit on the 3-letter احد likewise earns nothing.
+  const near = update(new QuranTranscriptAligner(verse(112, 1)), 'قل هو الله احب', true);
+  assert.equal(near.confirmedWordKeys.includes('112:1:4'), false);
+});
+
+test('a two-edit slip is accepted only on words of seven or more letters', () => {
+  // المستقيم (8 letters) tolerates 2 edits.
+  const six = verse(1, 6);
+  const accepted = update(new QuranTranscriptAligner(six), 'اهدنا الصراط المسطكيم', true);
+  assert.deepEqual(accepted.confirmedWordKeys, keys(six));
+  // الزخيم vs الرحيم is 2 edits on a 6-letter word: no credit for 1:1:4.
+  const rejected = update(new QuranTranscriptAligner(opening()), 'بسم الله الرحمن الزخيم', true);
+  assert.deepEqual(rejected.confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:3']);
+  assert.deepEqual(rejected.issue, { kind: 'different', wordKey: '1:1:4', heardText: 'الزخيم' });
+});
+
+test('a near-miss that is itself another canonical word in the reference stays a different word', () => {
+  // Pair found programmatically: 1:4:3 الدين and 1:7:2 الذين are edit distance
+  // 1 on the same reference page (both 4 letters); الذين is not a form of الدين.
+  const words = allFatihah();
+  const text = 'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الذين اياك نعبد';
+  const result = update(new QuranTranscriptAligner(words), text, true);
+  assert.equal(result.confirmedWordKeys.includes('1:4:3'), false);
+  assert.deepEqual(result.issue, { kind: 'different', wordKey: '1:4:3', heardText: 'الذين' });
+  assert.equal(result.blockedWordKey, '1:4:3');
+});
+
+test('maxNearMatchEdits: 0 restores exact-only matching', () => {
+  // الرحمين is one edit from الرحمن but not one of its canonical forms.
+  const result = update(new QuranTranscriptAligner(opening(), { maxNearMatchEdits: 0 }), 'بسم الله الرحمين الرحيم', true);
+  assert.equal(result.confirmedWordKeys.includes('1:1:3'), false);
+  assert.deepEqual(result.confirmedWordKeys, ['1:1:1', '1:1:2']);
+  assert.throws(() => new QuranTranscriptAligner(opening(), { maxNearMatchEdits: 3 }), RangeError);
+});
+
+test('the retry of a held word accepts an anchored near-miss', () => {
+  const aligner = new QuranTranscriptAligner(opening());
+  const held = update(aligner, 'بسم خطأ الرحمن الرحيم', true);
+  assert.deepEqual(held.issue, { kind: 'different', wordKey: '1:1:2', heardText: 'خطا' });
+  // اللاه vs الله: 1 edit on a 4-letter word, anchored by confirmed بسم.
+  const retried = update(aligner, 'اللاه', true, 'retry');
+  assert.deepEqual(retried.confirmedWordKeys, ['1:1:1', '1:1:2']);
+  assert.equal(retried.issue, null);
+});

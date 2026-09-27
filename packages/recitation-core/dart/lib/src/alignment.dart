@@ -5,11 +5,14 @@
 /// Partials are replaceable; only final transcripts confirm canonical words.
 /// A hypothesis stops at its first unresolved word. Later words must be heard
 /// again after a correction; omitted words are never crossed or filled in.
+/// A long word anchored by a neighbouring exact match may be accepted with a
+/// bounded spelling difference; everything else still requires exact forms.
 ///
 /// Ported line-by-line from `src/recitation-alignment.ts`.
 library;
 
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
@@ -99,11 +102,16 @@ class AlignmentOptions {
   /// Reject unusually large utterances rather than silently truncate them. Default: 240.
   final int? maxTranscriptTokens;
 
+  /// Accept a token that differs from the expected word by at most this many
+  /// edits when anchored by a neighbouring exact match. 0 disables. Default: 2.
+  final int? maxNearMatchEdits;
+
   const AlignmentOptions({
     this.maxSkipWords,
     this.maxBacktrackWords,
     this.minSkipEvidenceWords,
     this.maxTranscriptTokens,
+    this.maxNearMatchEdits,
   });
 }
 
@@ -278,6 +286,36 @@ int _boundedOption(int? value, int fallback, int minimum, int maximum) {
   return value;
 }
 
+/// Optimal-string-alignment edit distance: Levenshtein plus one adjacent
+/// transposition. Early exits once the answer provably exceeds the budget.
+int _editDistance(String a, String b, int budget) {
+  if ((a.length - b.length).abs() > budget) return budget + 1;
+  List<int>? previous;
+  var current = List<int>.generate(b.length + 1, (j) => j);
+  for (var i = 1; i <= a.length; i += 1) {
+    final row = <int>[i];
+    var rowMin = i;
+    for (var j = 1; j <= b.length; j += 1) {
+      var cost =
+          current[j - 1] + (a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1);
+      cost = min(cost, min(current[j] + 1, row[j - 1] + 1));
+      if (previous != null &&
+          i > 1 &&
+          j > 1 &&
+          a.codeUnitAt(i - 1) == b.codeUnitAt(j - 2) &&
+          a.codeUnitAt(i - 2) == b.codeUnitAt(j - 1)) {
+        cost = min(cost, previous[j - 2] + 1);
+      }
+      row.add(cost);
+      rowMin = min(rowMin, cost);
+    }
+    if (rowMin > budget) return budget + 1;
+    previous = current;
+    current = row;
+  }
+  return current[b.length];
+}
+
 int _compareWords(RecitationReferenceWord a, RecitationReferenceWord b) {
   return a.chapterId - b.chapterId != 0
       ? a.chapterId - b.chapterId
@@ -297,6 +335,7 @@ class _Current {
 class QuranTranscriptAligner {
   List<_PreparedWord> _words = [];
   Map<String, int> _keys = {};
+  Map<String, Set<int>> _formOwners = {};
   final Set<int> _confirmed = {};
   int? _blockedIndex;
   RecitationIssue? _committedIssue;
@@ -309,6 +348,7 @@ class QuranTranscriptAligner {
   final int _maxBacktrack;
   final int _minSkipEvidence;
   final int _maxTokens;
+  final int _maxNearEdits;
 
   QuranTranscriptAligner(List<RecitationReferenceWord> referenceWords,
       [AlignmentOptions options = const AlignmentOptions()])
@@ -316,7 +356,8 @@ class QuranTranscriptAligner {
         _maxBacktrack = _boundedOption(options.maxBacktrackWords, 8, 0, 24),
         _minSkipEvidence =
             _boundedOption(options.minSkipEvidenceWords, 2, 2, 6),
-        _maxTokens = _boundedOption(options.maxTranscriptTokens, 240, 8, 1000) {
+        _maxTokens = _boundedOption(options.maxTranscriptTokens, 240, 8, 1000),
+        _maxNearEdits = _boundedOption(options.maxNearMatchEdits, 2, 0, 2) {
     addReferenceWords(referenceWords);
   }
 
@@ -356,8 +397,15 @@ class QuranTranscriptAligner {
       keys[key] = prepared.length;
       prepared.add(_PreparedWord(word, key, forms));
     }
+    final formOwners = <String, Set<int>>{};
+    for (var index = 0; index < prepared.length; index += 1) {
+      for (final form in prepared[index].forms) {
+        formOwners.putIfAbsent(form, () => {}).add(index);
+      }
+    }
     _keys = keys;
     _words = prepared;
+    _formOwners = formOwners;
   }
 
   AlignmentSnapshot update(TranscriptUpdate update) {
@@ -537,6 +585,38 @@ class QuranTranscriptAligner {
     return _ExactMatch(r - referenceIndex, t - tokenIndex);
   }
 
+  // A correctly recited long word can still arrive with a slightly wrong
+  // spelling. Accept a small edit only when the word is anchored — the
+  // previous reference word already matched, or the next word matches exactly
+  // — and the token is not itself a different canonical word in the
+  // reference. Near matches never feed omission or backtrack evidence.
+  _ExactMatch? _nearMatch(int referenceIndex, int tokenIndex,
+      List<String> tokens, _AlignmentAttempt result) {
+    if (_maxNearEdits == 0) return null;
+    final word =
+        referenceIndex < _words.length ? _words[referenceIndex] : null;
+    final token = tokenIndex < tokens.length ? tokens[tokenIndex] : null;
+    if (word == null || token == null) return null;
+    final anchored = (referenceIndex > 0 &&
+            (_confirmed.contains(referenceIndex - 1) ||
+                result.matches.contains(referenceIndex - 1))) ||
+        _exactMatch(referenceIndex + 1, tokenIndex + 1, tokens) != null;
+    if (!anchored) return null;
+    final owners = _formOwners[token];
+    if (owners != null && owners.any((index) => index != referenceIndex)) {
+      return null;
+    }
+    for (final form in word.forms) {
+      if (token.length < 4 || form.length < 4) continue;
+      final budget =
+          min(_maxNearEdits, max(form.length, token.length) >= 7 ? 2 : 1);
+      if (_editDistance(form, token, budget) <= budget) {
+        return _ExactMatch(1, 1);
+      }
+    }
+    return null;
+  }
+
   int? _omissionEvidence(int referenceIndex, int tokenIndex, List<String> tokens,
       [int? beforeIndex]) {
     final before = beforeIndex ?? _words.length;
@@ -680,6 +760,7 @@ class QuranTranscriptAligner {
           }
         }
       }
+      if (match == null) match = _nearMatch(r, t, tokens, result);
       if (match == null) {
         // Exact later context can establish a likely omission, but cannot
         // advance over it. End this hypothesis at the first unresolved word.

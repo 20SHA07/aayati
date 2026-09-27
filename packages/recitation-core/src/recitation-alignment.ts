@@ -5,6 +5,8 @@
  * Partials are replaceable; only final transcripts confirm canonical words.
  * A hypothesis stops at its first unresolved word. Later words must be heard
  * again after a correction; omitted words are never crossed or filled in.
+ * A long word anchored by a neighbouring exact match may be accepted with a
+ * bounded spelling difference; everything else still requires exact forms.
  */
 export type RecitationReferenceWord = {
   id: number;
@@ -31,6 +33,9 @@ export type AlignmentOptions = {
   minSkipEvidenceWords?: number;
   /** Reject unusually large utterances rather than silently truncate them. Default: 240. */
   maxTranscriptTokens?: number;
+  /** Accept a token that differs from the expected word by at most this many
+   * edits when anchored by a neighbouring exact match. 0 disables. Default: 2. */
+  maxNearMatchEdits?: number;
 };
 
 export type AlignmentSnapshot = {
@@ -118,6 +123,29 @@ function boundedOption(value: number | undefined, fallback: number, minimum: num
   return value;
 }
 
+/** Optimal-string-alignment edit distance: Levenshtein plus one adjacent
+ * transposition. Early exits once the answer provably exceeds the budget. */
+function editDistance(a: string, b: string, budget: number): number {
+  if (Math.abs(a.length - b.length) > budget) return budget + 1;
+  let previous: number[] | null = null;
+  let current = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      let cost = current[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      cost = Math.min(cost, current[j] + 1, row[j - 1] + 1);
+      if (previous !== null && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cost = Math.min(cost, previous[j - 2] + 1);
+      row.push(cost);
+      rowMin = Math.min(rowMin, cost);
+    }
+    if (rowMin > budget) return budget + 1;
+    previous = current;
+    current = row;
+  }
+  return current[b.length];
+}
+
 function compareWords(a: RecitationReferenceWord, b: RecitationReferenceWord): number {
   return a.chapterId - b.chapterId || a.verseId - b.verseId || a.position - b.position;
 }
@@ -125,6 +153,7 @@ function compareWords(a: RecitationReferenceWord, b: RecitationReferenceWord): n
 export class QuranTranscriptAligner {
   private words: PreparedWord[] = [];
   private keys = new Map<string, number>();
+  private formOwners = new Map<string, Set<number>>();
   private confirmed = new Set<number>();
   private blockedIndex: number | null = null;
   private committedIssue: RecitationIssue | null = null;
@@ -137,6 +166,7 @@ export class QuranTranscriptAligner {
   private readonly maxBacktrack: number;
   private readonly minSkipEvidence: number;
   private readonly maxTokens: number;
+  private readonly maxNearEdits: number;
 
   /** Non-production instrumentation: populated only while the conformance
    * recorder flag is set, letting the Dart port replay identical inputs. */
@@ -148,6 +178,7 @@ export class QuranTranscriptAligner {
     this.maxBacktrack = boundedOption(options.maxBacktrackWords, 8, 0, 24);
     this.minSkipEvidence = boundedOption(options.minSkipEvidenceWords, 2, 2, 6);
     this.maxTokens = boundedOption(options.maxTranscriptTokens, 240, 8, 1000);
+    this.maxNearEdits = boundedOption(options.maxNearMatchEdits, 2, 0, 2);
     this.addReferenceWords(referenceWords);
   }
 
@@ -177,8 +208,17 @@ export class QuranTranscriptAligner {
       keys.set(key, prepared.length);
       prepared.push({ word, key, forms });
     }
+    const formOwners = new Map<string, Set<number>>();
+    for (let index = 0; index < prepared.length; index += 1) {
+      for (const form of prepared[index].forms) {
+        let owners = formOwners.get(form);
+        if (!owners) formOwners.set(form, owners = new Set());
+        owners.add(index);
+      }
+    }
     this.keys = keys;
     this.words = prepared;
+    this.formOwners = formOwners;
   }
 
   update(update: TranscriptUpdate): AlignmentSnapshot {
@@ -291,6 +331,29 @@ export class QuranTranscriptAligner {
     return { referenceCount: r - referenceIndex, tokenCount: t - tokenIndex };
   }
 
+  // A correctly recited long word can still arrive with a slightly wrong
+  // spelling. Accept a small edit only when the word is anchored — the
+  // previous reference word already matched, or the next word matches exactly
+  // — and the token is not itself a different canonical word in the
+  // reference. Near matches never feed omission or backtrack evidence.
+  private nearMatch(referenceIndex: number, tokenIndex: number, tokens: readonly string[], result: AlignmentAttempt): ExactMatch | null {
+    if (this.maxNearEdits === 0) return null;
+    const word = this.words[referenceIndex];
+    const token = tokens[tokenIndex];
+    if (!word || token === undefined) return null;
+    const anchored = (referenceIndex > 0 && (this.confirmed.has(referenceIndex - 1) || result.matches.has(referenceIndex - 1)))
+      || this.exactMatch(referenceIndex + 1, tokenIndex + 1, tokens) !== null;
+    if (!anchored) return null;
+    const owners = this.formOwners.get(token);
+    if (owners && [...owners].some((index) => index !== referenceIndex)) return null;
+    for (const form of word.forms) {
+      if (token.length < 4 || form.length < 4) continue;
+      const budget = Math.min(this.maxNearEdits, Math.max(form.length, token.length) >= 7 ? 2 : 1);
+      if (editDistance(form, token, budget) <= budget) return { referenceCount: 1, tokenCount: 1 };
+    }
+    return null;
+  }
+
   private omissionEvidence(referenceIndex: number, tokenIndex: number, tokens: readonly string[], beforeIndex = this.words.length): number | null {
     const evidencePositions = [tokenIndex];
     if (tokenIndex + 1 < tokens.length && !this.exactMatch(referenceIndex, tokenIndex + 1, tokens)) evidencePositions.push(tokenIndex + 1);
@@ -377,6 +440,7 @@ export class QuranTranscriptAligner {
           }
         }
       }
+      if (!match) match = this.nearMatch(r, t, tokens, result);
       if (!match) {
         // Exact later context can establish a likely omission, but cannot
         // advance over it. End this hypothesis at the first unresolved word:

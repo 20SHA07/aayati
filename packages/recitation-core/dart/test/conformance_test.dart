@@ -140,6 +140,7 @@ AlignmentOptions _options(Object? value) {
     maxBacktrackWords: (map['maxBacktrackWords'] as num?)?.toInt(),
     minSkipEvidenceWords: (map['minSkipEvidenceWords'] as num?)?.toInt(),
     maxTranscriptTokens: (map['maxTranscriptTokens'] as num?)?.toInt(),
+    maxNearMatchEdits: (map['maxNearMatchEdits'] as num?)?.toInt(),
   );
 }
 
@@ -152,13 +153,12 @@ Object _construct(String className, List<dynamic> args) {
       );
     case 'RecitationReferenceWindow':
       return RecitationReferenceWindow(
-        (_inflate(args[0]) as List<dynamic>).cast<String>(),
+        _corpus(args[0]),
         args[1] as String,
         args.length > 2 ? args[2] as String? : null,
       );
     case 'QuranRecitationLocator':
-      return QuranRecitationLocator(
-          (_inflate(args[0]) as List<dynamic>).cast<String>());
+      return QuranRecitationLocator(_corpus(args[0]));
     case 'ReaderSessionJournal':
       // The recorder pins crypto.randomUUID to rec-1, rec-2, …; mirror it.
       return ReaderSessionJournal(randomId: () => 'rec-${++_uuidSeq}');
@@ -167,6 +167,13 @@ Object _construct(String className, List<dynamic> args) {
 }
 
 int _uuidSeq = 0;
+
+// Ctor args arrive already inflated. The locator caches its prepared index
+// per corpus List instance (Expando), so the shared `_referenceWords` object
+// must be passed through as-is; re-inflating or wrapping it would re-index all
+// 77k words on every construction.
+List<String> _corpus(Object? value) =>
+    value is List<String> ? value : (value as List).cast<String>().toList();
 
 SessionClock _clock(Object? value) {
   final map = value as Map<String, dynamic>;
