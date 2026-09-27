@@ -12,6 +12,7 @@ import '../mushaf/page_view.dart';
 import '../phrase_segmenter.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
+import '../silero_vad.dart';
 import '../voice_pack.dart';
 import 'pack_screen.dart';
 
@@ -30,6 +31,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   SessionController? _session;
   QuranRecognizer? _recognizer;
+  SpeechDetector? _detector;
+  Map<String, String> _paths = const {};
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
 
@@ -77,14 +80,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _loadRecognizer() async {
-    final p = await _pack.paths();
+    _paths = await _pack.paths();
     setState(() => _status = 'Loading recognizer…');
     _recognizer = await Future(() => QuranRecognizer.create(
-          encoder: p['encoder.onnx']!,
-          decoder: p['decoder.onnx']!,
-          joiner: p['joiner.onnx']!,
-          tokens: p['tokens.txt']!,
+          encoder: _paths['encoder.onnx']!,
+          decoder: _paths['decoder.onnx']!,
+          joiner: _paths['joiner.onnx']!,
+          tokens: _paths['tokens.txt']!,
         ));
+    // Silero VAD is optional: a missing file or a failed construction falls
+    // back to the energy-only path (the segmenter logs 'vad-fallback').
+    try {
+      _detector =
+          await Future(() => SileroSpeechDetector(_paths['silero_vad.onnx']!));
+    } catch (_) {
+      _detector = null;
+    }
   }
 
   void _onSessionChanged() {
@@ -123,7 +134,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       startKey = page.recitableWords.firstOrNull?.wordKey;
     }
     session.start(startKey: startKey, findStart: _findStart);
-    _capture = Capture(decode: (pcm) => recognizer.transcribe(pcm));
+    _capture =
+        Capture(decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
     _sub = _capture!.results.listen(session.acceptResult);
     try {
       await _capture!.start();

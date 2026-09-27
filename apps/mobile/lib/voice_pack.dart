@@ -1,7 +1,7 @@
 // Voice-pack downloader: mirrors packages/voice-pack/offline-recitation/
-// model-manifest.json rules — size + SHA-256 verification, only the three
-// model files and tokens.txt are fetched (the runtime/* WASM files are
-// web-only). Files already on disk with a matching hash are skipped.
+// model-manifest.json rules — size + SHA-256 verification, only the model
+// files and tokens.txt are fetched (the runtime/* WASM files are web-only).
+// Files already on disk with a matching hash are skipped.
 import 'dart:convert';
 import 'dart:io';
 
@@ -65,7 +65,7 @@ class VoicePackManager {
   static const defaultBaseUrl =
       String.fromEnvironment('VOICE_PACK_URL', defaultValue: 'http://10.0.2.2:3000/offline-recitation/');
 
-  static const _needed = {'models/encoder.onnx', 'models/decoder.onnx', 'models/joiner.onnx', 'models/tokens.txt'};
+  static const _needed = {'models/encoder.onnx', 'models/decoder.onnx', 'models/joiner.onnx', 'models/tokens.txt', 'models/silero_vad.onnx'};
 
   Future<Directory> packDir() async {
     final docs = await getApplicationDocumentsDirectory();
@@ -157,7 +157,7 @@ class VoicePackManager {
   Future<Map<String, String>> paths() async {
     final dir = await packDir();
     return {
-      for (final name in const ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt'])
+      for (final name in const ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt', 'silero_vad.onnx'])
         name: '${dir.path}/models/$name',
     };
   }

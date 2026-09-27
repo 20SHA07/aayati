@@ -1,9 +1,10 @@
 # hifz_mobile
 
-Flutter vertical slice of the on-device recitation engine. One screen:
-download/verify the voice pack, stream microphone audio through the same
-adaptive phrase segmentation as the web worker, and show partial/final
-transcripts from sherpa-onnx's `OfflineRecognizer` (NeMo transducer).
+Flutter vertical slice of the on-device recitation engine. A Madani Mushaf
+reader screen follows recitation word-by-word (QCF page fonts, tentative/
+confirmed/hold/issue word states), backed by the same phrase segmentation
+as the web worker; a pack-download/settings screen holds the voice-pack
+download and the bundled sample.wav smoke test.
 
 ## Prerequisites
 
@@ -45,20 +46,31 @@ network-security-config exception added.
   SHA-256 rules as the web worker), download with progress, integrity check,
   skip-already-verified.
 - `OfflineRecognizer` (nemo_transducer, greedy search, 80-dim fbank @16 kHz,
-  2 threads) on the same three .onnx files + tokens.txt as the web pack.
+  2 threads) on the same three .onnx files + tokens.txt as the web pack,
+  plus `silero_vad.onnx` (downloaded as part of the pack).
 - Mic capture via `record` (PCM16, 16 kHz, mono, AEC/NS/AGC off), phrase
   segmentation ported 1:1 from `recognizer-worker.js` (20 ms energy blocks,
   adaptive noise floor, 640 ms endpoint / 280 ms long-phrase valley after 4 s,
-  30 s cap, partial decode ≥0.8 s scaled by 2.5× last inference).
+  30 s cap, partial decode ≥0.8 s scaled by 2.5× last inference). As in the
+  web worker: Silero VAD augments onset/endpoint decisions (energy still
+  drives the pause clock, VAD vetoes only the short-phrase endpoint),
+  VAD-only onsets are level-guarded against the session voice level
+  (`vad-rescue-rejected`), and ≥6 s phrases commit at proven word gaps from
+  token timestamps (`commit`).
+- Madani Mushaf page rendering from bundled `quran_data` assets — 15-line
+  RTL pages in the per-page QCF fonts, per-word recitation state colours,
+  page swipe, tap-to-set start word, auto page advance.
+- `SessionController` driving the Dart `recitation_core` locator → lock →
+  replay → aligner flow exactly like the web `receiveTranscript`.
 - "Test with sample" fetches `sample.wav` and transcribes it — expected
   Al-Fatihah 1:1–1:3.
 
 ## Not yet
 
-- Word-level alignment/locating (`@hifz/recitation-core` is TS-only for now).
-- Quran page UI, sessions, practice — this app is recognition plumbing only.
+- Session persistence/journal, diagnostics export, raw-microphone toggle.
 - iOS build (Info.plist is prepared; only Android was verified).
-- Streaming `OnlineRecognizer` — pending the native/WASM streaming PoC.
+- Streaming `OnlineRecognizer` — the PoC checkpoint does not stream; the
+  whole-phrase offline model remains the production path.
 
 ## Tests
 

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../capture.dart';
 import '../phrase_segmenter.dart';
 import '../recognizer.dart';
+import '../silero_vad.dart';
 import '../voice_pack.dart';
 
 /// First-run / settings surface: voice-pack download, recognizer warm-up, and
@@ -30,6 +31,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
   final _lines = <_Line>[];
 
   QuranRecognizer? _recognizer;
+  SpeechDetector? _detector;
+  Map<String, String> _paths = const {};
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
 
@@ -78,14 +81,21 @@ class _RecitationScreenState extends State<RecitationScreen> {
   }
 
   Future<void> _loadRecognizer() async {
-    final p = await _pack.paths();
+    _paths = await _pack.paths();
     setState(() => _status = 'Loading recognizer…');
     _recognizer = await Future(() => QuranRecognizer.create(
-          encoder: p['encoder.onnx']!,
-          decoder: p['decoder.onnx']!,
-          joiner: p['joiner.onnx']!,
-          tokens: p['tokens.txt']!,
+          encoder: _paths['encoder.onnx']!,
+          decoder: _paths['decoder.onnx']!,
+          joiner: _paths['joiner.onnx']!,
+          tokens: _paths['tokens.txt']!,
         ));
+    // Silero VAD is optional: a missing file or a failed construction falls
+    // back to the energy-only path (the segmenter logs 'vad-fallback').
+    try {
+      _detector = await Future(() => SileroSpeechDetector(_paths['silero_vad.onnx']!));
+    } catch (_) {
+      _detector = null;
+    }
   }
 
   Future<void> _toggleMic() async {
@@ -99,7 +109,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
       setState(() => _status = 'Download the voice pack first.');
       return;
     }
-    _capture = Capture(decode: (pcm) => recognizer.transcribe(pcm));
+    _capture =
+        Capture(decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
     _sub = _capture!.results.listen((r) {
       setState(() {
         if (r.text.isEmpty) return;
@@ -130,7 +141,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
       if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
       final pcm = _wavToFloat(res.bodyBytes);
       setState(() => _status = 'Recognizing sample…');
-      final text = await Future(() => _recognizer!.transcribe(pcm));
+      final result = await Future(() => _recognizer!.transcribe(pcm));
+      final text = result.text;
       setState(() {
         _lines.add(_Line(text, true));
         _status = 'Sample done (${(pcm.length / 16000).toStringAsFixed(1)} s)';

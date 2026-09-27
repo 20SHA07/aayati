@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
 
+import 'phrase_segmenter.dart';
+
 class QuranRecognizer {
   QuranRecognizer._(this._recognizer);
 
@@ -36,12 +38,20 @@ class QuranRecognizer {
     return QuranRecognizer._(sherpa_onnx.OfflineRecognizer(config));
   }
 
-  String transcribe(Float32List pcm16k) {
+  RecognitionResult transcribe(Float32List pcm16k) {
     final stream = _recognizer.createStream();
     try {
       stream.acceptWaveform(samples: pcm16k, sampleRate: 16000);
       _recognizer.decode(stream);
-      return _recognizer.getResult(stream).text.trim();
+      final result = _recognizer.getResult(stream);
+      // The sherpa Dart result exposes tokens/timestamps; there is no
+      // durations array in 1.13.8, so commit gap timing falls back to token
+      // starts exactly like the web worker.
+      return RecognitionResult(
+        text: result.text,
+        tokens: result.tokens,
+        timestamps: result.timestamps,
+      );
     } finally {
       stream.free();
     }

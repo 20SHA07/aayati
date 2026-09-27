@@ -2,19 +2,27 @@
 // Float32 [-1, 1] and fed through PhraseSegmenter. Emits partial and final
 // transcripts on `results`.
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import 'phrase_segmenter.dart';
 
 class Capture {
-  Capture({required PhraseDecoder decode})
-      : _segmenter = PhraseSegmenter(decode: decode);
+  Capture({required PhraseDecoder decode, SpeechDetector? detector})
+      : _segmenter = PhraseSegmenter(decode: decode, detector: detector) {
+    _detector = detector;
+    if (detector == null) {
+      // Equivalent of the worker's 'vad-fallback' diagnostic: the energy
+      // detector still drives the session when the VAD model is missing.
+      debugPrint('[recitation] vad-fallback: energy detection only');
+    }
+  }
 
   final AudioRecorder _recorder = AudioRecorder();
   final PhraseSegmenter _segmenter;
+  SpeechDetector? _detector;
   StreamSubscription<Uint8List>? _sub;
   StreamController<SegmentResult>? _results;
 
@@ -75,6 +83,8 @@ class Capture {
   Future<void> dispose() async {
     await stop();
     await _recorder.dispose();
+    _detector?.free();
+    _detector = null;
     await _results?.close();
   }
 }
