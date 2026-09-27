@@ -4,10 +4,13 @@
 // its finals are replayed into a fresh aligner, and from then on partials are
 // tentative while finals confirm. The reference window extends 1,024 words at
 // a time exactly like the web's extendTrackingReference.
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:recitation_core/recitation_core.dart';
 
 import '../phrase_segmenter.dart';
+import '../sessions/session_store.dart';
 
 enum SessionStatus {
   idle,
@@ -44,11 +47,91 @@ int? wordPage(String key) {
   return low + 1;
 }
 
+String _sessionId() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-'
+      '${hex.substring(20)}';
+}
+
 class SessionController extends ChangeNotifier {
   SessionController({required this.referenceText});
 
   /// The validated 77,429-word canonical reference (loadRecitationReference).
   final List<String> referenceText;
+
+  /// Durable session evidence — same journal the web reader drives.
+  final ReaderSessionJournal journal = ReaderSessionJournal();
+
+  /// Optional persistence; set by the reader screen once storage is open.
+  SessionStore? sessionStore;
+
+  /// Memorization mode for new sessions (hidden-verses practice).
+  bool memorization = true;
+
+  /// Session kind — 'recitation' counts toward progress; 'sample' never does.
+  String _kind = 'recitation';
+  String get kind => _kind;
+
+  final _clock = Stopwatch()..start();
+  SessionClock _sessionClock() => SessionClock(
+      DateTime.now().toUtc().toIso8601String(),
+      _clock.elapsedMilliseconds.toDouble());
+
+  void _persistSession() {
+    final snapshot = journal.getSnapshot();
+    if (snapshot != null) sessionStore?.saveSession(snapshot);
+  }
+
+  /// Attach a stored session for resume; returns the exact word to resume at.
+  String? attachSession(Json session) {
+    journal.restore(session);
+    return getRecitationResumeWordKey(session);
+  }
+
+  /// The web claims a paused draft before the microphone starts so a storage
+  /// conflict cannot orphan confirmed evidence.
+  Json? prepareSession(String wordKey, {String kind = 'recitation'}) {
+    _kind = kind;
+    final draft = journal.prepare(
+        {'id': _sessionId(), 'kind': kind, 'wordKey': wordKey, 'memorization': memorization},
+        _sessionClock());
+    _persistSession();
+    return draft;
+  }
+
+  /// Call once capture actually started — appends the active segment.
+  void captureStarted({bool resume = false, List<String> hintedWordKeys = const []}) {
+    final snapshot = journal.getSnapshot();
+    if (snapshot == null) return;
+    journal.begin({
+      'sessionId': snapshot['id'],
+      'segmentId': _sessionId(),
+      'kind': _kind,
+      'wordKey': _startWordKey ?? snapshot['resumeWordKey'],
+      'memorization': memorization,
+      'hintedWordKeys': hintedWordKeys,
+      'resume': resume,
+    }, _sessionClock());
+    _persistSession();
+  }
+
+  /// Checkpoint helper for the screen's 5 s cadence and pause/stop calls.
+  Json? checkpoint(String status) {
+    final snapshot = journal.checkpoint(status, _sessionClock());
+    _persistSession();
+    return snapshot;
+  }
+
+  /// "Show word"/hint — revealed words never earn unaided-memory credit.
+  void recordHint(String wordKey) {
+    journal.recordHints([wordKey]);
+    _persistSession();
+  }
 
   /// Parses `quran-reference-v1.json` text off the UI isolate.
   static Future<List<String>> loadReference(String json) =>
@@ -84,9 +167,32 @@ class SessionController extends ChangeNotifier {
 
   bool get isActive => _status != SessionStatus.idle;
 
+  /// Words already revealed to the reader in hidden-verses (memorization)
+  /// mode: tentative/confirmed/held words plus every hinted word. Hinted words
+  /// are revealed but never earn unaided-memory credit (the journal tracks
+  /// them per segment).
+  Set<String> get revealed {
+    final set = <String>{..._confirmed, ..._tentative};
+    if (_waitingKey != null) set.add(_waitingKey!);
+    if (_issueKey != null) set.add(_issueKey!);
+    final snapshot = journal.getSnapshot();
+    for (final segment
+        in (snapshot?['segments'] as List? ?? const []).cast<Map>()) {
+      set.addAll(
+          ((segment['hintedWordKeys'] as List?) ?? const []).cast<String>());
+    }
+    return set;
+  }
+
+  /// Whether hidden-verses masking applies right now.
+  bool get memorizationActive =>
+      isActive && memorization && _kind == 'recitation';
+
   /// Begin a session at [startKey] (or with the locator when [findStart]).
   /// Mirrors the web: findStart builds the locator and no aligner until found.
-  void start({String? startKey, bool findStart = false}) {
+  /// Pass [resumeSession] to continue a stored recitation — the journal keeps
+  /// its evidence and appends a new segment anchored at the exact resume word.
+  void start({String? startKey, bool findStart = false, Json? resumeSession}) {
     _consumedIds = {};
     _confirmed = {};
     _tentative = {};
@@ -96,30 +202,53 @@ class SessionController extends ChangeNotifier {
     _locator = null;
     _aligner = null;
     _window = null;
-    _startWordKey = startKey;
+    _kind = 'recitation';
+    final resume = resumeSession != null;
+    if (resume) journal.restore(resumeSession);
+    final effective = resume
+        ? getRecitationResumeWordKey(resumeSession) ?? startKey
+        : startKey;
+    _startWordKey = effective;
+    // The journal anchor mirrors the web's `wordKey` (the selected word, or
+    // the first reference word when finding the start).
+    final anchor = effective ?? '1:1:1';
+    // Validate before claiming a draft (web order): a bad start must not
+    // leave a persisted paused session.
+    if (!findStart && (effective == null || wordOrdinal(effective) == null)) {
+      throw ArgumentError('Invalid recitation start word');
+    }
+    if (!resume) prepareSession(anchor);
     if (findStart) {
       _locator = QuranRecitationLocator(referenceText);
       _status = SessionStatus.findingStart;
     } else {
-      if (startKey == null || wordOrdinal(startKey) == null) {
-        throw ArgumentError('Invalid recitation start word');
-      }
-      _window = RecitationReferenceWindow(referenceText, startKey);
+      _window = RecitationReferenceWindow(referenceText, effective!);
       _aligner = QuranTranscriptAligner(const []);
       _status = SessionStatus.listening;
       // The web loads the start word's page before listening.
-      _currentPage = wordPage(startKey) ?? _currentPage;
+      _currentPage = wordPage(effective) ?? _currentPage;
       _extendWindow();
     }
+    captureStarted(resume: resume);
     notifyListeners();
   }
 
-  void stop() {
+  /// Stop listening and checkpoint the journal (web: stopRecitation).
+  void stop({String status = 'paused'}) {
+    if (journal.isListening) checkpoint(status);
     _status = SessionStatus.idle;
     _tentative = {};
     _waitingKey = null;
     _issueKey = null;
     notifyListeners();
+    // A checkpoint once the microphone has fully released, like the web's
+    // trailing checkpoint after voice.stop().
+    final session = journal.getSnapshot();
+    if (session != null &&
+        (session['segments'] as List).isNotEmpty &&
+        session['status'] != 'completed') {
+      checkpoint(status);
+    }
   }
 
   /// Change the start word — restarts the session anchors like tapping a word
@@ -155,6 +284,8 @@ class SessionController extends ChangeNotifier {
       final match = found.match!;
       _locator = null; // lock — no later phrase re-runs discovery
       _consumedIds = match.consumedUtteranceIds.toSet();
+      journal.locateStart(match.wordKey, _sessionClock());
+      _persistSession();
       _window = RecitationReferenceWindow(referenceText, match.wordKey);
       _aligner = QuranTranscriptAligner(const []);
       _startWordKey = match.wordKey;
@@ -190,6 +321,11 @@ class SessionController extends ChangeNotifier {
     _extendWindow();
     final snapshot = aligner.update(update);
     _snapshot = snapshot;
+    // Only durable finals become evidence; partials never reach the journal.
+    if (update.isFinal) {
+      journal.recordFinal(snapshot.toJson(), _sessionClock());
+      _persistSession();
+    }
     _confirmed = snapshot.confirmedWordKeys.toSet();
     _tentative = snapshot.tentativeWordKeys.toSet();
     _waitingKey = snapshot.blockedWordKey;

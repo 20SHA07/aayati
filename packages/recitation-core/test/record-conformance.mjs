@@ -13,11 +13,18 @@ const testDir = fileURLToPath(new URL('.', import.meta.url));
 const pkgDir = join(testDir, '..');
 const outDir = join(pkgDir, 'fixtures', 'conformance');
 
-const suites = ['test-recitation-alignment.mjs', 'test-recitation-locator.mjs', 'test-recitation-recorded-transcripts.mjs', 'test-recitation-reference.mjs'];
+// The web session suites exercise the moved session/journal code through the
+// apps/web re-export shims, which log every pure-function call.
+const suites = [
+  'test-recitation-alignment.mjs', 'test-recitation-locator.mjs',
+  'test-recitation-recorded-transcripts.mjs', 'test-recitation-reference.mjs',
+  '../../apps/web/scripts/test-reader-session.mjs',
+  '../../apps/web/scripts/test-recitation-sessions.mjs',
+];
 const run = spawnSync(process.execPath, [
   '--experimental-strip-types',
   '--import', './test/conformance-hook.mjs',
-  '--test', ...suites.map((s) => `test/${s}`),
+  '--test', ...suites.map((s) => s.startsWith('test-') ? `test/${s}` : s),
 ], { cwd: pkgDir, stdio: 'inherit' });
 if (run.status !== 0) process.exit(run.status);
 

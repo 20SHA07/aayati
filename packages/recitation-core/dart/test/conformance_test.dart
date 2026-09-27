@@ -159,8 +159,84 @@ Object _construct(String className, List<dynamic> args) {
     case 'QuranRecitationLocator':
       return QuranRecitationLocator(
           (_inflate(args[0]) as List<dynamic>).cast<String>());
+    case 'ReaderSessionJournal':
+      // The recorder pins crypto.randomUUID to rec-1, rec-2, …; mirror it.
+      return ReaderSessionJournal(randomId: () => 'rec-${++_uuidSeq}');
   }
   throw StateError('unknown class $className');
+}
+
+int _uuidSeq = 0;
+
+SessionClock _clock(Object? value) {
+  final map = value as Map<String, dynamic>;
+  return SessionClock(
+      map['iso'] as String, (map['monotonicMs'] as num).toDouble());
+}
+
+DateTime? _date(Object? value) =>
+    value == null ? null : DateTime.parse(value as String);
+
+Object? _invokeFunction(String name, List<dynamic> args) {
+  switch (name) {
+    case 'normalizeArabic':
+      return normalizeArabic(args[0] as String);
+    case 'orthographicForms':
+      return orthographicForms(args[0] as String).toList();
+    case 'referenceWordKey':
+      final word = args[0] as Map<String, dynamic>;
+      return wordKeyOf((word['chapterId'] as num).toInt(),
+          (word['verseId'] as num).toInt(), (word['position'] as num).toInt());
+    case 'referenceOrdinal':
+      return referenceOrdinal(args[0] as String);
+    case 'parseWordKey':
+      final parsed = parseWordKey(args[0] as String);
+      return parsed == null
+          ? null
+          : {
+              'chapterId': parsed.chapterId,
+              'verseId': parsed.verseId,
+              'position': parsed.position,
+            };
+    case 'getNextWordKey':
+      return getNextWordKey(args[0] as String);
+    case 'getWordPage':
+      return getWordPage(args[0] as String);
+    case 'compareWordKeys':
+      return compareWordKeys(args[0] as String, args[1] as String);
+    case 'getVerseWordKeys':
+      return getVerseWordKeys(args[0] as String);
+    case 'localDayKey':
+      return localDayKey(args[0] as String);
+    case 'getSessionStats':
+      return getSessionStats(args[0] as Json);
+    case 'getSessionPracticeMode':
+      return getSessionPracticeMode(args[0] as Json);
+    case 'validateRecitationSession':
+      return validateRecitationSession(args[0]);
+    case 'recoverInterruptedSession':
+      return recoverInterruptedSession(args[0] as Json);
+    case 'getReviewHistory':
+      return getReviewHistory((args[0] as List).cast<Json>(), _date(args[1]));
+    case 'getProgressStats':
+      return getProgressStats((args[0] as List).cast<Json>(),
+          (args[1] as List).cast<Json>(), _date(args[2]));
+    case 'getProgressStatsForPeriod':
+      return getProgressStatsForPeriod(
+          (args[0] as List).cast<Json>(),
+          (args[1] as List).cast<Json>(),
+          _date(args[2])!,
+          _date(args[3]));
+    case 'getGoalProgress':
+      return getGoalProgress(
+          args[0] as Json,
+          (args[1] as List).cast<Json>(),
+          (args[2] as List).cast<Json>(),
+          _date(args[3]));
+    case 'getRecitationResumeWordKey':
+      return getRecitationResumeWordKey(args[0] as Json);
+  }
+  fail('unknown function $name');
 }
 
 Object? _invoke(Object instance, String method, List<dynamic> args) {
@@ -186,6 +262,27 @@ Object? _invoke(Object instance, String method, List<dynamic> args) {
         return instance.accept(_update(args[0]));
       case 'getSnapshot':
         return instance.getSnapshot();
+    }
+  }
+  if (instance is ReaderSessionJournal) {
+    switch (method) {
+      case 'restore':
+        instance.restore(args[0] as Json?);
+        return null;
+      case 'getSnapshot':
+        return instance.getSnapshot();
+      case 'prepare':
+        return instance.prepare(args[0] as Json, _clock(args[1]));
+      case 'begin':
+        return instance.begin(args[0] as Json, _clock(args[1]));
+      case 'locateStart':
+        return instance.locateStart(args[0] as String, _clock(args[1]));
+      case 'recordHints':
+        return instance.recordHints((args[0] as List).cast<String>());
+      case 'recordFinal':
+        return instance.recordFinal(args[0] as Json, _clock(args[1]));
+      case 'checkpoint':
+        return instance.checkpoint(args[0] as String, _clock(args[1]));
     }
   }
   throw StateError('unknown call ${instance.runtimeType}.$method');
@@ -214,6 +311,24 @@ void _replayFixture(String name) {
   for (final line in lines) {
     final record = jsonDecode(line) as Map<String, dynamic>;
     callIndex++;
+    if (record.containsKey('function')) {
+      // Web session functions recorded through the app shims.
+      final functionName = record['function'] as String;
+      final functionArgs =
+          (record['args'] as List).map(_inflate).toList();
+      final functionLabel =
+          '$name #$callIndex $functionName(${jsonEncode(functionArgs)})';
+      Object? functionResult;
+      try {
+        functionResult = _invokeFunction(functionName, functionArgs);
+      } catch (error) {
+        fail('$functionLabel threw $error');
+      }
+      expect(jsonDecode(jsonEncode(functionResult)),
+          equals(_inflateExpected(record['result'])),
+          reason: functionLabel);
+      continue;
+    }
     final id = (record['i'] as num).toInt();
     if (record.containsKey('ctor')) {
       instances[id] =
@@ -251,21 +366,13 @@ void _replayFunctions() {
     final args = record['args'] as List<dynamic>;
     final label = 'functions #$callIndex $name(${jsonEncode(args)})';
     Object? actual;
-    switch (name) {
-      case 'normalizeArabic':
-        actual = normalizeArabic(args[0] as String);
-      case 'orthographicForms':
-        actual = orthographicForms(args[0] as String).toList();
-      case 'referenceWordKey':
-        final word = args[0] as Map<String, dynamic>;
-        actual = wordKeyOf((word['chapterId'] as num).toInt(),
-            (word['verseId'] as num).toInt(), (word['position'] as num).toInt());
-      case 'referenceOrdinal':
-        actual = referenceOrdinal(args[0] as String);
-      default:
-        fail('$label: unknown function');
+    try {
+      actual = _invokeFunction(name, args);
+    } catch (error) {
+      fail('$label threw $error');
     }
-    expect(jsonDecode(jsonEncode(actual)), equals(record['result']),
+    expect(jsonDecode(jsonEncode(actual)),
+        equals(_inflateExpected(record['result'])),
         reason: label);
   }
 }
@@ -278,5 +385,8 @@ void main() {
     test('recitation-recorded-transcripts',
         () => _replayFixture('recitation-recorded-transcripts'));
     test('recitation-reference', () => _replayFixture('recitation-reference'));
+    test('reader-session journal', () => _replayFixture('reader-session'));
+    test('recitation-sessions functions',
+        () => _replayFixture('recitation-sessions'));
   });
 }

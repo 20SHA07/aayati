@@ -58,6 +58,16 @@ Rule: when changing recitation-core TS, re-record fixtures and run the Dart
 conformance test. Fixtures live in `fixtures/conformance/*.jsonl.gz`; the Dart
 tests read `packages/quran-data/assets` at runtime — never copy that data.
 
+The shared sources now also cover the session layer (`recitation-sessions.ts`
+— records, merge/tombstone rules, progress/streak derivation, and the
+storage-abstracted `RecitationSessionStore` — and `reader-session.ts` —
+`ReaderSessionJournal`). The web app's `app/recitation-sessions.ts` and
+`app/reader-session.ts` are re-export shims; conformance records every journal
+method and session function. The Dart port lives in
+`dart/lib/src/{sessions,journal}.dart`; the mobile store
+(`apps/mobile/lib/sessions/session_store.dart`) backs `SessionStorage` with
+one JSON file per record under the app documents `sessions/` directory.
+
 ## Recognition tooling
 
 ```sh

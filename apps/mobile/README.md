@@ -88,12 +88,31 @@ network-security-config exception added.
   documents (`reader-prefs.json`).
 - `SessionController` driving the Dart `recitation_core` locator → lock →
   replay → aligner flow exactly like the web `receiveTranscript`.
+- **Sessions & progress**: the shared `ReaderSessionJournal`
+  (`recitation_core` Dart port of `reader-session.ts`) records every
+  microphone activation — paused draft before capture, `recordFinal` on
+  finals, 5 s checkpoints while listening, `paused`/`interrupted`/
+  `completed` statuses, exact-word resume (`resumeWordKey` keeps an open
+  hold), and per-segment hints. `SessionStore` persists one JSON file per
+  record under app documents `sessions/` (atomic temp+rename, tombstones,
+  damaged records skipped) — the same `RecitationSessionStore` semantics as
+  the web's localStorage store. The **Sessions** screen (bottom-bar menu →
+  "Sessions & progress") lists sessions with a progress header (streak,
+  today's minutes/words, lifetime unique words from `getProgressStats`) and
+  Resume / Delete+Undo. Sample runs use `kind:'sample'` and never count
+  toward progress.
+- **Hidden verses (memorization mode)**: `hiddenVerses` pref (default on)
+  masks unrevealed words as neutral placeholder bars in both the glyph and
+  Quran Text views; `hideMarkers` also masks ayah-end markers. A word is
+  revealed when tentative/confirmed/held or when hinted — tapping a hidden
+  word or "Show word" on the correction card records a hint (revealed, but
+  no unaided-memory credit). Toggles live in the pack screen.
 - "Test with sample" fetches `sample.wav` and transcribes it — expected
   Al-Fatihah 1:1–1:3.
 
 ## Not yet
 
-- Session persistence/journal, diagnostics export, raw-microphone toggle.
+- Diagnostics export, raw-microphone toggle.
 - iOS build (Info.plist is prepared; only Android was verified).
 - Streaming `OnlineRecognizer` — the PoC checkpoint does not stream; the
   whole-phrase offline model remains the production path.
@@ -101,6 +120,6 @@ network-security-config exception added.
 ## Tests
 
 ```sh
-flutter test       # phrase-segmentation ports + widget smoke
+flutter test       # segmentation + tajweed/audio + session store/journal + widget smoke
 flutter analyze    # clean
 ```

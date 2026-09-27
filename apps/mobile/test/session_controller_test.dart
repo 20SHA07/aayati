@@ -93,4 +93,36 @@ void main() {
     controller.accept(_final('u1', 'قل هو الله أحد'));
     expect(controller.confirmed.length, 4);
   });
+
+  test('start → final → pause → resume keeps the hold and evidence', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قل هو الله اعلم')); // wrong 4th word
+    expect(controller.status, SessionStatus.holdingAtIssue);
+    controller.stop();
+    final saved = controller.journal.getSnapshot()!;
+    // The open issue is the resume anchor — the web's exact-word resume.
+    expect(saved['status'], 'paused');
+    expect(getRecitationResumeWordKey(saved), '112:1:4');
+    expect((saved['reviewWords'] as List).single['issueKind'], 'different');
+    // Resuming restores the journal; confirmed evidence survives.
+    final resumed = SessionController(referenceText: reference);
+    resumed.start(resumeSession: saved);
+    expect(resumed.startWordKey, '112:1:4');
+    expect(resumed.journal.getSnapshot()?['status'], 'active');
+    expect(
+        (resumed.journal.getSnapshot()?['segments'] as List).length, 2);
+    expect(resumed.journal.getSnapshot()?['confirmedWordKeys'],
+        containsAll(['112:1:1', '112:1:2', '112:1:3']));
+  });
+
+  test('recordHint reveals the word but flags it in the journal', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.recordHint('112:1:1');
+    expect(controller.revealed, contains('112:1:1'));
+    final snapshot = controller.journal.getSnapshot()!;
+    final segment = (snapshot['segments'] as List).last as Map;
+    expect(segment['hintedWordKeys'], contains('112:1:1'));
+  });
 }

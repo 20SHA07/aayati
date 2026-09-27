@@ -21,8 +21,8 @@ const source = (name) => ts.transpileModule(readFileSync(new URL(`${name}`, impo
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 const readerSource = source('../app/reader.tsx');
-const journalSource = source('../app/reader-session.ts');
 const coreSource = (name) => source(`../../../packages/recitation-core/src/${name}`);
+const journalSource = coreSource('reader-session.ts');
 const json = (path) => JSON.parse(readFileSync(new URL(`../public${path}`, import.meta.url), 'utf8'));
 const key = (word) => `${word.chapterId}:${word.verseId}:${word.position}`;
 const pageWords = (number) => json(`/quran-pages-v1/${number}.json`).words.filter((word) => word.charType === 'word');
@@ -109,6 +109,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     });
     return exports;
   };
+  dependencies['./recitation-sessions.ts'] = load(coreSource('recitation-sessions.ts'));
   dependencies['./reader-session'] = load(journalSource);
   dependencies['./recitation-reference'] = load(coreSource('recitation-reference.ts'));
   dependencies['./recitation-locator'] = load(coreSource('recitation-locator.ts'));

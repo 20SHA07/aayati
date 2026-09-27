@@ -37,6 +37,8 @@ class MushafTextPage extends StatelessWidget {
     this.listeningKey,
     this.onWordTap,
     this.onWordLongPress,
+    this.isWordHidden,
+    this.hideMarkers = false,
     this.fontSize = 26,
   });
 
@@ -47,6 +49,12 @@ class MushafTextPage extends StatelessWidget {
   final String? listeningKey;
   final void Function(MushafWord word)? onWordTap;
   final void Function(MushafWord word)? onWordLongPress;
+
+  /// Hidden-verses mode: unrevealed words become neutral placeholder bars.
+  final bool Function(String wordKey)? isWordHidden;
+
+  /// Also mask ayah-end markers while hidden-verses mode is active.
+  final bool hideMarkers;
   final double fontSize;
 
   static const listeningTint = Color(0x552E5A76);
@@ -126,11 +134,43 @@ class MushafTextPage extends StatelessWidget {
     );
   }
 
+  InlineSpan _placeholderBar(BuildContext context, MushafWord word) {
+    final bar = GestureDetector(
+      onTap: word.isWord && onWordTap != null ? () => onWordTap!(word) : null,
+      onLongPress: word.isWord && onWordLongPress != null
+          ? () => onWordLongPress!(word)
+          : null,
+      child: Container(
+        key: Key(word.isWord
+            ? 'hidden-${word.wordKey}'
+            : 'hidden-marker-${word.id}'),
+        width:
+            (word.text.length * fontSize * 0.55 + 14).clamp(20.0, 260.0),
+        height: fontSize * 0.7,
+        decoration: BoxDecoration(
+          color: const Color(0xFF475569),
+          borderRadius: BorderRadius.circular(5),
+        ),
+      ),
+    );
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3), child: bar),
+    );
+  }
+
   InlineSpan _wordSpan(BuildContext context, MushafWord word, Color baseColor) {
     if (!word.isWord) {
+      if (hideMarkers && (isWordHidden?.call(word.wordKey) ?? false)) {
+        return _placeholderBar(context, word);
+      }
       return TextSpan(text: '۝${word.text} ');
     }
     final key = word.wordKey;
+    if (isWordHidden?.call(key) ?? false) {
+      return _placeholderBar(context, word);
+    }
     final state = wordState?.call(key) ?? RecitationWordState.none;
     final listening = key == listeningKey;
     final spans = (tajweedOn ? tajweed?.spansFor(key, word.text) : null) ??

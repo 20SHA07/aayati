@@ -25,6 +25,24 @@ let nextId = 0;
 const alignment = await import('../src/recitation-alignment.ts');
 const reference = await import('../src/recitation-reference.ts');
 const locator = await import('../src/recitation-locator.ts');
+const journal = await import('../src/reader-session.ts');
+
+// Journal midnight splits draw crypto.randomUUID. Pin a deterministic sequence
+// per test subprocess so the Dart replay can inject the same ids.
+let uuidCounter = 0;
+try {
+  Object.defineProperty(globalThis.crypto, 'randomUUID', {
+    configurable: true,
+    value: () => `rec-${++uuidCounter}`,
+  });
+} catch { /* The web default is only relevant outside fixtures. */ }
+
+// Pure-function calls recorded by the apps/web re-export shims land in the
+// same per-suite JSONL file as {function:...} records.
+globalThis.__recordConformance = (name, args, result) => {
+  try { appendFileSync(outFile, JSON.stringify({ function: name, args, result: result ?? null }) + '\n'); }
+  catch (e) { console.error('conformance function record failed:', e); }
+};
 
 function compress(value) {
   if (Array.isArray(value) && value.length > 5000 && value.every((v) => typeof v === 'string')) {
@@ -84,3 +102,5 @@ function wrap(klass, className, methods) {
 wrap(alignment.QuranTranscriptAligner, 'QuranTranscriptAligner', ['update', 'addReferenceWords', 'getSnapshot']);
 wrap(reference.RecitationReferenceWindow, 'RecitationReferenceWindow', ['take']);
 wrap(locator.QuranRecitationLocator, 'QuranRecitationLocator', ['accept', 'getSnapshot']);
+wrap(journal.ReaderSessionJournal, 'ReaderSessionJournal',
+  ['restore', 'getSnapshot', 'prepare', 'begin', 'locateStart', 'recordHints', 'recordFinal', 'checkpoint']);

@@ -289,6 +289,32 @@ class _RecitationScreenState extends State<RecitationScreen> {
                       }
                     : null,
               ),
+              SwitchListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Hidden verses (memorization)'),
+                subtitle: const Text(
+                    'Mask words until you recite them — tap a bar to reveal a hint'),
+                value: widget.prefs!.hiddenVerses,
+                onChanged: (value) {
+                  widget.prefs!.hiddenVerses = value;
+                  widget.onPrefsChanged?.call(widget.prefs!);
+                },
+              ),
+              SwitchListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Hide verse markers'),
+                subtitle: const Text(
+                    'Also mask ayah-end markers while hidden verses are on'),
+                value: widget.prefs!.hideMarkers,
+                onChanged: widget.prefs!.hiddenVerses
+                    ? (value) {
+                        widget.prefs!.hideMarkers = value;
+                        widget.onPrefsChanged?.call(widget.prefs!);
+                      }
+                    : null,
+              ),
               if (widget.prefs!.readingMode == ReadingMode.text)
                 ExpansionTile(
                   dense: true,

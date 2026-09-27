@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:recitation_core/recitation_core.dart';
 
 import '../audio/word_audio.dart';
 import '../capture.dart';
@@ -16,10 +17,12 @@ import '../phrase_segmenter.dart';
 import '../reader_prefs.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
+import '../sessions/session_store.dart';
 import '../silero_vad.dart';
 import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
 import 'pack_screen.dart';
+import 'sessions_screen.dart';
 
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key});
@@ -44,6 +47,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   ReaderPrefs _prefs = ReaderPrefs();
   TajweedData? _tajweed;
   WordAudioPlayer? _audio;
+  SessionStore? _store;
+  Timer? _checkpointTimer;
+  Json? _pendingResume;
   StreamSubscription<int?>? _listenSub;
   String? _listeningWordKey;
   bool _audioBusy = false;
@@ -88,6 +94,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final words = await SessionController.loadReference(json);
       _session = SessionController(referenceText: words)
         ..addListener(_onSessionChanged);
+      _session!.sessionStore = await SessionStore.open();
+      _store = _session!.sessionStore;
     } catch (e) {
       setState(() => _status = 'Reference failed to load: $e');
       return;
@@ -138,6 +146,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _toggleMic() async {
     if (_listening) {
+      _checkpointTimer?.cancel();
       await _capture?.stop();
       _session?.stop();
       setState(() {
@@ -160,8 +169,21 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final page = await _loadPage(_page);
       startKey = page.recitableWords.firstOrNull?.wordKey;
     }
-    session.start(startKey: startKey, findStart: _findStart);
+    // Hidden-verses preference feeds the journal's memorization flag.
+    session.memorization = _prefs.hiddenVerses;
+    final resume = _pendingResume;
+    _pendingResume = null;
+    session.start(
+        startKey: startKey, findStart: _findStart, resumeSession: resume);
     await _startCapture();
+  }
+
+  /// Resume a stored session from the Sessions screen: the journal is
+  /// restored and the aligner anchors at the exact open word.
+  Future<void> _resumeSession(Json session) async {
+    _pendingResume = session;
+    if (_listening) return;
+    await _toggleMic();
   }
 
   /// Starts microphone capture into the existing SessionController. Used both
@@ -175,6 +197,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _sub = _capture!.results.listen(session.acceptResult);
     try {
       await _capture!.start();
+      // 5 s checkpoint cadence while the microphone is open (caller's job in
+      // the shared contract — same as the web reader's interval).
+      _checkpointTimer?.cancel();
+      _checkpointTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (_session?.journal.isListening == true) {
+          _session?.checkpoint('active');
+        }
+      });
       setState(() {
         _listening = true;
         _status = _findStart ? 'Finding your place…' : 'Listening';
@@ -221,9 +251,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  /// Tapping a word: plays the held word during recitation, otherwise selects
-  /// the start position as before.
+  /// Tapping a word: a hidden word is revealed as a hint (no credit), the
+  /// held word plays its audio, otherwise it selects the start position.
   void _onWordTap(MushafWord word) {
+    final session = _session;
+    if (session != null &&
+        session.memorizationActive &&
+        !session.revealed.contains(word.wordKey)) {
+      session.recordHint(word.wordKey);
+      setState(() {});
+      return;
+    }
     if (!_listening) {
       _session?.selectStart(word.wordKey);
       return;
@@ -316,6 +354,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
     });
   }
 
+  /// Hidden-verses mode: a word not yet confirmed/tentative/held/hinted shows
+  /// as a placeholder bar.
+  bool _isWordHidden(String key) {
+    final session = _session;
+    if (session == null || !session.memorizationActive) return false;
+    return !session.revealed.contains(key);
+  }
+
   RecitationWordState _wordState(String key) {
     final session = _session;
     if (session == null || !_listening) return RecitationWordState.none;
@@ -344,6 +390,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
+    _checkpointTimer?.cancel();
     _listenSub?.cancel();
     _audio?.dispose();
     _sub?.cancel();
@@ -367,6 +414,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
           itemCount: _script.pages,
           onPageChanged: (index) {
             setState(() => _page = index + 1);
+            if (_session?.journal.isListening == true) {
+              _session?.checkpoint('active');
+            }
           },
           itemBuilder: (context, index) {
             final page = index + 1;
@@ -390,6 +440,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     listeningKey: _listeningWordKey,
                     onWordTap: _onWordTap,
                     onWordLongPress: _onWordLongPress,
+                    isWordHidden: _isWordHidden,
+                    hideMarkers: _prefs.hideMarkers,
                   );
                 }
                 return Padding(
@@ -403,6 +455,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     listeningKey: _listeningWordKey,
                     onWordTap: _onWordTap,
                     onWordLongPress: _onWordLongPress,
+                    isWordHidden: _isWordHidden,
+                    hideMarkers: _prefs.hideMarkers,
                   ),
                 );
               },
@@ -427,6 +481,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
               onFindStartChanged: (v) => setState(() => _findStart = v),
               onToggleListening: () =>
                   setState(() => _listenPanelOpen = !_listenPanelOpen),
+              onOpenSessions: () async {
+                final store = _store;
+                if (store == null) return;
+                final resumed = await Navigator.of(context)
+                    .push<Map<String, dynamic>>(MaterialPageRoute(
+                        builder: (_) => SessionsScreen(store: store)));
+                if (resumed != null && mounted) await _resumeSession(resumed);
+              },
               onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => RecitationScreen(
                       script: _script,
@@ -526,6 +588,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 icon: const Icon(Icons.visibility, size: 18),
                 label: const Text('Show word'),
                 onPressed: () {
+                  // Reveal only: records a hint (no unaided-memory credit).
+                  session.recordHint(key);
                   final target = wordPage(key);
                   if (target != null && _pageController.hasClients) {
                     _pageController.jumpToPage(target - 1);
@@ -665,6 +729,7 @@ class _BottomBar extends StatelessWidget {
     required this.onMic,
     required this.onFindStartChanged,
     required this.onToggleListening,
+    required this.onOpenSessions,
     required this.onOpenPack,
   });
 
@@ -677,6 +742,7 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback onMic;
   final ValueChanged<bool> onFindStartChanged;
   final VoidCallback onToggleListening;
+  final VoidCallback onOpenSessions;
   final VoidCallback onOpenPack;
 
   @override
@@ -717,8 +783,11 @@ class _BottomBar extends StatelessWidget {
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'pack') onOpenPack();
+                if (value == 'sessions') onOpenSessions();
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(
+                    value: 'sessions', child: Text('Sessions & progress')),
                 PopupMenuItem(
                     value: 'pack',
                     child: Text('Voice pack & sample test')),

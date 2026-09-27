@@ -14,12 +14,21 @@ class ReaderPrefs {
     this.tajweedColors = false,
     this.listeningReciter = 'alafasy',
     this.listeningRepeats = 1,
+    this.hiddenVerses = true,
+    this.hideMarkers = true,
   });
 
   ReadingMode readingMode;
   bool tajweedColors;
   String listeningReciter;
   int listeningRepeats;
+
+  /// Memorization mode: unrevealed words render as placeholder bars during
+  /// recitation sessions (web: hiddenVerses default on).
+  bool hiddenVerses;
+
+  /// Also hide ayah-end markers while hidden-verses mode is active.
+  bool hideMarkers;
 
   static ReaderPrefs fromJson(Map<String, dynamic> json) => ReaderPrefs(
         readingMode: json['readingMode'] == 'text'
@@ -33,6 +42,8 @@ class ReaderPrefs {
           1 || 2 || 3 => json['listeningRepeats'] as int,
           _ => 1,
         },
+        hiddenVerses: json['hiddenVerses'] != false,
+        hideMarkers: json['hideMarkers'] != false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -40,6 +51,8 @@ class ReaderPrefs {
         'tajweedColors': tajweedColors,
         'listeningReciter': listeningReciter,
         'listeningRepeats': listeningRepeats,
+        'hiddenVerses': hiddenVerses,
+        'hideMarkers': hideMarkers,
       };
 }
 

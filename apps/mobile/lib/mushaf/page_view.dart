@@ -60,6 +60,8 @@ class MushafPageView extends StatelessWidget {
     this.onWordTap,
     this.onWordLongPress,
     this.listeningKey,
+    this.isWordHidden,
+    this.hideMarkers = false,
     this.textScale = 1.0,
   });
 
@@ -75,6 +77,14 @@ class MushafPageView extends StatelessWidget {
 
   /// Word being spoken in listening mode (distinct blue tint, like the web).
   final String? listeningKey;
+
+  /// Hidden-verses (memorization) mode: predicate returning true while a word
+  /// is still unrevealed — it renders as a neutral placeholder bar. Tapping a
+  /// hidden word still fires [onWordTap] (the reader turns that into a hint).
+  final bool Function(String wordKey)? isWordHidden;
+
+  /// Also mask ayah-end markers while hidden-verses mode is active.
+  final bool hideMarkers;
   final double textScale;
 
   @override
@@ -123,7 +133,34 @@ class MushafPageView extends StatelessWidget {
             child: KeyedSubtree(key: Key('line-$lineNumber'), child: row));
   }
 
+  /// Neutral bar standing in for an unrevealed word (or a hidden ayah-end
+  /// marker). Width approximates the word's Unicode length.
+  Widget _placeholderBar(MushafWord word) {
+    final bar = Container(
+      key: Key(word.isWord ? 'hidden-${word.wordKey}' : 'hidden-marker-${word.id}'),
+      width: (word.text.length * 11.0 * textScale + 12).clamp(18.0, 220.0),
+      height: 16 * textScale + 4,
+      decoration: BoxDecoration(
+        color: const Color(0xFF475569),
+        borderRadius: BorderRadius.circular(4),
+      ),
+    );
+    if (!word.isWord || (onWordTap == null && onWordLongPress == null)) {
+      return bar;
+    }
+    return GestureDetector(
+      onTap: onWordTap == null ? null : () => onWordTap!(word),
+      onLongPress:
+          onWordLongPress == null ? null : () => onWordLongPress!(word),
+      behavior: HitTestBehavior.opaque,
+      child: bar,
+    );
+  }
+
   Widget _wordWidget(BuildContext context, MushafWord word) {
+    final hidden = (word.isWord || (word.isEndMarker && hideMarkers)) &&
+        (isWordHidden?.call(word.wordKey) ?? false);
+    if (hidden) return _placeholderBar(word);
     final state =
         word.isWord && wordState != null ? wordState!(word.wordKey) : RecitationWordState.none;
     final listening = word.isWord && word.wordKey == listeningKey;

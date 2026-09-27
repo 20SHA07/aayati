@@ -6,6 +6,8 @@
 library;
 
 export 'src/alignment.dart';
+export 'src/journal.dart';
 export 'src/locator.dart';
 export 'src/reference.dart';
+export 'src/sessions.dart';
 export 'quran_word_index.dart';

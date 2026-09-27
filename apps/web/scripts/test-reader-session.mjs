@@ -3,15 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { stripTypeScriptTypes } from 'node:module';
 import { QuranTranscriptAligner } from '../../../packages/recitation-core/src/recitation-alignment.ts';
 import { validateRecitationSession, recoverInterruptedSession, getProgressStats, getSessionPracticeMode, getVerseWordKeys } from '../app/recitation-sessions.ts';
-
-// The app uses bundler resolution for extensionless TS imports. Execute its
-// unchanged journal with just that import resolved to the same local TS module.
-const journalSource = stripTypeScriptTypes(readFileSync(new URL('../app/reader-session.ts', import.meta.url), 'utf8'))
-  .replace("'./recitation-sessions'", JSON.stringify(new URL('../app/recitation-sessions.ts', import.meta.url).href));
-const { ReaderSessionJournal, getRecitationResumeWordKey } = await import(`data:text/javascript;base64,${Buffer.from(journalSource).toString('base64')}`);
+import { ReaderSessionJournal, getRecitationResumeWordKey } from '../../../packages/recitation-core/src/reader-session.ts';
 const page = JSON.parse(readFileSync(new URL('../public/quran-pages-v1/1.json', import.meta.url), 'utf8'));
 const words = page.words.filter((word) => word.charType === 'word');
 const base = new Date(2026, 8, 10, 12, 0, 0);
