@@ -1,0 +1,321 @@
+{
+  "label": "fatihah_n0.005",
+  "createdAt": "2026-09-27T13:21:32.184Z",
+  "workerPath": "C:\\Users\\shaha\\Quran-app-build\\apps\\web\\public\\offline-recitation\\recognizer-worker.js",
+  "workerSha256": "fe9c240dca8f4ca905abb06361d7f5fd4585a6091f861ceb976f03f5e12f240e",
+  "sampleSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+  "model": "dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-sherpa",
+  "revision": "2efcdd746b5470480de0787ba781e5622c080fc1",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U"
+  },
+  "method": "Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.",
+  "load": {
+    "wallMs": 7947.514,
+    "cpuMs": 9875
+  },
+  "scenarios": [
+    {
+      "name": "fatihah_n0.005",
+      "description": "Exported diagnostic WAV replay; 1:1-3.",
+      "source": {
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-robustness-2026-09-27\\variants\\fatihah_n0.005.wav",
+        "sha256": "fdf0709a32f788b7faaee1b8801b1353d02452eeb7255ddb9501f6f0b769d66a"
+      },
+      "audioSeconds": 16.137,
+      "maxSimulatedBacklogMs": 5600.408,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 0,
+          "text": "بسم الله",
+          "isFinal": false,
+          "audioSeconds": 0.8,
+          "processingElapsedMs": 833.481,
+          "simulatedAvailableMs": 1494.508
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 0,
+          "text": "بسم الله الرحمن الرحيم",
+          "isFinal": false,
+          "audioSeconds": 2.6,
+          "processingElapsedMs": 1851.094,
+          "simulatedAvailableMs": 3555.501
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 0,
+          "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين",
+          "isFinal": false,
+          "audioSeconds": 9.2,
+          "processingElapsedMs": 6184.972,
+          "simulatedAvailableMs": 11746.94
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 0,
+          "text": "بسم الله الرحمن الرحيم",
+          "isFinal": true,
+          "audioSeconds": 10,
+          "processingElapsedMs": 8020.815,
+          "simulatedAvailableMs": 13582.219
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 1,
+          "text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+          "isFinal": false,
+          "audioSeconds": 10,
+          "processingElapsedMs": 9427.542,
+          "simulatedAvailableMs": 14988.944
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 1,
+          "text": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+          "isFinal": true,
+          "audioSeconds": 11.6,
+          "processingElapsedMs": 11637.692,
+          "simulatedAvailableMs": 17198.269
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 2,
+          "text": "الرَّحْمَنِ الرَّحِيمِ",
+          "isFinal": false,
+          "audioSeconds": 13.8,
+          "processingElapsedMs": 13690.744,
+          "simulatedAvailableMs": 19250.255
+        },
+        {
+          "type": "result",
+          "sessionId": "fatihah_n0.005",
+          "utteranceId": 2,
+          "text": "الرَّحْمَنِ الرَّحِيمِ",
+          "isFinal": true,
+          "audioSeconds": 16.2,
+          "processingElapsedMs": 15317.939,
+          "simulatedAvailableMs": 20876.484
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.8,
+          "windowSeconds": 0.8,
+          "wallMs": 642.088,
+          "cpuMs": 1468
+        },
+        {
+          "audioSeconds": 2.6,
+          "windowSeconds": 2.6,
+          "wallMs": 895.246,
+          "cpuMs": 1219
+        },
+        {
+          "audioSeconds": 5,
+          "windowSeconds": 5,
+          "wallMs": 1440.855,
+          "cpuMs": 1422
+        },
+        {
+          "audioSeconds": 9.2,
+          "windowSeconds": 9.2,
+          "wallMs": 2433.67,
+          "cpuMs": 2437
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 6.02,
+          "wallMs": 1686.562,
+          "cpuMs": 1641
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 3.98,
+          "wallMs": 1367.158,
+          "cpuMs": 1313
+        },
+        {
+          "audioSeconds": 11.6,
+          "windowSeconds": 5.54,
+          "wallMs": 2059.745,
+          "cpuMs": 2000
+        },
+        {
+          "audioSeconds": 12.4,
+          "windowSeconds": 0.84,
+          "wallMs": 518.765,
+          "cpuMs": 516
+        },
+        {
+          "audioSeconds": 13.8,
+          "windowSeconds": 2.24,
+          "wallMs": 1388.74,
+          "cpuMs": 921
+        },
+        {
+          "audioSeconds": 16.2,
+          "windowSeconds": 4.5,
+          "wallMs": 1469.194,
+          "cpuMs": 1453
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 91,
+      "processingWallMs": 15390.982,
+      "processingCpuMs": 16172,
+      "simulatedFinishMs": 20948.438,
+      "firstTextAudioSeconds": 0.8,
+      "firstTextSimulatedAvailableMs": 1494.508,
+      "firstFinalAudioSeconds": 10,
+      "finalText": "بسم الله الرحمن الرحيم الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ الرَّحْمَنِ الرَّحِيمِ",
+      "coverage": {
+        "expectedWords": 10,
+        "predictedWords": 10,
+        "matchedWordOccurrences": 10,
+        "canonicalWordCoverage": 10,
+        "canonicalWordTotal": 10,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      },
+      "decodeCount": 10,
+      "decodeWallMs": 13902.023,
+      "maxDecodeWallMs": 2433.67,
+      "computeRealTimeFactor": 0.849
+    }
+  ],
+  "rawResultExamples": [
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "بسم الله",
+        "timestamps": [
+          0.16,
+          0.32,
+          0.48
+        ],
+        "durations": [],
+        "tokens": [
+          " بس",
+          "م",
+          " الله"
+        ],
+        "ys_log_probs": [
+          -0.013077,
+          -0.007149,
+          -0.000824
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "بسم الله الرحمن الرحيم",
+        "timestamps": [
+          0.24,
+          0.64,
+          0.88,
+          1.44,
+          2.16
+        ],
+        "durations": [],
+        "tokens": [
+          " بس",
+          "م",
+          " الله",
+          " الرحمن",
+          " الرحيم"
+        ],
+        "ys_log_probs": [
+          -0.416599,
+          -0.000359,
+          -0.053005,
+          -0.645821,
+          -0.001556
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "بسم الله الرحمن الرحيم",
+        "timestamps": [
+          0.24,
+          0.64,
+          0.88,
+          1.6,
+          2.72
+        ],
+        "durations": [],
+        "tokens": [
+          " بس",
+          "م",
+          " الله",
+          " الرحمن",
+          " الرحيم"
+        ],
+        "ys_log_probs": [
+          -0.391346,
+          -0.00119,
+          -0.22496,
+          -0.006992,
+          -0.24852
+        ],
+        "words": []
+      }
+    }
+  ]
+}
