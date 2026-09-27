@@ -2,6 +2,7 @@
 // Page model + QCF glyphs come from the bundled quran_data assets; recitation
 // state is owned by SessionController (packages/recitation-core Dart port).
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,20 +18,45 @@ import '../mushaf/page_model.dart';
 import '../mushaf/page_view.dart';
 import '../mushaf/text_page_view.dart';
 import '../phrase_segmenter.dart';
-import '../reader_prefs.dart';
+import '../prefs.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
+import '../resources/quran_resources.dart';
 import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
 import '../silero_vad.dart';
 import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
 import 'goals_screen.dart';
-import 'pack_screen.dart';
+import 'settings_screen.dart';
+import 'tafsir_sheet.dart';
 import 'sessions_screen.dart';
 
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({super.key});
+  const ReaderScreen(
+      {super.key,
+      required this.prefs,
+      this.sessions,
+      this.resume,
+      this.reviewWordKey,
+      this.practiceRange,
+      this.practiceTest = false});
+
+  /// Unified app preferences (prefs.json) — shared with the settings screens.
+  final AppPrefs prefs;
+
+  /// Shared session store; when null the reader opens the singleton itself.
+  final SessionStore? sessions;
+
+  /// Resume anchor: a saved session record passed from Sessions/Home.
+  final Json? resume;
+
+  /// Review-scope anchor: opens held at this word with the locator off.
+  final String? reviewWordKey;
+
+  /// Fixed practice range `{chapterId, firstVerse, lastVerse}`.
+  final Json? practiceRange;
+  final bool practiceTest;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -49,7 +75,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
   MushafScript _script = fallbackScript;
-  ReaderPrefs _prefs = ReaderPrefs();
+
   TajweedData? _tajweed;
   WordAudioPlayer? _audio;
   SessionStore? _store;
@@ -60,10 +86,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   String? _pendingReviewWordKey;
   String? _listeningWordKey;
   bool _audioBusy = false;
+  String? _lastAlertedIssue;
+
+  AppPrefs get _prefs => widget.prefs;
 
   String _status = 'Loading…';
   bool _listening = false;
-  bool _findStart = true;
   int _page = 1; // 1-based Mushaf page
 
   Future<MushafPage> _loadPage(int page) => _pageCache.putIfAbsent(
@@ -71,16 +99,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<String> _loadFont(int page) =>
       _fontCache.putIfAbsent(page, () => MushafFonts.load(_script, page));
-
-  Future<void> _setScript(MushafScript script) async {
-    if (script.id == _script.id) return;
-    _script = script;
-    _pageCache.clear();
-    _fontCache.clear();
-    setState(() => _page = 1);
-    if (_pageController.hasClients) _pageController.jumpToPage(0);
-    await saveSelectedScript(script.id);
-  }
 
   @override
   void initState() {
@@ -90,7 +108,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _init() async {
     _script = await loadSelectedScript();
-    _prefs = await loadReaderPrefs();
     if (mounted) setState(() {});
     try {
       // Parse the 1.5 MB reference JSON off the UI isolate.
@@ -100,10 +117,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _session = SessionController(referenceText: words)
         ..addListener(_onSessionChanged)
         ..onPracticeComplete = _onPracticeComplete;
-      _session!.sessionStore = await SessionStore.open();
+      _session!.sessionStore = widget.sessions ?? await SessionStore.open();
       _store = _session!.sessionStore;
       _goals = await GoalsStore.open();
       _bags = await SpotBagStore.open();
+      // Anchors passed in by the shell: resume a saved session, jump to a
+      // review word, or arm a practice range.
+      _pendingResume = widget.resume;
+      _pendingReviewWordKey = widget.reviewWordKey;
+      final range = widget.practiceRange;
+      if (range != null) {
+        try {
+          _session!.preparePractice(range, test: widget.practiceTest);
+          final target = wordPage(_session!.startWordKey ?? '1:1:1');
+          if (target != null) _page = target;
+        } catch (_) {}
+      }
+      final anchor = _pendingReviewWordKey ??
+          (_pendingResume?['resumeWordKey'] as String?);
+      final anchorPage = anchor == null ? null : wordPage(anchor);
+      if (anchorPage != null) _page = anchorPage;
+      if (_page > 1 && _pageController.hasClients) {
+        _pageController.jumpToPage(_page - 1);
+      }
     } catch (e) {
       setState(() => _status = 'Reference failed to load: $e');
       return;
@@ -144,6 +180,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void _onSessionChanged() {
     final session = _session;
     if (session == null || !mounted) return;
+    // Mistake feedback, once per unresolved word (web dedupe rule): alert
+    // sound + haptic fire only when the hold lands on a NEW word.
+    final holdKey = session.status == SessionStatus.holdingAtIssue
+        ? (session.waitingKey ?? session.issueKey)
+        : null;
+    if (holdKey != null && holdKey != _lastAlertedIssue) {
+      _lastAlertedIssue = holdKey;
+      if (_prefs.mistakeSound) {
+        SystemSound.play(SystemSoundType.alert);
+      }
+      if (_prefs.mistakeVibrate) {
+        HapticFeedback.mediumImpact();
+      }
+    } else if (holdKey == null) {
+      _lastAlertedIssue = null;
+    }
     if (session.currentPage != _page) {
       _page = session.currentPage;
       _pageController.animateToPage(_page - 1,
@@ -156,6 +208,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_listening) {
       _checkpointTimer?.cancel();
       await _capture?.stop();
+      diagnosticsRecorder.finish();
       _session?.stop();
       setState(() {
         _listening = false;
@@ -189,8 +242,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _pendingReviewWordKey = null;
     session.start(
         startKey: reviewKey ?? startKey,
-        findStart:
-            _findStart && session.practiceRange == null && reviewKey == null,
+        findStart: _prefs.autoFindStart &&
+            session.practiceRange == null &&
+            reviewKey == null,
         resumeSession: resume);
     await _startCapture();
   }
@@ -211,9 +265,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (recognizer == null || session == null) return;
     _capture = Capture(
         decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
-    _sub = _capture!.results.listen(session.acceptResult);
+    // Diagnostics recorder: opt-in, in-memory only. Mirrors the web recorder —
+    // PCM chunks + structured events, exported only via explicit user share.
+    final diagnostics = _prefs.voiceDiagnostics ? diagnosticsRecorder : null;
+    if (diagnostics != null) {
+      diagnostics.begin({
+        'script': _script.id,
+        'rawMicrophone': _prefs.rawMicrophone,
+      });
+      _capture!.onPcm = diagnostics.addPcm;
+    }
+    _sub = _capture!.results.listen((result) {
+      diagnostics?.event(result.isFinal ? 'final' : 'partial',
+          {'text': result.text});
+      session.acceptResult(result);
+    });
     try {
-      await _capture!.start();
+      await _capture!.start(rawMicrophone: _prefs.rawMicrophone);
       // 5 s checkpoint cadence while the microphone is open (caller's job in
       // the shared contract — same as the web reader's interval).
       _checkpointTimer?.cancel();
@@ -224,7 +292,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       });
       setState(() {
         _listening = true;
-        _status = _findStart ? 'Finding your place…' : 'Listening';
+        _status = _prefs.autoFindStart ? 'Finding your place…' : 'Listening';
       });
     } catch (e) {
       session.stop();
@@ -290,27 +358,96 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  /// Long-press: "Play from this word" — ayah audio starting at that word's
-  /// segment (only when the selected reciter has segments).
+  /// Long-press: "Play from this word" (when the reciter has segments) plus
+  /// the per-verse tafsir entry.
   void _onWordLongPress(MushafWord word) {
-    if (!_audioSupported) return;
     showModalBottomSheet<void>(
       context: context,
       builder: (sheet) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.play_circle_outline),
-          title: Text('Play from this word — ${word.wordKey}'),
-          onTap: () {
-            Navigator.of(sheet).pop();
-            _playAudio(
-                chapterId: word.chapterId,
-                verseId: word.verseId,
-                position: word.position,
-                from: true);
-          },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_audioSupported)
+              ListTile(
+                leading: const Icon(Icons.play_circle_outline),
+                title: Text('Play from this word — ${word.wordKey}'),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  _playAudio(
+                      chapterId: word.chapterId,
+                      verseId: word.verseId,
+                      position: word.position,
+                      from: true);
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text('Tafsir — ${word.chapterId}:${word.verseId}'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => TafsirSheet(
+                        prefs: _prefs,
+                        chapterId: word.chapterId,
+                        verseId: word.verseId)));
+              },
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  /// Verse translations for the words on [page], keyed 'chapter:verse' —
+  /// bundled quran-en or a downloaded translation via QuranResources.
+  final Map<int, Future<List<String>>> _translationCache = {};
+
+  Future<List<String>> _loadChapterTranslation(int chapterId) =>
+      _translationCache.putIfAbsent(chapterId, () async {
+        try {
+          final id = _prefs.translationId;
+          if (id == 'quran-en') {
+            final decoded = jsonDecode(await rootBundle.loadString(
+                'packages/quran_data/assets/quran-en/$chapterId.json'));
+            final verses =
+                decoded is Map ? decoded['verses'] : null;
+            if (verses is! List) return const [];
+            return [
+              for (final v in verses)
+                v is Map ? (v['translation'] as String?) ?? '' : '',
+            ];
+          }
+          final chapters = await QuranResources.instance.translation(id);
+          if (chapters == null ||
+              chapterId < 1 ||
+              chapterId > chapters.length) {
+            return const [];
+          }
+          return chapters[chapterId - 1];
+        } catch (_) {
+          return const [];
+        }
+      });
+
+  Future<Map<String, String>> _loadPageTranslations(MushafPage page) async {
+    final chapters = page.words.map((w) => w.chapterId).toSet().toList();
+    final lists =
+        await Future.wait(chapters.map(_loadChapterTranslation));
+    final out = <String, String>{};
+    for (var i = 0; i < chapters.length; i++) {
+      final chapterId = chapters[i];
+      final verses = lists[i];
+      for (final word in page.words) {
+        if (word.chapterId == chapterId &&
+            word.isEndMarker &&
+            word.verseId >= 1 &&
+            word.verseId <= verses.length &&
+            verses[word.verseId - 1].isNotEmpty) {
+          out['$chapterId:${word.verseId}'] = verses[word.verseId - 1];
+        }
+      }
+    }
+    return out;
   }
 
   /// Word-highlight callback for listening playback (from the practice
@@ -391,6 +528,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (!_listening) return;
     _checkpointTimer?.cancel();
     await _capture?.stop();
+    diagnosticsRecorder.finish();
     _session?.stop(status: 'completed');
     if (mounted) setState(() => _listening = false);
   }
@@ -503,6 +641,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 final mushaf = snapshot.data![0] as MushafPage;
                 final family = snapshot.data![1] as String;
                 if (_prefs.readingMode == ReadingMode.text) {
+                  if (_prefs.showTranslation) {
+                    return FutureBuilder<Map<String, String>>(
+                      future: _loadPageTranslations(mushaf),
+                      builder: (context, translationSnapshot) =>
+                          MushafTextPage(
+                        page: mushaf,
+                        tajweed: _tajweed,
+                        tajweedOn: _prefs.tajweedColors,
+                        wordState: _wordState,
+                        listeningKey: _listeningWordKey,
+                        onWordTap: _onWordTap,
+                        onWordLongPress: _onWordLongPress,
+                        isWordHidden: _isWordHidden,
+                        hideMarkers: _prefs.hideMarkers,
+                        translations: translationSnapshot.data,
+                      ),
+                    );
+                  }
                   return MushafTextPage(
                     page: mushaf,
                     tajweed: _tajweed,
@@ -545,9 +701,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
               page: _page,
               listening: _listening,
               status: _statusText,
-              findStart: _findStart,
+              findStart: _prefs.autoFindStart,
               onMic: _toggleMic,
-              onFindStartChanged: (v) => setState(() => _findStart = v),
+              onFindStartChanged: (v) => setState(() {
+                _prefs.autoFindStart = v;
+                _prefs.save();
+              }),
               onOpenPractice: _openPractice,
               onOpenSessions: () async {
                 final store = _store;
@@ -571,14 +730,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         GoalsScreen(goals: goals, sessions: store)));
               },
               onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => RecitationScreen(
-                      script: _script,
-                      onScriptChanged: _setScript,
-                      prefs: _prefs,
-                      onPrefsChanged: (prefs) {
-                        setState(() => _prefs = prefs);
-                        saveReaderPrefs(prefs);
-                      }))),
+                  builder: (_) => SettingsScreen(prefs: _prefs))),
             ),
           ],
         ),
@@ -863,9 +1015,7 @@ class _BottomBar extends StatelessWidget {
                 PopupMenuItem(
                     value: 'sessions', child: Text('Sessions & progress')),
                 PopupMenuItem(value: 'goals', child: Text('Goals')),
-                PopupMenuItem(
-                    value: 'pack',
-                    child: Text('Voice pack & sample test')),
+                PopupMenuItem(value: 'pack', child: Text('Settings')),
               ],
             ),
           ],

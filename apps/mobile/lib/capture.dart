@@ -26,12 +26,19 @@ class Capture {
   StreamSubscription<Uint8List>? _sub;
   StreamController<SegmentResult>? _results;
 
+  /// Optional diagnostics tap: receives each Float32 PCM chunk (16 kHz mono)
+  /// as it arrives. Set by the reader when recitation diagnostics are on.
+  void Function(Float32List pcm)? onPcm;
+
   Stream<SegmentResult> get results =>
       (_results ??= StreamController<SegmentResult>.broadcast()).stream;
 
   bool get running => _sub != null;
 
-  Future<void> start() async {
+  /// [rawMicrophone] mirrors the web's "Raw microphone" diagnostic toggle:
+  /// when true the platform's echo cancellation / noise suppression / gain
+  /// are disabled; the default applies the platform processing.
+  Future<void> start({bool rawMicrophone = false}) async {
     if (running) return;
     final granted = await Permission.microphone.request();
     if (!granted.isGranted) {
@@ -39,13 +46,13 @@ class Capture {
     }
     _segmenter.begin();
     final stream = await _recorder.startStream(
-      const RecordConfig(
+      RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: 16000,
         numChannels: 1,
-        echoCancel: false,
-        noiseSuppress: false,
-        autoGain: false,
+        echoCancel: !rawMicrophone,
+        noiseSuppress: !rawMicrophone,
+        autoGain: !rawMicrophone,
       ),
     );
     _sub = stream.listen(
@@ -56,6 +63,7 @@ class Capture {
         for (var i = 0; i < count; i++) {
           pcm[i] = view.getInt16(i * 2, Endian.little) / 32768.0;
         }
+        onPcm?.call(pcm);
         _segmenter.acceptAudio(pcm);
         _segmenter.flushPartial();
         for (final r in _segmenter.drainResults()) {

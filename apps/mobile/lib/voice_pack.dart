@@ -161,4 +161,12 @@ class VoicePackManager {
         name: '${dir.path}/models/$name',
     };
   }
+
+  /// Deletes the downloaded pack (models + manifest) so the next download
+  /// starts clean.
+  Future<void> remove() async {
+    final docs = await getApplicationDocumentsDirectory();
+    final dir = Directory('${docs.path}/voice-pack');
+    if (await dir.exists()) await dir.delete(recursive: true);
+  }
 }

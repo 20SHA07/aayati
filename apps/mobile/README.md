@@ -35,6 +35,29 @@ flutter install
 Note: `vinext dev` binds to all interfaces by default; if the phone cannot
 reach the pack URL, check the Windows firewall allows inbound :3000.
 
+## Translation & tafsir downloads
+
+The translation (~256 MB) and tafsir (~200 MB) corpora are too large to
+bundle. In dev they are served by the same web dev server — `npm run dev`
+exposes them at `/translations/` and `/tafsir/` via the `hifz-quran-resources`
+Vite plugin — and the app downloads and caches them under
+`<documents>/resources/` (cache-first, so downloaded content works offline).
+Settings → Downloads → Translations / Tafsir pickers group the catalogs by
+language; selecting a translation downloads it, and tafsir chapters download
+when opened from the reader's long-press sheet.
+
+The app reads `QURAN_RESOURCES_URL` at compile time (default
+`http://10.0.2.2:3000/` — the voice-pack base minus `offline-recitation/`).
+For a physical phone:
+
+```sh
+flutter run --dart-define=QURAN_RESOURCES_URL=http://<dev-machine-lan-ip>:3000/
+```
+
+In production, point it at a bucket/CDN holding `assets/translations` +
+`assets/tafsir`. The bundled Saheeh International translation (`quran-en`)
+and the IndoPak mushaf pages are packaged assets and need no download.
+
 Cleartext HTTP on a local network requires the debug manifest's
 `usesCleartextTraffic` (already set by `flutter create` for debug builds) —
 if a future release build is attempted, pack hosting must move to HTTPS or a
@@ -48,7 +71,8 @@ network-security-config exception added.
 - `OfflineRecognizer` (nemo_transducer, greedy search, 80-dim fbank @16 kHz,
   2 threads) on the same three .onnx files + tokens.txt as the web pack,
   plus `silero_vad.onnx` (downloaded as part of the pack).
-- Mic capture via `record` (PCM16, 16 kHz, mono, AEC/NS/AGC off), phrase
+- Mic capture via `record` (PCM16, 16 kHz, mono; AEC/NS/AGC on by default,
+  disabled by the Settings → Raw microphone toggle), phrase
   segmentation ported 1:1 from `recognizer-worker.js` (20 ms energy blocks,
   adaptive noise floor, 640 ms endpoint / 280 ms long-phrase valley after 4 s,
   30 s cap, partial decode ≥0.8 s scaled by 2.5× last inference). As in the
@@ -129,22 +153,54 @@ network-security-config exception added.
   Quran Text views; `hideMarkers` also masks ayah-end markers. A word is
   revealed when tentative/confirmed/held or when hinted — tapping a hidden
   word or "Show word" on the correction card records a hint (revealed, but
-  no unaided-memory credit). Toggles live in the pack screen.
+  no unaided-memory credit). Toggles live in Settings → Hidden Verses.
 - "Test with sample" fetches `sample.wav` and transcribes it — expected
   Al-Fatihah 1:1–1:3.
+- **App shell**: bottom tabs Home / Goals / Memorization / Activity /
+  Sessions (Community intentionally omitted — no backend). The reader opens
+  as a full-screen route from any tab (Recite, recent/resume tiles, review
+  "Practice here", manual-session rows, ayah-of-day).
+- **Home dashboard**: streak card, today's minutes/words, continue-last-
+  session tile, recent reads, top-goal progress, deterministic ayah of the
+  day (local date → verse index), quick actions.
+- **Memorization**: self-report marks per Chapter/Juz/Hizb in
+  `memorization.json` (headline % counts chapter marks over 6,236 verses,
+  same as the web) plus per-chapter recognized coverage as a separate figure.
+- **Activity**: 12-week heat strip, per-day minutes/words from the shared
+  derivation, and manual off-app session entry (`manual-sessions.json`,
+  shared validation: past dates, 1–1440 min, valid verse range incl.
+  cross-chapter).
+- **Settings** (gear on Home): Recitation (find start, highlight to review,
+  pause on mistake, corrected highlight, resume, Troubleshooting), Listening
+  (reciter + speed), Mushaf Layout (Book/Text + script chooser), Hidden
+  Verses, Marking (tajweed + legend, mistake history, similar phrases),
+  Language, Theme (Auto/Light/Dark — applies app-wide), Reminders, Sounds &
+  Haptics (mistake sound/vibrate; other categories show a not-available
+  note), Downloads → Voice pack (download/remove/sample test migrated from
+  the old pack screen), Account/Privacy placeholders. One `prefs.json` holds
+  all of it (legacy `reader-prefs.json` merges on first run).
+- **Diagnostics** (Settings → Recitation → Troubleshooting): opt-in
+  `RecitationDiagnosticsRecorder` keeps PCM + structured events in memory
+  for the session — nothing persisted or uploaded; "Save diagnostic files"
+  shares JSON + WAV explicitly. **Raw microphone** toggles `record`'s
+  AEC/NS/AGC flags (the plugin exposes them).
+- Mistake feedback: system alert sound + haptic on each new unresolved hold
+  (web's once-per-word dedupe).
 
 ## Not yet
 
-- Diagnostics export, raw-microphone toggle.
 - iOS build (Info.plist is prepared; only Android was verified).
 - Streaming `OnlineRecognizer` — the PoC checkpoint does not stream; the
   whole-phrase offline model remains the production path.
+- Account/sync, community, system reminders (preferences are stored; the
+  backends are not connected).
 
 ## Tests
 
 ```sh
 flutter test       # segmentation + tajweed/audio + session store/journal +
                    # spot bag + practice completion + review actions/undo +
-                   # goals widget smoke
+                   # goals widget smoke + app shell (prefs, memorization,
+                   # manual sessions, navigation)
 flutter analyze    # clean
 ```

@@ -5,16 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../capture.dart';
-import '../mushaf/mushaf_script.dart';
 import '../phrase_segmenter.dart';
-import '../reader_prefs.dart';
 import '../recognizer.dart';
 import '../silero_vad.dart';
-import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
 
-/// First-run / settings surface: voice-pack download, recognizer warm-up, and
-/// the bundled sample.wav smoke test. Reached from the reader overflow menu.
+/// Settings → Voice pack: download/remove the on-device recognition pack,
+/// warm up the recognizer, and run the bundled sample.wav smoke test.
 
 class _Line {
   const _Line(this.text, this.isFinal);
@@ -23,22 +20,7 @@ class _Line {
 }
 
 class RecitationScreen extends StatefulWidget {
-  const RecitationScreen(
-      {super.key,
-      this.script,
-      this.onScriptChanged,
-      this.prefs,
-      this.onPrefsChanged});
-
-  /// Currently selected mushaf script; choosing another in the selector below
-  /// reports it to the reader so pages/fonts reload from the new script.
-  final MushafScript? script;
-  final ValueChanged<MushafScript>? onScriptChanged;
-
-  /// Reader preferences (reading mode, tajweed colours, listening options);
-  /// changes are reported so the reader persists them.
-  final ReaderPrefs? prefs;
-  final ValueChanged<ReaderPrefs>? onPrefsChanged;
+  const RecitationScreen({super.key});
 
   @override
   State<RecitationScreen> createState() => _RecitationScreenState();
@@ -59,16 +41,11 @@ class _RecitationScreenState extends State<RecitationScreen> {
   bool _downloading = false;
   bool _listening = false;
   bool _busy = false;
-  List<MushafScript> _scripts = const [];
-  late MushafScript _script = widget.script ?? fallbackScript;
 
   @override
   void initState() {
     super.initState();
     _refreshPackState();
-    MushafManifest.load().then((manifest) {
-      if (mounted) setState(() => _scripts = manifest.scripts);
-    });
   }
 
   Future<void> _refreshPackState() async {
@@ -177,6 +154,19 @@ class _RecitationScreenState extends State<RecitationScreen> {
     }
   }
 
+  Future<void> _removePack() async {
+    try {
+      await _pack.remove();
+      _recognizer?.free();
+      _recognizer = null;
+      _detector?.free();
+      _detector = null;
+      setState(() => _status = 'Voice pack removed.');
+    } catch (e) {
+      setState(() => _status = 'Remove failed: $e');
+    }
+  }
+
   /// Minimal WAV reader: PCM16, skips the header by locating the `data` chunk.
   Float32List _wavToFloat(List<int> bytes) {
     final view = ByteData.sublistView(Uint8List.fromList(bytes));
@@ -212,7 +202,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Hifz recitation')),
+      appBar: AppBar(title: const Text('Voice pack')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -238,104 +228,13 @@ class _RecitationScreenState extends State<RecitationScreen> {
                   onPressed: _busy ? null : _testSample,
                   child: const Text('Test with sample'),
                 ),
+                OutlinedButton.icon(
+                  onPressed: _downloading ? null : _removePack,
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  label: const Text('Remove voice pack'),
+                ),
               ],
             ),
-            if (_scripts.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _script.id,
-                decoration: const InputDecoration(labelText: 'Mushaf script'),
-                items: [
-                  for (final script in _scripts)
-                    DropdownMenuItem(
-                        value: script.id,
-                        child: Text(
-                            '${script.name} (${script.pages} pages)')),
-                ],
-                onChanged: (id) {
-                  final script =
-                      _scripts.firstWhere((entry) => entry.id == id);
-                  setState(() => _script = script);
-                  widget.onScriptChanged?.call(script);
-                },
-              ),
-            ],
-            if (widget.prefs != null) ...[
-              const SizedBox(height: 8),
-              SwitchListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Quran Text reading mode'),
-                subtitle: const Text(
-                    'Flowing Unicode text (Noto Naskh) instead of page glyphs'),
-                value: widget.prefs!.readingMode == ReadingMode.text,
-                onChanged: (value) {
-                  widget.prefs!.readingMode =
-                      value ? ReadingMode.text : ReadingMode.book;
-                  widget.onPrefsChanged?.call(widget.prefs!);
-                },
-              ),
-              SwitchListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Tajweed colours'),
-                subtitle: const Text(
-                    'Colour letters by tajweed rule in Quran Text mode'),
-                value: widget.prefs!.tajweedColors,
-                onChanged: widget.prefs!.readingMode == ReadingMode.text
-                    ? (value) {
-                        widget.prefs!.tajweedColors = value;
-                        widget.onPrefsChanged?.call(widget.prefs!);
-                      }
-                    : null,
-              ),
-              SwitchListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Hidden verses (memorization)'),
-                subtitle: const Text(
-                    'Mask words until you recite them — tap a bar to reveal a hint'),
-                value: widget.prefs!.hiddenVerses,
-                onChanged: (value) {
-                  widget.prefs!.hiddenVerses = value;
-                  widget.onPrefsChanged?.call(widget.prefs!);
-                },
-              ),
-              SwitchListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Hide verse markers'),
-                subtitle: const Text(
-                    'Also mask ayah-end markers while hidden verses are on'),
-                value: widget.prefs!.hideMarkers,
-                onChanged: widget.prefs!.hiddenVerses
-                    ? (value) {
-                        widget.prefs!.hideMarkers = value;
-                        widget.onPrefsChanged?.call(widget.prefs!);
-                      }
-                    : null,
-              ),
-              if (widget.prefs!.readingMode == ReadingMode.text)
-                ExpansionTile(
-                  dense: true,
-                  tilePadding: EdgeInsets.zero,
-                  title: const Text('Tajweed legend'),
-                  children: [
-                    for (final entry in tajweedLegend)
-                      ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          radius: 8,
-                          backgroundColor:
-                              tajweedColors[entry.rule] ?? Colors.transparent,
-                        ),
-                        title: Text(entry.name),
-                        subtitle: Text(entry.note),
-                      ),
-                  ],
-                ),
-            ],
             const Divider(height: 32),
             Expanded(
               child: Directionality(

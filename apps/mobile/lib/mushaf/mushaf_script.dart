@@ -41,9 +41,13 @@ class MushafScript {
 
   String pageAsset(int page) =>
       'packages/quran_data/assets/$pagesPath/$page.json';
-  String fontAsset(int page) => isGlyph
+  /// Null for text scripts with no bundled font — the renderer then uses the
+  /// system Naskh/Nastaliq stack (see MushafPageView).
+  String? fontAsset(int page) => isGlyph
       ? 'packages/quran_data/assets/$fontsPath/p$page.woff2'
-      : 'packages/quran_data/assets/$fontsPath/$fontFile';
+      : (fontFile == null
+          ? null
+          : 'packages/quran_data/assets/$fontsPath/$fontFile');
   String familyFor(int page) =>
       isGlyph ? '${fontFamilyPrefix ?? '$id-p'}$page' : (fontFamily ?? '$id-text');
 

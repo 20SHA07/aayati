@@ -21,9 +21,14 @@ class MushafFonts {
   static Future<String> load(MushafScript script, int page) {
     final key = script.isGlyph ? '${script.id}:$page' : script.id;
     return _cache.putIfAbsent(key, () async {
+      final asset = script.fontAsset(page);
+      if (asset == null) {
+        // Text script without a bundled font (e.g. IndoPak) — the renderer
+        // falls back to the system Naskh/Nastaliq stack.
+        return '';
+      }
       final family = script.familyFor(page);
-      final loader = FontLoader(family)
-        ..addFont(rootBundle.load(script.fontAsset(page)));
+      final loader = FontLoader(family)..addFont(rootBundle.load(asset));
       await loader.load();
       return family;
     });
@@ -170,8 +175,11 @@ class MushafPageView extends StatelessWidget {
         : (word.isEndMarker ? '۝${word.text}' : word.text);
     final baseColor = Theme.of(context).colorScheme.onSurface;
     final style = TextStyle(
-      fontFamily: fontFamily,
-      fontFamilyFallback: const ['Noto Naskh Arabic'],
+      // Text scripts without a page font (IndoPak, fontFile == null) render
+      // through the bundled Naskh with a Nastaliq fallback.
+      fontFamily: fontFamily ?? (script.isGlyph ? null : 'Noto Naskh Arabic'),
+      fontFamilyFallback:
+          const ['Noto Nastaliq Urdu', 'Noto Naskh Arabic'],
       fontSize: 22 * textScale,
       height: 1.0,
       color: listening

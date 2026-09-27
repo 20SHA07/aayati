@@ -119,6 +119,12 @@ its contents.
   `--skip-download` regenerates assets from the cache. The generated
   `assets/translations/*.json` (except `catalog.json`) and
   `assets/tafsir/*/*.json` are Git LFS — run `git lfs pull` after checkout.
+  They are NOT mirrored into `apps/web/public/` or the build output: dev
+  serves them from the package via the `hifz-quran-resources` Vite plugin in
+  `apps/web/vite.config.ts`, and production must either set
+  `NEXT_PUBLIC_QURAN_RESOURCES_BASE` to a bucket/CDN holding
+  `assets/translations` + `assets/tafsir` or build with
+  `HIFZ_SYNC_LARGE_ASSETS=1` to bundle them.
   The `indopak` mushaf script (`kind: "text"`) has `fontFile: null` and renders
   through a system Nastaliq/Naskh stack; drop a QUL IndoPak font into
   `assets/quran-fonts/indopak/` and set `fontFile` to upgrade it.
@@ -141,3 +147,16 @@ repo root serves `/offline-recitation/`). Default base URL targets the Android
 emulator (`10.0.2.2`); physical phones need the LAN `--dart-define` above.
 Scaffold gitignores cover `build/`, `.dart_tool/`, `*.iml`, `android/.gradle`,
 and `android/local.properties`.
+
+Shell layout: bottom tabs Home / Goals / Memorization / Activity / Sessions in
+`lib/main.dart`; the reader is a pushed full-screen route that takes `resume`
+(saved session record), `reviewWordKey` and `practiceRange` anchors. All local
+preferences live in `lib/prefs.dart` (`prefs.json`, ChangeNotifier; the legacy
+`reader-prefs.json` merges on first run) — do not reintroduce per-feature
+prefs files. Settings detail pages are in `lib/screens/settings_screen.dart`;
+the voice-pack manager stays in `lib/screens/pack_screen.dart`. Stores for the
+tabs: `manual-sessions.json` (`lib/stores/manual_sessions.dart`) and
+`memorization.json` (`lib/memorization/memorization_store.dart`), both with
+`.at(File)` test seams. Diagnostics: `lib/diagnostics/diagnostics.dart` is
+opt-in, in-memory only — never persist or upload; export only via the
+Settings → "Save diagnostic files" share action.

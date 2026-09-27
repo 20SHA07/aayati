@@ -8,16 +8,25 @@ import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
 
 class SessionsScreen extends StatelessWidget {
-  const SessionsScreen({super.key, required this.store});
+  const SessionsScreen(
+      {super.key, required this.store, this.onResume, this.onPracticeWord});
 
   final SessionStore store;
+
+  /// In the tab shell these route into the pushed reader; when the screen is
+  /// pushed by the reader itself they are null and the results are popped.
+  final void Function(Json session)? onResume;
+  final void Function(String wordKey)? onPracticeWord;
 
   Future<void> _openReview(BuildContext context) async {
     // "Practice here" comes back as a ReviewPracticeRequest — forward it to
     // the reader, which anchors a fresh session at that word.
     final request = await Navigator.of(context).push<ReviewPracticeRequest>(
         MaterialPageRoute(builder: (_) => ReviewScreen(store: store)));
-    if (request != null && context.mounted) {
+    if (request == null || !context.mounted) return;
+    if (onPracticeWord != null) {
+      onPracticeWord!(request.wordKey);
+    } else {
       Navigator.of(context).pop(request);
     }
   }
@@ -71,8 +80,14 @@ class SessionsScreen extends StatelessWidget {
                 _SessionTile(
                   session: session,
                   formatDate: _formatDate,
-                  onResume: () =>
-                      Navigator.of(context).pop<Map<String, dynamic>>(session),
+                  onResume: () {
+                    if (onResume != null) {
+                      onResume!(session);
+                    } else {
+                      Navigator.of(context)
+                          .pop<Map<String, dynamic>>(session);
+                    }
+                  },
                   onDelete: () => _deleteWithUndo(context, session),
                 ),
             ],

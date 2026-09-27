@@ -40,6 +40,7 @@ class MushafTextPage extends StatelessWidget {
     this.isWordHidden,
     this.hideMarkers = false,
     this.fontSize = 26,
+    this.translations,
   });
 
   final MushafPage page;
@@ -56,6 +57,10 @@ class MushafTextPage extends StatelessWidget {
   /// Also mask ayah-end markers while hidden-verses mode is active.
   final bool hideMarkers;
   final double fontSize;
+
+  /// Verse translations keyed 'chapter:verse', shown under the line where
+  /// each verse ends when the "Show translation" preference is on.
+  final Map<String, String>? translations;
 
   static const listeningTint = Color(0x552E5A76);
   static const listeningColor = Color(0xFF9FD8FF);
@@ -118,18 +123,45 @@ class MushafTextPage extends StatelessWidget {
     }
     final words = page.wordsByLine[line] ?? const <MushafWord>[];
     if (words.isEmpty) return const SizedBox.shrink();
+    final endedVerses = translations == null
+        ? const <Widget>[]
+        : [
+            for (final word in words)
+              if (word.isEndMarker &&
+                  translations!['${word.chapterId}:${word.verseId}']
+                      is String)
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      translations!['${word.chapterId}:${word.verseId}']!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: fontSize * 0.55, height: 1.4),
+                    ),
+                  ),
+                ),
+          ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: RichText(
-        textAlign: TextAlign.right,
-        text: TextSpan(
-          style: TextStyle(
-              fontFamily: 'Noto Naskh Arabic',
-              fontSize: fontSize,
-              height: 1.9,
-              color: baseColor),
-          children: [for (final word in words) _wordSpan(context, word, baseColor)],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          RichText(
+            textAlign: TextAlign.right,
+            text: TextSpan(
+              style: TextStyle(
+                  fontFamily: 'Noto Naskh Arabic',
+                  fontSize: fontSize,
+                  height: 1.9,
+                  color: baseColor),
+              children: [
+                for (final word in words) _wordSpan(context, word, baseColor)
+              ],
+            ),
+          ),
+          ...endedVerses,
+        ],
       ),
     );
   }

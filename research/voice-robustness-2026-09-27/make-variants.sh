@@ -28,7 +28,7 @@ for entry in "${sources[@]}"; do
   for p in 0.85 1.18; do gen "${sid}_p${p}" "$src" "asetrate=16000*${p},aresample=16000,atempo=1/${p}"; done
   # pink room noise mixed in at two levels (unnormalized so speech level is unchanged)
   for a in 0.005 0.015; do
-    ffmpeg -loglevel error -y -i "$src" -filter_complex "anoisesrc=color=pink:amplitude=${a}:sample_rate=16000:duration=120[n];[0:a][n]amix=inputs=2:duration=first:normalize=0" -ar 16000 -ac 1 -c:a pcm_s16le "$out/variants/${sid}_n${a}.wav"
+    ffmpeg -loglevel error -y -i "$src" -filter_complex "anoisesrc=color=pink:amplitude=${a}:seed=1:sample_rate=16000:duration=120[n];[0:a][n]amix=inputs=2:duration=first:normalize=0" -ar 16000 -ac 1 -c:a pcm_s16le "$out/variants/${sid}_n${a}.wav"
   done
   # slow AND quiet (amateur at home)
   gen "${sid}_t0.70_q0.10" "$src" "atempo=0.70,volume=0.10"
