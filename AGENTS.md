@@ -75,3 +75,22 @@ its contents.
 - Git LFS: `.gitattributes` marks `packages/voice-pack/offline-recitation/**` as
   `-text` and `models/*.onnx` for the LFS filter. Index entries must stay LFS
   pointers — verify with `git lfs ls-files`.
+
+## Mobile app (apps/mobile, Flutter `hifz_mobile`)
+
+Requires Flutter stable on PATH (`C:\Users\shaha\dev\flutter\bin`),
+`ANDROID_HOME=C:\Users\shaha\Android\Sdk`, `JAVA_HOME=C:\Users\shaha\dev\jdk-17`.
+
+```sh
+cd apps/mobile
+flutter pub get
+flutter analyze && flutter test
+flutter build apk --debug
+flutter run --dart-define=VOICE_PACK_URL=http://<lan-ip>:3000/offline-recitation/
+```
+
+The app downloads the voice pack from the web dev server (`npm run dev` at the
+repo root serves `/offline-recitation/`). Default base URL targets the Android
+emulator (`10.0.2.2`); physical phones need the LAN `--dart-define` above.
+Scaffold gitignores cover `build/`, `.dart_tool/`, `*.iml`, `android/.gradle`,
+and `android/local.properties`.
