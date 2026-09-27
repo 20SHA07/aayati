@@ -4,12 +4,23 @@
 import 'package:flutter/material.dart';
 import 'package:recitation_core/recitation_core.dart';
 
+import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
 
 class SessionsScreen extends StatelessWidget {
   const SessionsScreen({super.key, required this.store});
 
   final SessionStore store;
+
+  Future<void> _openReview(BuildContext context) async {
+    // "Practice here" comes back as a ReviewPracticeRequest — forward it to
+    // the reader, which anchors a fresh session at that word.
+    final request = await Navigator.of(context).push<ReviewPracticeRequest>(
+        MaterialPageRoute(builder: (_) => ReviewScreen(store: store)));
+    if (request != null && context.mounted) {
+      Navigator.of(context).pop(request);
+    }
+  }
 
   String _formatDate(String? iso) {
     final date = iso == null ? null : DateTime.tryParse(iso)?.toLocal();
@@ -23,7 +34,16 @@ class SessionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sessions')),
+      appBar: AppBar(
+        title: const Text('Sessions'),
+        actions: [
+          IconButton(
+            tooltip: 'Words to review',
+            icon: const Icon(Icons.rate_review_outlined),
+            onPressed: () => _openReview(context),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: store,
         builder: (context, _) {

@@ -12,6 +12,7 @@
     "generate:recitation-reference": "node scripts/generate-recitation-reference.mjs",
     "test": "node --test test/*.test.mjs",
     "import:qul": "node scripts/import-qul-mushaf.mjs",
+    "fetch:tarteel": "node scripts/fetch-tarteel-assets.mjs",
     "export:qul-shape": "node scripts/export-qul-shape.mjs"
   }
 }

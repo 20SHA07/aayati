@@ -150,6 +150,9 @@ class WordAudioPlayer {
 
   Future<void> stop() => _player.stop();
 
+  /// Playback speed for listening practice (0.5–1.75).
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
   /// Plays one ayah; [position] clips to the word (or starts from it when
   /// [from] is true). Throws when the reciter has no audio for the ayah.
   Future<void> play(

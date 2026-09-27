@@ -235,6 +235,56 @@ Object? _invokeFunction(String name, List<dynamic> args) {
           _date(args[3]));
     case 'getRecitationResumeWordKey':
       return getRecitationResumeWordKey(args[0] as Json);
+    case 'selectReviews':
+      return selectReviews((args[0] as List).cast<Json>(),
+          args[1] as String, args[2] as String, _date(args[3]));
+    case 'changeReview':
+      return changeReview(args[0] as Json, args[1] as String,
+          args[2] as String, _date(args[3]));
+    case 'undoReview':
+      return undoReview(
+          args[0] as Json, args[1] as Json, _date(args[2]));
+    case 'createRecitationExport':
+      return createRecitationExport((args[0] as List).cast<Json>(),
+          args[1] as String, _date(args[2]));
+    case 'validPracticeRange':
+      return validPracticeRange(args[0] as Json);
+    case 'wordInPracticeRange':
+      return wordInPracticeRange(args[0] as Json, args[1] as Json);
+    case 'practiceEndWordKey':
+      return practiceEndWordKey(args[0] as Json);
+    case 'buildListeningQueue':
+      return buildListeningQueue(args[0] as Json);
+    case 'recitationAudioUrl':
+      return recitationAudioUrl((args[0] as num).toInt(),
+          (args[1] as num).toInt(), args[2] as String);
+    case 'createSpotTestBag':
+      // args[1] is the recorded draw stream from the injected RNG.
+      final draws = (args[1] as List).cast<num>().iterator;
+      return createSpotTestBag(args[0] as Json, () {
+        if (!draws.moveNext()) {
+          throw StateError('conformance draws exhausted');
+        }
+        return draws.current.toDouble();
+      });
+    case 'nextHintWordKeys':
+      return nextHintWordKeys((args[0] as List).cast<String>(),
+          (args[1] as List).cast<String>().toSet(), args[2] as String?,
+          args[3] as bool);
+    case 'isPracticeReciter':
+      return isPracticeReciter(args[0] as String);
+    case 'isPracticeSpeed':
+      return isPracticeSpeed((args[0] as num).toDouble());
+    case 'validSpotBag':
+      return validSpotBag(args[0], args[1] as Json);
+    case 'goalBounds':
+      return goalBounds(args[0] as Json);
+    case 'goalQuantity':
+      return goalQuantity(args[0] as Json);
+    case 'goalScheduleValid':
+      return goalScheduleValid(args[0] as Json);
+    case 'rangeName':
+      return rangeName(args[0] as String?);
   }
   fail('unknown function $name');
 }
@@ -318,7 +368,26 @@ void _replayFixture(String name) {
           (record['args'] as List).map(_inflate).toList();
       final functionLabel =
           '$name #$callIndex $functionName(${jsonEncode(functionArgs)})';
+      final expectedRaw = record['result'];
+      if (expectedRaw is Map<String, dynamic> &&
+          expectedRaw.containsKey('@throws')) {
+        // The JS call threw; the recorded message follows the error class
+        // name. Dart ports throw ArgumentError subclasses — require a throw
+        // carrying the same message text.
+        try {
+          _invokeFunction(functionName, functionArgs);
+        } catch (error) {
+          final message = (expectedRaw['@throws'] as String)
+              .replaceFirst(RegExp(r'^[A-Za-z]+Error: '), '');
+          expect('$error'.contains(message), isTrue,
+              reason: '$functionLabel threw $error');
+          continue;
+        }
+        fail('$functionLabel did not throw');
+      }
       Object? functionResult;
+      // ignore: dead_code
+
       try {
         functionResult = _invokeFunction(functionName, functionArgs);
       } catch (error) {
@@ -388,5 +457,9 @@ void main() {
     test('reader-session journal', () => _replayFixture('reader-session'));
     test('recitation-sessions functions',
         () => _replayFixture('recitation-sessions'));
+    test('review-management functions',
+        () => _replayFixture('review-management'));
+    test('practice-tools functions', () => _replayFixture('practice-tools'));
+    test('reader-practice functions', () => _replayFixture('reader-practice'));
   });
 }

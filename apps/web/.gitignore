@@ -42,6 +42,9 @@ next-env.d.ts
 /public/quran-en/
 /public/quran-pages-v1/
 /public/quran-pages-*/
+/public/translations/
+/public/tafsir/
+/public/revelation-order-v1.json
 /public/quran-fonts/
 /public/mushaf-manifest.json
 /public/quran-reference-v1.json

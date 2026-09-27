@@ -68,6 +68,15 @@ method and session function. The Dart port lives in
 (`apps/mobile/lib/sessions/session_store.dart`) backs `SessionStorage` with
 one JSON file per record under the app documents `sessions/` directory.
 
+The same applies to the practice/review/goal layer (`src/practice.ts`,
+`src/review.ts`, `src/goals.ts` — range validation, hint keys, the spot bag
+and listening queue, review filters/actions/undo/export shape, and goal
+schedule helpers). The web shims are `apps/web/app/practice-tools.ts` and
+`apps/web/app/review-management.ts`; the Dart ports are
+`dart/lib/src/{practice,review,goals}.dart`; mobile storage adds
+`apps/mobile/lib/practice/spot_bag.dart` (`spot-bags.json`) and
+`apps/mobile/lib/goals/goals_store.dart` (`goals.json`).
+
 ## Recognition tooling
 
 ```sh
@@ -103,6 +112,16 @@ its contents.
 - Git LFS: `.gitattributes` marks `packages/voice-pack/offline-recitation/**` as
   `-text` and `models/*.onnx` for the LFS filter. Index entries must stay LFS
   pointers — verify with `git lfs ls-files`.
+- `npm run fetch:tarteel -w @hifz/quran-data` imports translations, tafsirs,
+  IndoPak word-by-word pages and revelation metadata from
+  TarteelAI/quran-assets (pinned sha in scripts/fetch-tarteel-assets.mjs).
+  Downloads land in the gitignored `packages/quran-data/build/` scratch dir;
+  `--skip-download` regenerates assets from the cache. The generated
+  `assets/translations/*.json` (except `catalog.json`) and
+  `assets/tafsir/*/*.json` are Git LFS — run `git lfs pull` after checkout.
+  The `indopak` mushaf script (`kind: "text"`) has `fontFile: null` and renders
+  through a system Nastaliq/Naskh stack; drop a QUL IndoPak font into
+  `assets/quran-fonts/indopak/` and set `fontFile` to upgrade it.
 
 ## Mobile app (apps/mobile, Flutter `hifz_mobile`)
 

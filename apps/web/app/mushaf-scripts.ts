@@ -87,5 +87,15 @@ export function mushafFontFamily(script: MushafScript, page: number) {
 }
 
 export function mushafFontUrl(script: MushafScript, page: number) {
-  return script.kind === 'text' ? `/${script.fontsPath}/${script.fontFile}` : `/${script.fontsPath}/p${page}.woff2`;
+  if (script.kind === 'text') return script.fontFile ? `/${script.fontsPath}/${script.fontFile}` : null;
+  return `/${script.fontsPath}/p${page}.woff2`;
+}
+
+/** CSS font-family stack for a page. Text scripts fall back to common
+ * system Arabic/Nastaliq fonts when no bundled fontFile is set. */
+export function mushafFontStack(script: MushafScript, page: number) {
+  const family = mushafFontFamily(script, page);
+  return script.kind === 'text'
+    ? `"${family}", "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif`
+    : `"${family}"`;
 }

@@ -116,6 +116,39 @@ void main() {
         containsAll(['112:1:1', '112:1:2', '112:1:3']));
   });
 
+  test('practice range completes at its last word; later speech is not in '
+      'the reference window', () {
+    final controller = SessionController(referenceText: reference);
+    var completions = 0;
+    controller.onPracticeComplete = () => completions++;
+    controller.preparePractice(
+        {'chapterId': 112, 'firstVerse': 1, 'lastVerse': 1});
+    expect(controller.practiceTest, isFalse);
+    expect(controller.practiceEndKey, '112:1:4');
+    controller.start();
+    expect(controller.startWordKey, '112:1:1');
+    // Overshooting the range still ends at its last word — the window was
+    // built with practiceEndWordKey, so 112:2 words can never confirm.
+    controller.accept(_final(
+        'u1', 'قل هو الله أحد الله الصمد لم يلد ولم يولد'));
+    expect(controller.practiceComplete, isTrue);
+    expect(completions, 1);
+    expect(controller.confirmed, contains('112:1:4'));
+    expect(controller.confirmed, isNot(contains('112:2:1')));
+    expect(controller.journal.getSnapshot()?['confirmedWordKeys'],
+        isNot(contains('112:2:1')));
+  });
+
+  test('spot test marks the strip as a test and anchors at the drawn verse', () {
+    final controller = SessionController(referenceText: reference);
+    controller.preparePractice(
+        {'chapterId': 112, 'firstVerse': 3, 'lastVerse': 3},
+        test: true);
+    expect(controller.practiceTest, isTrue);
+    controller.start();
+    expect(controller.startWordKey, '112:3:1');
+  });
+
   test('recordHint reveals the word but flags it in the journal', () {
     final controller = SessionController(referenceText: reference);
     controller.start(startKey: '112:1:1');

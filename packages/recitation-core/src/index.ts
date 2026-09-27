@@ -4,3 +4,6 @@ export * from './recitation-reference.ts';
 export * from './quran-word-index.js';
 export * from './recitation-sessions.ts';
 export * from './reader-session.ts';
+export * from './review.ts';
+export * from './practice.ts';
+export * from './goals.ts';

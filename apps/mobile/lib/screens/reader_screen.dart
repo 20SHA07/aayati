@@ -9,6 +9,9 @@ import 'package:recitation_core/recitation_core.dart';
 
 import '../audio/word_audio.dart';
 import '../capture.dart';
+import '../goals/goals_store.dart';
+import '../practice/practice_sheet.dart';
+import '../practice/spot_bag.dart';
 import '../mushaf/mushaf_script.dart';
 import '../mushaf/page_model.dart';
 import '../mushaf/page_view.dart';
@@ -17,10 +20,12 @@ import '../phrase_segmenter.dart';
 import '../reader_prefs.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
+import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
 import '../silero_vad.dart';
 import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
+import 'goals_screen.dart';
 import 'pack_screen.dart';
 import 'sessions_screen.dart';
 
@@ -48,13 +53,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
   TajweedData? _tajweed;
   WordAudioPlayer? _audio;
   SessionStore? _store;
+  GoalsStore? _goals;
+  SpotBagStore? _bags;
   Timer? _checkpointTimer;
   Json? _pendingResume;
-  StreamSubscription<int?>? _listenSub;
+  String? _pendingReviewWordKey;
   String? _listeningWordKey;
   bool _audioBusy = false;
-  bool _listenPanelOpen = false;
-  bool _listeningAudio = false;
 
   String _status = 'Loading…';
   bool _listening = false;
@@ -93,9 +98,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           'packages/quran_data/assets/quran-reference-v1.json');
       final words = await SessionController.loadReference(json);
       _session = SessionController(referenceText: words)
-        ..addListener(_onSessionChanged);
+        ..addListener(_onSessionChanged)
+        ..onPracticeComplete = _onPracticeComplete;
       _session!.sessionStore = await SessionStore.open();
       _store = _session!.sessionStore;
+      _goals = await GoalsStore.open();
+      _bags = await SpotBagStore.open();
     } catch (e) {
       setState(() => _status = 'Reference failed to load: $e');
       return;
@@ -170,11 +178,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
       startKey = page.recitableWords.firstOrNull?.wordKey;
     }
     // Hidden-verses preference feeds the journal's memorization flag.
-    session.memorization = _prefs.hiddenVerses;
+    if (session.practiceRange == null) {
+      session.memorization = _prefs.hiddenVerses;
+    }
     final resume = _pendingResume;
     _pendingResume = null;
+    // Review-scope practice and fixed ranges never run the locator (web:
+    // autoFindStart is disabled when practiceRange/reviewWordKey are set).
+    final reviewKey = _pendingReviewWordKey;
+    _pendingReviewWordKey = null;
     session.start(
-        startKey: startKey, findStart: _findStart, resumeSession: resume);
+        startKey: reviewKey ?? startKey,
+        findStart:
+            _findStart && session.practiceRange == null && reviewKey == null,
+        resumeSession: resume);
     await _startCapture();
   }
 
@@ -296,53 +313,108 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// Listening mode: plays the current page's first ayah × the repeat count,
-  /// highlighting each spoken word and turning pages as it crosses them.
-  Future<void> _startListening() async {
-    final audio = _player();
-    if (!audio.supported) return;
-    final page = await _loadPage(_page);
-    final first = page.recitableWords.firstOrNull;
-    if (first == null || !mounted) return;
-    setState(() => _listeningAudio = true);
-    try {
-      for (var repeat = 0;
-          repeat < _prefs.listeningRepeats && _listeningAudio;
-          repeat++) {
-        await _listenSub?.cancel();
-        _listenSub = audio
-            .positionStream(first.chapterId, first.verseId)
-            .listen((position) {
-          if (position == null || !mounted) return;
-          final key = '${first.chapterId}:${first.verseId}:$position';
-          setState(() => _listeningWordKey = key);
-          final target = wordPage(key);
-          if (target != null &&
-              target != _page &&
-              _pageController.hasClients) {
-            _pageController.jumpToPage(target - 1);
-            setState(() => _page = target);
-          }
-        });
-        await audio.play(chapterId: first.chapterId, verseId: first.verseId);
-      }
-    } catch (_) {
-      if (mounted) setState(() => _status = 'Audio unavailable');
-    }
-    if (mounted) {
-      setState(() {
-        _listeningAudio = false;
-        _listeningWordKey = null;
-      });
+  /// Word-highlight callback for listening playback (from the practice
+  /// sheet's queue): highlights the spoken word and turns the page as it
+  /// crosses, like recitation auto-turn.
+  void _onListeningWord(String? key) {
+    if (!mounted) return;
+    setState(() => _listeningWordKey = key);
+    if (key == null) return;
+    final target = wordPage(key);
+    if (target != null && target != _page && _pageController.hasClients) {
+      _pageController.jumpToPage(target - 1);
+      setState(() => _page = target);
     }
   }
 
-  Future<void> _stopListening() async {
-    _listeningAudio = false;
-    await _listenSub?.cancel();
-    _listenSub = null;
-    await _audio?.stop();
-    if (mounted) setState(() => _listeningWordKey = null);
+  /// Opens the practice sheet. A returned request stops any current
+  /// recitation, anchors the next session at the range (or the drawn test
+  /// verse) and waits for the mic tap — matching the web's preparePractice.
+  Future<void> _openPractice() async {
+    final bags = _bags;
+    final session = _session;
+    if (bags == null || session == null) return;
+    // The sheet needs a verse to seed the pickers: the first recitable word
+    // on the current page.
+    final page = await _loadPage(_page);
+    final first = page.recitableWords.firstOrNull;
+    if (first == null || !mounted) return;
+    final request = await showPracticeSheet(
+      context,
+      chapterId: first.chapterId,
+      verseId: first.verseId,
+      bags: bags,
+      onListeningWord: _onListeningWord,
+    );
+    if (request == null || !mounted) return;
+    if (_listening) {
+      _checkpointTimer?.cancel();
+      await _capture?.stop();
+      _session?.stop();
+      setState(() => _listening = false);
+    }
+    // Draw the test verse now — after the sheet closed and before start. A
+    // failed preparePractice does not reach here consumed (see below).
+    Json range = request.range;
+    int? drawn;
+    if (request.test) {
+      drawn = bags.drawVerse(request.range);
+      range = {
+        'chapterId': request.range['chapterId'],
+        'firstVerse': drawn,
+        'lastVerse': drawn,
+      };
+    }
+    try {
+      session.preparePractice(range, test: request.test);
+    } catch (_) {
+      // Return the drawn verse so a failed start does not consume it.
+      if (drawn != null) bags.restoreVerse(request.range, drawn);
+      if (mounted) {
+        setState(() => _status = 'Choose a word inside your practice range.');
+      }
+      return;
+    }
+    final target = wordPage(session.startWordKey ?? '1:1:1');
+    if (target != null && _pageController.hasClients) {
+      _pageController.jumpToPage(target - 1);
+      setState(() => _page = target);
+    }
+    setState(() => _status = request.test
+        ? 'Try this verse from memory. Tap the microphone to begin.'
+        : 'Your verses are ready. Tap the microphone to begin.');
+  }
+
+  /// The range's last word was confirmed: stop capture and mark the session
+  /// completed (web: stopRecitation('completed')).
+  Future<void> _onPracticeComplete() async {
+    if (!_listening) return;
+    _checkpointTimer?.cancel();
+    await _capture?.stop();
+    _session?.stop(status: 'completed');
+    if (mounted) setState(() => _listening = false);
+  }
+
+  /// "Practice here" from the review screen: a fresh session anchored at the
+  /// exact review word, locator off; confirming the word resolves its flag
+  /// through the shared review accounting (no special handling needed).
+  Future<void> _practiceAtWord(String key) async {
+    if (_listening) {
+      _checkpointTimer?.cancel();
+      await _capture?.stop();
+      _session?.stop();
+      setState(() => _listening = false);
+    }
+    _session?.clearPractice();
+    _session?.selectStart(key);
+    _pendingReviewWordKey = key;
+    final target = wordPage(key);
+    if (target != null && _pageController.hasClients) {
+      _pageController.jumpToPage(target - 1);
+      setState(() => _page = target);
+    }
+    setState(() => _status =
+        'Practice the flagged word — tap the microphone to begin.');
   }
 
   /// Tajweed data is loaded lazily — when text mode is built with colours on,
@@ -391,7 +463,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _checkpointTimer?.cancel();
-    _listenSub?.cancel();
     _audio?.dispose();
     _sub?.cancel();
     _capture?.dispose();
@@ -469,25 +540,35 @@ class _ReaderScreenState extends State<ReaderScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ?_correctionCard,
-            if (_listenPanelOpen) _listeningPanel,
+            ?_practiceStrip,
             _BottomBar(
               page: _page,
               listening: _listening,
               status: _statusText,
               findStart: _findStart,
-              listeningOpen: _listenPanelOpen,
-              playingAudio: _listeningAudio,
               onMic: _toggleMic,
               onFindStartChanged: (v) => setState(() => _findStart = v),
-              onToggleListening: () =>
-                  setState(() => _listenPanelOpen = !_listenPanelOpen),
+              onOpenPractice: _openPractice,
               onOpenSessions: () async {
                 final store = _store;
                 if (store == null) return;
-                final resumed = await Navigator.of(context)
-                    .push<Map<String, dynamic>>(MaterialPageRoute(
+                final result = await Navigator.of(context)
+                    .push<Object>(MaterialPageRoute(
                         builder: (_) => SessionsScreen(store: store)));
-                if (resumed != null && mounted) await _resumeSession(resumed);
+                if (!mounted || result == null) return;
+                if (result is ReviewPracticeRequest) {
+                  await _practiceAtWord(result.wordKey);
+                } else if (result is Map<String, dynamic>) {
+                  await _resumeSession(result);
+                }
+              },
+              onOpenGoals: () {
+                final goals = _goals;
+                final store = _store;
+                if (goals == null || store == null) return;
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) =>
+                        GoalsScreen(goals: goals, sessions: store)));
               },
               onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => RecitationScreen(
@@ -604,55 +685,52 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// Listening-mode panel: reciter picker, repeat count, play/stop for the
-  /// current ayah.
-  Widget get _listeningPanel {
+  /// Practice strip while a fixed range or spot test is active (web:
+  /// reader-practice-strip): Try again re-arms the same range, Change reopens
+  /// the sheet, × clears the scope.
+  Widget? get _practiceStrip {
+    final session = _session;
+    final range = session?.practiceRange;
+    if (session == null || range == null) return null;
+    final label = session.practiceComplete
+        ? 'You finished this part!'
+        : session.practiceTest
+            ? 'Memory test'
+            : 'From memory';
+    final verses = '${range['chapterId']}:${range['firstVerse']}'
+        '${range['firstVerse'] == range['lastVerse'] ? '' : '–${range['lastVerse']}'}';
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          DropdownButton<String>(
-            value: segmentReciters.containsKey(_prefs.listeningReciter)
-                ? _prefs.listeningReciter
-                : 'alafasy',
-            underline: const SizedBox.shrink(),
-            items: [
-              for (final entry in segmentReciters.entries)
-                DropdownMenuItem(
-                    value: entry.key, child: Text(entry.value.name)),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() => _prefs.listeningReciter = value);
-              saveReaderPrefs(_prefs);
-            },
+          Expanded(
+            child: Text('$label · $verses',
+                style: Theme.of(context).textTheme.bodyMedium),
           ),
-          const SizedBox(width: 8),
-          DropdownButton<int>(
-            value: _prefs.listeningRepeats,
-            underline: const SizedBox.shrink(),
-            items: const [
-              DropdownMenuItem(value: 1, child: Text('×1')),
-              DropdownMenuItem(value: 2, child: Text('×2')),
-              DropdownMenuItem(value: 3, child: Text('×3')),
-            ],
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() => _prefs.listeningRepeats = value);
-              saveReaderPrefs(_prefs);
-            },
+          TextButton(
+            onPressed: () => session.preparePractice(range,
+                test: session.practiceTest),
+            child: const Text('Try again'),
           ),
-          const Spacer(),
-          FilledButton.tonalIcon(
-            icon: Icon(_listeningAudio ? Icons.stop : Icons.play_arrow),
-            label: Text(_listeningAudio ? 'Stop' : 'Play'),
-            onPressed:
-                _listeningAudio ? _stopListening : _startListening,
+          TextButton(
+              onPressed: _openPractice, child: const Text('Change')),
+          IconButton(
+            tooltip: 'End practice range',
+            icon: const Icon(Icons.close, size: 18),
+            onPressed: () async {
+              if (_listening) {
+                _checkpointTimer?.cancel();
+                await _capture?.stop();
+                _session?.stop();
+                setState(() => _listening = false);
+              }
+              _session?.clearPractice();
+            },
           ),
         ],
       ),
@@ -724,12 +802,11 @@ class _BottomBar extends StatelessWidget {
     required this.listening,
     required this.status,
     required this.findStart,
-    required this.listeningOpen,
-    required this.playingAudio,
     required this.onMic,
     required this.onFindStartChanged,
-    required this.onToggleListening,
+    required this.onOpenPractice,
     required this.onOpenSessions,
+    required this.onOpenGoals,
     required this.onOpenPack,
   });
 
@@ -737,12 +814,11 @@ class _BottomBar extends StatelessWidget {
   final bool listening;
   final String status;
   final bool findStart;
-  final bool listeningOpen;
-  final bool playingAudio;
   final VoidCallback onMic;
   final ValueChanged<bool> onFindStartChanged;
-  final VoidCallback onToggleListening;
+  final VoidCallback onOpenPractice;
   final VoidCallback onOpenSessions;
+  final VoidCallback onOpenGoals;
   final VoidCallback onOpenPack;
 
   @override
@@ -766,12 +842,9 @@ class _BottomBar extends StatelessWidget {
               onPressed: listening ? null : () => onFindStartChanged(!findStart),
             ),
             IconButton(
-              tooltip: 'Listening mode',
-              color: playingAudio ? Colors.lightBlue : null,
-              icon: Icon(listeningOpen
-                  ? Icons.headphones
-                  : Icons.headphones_outlined),
-              onPressed: onToggleListening,
+              tooltip: 'Practice & listening',
+              icon: const Icon(Icons.headphones_outlined),
+              onPressed: onOpenPractice,
             ),
             IconButton(
               tooltip: listening ? 'Stop recitation' : 'Start recitation',
@@ -784,10 +857,12 @@ class _BottomBar extends StatelessWidget {
               onSelected: (value) {
                 if (value == 'pack') onOpenPack();
                 if (value == 'sessions') onOpenSessions();
+                if (value == 'goals') onOpenGoals();
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(
                     value: 'sessions', child: Text('Sessions & progress')),
+                PopupMenuItem(value: 'goals', child: Text('Goals')),
                 PopupMenuItem(
                     value: 'pack',
                     child: Text('Voice pack & sample test')),

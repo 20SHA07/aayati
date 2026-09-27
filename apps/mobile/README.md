@@ -79,13 +79,36 @@ network-security-config exception added.
   `recitation-segments/<reciter>.json` clipped to the word's segment
   ±100 ms; capture is paused for playback and the SAME `SessionController`
   resumes afterwards.
-- **Listening mode** (headphones button in the bottom bar): reciter picker
-  (Alafasy = quran.com recitation 7, Husary Murattal = 6), repeat ×1/×2/×3,
-  plays the current ayah with a per-word blue listening highlight and
-  auto page turns; long-press any word → "Play from this word".
-  Segment JSONs are bundled `quran_data` assets, loaded lazily via
+- **Practice sheet** (reader bottom bar): pick a range (chapter + first/
+  last verse, validated against real verse counts) — "Practise from memory"
+  starts a fixed-range session (locator off, completes when the range's
+  last word confirms), "Test me" draws a random verse from a persisted
+  spot bag (`spot-bags.json`; a question is consumed only after the session
+  actually starts — a cancelled/failed start restores it — and no verse
+  repeats until the range is exhausted and the bag refills). The same sheet
+  carries **listening**: reciter picker (Alafasy = quran.com recitation 7,
+  Husary Murattal = 6), per-verse repeats ×1/×2/×3/×5/×10, whole-range
+  repeats, speed 0.5–1.75 via `just_audio` `setSpeed`, and gaps of
+  0/2/5/10 s between repeats — all sharing the per-word blue listening
+  highlight and auto page turns; long-press any word → "Play from this
+  word". Segment JSONs are bundled `quran_data` assets, loaded lazily via
   `compute()`. Reading-mode/tajweed/listening prefs persist in app
   documents (`reader-prefs.json`).
+- **Review queue** (Sessions screen → Review): the shared
+  `getReviewHistory`/`selectReviews`/`changeReview`/`undoReview` logic
+  drives filter chips (Due today / All waiting / Reviewed / Not a mistake /
+  All history), per-word cards (tajweed-coloured text, reference, kind,
+  heard fragment, session date), and actions — Practice here (opens the
+  reader at the exact word with locator off so reciting it resolves the
+  flag), Mark reviewed, Not a mistake, Reopen, Today/Tomorrow/Next week —
+  each with an Undo snackbar. JSON/CSV export goes through `share_plus`
+  using the shared web export shape (no audio or full transcripts).
+- **Goals** (Sessions screen → Goals): `goals.json` in app documents holds
+  intentions (memorize/review/recite, quantity in pages or verses, every N
+  days/weeks, start date, strict Quran order, range = whole Quran /
+  Al-Baqarah / Juz Amma / selected pages); progress per goal uses the
+  shared `getGoalProgress` accounting (samples, reading and listening never
+  count).
 - `SessionController` driving the Dart `recitation_core` locator → lock →
   replay → aligner flow exactly like the web `receiveTranscript`.
 - **Sessions & progress**: the shared `ReaderSessionJournal`
@@ -120,6 +143,8 @@ network-security-config exception added.
 ## Tests
 
 ```sh
-flutter test       # segmentation + tajweed/audio + session store/journal + widget smoke
+flutter test       # segmentation + tajweed/audio + session store/journal +
+                   # spot bag + practice completion + review actions/undo +
+                   # goals widget smoke
 flutter analyze    # clean
 ```

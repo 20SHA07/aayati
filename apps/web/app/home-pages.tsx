@@ -32,6 +32,7 @@ import { chapters } from './data';
 import type { HomeTab, ManualSession } from './app-model';
 import { BrandMark, SectionTitle, Segmented, SubpageHeader, ToggleSettingRow } from './ui';
 import { getGoalProgress, getProgressStats, getProgressStatsForPeriod, type RecitationSession } from './recitation-sessions';
+import { goalBounds, goalQuantity, goalScheduleValid, rangeName } from './practice-tools';
 import { useRecitationSessions } from './use-recitation-sessions';
 
 const homeTabs: HomeTab[] = ['Dashboard', 'Goals', 'Memorization', 'Activity', 'Community'];
@@ -459,18 +460,6 @@ export function NewGoalPage({ onBack, onCustom }: { onBack: () => void; onCustom
 
 type GoalDraft = Required<Omit<SavedGoal, 'id' | 'archived'>>;
 function localDateTime() { const date = new Date(); date.setMinutes(date.getMinutes() - date.getTimezoneOffset()); return date.toISOString().slice(0, 16); }
-function goalBounds(goal: Pick<SavedGoal, 'range' | 'firstPage' | 'lastPage'>) {
-  const first = goal.firstPage ?? 1;
-  const last = goal.lastPage ?? 604;
-  return goal.range === 'baqarah' ? { pages: 48, verses: 286, first: 2, last: 49 } : goal.range === 'amma' ? { pages: 23, verses: 564, first: 582, last: 604 } : goal.range === 'pages' ? { pages: Math.max(1, last - first + 1), verses: 6236, first, last } : { pages: 604, verses: 6236, first: 1, last: 604 };
-}
-function goalQuantity(goal: Pick<SavedGoal, 'range' | 'firstPage' | 'lastPage' | 'unit'>) { const bounds = goalBounds(goal); return goal.unit === 'verses' ? bounds.verses : bounds.pages; }
-function goalScheduleValid(goal: Pick<SavedGoal, 'range' | 'firstPage' | 'lastPage' | 'unit' | 'pages' | 'frequency'>) {
-  const bounds = goalBounds(goal);
-  const validRange = goal.range !== 'pages' || (goal.unit !== 'verses' && Number.isInteger(bounds.first) && Number.isInteger(bounds.last) && bounds.first >= 1 && bounds.last <= 604 && bounds.last >= bounds.first);
-  return validRange && Number.isInteger(goal.pages) && goal.pages > 0 && goal.pages <= goalQuantity(goal) && Number.isInteger(goal.frequency) && goal.frequency > 0 && goal.frequency <= 365;
-}
-function rangeName(range: GoalDraft['range']) { return range === 'baqarah' ? 'Al-Baqarah' : range === 'amma' ? 'Juz Amma' : range === 'pages' ? 'selected pages' : 'the Quran'; }
 function calendarDuration(start: Date, end: Date) {
   const finalDay = new Date(end); finalDay.setDate(finalDay.getDate() + 1);
   let months = (finalDay.getFullYear() - start.getFullYear()) * 12 + finalDay.getMonth() - start.getMonth();

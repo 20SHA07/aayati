@@ -73,6 +73,31 @@ class SessionController extends ChangeNotifier {
   /// Memorization mode for new sessions (hidden-verses practice).
   bool memorization = true;
 
+  /// Fixed practice range `{chapterId, firstVerse, lastVerse}` (web:
+  /// practiceRange). When set the locator is off, the reference window ends
+  /// at practiceEndWordKey(range), and confirming that word completes the
+  /// session.
+  Json? _practiceRange;
+  String? _practiceEndKey;
+  bool _practiceComplete = false;
+  bool _practiceTest = false;
+  Json? get practiceRange => _practiceRange;
+  String? get practiceEndKey => _practiceEndKey;
+  bool get practiceComplete => _practiceComplete;
+  bool get practiceTest => _practiceTest;
+
+  /// Called when the range's last word is confirmed — the screen stops
+  /// capture (web: stopRecitation('completed')).
+  VoidCallback? onPracticeComplete;
+
+  void clearPractice() {
+    _practiceRange = null;
+    _practiceEndKey = null;
+    _practiceComplete = false;
+    _practiceTest = false;
+    notifyListeners();
+  }
+
   /// Session kind — 'recitation' counts toward progress; 'sample' never does.
   String _kind = 'recitation';
   String get kind => _kind;
@@ -192,7 +217,32 @@ class SessionController extends ChangeNotifier {
   /// Mirrors the web: findStart builds the locator and no aligner until found.
   /// Pass [resumeSession] to continue a stored recitation — the journal keeps
   /// its evidence and appends a new segment anchored at the exact resume word.
+  /// Prepares a fixed-range practice or spot test (web: preparePractice).
+  /// The microphone is not started — the next [start] consumes the range.
+  void preparePractice(Json range, {bool test = false}) {
+    if (!validPracticeRange(range)) {
+      throw ArgumentError('Invalid practice range');
+    }
+    _practiceRange = range;
+    _practiceEndKey = practiceEndWordKey(range);
+    _practiceComplete = false;
+    _practiceTest = test;
+    memorization = true; // web preparePractice forces hiddenVerses on
+    _startWordKey =
+        '${range['chapterId']}:${range['firstVerse']}:1';
+    notifyListeners();
+  }
+
   void start({String? startKey, bool findStart = false, Json? resumeSession}) {
+    final practiceRange = _practiceRange;
+    _practiceEndKey =
+        practiceRange == null ? null : practiceEndWordKey(practiceRange);
+    _practiceComplete = false;
+    if (practiceRange != null) {
+      findStart = false;
+      startKey ??=
+          '${practiceRange['chapterId']}:${practiceRange['firstVerse']}:1';
+    }
     _consumedIds = {};
     _confirmed = {};
     _tentative = {};
@@ -222,7 +272,8 @@ class SessionController extends ChangeNotifier {
       _locator = QuranRecitationLocator(referenceText);
       _status = SessionStatus.findingStart;
     } else {
-      _window = RecitationReferenceWindow(referenceText, effective!);
+      _window = RecitationReferenceWindow(referenceText, effective!,
+          _practiceEndKey);
       _aligner = QuranTranscriptAligner(const []);
       _status = SessionStatus.listening;
       // The web loads the start word's page before listening.
@@ -334,6 +385,16 @@ class SessionController extends ChangeNotifier {
       _status = SessionStatus.holdingAtIssue;
     } else if (_status == SessionStatus.holdingAtIssue) {
       _status = SessionStatus.listening;
+    }
+    // Fixed-range practice completes when its last word is confirmed and no
+    // issue is open (web: practiceEndWordKey check in applyTranscript).
+    if (update.isFinal &&
+        _practiceEndKey != null &&
+        !_practiceComplete &&
+        snapshot.issue == null &&
+        snapshot.confirmedWordKeys.contains(_practiceEndKey)) {
+      _practiceComplete = true;
+      onPracticeComplete?.call();
     }
     // followConfirmedPage equivalent: only forward, only to the next page,
     // only on finals, using the confirmed/blocked word's page.

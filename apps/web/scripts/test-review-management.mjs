@@ -5,7 +5,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { getProgressStats, getReviewHistory, validateRecitationSession, RecitationSessionStore } from '../app/recitation-sessions.ts';
 
 const source = stripTypeScriptTypes(readFileSync(new URL('../app/review-management.ts', import.meta.url), 'utf8'))
-  .replace("'./recitation-sessions'", JSON.stringify(new URL('../app/recitation-sessions.ts', import.meta.url).href));
+  .replaceAll("'@hifz/recitation-core'", JSON.stringify(new URL('../../../packages/recitation-core/src/index.ts', import.meta.url).href));
 const { changeReview, undoReview, selectReviews, createRecitationExport } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const date = (day, hour = 12) => new Date(2026, 8, day, hour);
 const iso = (day, hour = 12) => date(day, hour).toISOString();

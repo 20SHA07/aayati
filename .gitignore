@@ -17,6 +17,7 @@ coverage/
 __pycache__/
 *.py[cod]
 /packages/voice-pack/build/
+/packages/quran-data/build/
 
 # Logs and operating system files
 *.log
@@ -24,3 +25,9 @@ __pycache__/
 Thumbs.db
 desktop.ini
 /packages/recitation-core/fixtures/conformance/conformance-hook.jsonl.gz
+
+# Fetched with `npm run fetch:tarteel -w @hifz/quran-data`; large and license-review pending, not committed.
+/packages/quran-data/assets/translations/
+/packages/quran-data/assets/tafsir/
+/packages/quran-data/assets/quran-pages-indopak/
+/packages/quran-data/assets/revelation-order-v1.json

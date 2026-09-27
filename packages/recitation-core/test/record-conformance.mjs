@@ -20,6 +20,9 @@ const suites = [
   'test-recitation-recorded-transcripts.mjs', 'test-recitation-reference.mjs',
   '../../apps/web/scripts/test-reader-session.mjs',
   '../../apps/web/scripts/test-recitation-sessions.mjs',
+  '../../apps/web/scripts/test-review-management.mjs',
+  '../../apps/web/scripts/test-practice-tools.mjs',
+  '../../apps/web/scripts/test-reader-practice.mjs',
 ];
 const run = spawnSync(process.execPath, [
   '--experimental-strip-types',
