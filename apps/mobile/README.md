@@ -63,6 +63,29 @@ network-security-config exception added.
   pluggable via `assets/mushaf-manifest.json` (glyph scripts = per-page fonts,
   text scripts = one shared font + Unicode words); the pack screen has a
   script selector, persisted in app documents.
+- **Quran Text reading mode** (pack screen toggle, next to the script
+  selector): flowing RTL Unicode text per page in Noto Naskh Arabic
+  (`assets/fonts/NotoNaskhArabic.ttf`, OFL), with optional **tajweed
+  colouring** from the bundled `tajweed-v1.json` (parsed off the UI isolate
+  via `compute()`, palette identical to `apps/web/app/tajweed.ts`, legend in
+  the pack screen). Recitation states render as background tints so the
+  tajweed letter colours stay readable.
+- **Correction card**: when the session holds at a word the reader shows a
+  bottom card with the expected word (tajweed-coloured, large), its `c:v`
+  reference, the "You said" fragment when the aligner captured one
+  (`RecitationIssue.heardText`), and Play word / Play ayah / Show word
+  (reveal only — no recognition credit). Tapping the held word also plays
+  it. Audio is `just_audio` playing `audioBase+url` from
+  `recitation-segments/<reciter>.json` clipped to the word's segment
+  ±100 ms; capture is paused for playback and the SAME `SessionController`
+  resumes afterwards.
+- **Listening mode** (headphones button in the bottom bar): reciter picker
+  (Alafasy = quran.com recitation 7, Husary Murattal = 6), repeat ×1/×2/×3,
+  plays the current ayah with a per-word blue listening highlight and
+  auto page turns; long-press any word → "Play from this word".
+  Segment JSONs are bundled `quran_data` assets, loaded lazily via
+  `compute()`. Reading-mode/tajweed/listening prefs persist in app
+  documents (`reader-prefs.json`).
 - `SessionController` driving the Dart `recitation_core` locator → lock →
   replay → aligner flow exactly like the web `receiveTranscript`.
 - "Test with sample" fetches `sample.wav` and transcribes it — expected

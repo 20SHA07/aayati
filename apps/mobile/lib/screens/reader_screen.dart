@@ -6,14 +6,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/word_audio.dart';
 import '../capture.dart';
 import '../mushaf/mushaf_script.dart';
 import '../mushaf/page_model.dart';
 import '../mushaf/page_view.dart';
+import '../mushaf/text_page_view.dart';
 import '../phrase_segmenter.dart';
+import '../reader_prefs.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
 import '../silero_vad.dart';
+import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
 import 'pack_screen.dart';
 
@@ -37,6 +41,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
   MushafScript _script = fallbackScript;
+  ReaderPrefs _prefs = ReaderPrefs();
+  TajweedData? _tajweed;
+  WordAudioPlayer? _audio;
+  StreamSubscription<int?>? _listenSub;
+  String? _listeningWordKey;
+  bool _audioBusy = false;
+  bool _listenPanelOpen = false;
+  bool _listeningAudio = false;
 
   String _status = 'Loading…';
   bool _listening = false;
@@ -67,6 +79,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _init() async {
     _script = await loadSelectedScript();
+    _prefs = await loadReaderPrefs();
     if (mounted) setState(() {});
     try {
       // Parse the 1.5 MB reference JSON off the UI isolate.
@@ -148,8 +161,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
       startKey = page.recitableWords.firstOrNull?.wordKey;
     }
     session.start(startKey: startKey, findStart: _findStart);
-    _capture =
-        Capture(decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
+    await _startCapture();
+  }
+
+  /// Starts microphone capture into the existing SessionController. Used both
+  /// by the mic button and to resume capture after word audio finishes.
+  Future<void> _startCapture() async {
+    final recognizer = _recognizer;
+    final session = _session;
+    if (recognizer == null || session == null) return;
+    _capture = Capture(
+        decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
     _sub = _capture!.results.listen(session.acceptResult);
     try {
       await _capture!.start();
@@ -161,6 +183,137 @@ class _ReaderScreenState extends State<ReaderScreen> {
       session.stop();
       setState(() => _status = '$e');
     }
+  }
+
+  WordAudioPlayer _player() {
+    final slug = _prefs.listeningReciter;
+    final audio = _audio;
+    if (audio != null && audio.reciterSlug == slug) return audio;
+    audio?.dispose();
+    return _audio = WordAudioPlayer(slug);
+  }
+
+  /// Whether the selected reciter has bundled word segments.
+  bool get _audioSupported => _player().supported;
+
+  /// Plays a word clip (or the whole ayah when [position] is null; from
+  /// [position] to the ayah end when [from] is true). Capture is stopped for
+  /// playback so the speaker can't feed the recognizer, then the SAME session
+  /// resumes — matching the web reader's pause/resume behaviour.
+  Future<void> _playAudio(
+      {required int chapterId,
+      required int verseId,
+      int? position,
+      bool from = false}) async {
+    final wasListening = _listening && _session?.isActive == true;
+    if (wasListening) await _capture?.stop();
+    setState(() => _audioBusy = true);
+    try {
+      await _player()
+          .play(chapterId: chapterId, verseId: verseId, position: position, from: from);
+    } catch (_) {
+      if (mounted) setState(() => _status = 'Audio unavailable');
+    }
+    if (!mounted) return;
+    setState(() => _audioBusy = false);
+    if (wasListening && _session?.isActive == true) {
+      await _startCapture();
+    }
+  }
+
+  /// Tapping a word: plays the held word during recitation, otherwise selects
+  /// the start position as before.
+  void _onWordTap(MushafWord word) {
+    if (!_listening) {
+      _session?.selectStart(word.wordKey);
+      return;
+    }
+    final held = _session?.waitingKey ?? _session?.issueKey;
+    if (word.wordKey == held) {
+      _playAudio(
+          chapterId: word.chapterId, verseId: word.verseId, position: word.position);
+    }
+  }
+
+  /// Long-press: "Play from this word" — ayah audio starting at that word's
+  /// segment (only when the selected reciter has segments).
+  void _onWordLongPress(MushafWord word) {
+    if (!_audioSupported) return;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.play_circle_outline),
+          title: Text('Play from this word — ${word.wordKey}'),
+          onTap: () {
+            Navigator.of(sheet).pop();
+            _playAudio(
+                chapterId: word.chapterId,
+                verseId: word.verseId,
+                position: word.position,
+                from: true);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Listening mode: plays the current page's first ayah × the repeat count,
+  /// highlighting each spoken word and turning pages as it crosses them.
+  Future<void> _startListening() async {
+    final audio = _player();
+    if (!audio.supported) return;
+    final page = await _loadPage(_page);
+    final first = page.recitableWords.firstOrNull;
+    if (first == null || !mounted) return;
+    setState(() => _listeningAudio = true);
+    try {
+      for (var repeat = 0;
+          repeat < _prefs.listeningRepeats && _listeningAudio;
+          repeat++) {
+        await _listenSub?.cancel();
+        _listenSub = audio
+            .positionStream(first.chapterId, first.verseId)
+            .listen((position) {
+          if (position == null || !mounted) return;
+          final key = '${first.chapterId}:${first.verseId}:$position';
+          setState(() => _listeningWordKey = key);
+          final target = wordPage(key);
+          if (target != null &&
+              target != _page &&
+              _pageController.hasClients) {
+            _pageController.jumpToPage(target - 1);
+            setState(() => _page = target);
+          }
+        });
+        await audio.play(chapterId: first.chapterId, verseId: first.verseId);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _status = 'Audio unavailable');
+    }
+    if (mounted) {
+      setState(() {
+        _listeningAudio = false;
+        _listeningWordKey = null;
+      });
+    }
+  }
+
+  Future<void> _stopListening() async {
+    _listeningAudio = false;
+    await _listenSub?.cancel();
+    _listenSub = null;
+    await _audio?.stop();
+    if (mounted) setState(() => _listeningWordKey = null);
+  }
+
+  /// Tajweed data is loaded lazily — when text mode is built with colours on,
+  /// or when a correction card needs the expected word's markup.
+  void _ensureTajweed() {
+    if (_tajweed != null) return;
+    TajweedData.load().then((data) {
+      if (mounted) setState(() => _tajweed = data);
+    });
   }
 
   RecitationWordState _wordState(String key) {
@@ -191,6 +344,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   void dispose() {
+    _listenSub?.cancel();
+    _audio?.dispose();
     _sub?.cancel();
     _capture?.dispose();
     _recognizer?.free();
@@ -200,6 +355,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_prefs.readingMode == ReadingMode.text && _prefs.tajweedColors) {
+      _ensureTajweed();
+    }
     return Scaffold(
       body: SafeArea(
         child: PageView.builder(
@@ -223,6 +381,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 }
                 final mushaf = snapshot.data![0] as MushafPage;
                 final family = snapshot.data![1] as String;
+                if (_prefs.readingMode == ReadingMode.text) {
+                  return MushafTextPage(
+                    page: mushaf,
+                    tajweed: _tajweed,
+                    tajweedOn: _prefs.tajweedColors,
+                    wordState: _wordState,
+                    listeningKey: _listeningWordKey,
+                    onWordTap: _onWordTap,
+                    onWordLongPress: _onWordLongPress,
+                  );
+                }
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 6),
@@ -231,10 +400,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     script: _script,
                     fontFamily: family.isEmpty ? null : family,
                     wordState: _wordState,
-                    onWordTap: _listening
-                        ? null
-                        : (word) =>
-                            _session?.selectStart(word.wordKey),
+                    listeningKey: _listeningWordKey,
+                    onWordTap: _onWordTap,
+                    onWordLongPress: _onWordLongPress,
                   ),
                 );
               },
@@ -242,21 +410,249 @@ class _ReaderScreenState extends State<ReaderScreen> {
           },
         ),
       ),
-      bottomNavigationBar: _BottomBar(
-        page: _page,
-        listening: _listening,
-        status: _statusText,
-        findStart: _findStart,
-        onMic: _toggleMic,
-        onFindStartChanged: (v) => setState(() => _findStart = v),
-        onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) =>
-                RecitationScreen(script: _script, onScriptChanged: _setScript))),
+      bottomNavigationBar: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ?_correctionCard,
+            if (_listenPanelOpen) _listeningPanel,
+            _BottomBar(
+              page: _page,
+              listening: _listening,
+              status: _statusText,
+              findStart: _findStart,
+              listeningOpen: _listenPanelOpen,
+              playingAudio: _listeningAudio,
+              onMic: _toggleMic,
+              onFindStartChanged: (v) => setState(() => _findStart = v),
+              onToggleListening: () =>
+                  setState(() => _listenPanelOpen = !_listenPanelOpen),
+              onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => RecitationScreen(
+                      script: _script,
+                      onScriptChanged: _setScript,
+                      prefs: _prefs,
+                      onPrefsChanged: (prefs) {
+                        setState(() => _prefs = prefs);
+                        saveReaderPrefs(prefs);
+                      }))),
+            ),
+          ],
+        ),
       ),
     );
   }
 
+  /// Correction card shown while the session holds at a word: expected word
+  /// (tajweed-coloured, large), its ayah ref, the heard fragment when the
+  /// aligner captured one, and Play word / Play ayah / Show word (reveal only
+  /// — it navigates to the word, it does NOT grant recognition credit).
+  Widget? get _correctionCard {
+    final session = _session;
+    if (!_listening ||
+        session == null ||
+        session.status != SessionStatus.holdingAtIssue) {
+      return null;
+    }
+    final key = session.waitingKey ?? session.issueKey;
+    if (key == null) return null;
+    _ensureTajweed();
+    final ref = key.split(':').take(2).join(':');
+    final parts = key.split(':').map(int.tryParse).toList();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+        border:
+            Border.all(color: Theme.of(context).dividerColor, width: 0.5),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _ExpectedWord(
+                        wordKey: key,
+                        tajweed: _tajweed,
+                        enabled: true,
+                        loadPage: _loadPage),
+                    Text(ref,
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              if (session.heardText?.isNotEmpty == true)
+                Expanded(
+                  child: Text(
+                    'You said: ${session.heardText}',
+                    textDirection: TextDirection.rtl,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              if (_audioSupported && parts.length == 3)
+                FilledButton.tonalIcon(
+                  icon: const Icon(Icons.graphic_eq, size: 18),
+                  label: const Text('Play word'),
+                  onPressed: _audioBusy
+                      ? null
+                      : () => _playAudio(
+                          chapterId: parts[0]!,
+                          verseId: parts[1]!,
+                          position: parts[2]!),
+                ),
+              FilledButton.tonalIcon(
+                icon: const Icon(Icons.volume_up, size: 18),
+                label: const Text('Play ayah'),
+                onPressed: _audioBusy
+                    ? null
+                    : () => _playAudio(
+                        chapterId: parts[0] ?? 1, verseId: parts[1] ?? 1),
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.visibility, size: 18),
+                label: const Text('Show word'),
+                onPressed: () {
+                  final target = wordPage(key);
+                  if (target != null && _pageController.hasClients) {
+                    _pageController.jumpToPage(target - 1);
+                    setState(() => _page = target);
+                  }
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Listening-mode panel: reciter picker, repeat count, play/stop for the
+  /// current ayah.
+  Widget get _listeningPanel {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          DropdownButton<String>(
+            value: segmentReciters.containsKey(_prefs.listeningReciter)
+                ? _prefs.listeningReciter
+                : 'alafasy',
+            underline: const SizedBox.shrink(),
+            items: [
+              for (final entry in segmentReciters.entries)
+                DropdownMenuItem(
+                    value: entry.key, child: Text(entry.value.name)),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => _prefs.listeningReciter = value);
+              saveReaderPrefs(_prefs);
+            },
+          ),
+          const SizedBox(width: 8),
+          DropdownButton<int>(
+            value: _prefs.listeningRepeats,
+            underline: const SizedBox.shrink(),
+            items: const [
+              DropdownMenuItem(value: 1, child: Text('×1')),
+              DropdownMenuItem(value: 2, child: Text('×2')),
+              DropdownMenuItem(value: 3, child: Text('×3')),
+            ],
+            onChanged: (value) {
+              if (value == null) return;
+              setState(() => _prefs.listeningRepeats = value);
+              saveReaderPrefs(_prefs);
+            },
+          ),
+          const Spacer(),
+          FilledButton.tonalIcon(
+            icon: Icon(_listeningAudio ? Icons.stop : Icons.play_arrow),
+            label: Text(_listeningAudio ? 'Stop' : 'Play'),
+            onPressed:
+                _listeningAudio ? _stopListening : _startListening,
+          ),
+        ],
+      ),
+    );
+  }
 }
+
+/// Expected word inside the correction card: canonical text looked up from the
+/// word's own page, coloured by tajweed markup when loaded.
+class _ExpectedWord extends StatelessWidget {
+  const _ExpectedWord(
+      {required this.wordKey,
+      required this.tajweed,
+      required this.enabled,
+      required this.loadPage});
+
+  final String wordKey;
+  final TajweedData? tajweed;
+  final bool enabled;
+  final Future<MushafPage> Function(int page) loadPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final pageNumber = wordPage(wordKey);
+    if (pageNumber == null) return const SizedBox.shrink();
+    return FutureBuilder<MushafPage>(
+      future: loadPage(pageNumber),
+      builder: (context, snapshot) {
+        final word = snapshot.data?.recitableWords
+            .where((w) => w.wordKey == wordKey)
+            .firstOrNull;
+        final marked = tajweed?.markupFor(wordKey);
+        final text = word?.text ??
+            (marked == null
+                ? null
+                : parseTajweed(marked).map((span) => span.text).join());
+        if (text == null) return const SizedBox.shrink();
+        final spans = enabled
+            ? (tajweed?.spansFor(wordKey, text) ?? [TajweedSpan(text: text)])
+            : [TajweedSpan(text: text)];
+        final base = Theme.of(context).colorScheme.onSurface;
+        return RichText(
+          textDirection: TextDirection.rtl,
+          text: TextSpan(
+            style: TextStyle(
+                fontFamily: 'Noto Naskh Arabic',
+                fontSize: 30,
+                color: base),
+            children: [
+              for (final span in spans)
+                TextSpan(
+                    text: span.text,
+                    style: TextStyle(
+                        color: enabled
+                            ? tajweedColors[span.rule] ?? base
+                            : base)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
@@ -264,8 +660,11 @@ class _BottomBar extends StatelessWidget {
     required this.listening,
     required this.status,
     required this.findStart,
+    required this.listeningOpen,
+    required this.playingAudio,
     required this.onMic,
     required this.onFindStartChanged,
+    required this.onToggleListening,
     required this.onOpenPack,
   });
 
@@ -273,8 +672,11 @@ class _BottomBar extends StatelessWidget {
   final bool listening;
   final String status;
   final bool findStart;
+  final bool listeningOpen;
+  final bool playingAudio;
   final VoidCallback onMic;
   final ValueChanged<bool> onFindStartChanged;
+  final VoidCallback onToggleListening;
   final VoidCallback onOpenPack;
 
   @override
@@ -296,6 +698,14 @@ class _BottomBar extends StatelessWidget {
               icon: Icon(
                   findStart ? Icons.my_location : Icons.location_disabled),
               onPressed: listening ? null : () => onFindStartChanged(!findStart),
+            ),
+            IconButton(
+              tooltip: 'Listening mode',
+              color: playingAudio ? Colors.lightBlue : null,
+              icon: Icon(listeningOpen
+                  ? Icons.headphones
+                  : Icons.headphones_outlined),
+              onPressed: onToggleListening,
             ),
             IconButton(
               tooltip: listening ? 'Stop recitation' : 'Start recitation',

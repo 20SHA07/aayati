@@ -1,0 +1,184 @@
+// "Quran Text" reading mode — the mobile counterpart of the web reader's flow
+// layout: canonical Unicode words (word.text) in Noto Naskh Arabic, one RTL
+// paragraph per mushaf line, with optional tajweed colouring. Recitation
+// states are background tints so the tajweed letter colours stay readable,
+// matching the web's colour choices.
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../tajweed/tajweed.dart';
+import 'page_model.dart';
+import 'page_view.dart' show RecitationWordState;
+
+Future<String> _loadChapterName(int chapterId) async {
+  final data = await rootBundle
+      .loadString('packages/quran_data/assets/quran/$chapterId.json');
+  return (jsonDecode(data) as Map<String, dynamic>)['name'] as String;
+}
+
+/// Recitation-state background tints for text mode (tajweed-safe).
+Color? textWordTint(RecitationWordState state) => switch (state) {
+      RecitationWordState.confirmed => const Color(0x4416A34A),
+      RecitationWordState.waiting => const Color(0x66F59E0B),
+      RecitationWordState.issue => const Color(0x55DC2626),
+      RecitationWordState.tentative => const Color(0x3394A3B8),
+      RecitationWordState.none => null,
+    };
+
+class MushafTextPage extends StatelessWidget {
+  const MushafTextPage({
+    super.key,
+    required this.page,
+    this.tajweed,
+    this.tajweedOn = false,
+    this.wordState,
+    this.listeningKey,
+    this.onWordTap,
+    this.onWordLongPress,
+    this.fontSize = 26,
+  });
+
+  final MushafPage page;
+  final TajweedData? tajweed;
+  final bool tajweedOn;
+  final RecitationWordState Function(String wordKey)? wordState;
+  final String? listeningKey;
+  final void Function(MushafWord word)? onWordTap;
+  final void Function(MushafWord word)? onWordLongPress;
+  final double fontSize;
+
+  static const listeningTint = Color(0x552E5A76);
+  static const listeningColor = Color(0xFF9FD8FF);
+
+  @override
+  Widget build(BuildContext context) {
+    final baseColor = Theme.of(context).colorScheme.onSurface;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var line = 1; line <= page.linesPerPage; line++)
+              _buildLine(context, line, baseColor),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLine(BuildContext context, int line, Color baseColor) {
+    final special = page.specialByLine[line];
+    if (special?.kind == 'surah-header') {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Center(
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            decoration: BoxDecoration(
+              border: Border.all(color: Theme.of(context).dividerColor),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: FutureBuilder<String>(
+              future: _loadChapterName(special!.chapterId),
+              builder: (context, snapshot) => Text(
+                'سُورَةُ ${snapshot.data ?? '…'}',
+                style: const TextStyle(
+                    fontFamily: 'Noto Naskh Arabic', fontSize: 22),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    if (special?.kind == 'basmala') {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Center(
+          child: Text(
+            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+            textDirection: TextDirection.rtl,
+            style:
+                TextStyle(fontFamily: 'Noto Naskh Arabic', fontSize: 22),
+          ),
+        ),
+      );
+    }
+    final words = page.wordsByLine[line] ?? const <MushafWord>[];
+    if (words.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: RichText(
+        textAlign: TextAlign.right,
+        text: TextSpan(
+          style: TextStyle(
+              fontFamily: 'Noto Naskh Arabic',
+              fontSize: fontSize,
+              height: 1.9,
+              color: baseColor),
+          children: [for (final word in words) _wordSpan(context, word, baseColor)],
+        ),
+      ),
+    );
+  }
+
+  InlineSpan _wordSpan(BuildContext context, MushafWord word, Color baseColor) {
+    if (!word.isWord) {
+      return TextSpan(text: '۝${word.text} ');
+    }
+    final key = word.wordKey;
+    final state = wordState?.call(key) ?? RecitationWordState.none;
+    final listening = key == listeningKey;
+    final spans = (tajweedOn ? tajweed?.spansFor(key, word.text) : null) ??
+        [TajweedSpan(text: word.text)];
+    final tint = listening ? listeningTint : textWordTint(state);
+    final child = GestureDetector(
+      onTap: onWordTap == null ? null : () => onWordTap!(word),
+      onLongPress:
+          onWordLongPress == null ? null : () => onWordLongPress!(word),
+      child: Container(
+        decoration: BoxDecoration(
+          color: tint,
+          borderRadius: BorderRadius.circular(4),
+          border: state == RecitationWordState.issue
+              ? const Border(
+                  bottom: BorderSide(color: Color(0xFFDC2626), width: 2))
+              : null,
+        ),
+        child: RichText(
+          textDirection: TextDirection.rtl,
+          key: Key('text-word-$key'),
+          text: TextSpan(
+            style: TextStyle(
+                fontFamily: 'Noto Naskh Arabic',
+                fontSize: fontSize,
+                height: 1.9,
+                color: listening ? listeningColor : baseColor),
+            children: [
+              for (final span in spans)
+                TextSpan(
+                  text: span.text,
+                  style: TextStyle(
+                    color: listening
+                        ? listeningColor
+                        : (tajweedOn && tajweed != null
+                            ? tajweedColors[span.rule] ?? baseColor
+                            : baseColor),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: child,
+    );
+  }
+}

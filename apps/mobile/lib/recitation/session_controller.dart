@@ -74,6 +74,9 @@ class SessionController extends ChangeNotifier {
   Set<String> get tentative => _tentative;
   String? get waitingKey => _waitingKey;
   String? get issueKey => _issueKey;
+  String? get issueKind => _snapshot?.issue?.kind;
+  /// The recognized word that conflicted with the held position, if any.
+  String? get heardText => _snapshot?.issue?.heardText;
   int get currentPage => _currentPage;
   String? get startWordKey => _startWordKey;
   AlignmentSnapshot? get snapshot => _snapshot;

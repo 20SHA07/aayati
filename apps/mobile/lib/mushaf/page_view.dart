@@ -58,6 +58,8 @@ class MushafPageView extends StatelessWidget {
     this.fontFamily,
     this.wordState,
     this.onWordTap,
+    this.onWordLongPress,
+    this.listeningKey,
     this.textScale = 1.0,
   });
 
@@ -69,6 +71,10 @@ class MushafPageView extends StatelessWidget {
   final String? fontFamily;
   final RecitationWordState Function(String wordKey)? wordState;
   final void Function(MushafWord word)? onWordTap;
+  final void Function(MushafWord word)? onWordLongPress;
+
+  /// Word being spoken in listening mode (distinct blue tint, like the web).
+  final String? listeningKey;
   final double textScale;
 
   @override
@@ -120,6 +126,7 @@ class MushafPageView extends StatelessWidget {
   Widget _wordWidget(BuildContext context, MushafWord word) {
     final state =
         word.isWord && wordState != null ? wordState!(word.wordKey) : RecitationWordState.none;
+    final listening = word.isWord && word.wordKey == listeningKey;
     final bool fontReady = fontFamily != null;
     final String rendered = fontReady && word.code != null
         ? word.code!
@@ -130,12 +137,15 @@ class MushafPageView extends StatelessWidget {
       fontFamilyFallback: const ['Noto Naskh Arabic'],
       fontSize: 22 * textScale,
       height: 1.0,
-      color: switch (state) {
-        RecitationWordState.confirmed => const Color(0xFF166534),
-        RecitationWordState.issue => baseColor,
-        _ => baseColor,
-      },
+      color: listening
+          ? const Color(0xFF9FD8FF)
+          : switch (state) {
+              RecitationWordState.confirmed => const Color(0xFF166534),
+              RecitationWordState.issue => baseColor,
+              _ => baseColor,
+            },
       backgroundColor: switch (state) {
+        _ when listening => const Color(0x552E5A76),
         RecitationWordState.waiting => const Color(0xFFFCD34D),
         _ => null,
       },
@@ -156,9 +166,13 @@ class MushafPageView extends StatelessWidget {
       overflow: TextOverflow.visible,
       textDirection: TextDirection.rtl,
     );
-    if (!word.isWord || onWordTap == null) return child;
+    if (!word.isWord || (onWordTap == null && onWordLongPress == null)) {
+      return child;
+    }
     return GestureDetector(
-      onTap: () => onWordTap!(word),
+      onTap: onWordTap == null ? null : () => onWordTap!(word),
+      onLongPress:
+          onWordLongPress == null ? null : () => onWordLongPress!(word),
       behavior: HitTestBehavior.opaque,
       child: child,
     );

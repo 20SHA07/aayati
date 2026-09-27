@@ -45,6 +45,7 @@ dependencies:
     path: ../../packages/quran-data
   recitation_core:
     path: ../../packages/recitation-core/dart
+  just_audio: ^0.10.6
 
 dev_dependencies:
   flutter_test:
@@ -67,6 +68,13 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  fonts:
+    - family: Noto Naskh Arabic
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic.ttf
+  assets:
+    - assets/fonts/NotoNaskhArabic-OFL.txt
 
   # To add assets to your application, add an assets section, like this:
   # assets:

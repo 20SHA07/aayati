@@ -7,8 +7,10 @@ import 'package:http/http.dart' as http;
 import '../capture.dart';
 import '../mushaf/mushaf_script.dart';
 import '../phrase_segmenter.dart';
+import '../reader_prefs.dart';
 import '../recognizer.dart';
 import '../silero_vad.dart';
+import '../tajweed/tajweed.dart';
 import '../voice_pack.dart';
 
 /// First-run / settings surface: voice-pack download, recognizer warm-up, and
@@ -21,12 +23,22 @@ class _Line {
 }
 
 class RecitationScreen extends StatefulWidget {
-  const RecitationScreen({super.key, this.script, this.onScriptChanged});
+  const RecitationScreen(
+      {super.key,
+      this.script,
+      this.onScriptChanged,
+      this.prefs,
+      this.onPrefsChanged});
 
   /// Currently selected mushaf script; choosing another in the selector below
   /// reports it to the reader so pages/fonts reload from the new script.
   final MushafScript? script;
   final ValueChanged<MushafScript>? onScriptChanged;
+
+  /// Reader preferences (reading mode, tajweed colours, listening options);
+  /// changes are reported so the reader persists them.
+  final ReaderPrefs? prefs;
+  final ValueChanged<ReaderPrefs>? onPrefsChanged;
 
   @override
   State<RecitationScreen> createState() => _RecitationScreenState();
@@ -247,6 +259,56 @@ class _RecitationScreenState extends State<RecitationScreen> {
                   widget.onScriptChanged?.call(script);
                 },
               ),
+            ],
+            if (widget.prefs != null) ...[
+              const SizedBox(height: 8),
+              SwitchListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Quran Text reading mode'),
+                subtitle: const Text(
+                    'Flowing Unicode text (Noto Naskh) instead of page glyphs'),
+                value: widget.prefs!.readingMode == ReadingMode.text,
+                onChanged: (value) {
+                  widget.prefs!.readingMode =
+                      value ? ReadingMode.text : ReadingMode.book;
+                  widget.onPrefsChanged?.call(widget.prefs!);
+                },
+              ),
+              SwitchListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Tajweed colours'),
+                subtitle: const Text(
+                    'Colour letters by tajweed rule in Quran Text mode'),
+                value: widget.prefs!.tajweedColors,
+                onChanged: widget.prefs!.readingMode == ReadingMode.text
+                    ? (value) {
+                        widget.prefs!.tajweedColors = value;
+                        widget.onPrefsChanged?.call(widget.prefs!);
+                      }
+                    : null,
+              ),
+              if (widget.prefs!.readingMode == ReadingMode.text)
+                ExpansionTile(
+                  dense: true,
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('Tajweed legend'),
+                  children: [
+                    for (final entry in tajweedLegend)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          radius: 8,
+                          backgroundColor:
+                              tajweedColors[entry.rule] ?? Colors.transparent,
+                        ),
+                        title: Text(entry.name),
+                        subtitle: Text(entry.note),
+                      ),
+                  ],
+                ),
             ],
             const Divider(height: 32),
             Expanded(

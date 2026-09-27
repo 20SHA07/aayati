@@ -50,6 +50,28 @@ void main() {
     expect(controller.status, SessionStatus.holdingAtIssue);
   });
 
+  test('a hold exposes correction-card data (key, kind, heardText)', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    // Recite a WRONG fourth word: اعلم instead of أحد (112:1:4).
+    controller.accept(_final('u1', 'قل هو الله اعلم'));
+    expect(controller.status, SessionStatus.holdingAtIssue);
+    // Card fields the reader renders:
+    expect(controller.issueKey ?? controller.waitingKey, '112:1:4');
+    expect(controller.issueKind, 'different');
+    expect(controller.heardText, 'اعلم');
+  });
+
+  test('card data is never invented: getters stay null when no issue', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(const TranscriptUpdate(
+        utteranceId: 'u1', text: 'قل هو', isFinal: false));
+    expect(controller.issueKey, isNull);
+    expect(controller.issueKind, isNull);
+    expect(controller.heardText, isNull);
+  });
+
   test('partials are tentative only, not confirmed', () {
     final controller = SessionController(referenceText: reference);
     controller.start(startKey: '112:1:1');
