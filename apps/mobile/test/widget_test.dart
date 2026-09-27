@@ -1,10 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hifz_mobile/main.dart';
+import 'package:hifz_mobile/screens/reader_screen.dart';
 
 void main() {
-  testWidgets('home screen renders controls', (tester) async {
+  testWidgets('reader screen renders mushaf scaffold', (tester) async {
     await tester.pumpWidget(const HifzApp());
-    expect(find.text('Download voice pack'), findsOneWidget);
-    expect(find.text('Test with sample'), findsOneWidget);
+    expect(find.byType(ReaderScreen), findsOneWidget);
+    // Bottom bar: page indicator and mic control are present.
+    expect(find.text('Page 1'), findsOneWidget);
+    await tester.pump();
   });
 }

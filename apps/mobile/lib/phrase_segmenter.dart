@@ -23,10 +23,18 @@ class SegmentTuning {
 }
 
 class SegmentResult {
-  const SegmentResult({required this.text, required this.isFinal, required this.pcm});
+  const SegmentResult(
+      {required this.text,
+      required this.isFinal,
+      required this.pcm,
+      required this.utteranceId});
   final String text;
   final bool isFinal;
   final Float32List pcm;
+
+  /// Stable id shared by an utterance's partials and its single final —
+  /// required by QuranTranscriptAligner/QuranRecitationLocator.
+  final String utteranceId;
 }
 
 typedef PhraseDecoder = String Function(Float32List pcm);
@@ -60,6 +68,7 @@ class PhraseSegmenter {
   double _voiceLevel = 0;
   int _energyFrames = 0;
   String _lastText = '';
+  int _utteranceCounter = 0;
   double _lastGain = 1;
   bool _active = false;
 
@@ -99,6 +108,7 @@ class PhraseSegmenter {
     _energyFrames = 0;
     _decodeInterval = (sampleRate * tuning.partialMinSeconds).round();
     _lastText = '';
+    _utteranceCounter++; // next phrase is a new utterance
   }
 
   bool _frameHasSpeech(Float32List block) {
@@ -163,7 +173,11 @@ class PhraseSegmenter {
           .round();
     }
     if (isFinal || text != _lastText) {
-      _results.add(SegmentResult(text: text, isFinal: isFinal, pcm: pcm));
+      _results.add(SegmentResult(
+          text: text,
+          isFinal: isFinal,
+          pcm: pcm,
+          utteranceId: 'u$_utteranceCounter'));
       _lastText = text;
     }
     _lastDecodeLength = _phraseLength;

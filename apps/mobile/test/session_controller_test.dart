@@ -1,0 +1,74 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hifz_mobile/recitation/session_controller.dart';
+import 'package:recitation_core/recitation_core.dart';
+
+List<String> _loadReference() {
+  final json = File('../../packages/quran-data/assets/quran-reference-v1.json')
+      .readAsStringSync();
+  return loadRecitationReference(json);
+}
+
+TranscriptUpdate _final(String id, String text) =>
+    TranscriptUpdate(utteranceId: id, text: text, isFinal: true);
+
+void main() {
+  late List<String> reference;
+  setUpAll(() => reference = _loadReference());
+
+  test('112:1–4 as one final confirms all 15 words, no hold', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    // The web loads the start word's page when listening begins.
+    expect(controller.currentPage, 604);
+    controller.accept(_final('u1', 'قل هو الله أحد الله الصمد لم يلد ولم يولد ولم يكن له كفوا أحد'));
+    expect(controller.confirmed.length, 15);
+    expect(controller.confirmed, contains('112:1:1'));
+    expect(controller.confirmed, contains('112:4:1'));
+    expect(controller.waitingKey, isNull);
+    expect(controller.issueKey, isNull);
+    expect(controller.status, SessionStatus.listening);
+    // 112 lives on page 604 — the web auto-turns one page at a time, so the
+    // page only moves when confirmed words reach the next page.
+    expect(controller.currentPage, 604);
+  });
+
+  test('omitting a word holds at the skipped word', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    // Expected: قل هو الله أحد الله الصمد — drop word 3 (الله, 112:1:3).
+    // Two later exact words (أحد الله) are the omission evidence; the
+    // hypothesis stops at the held word so they are never confirmed.
+    controller.accept(_final('u1', 'قل هو أحد الله الصمد'));
+    expect(controller.waitingKey, '112:1:3');
+    expect(controller.issueKey, '112:1:3');
+    expect(controller.snapshot?.issue?.kind, 'skipped');
+    expect(controller.confirmed, containsAll(['112:1:1', '112:1:2']));
+    expect(controller.confirmed, isNot(contains('112:1:3')));
+    expect(controller.confirmed, isNot(contains('112:1:4')));
+    expect(controller.status, SessionStatus.holdingAtIssue);
+  });
+
+  test('partials are tentative only, not confirmed', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(const TranscriptUpdate(
+        utteranceId: 'u1', text: 'قل هو', isFinal: false));
+    expect(controller.tentative, containsAll(['112:1:1', '112:1:2']));
+    expect(controller.confirmed, isEmpty);
+  });
+
+  test('locator finds a place and locks (find my starting place)', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(findStart: true);
+    expect(controller.status, SessionStatus.findingStart);
+    controller.accept(_final('u1', 'قل هو الله أحد'));
+    expect(controller.status, SessionStatus.listening);
+    expect(controller.startWordKey, '112:1:1');
+    expect(controller.confirmed, containsAll(['112:1:1', '112:1:4']));
+    // The locating utterance was consumed; replaying it must do nothing.
+    controller.accept(_final('u1', 'قل هو الله أحد'));
+    expect(controller.confirmed.length, 4);
+  });
+}
