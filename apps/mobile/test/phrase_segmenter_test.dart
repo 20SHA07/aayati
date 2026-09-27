@@ -160,48 +160,120 @@ void main() {
     expect(h.diagnostics.any((d) => d['event'] == 'vad-rescue-rejected'), isTrue);
   });
 
-  test('a long voiced phrase commits at the last word gap and keeps a one-second tail', () {
-    final h = Harness(
-      detector: FakeDetector((block) => block.any((s) => s != 0) ? 1 : 0),
-      results: (count) => count == 1
-          ? const RecognitionResult(
-              text: 'الف باء جيم دال',
-              tokens: ['الف', ' باء', ' جيم', ' دال'],
-              timestamps: [0.5, 1.5, 2.5, 3.7],
-              durations: [0.4, 0.4, 0.4, 0.5],
-            )
-          : const RecognitionResult(text: 'tail'),
-    );
-    // A 200 ms acoustic gap at 3.5-3.7 s is too short to endpoint the phrase
-    // but is a provable word-gap commit point for the timestamped decode.
-    final audio8 = Float32List(16000 * 8);
-    audio8.setRange(0, (16000 * 3.5).round(), tone(3.5));
-    audio8.setRange((16000 * 3.7).round(), 16000 * 8, tone(4.3));
-    h.audio(audio8);
-    expect(h.results[0].isFinal, isFalse);
-    expect(h.results[1].isFinal, isTrue);
-    expect(h.results[1].text, 'الف باء جيم');
-    expect(h.results[1].utteranceId, h.results[0].utteranceId);
-    expect(h.results[2].isFinal, isFalse);
-    expect(h.results[2].utteranceId, isNot(h.results[1].utteranceId));
-    expect(h.results[2].text, 'tail');
-    expect(h.decodes[1].length, lessThan(16000 * 8));
-    expect(h.decodes[1].length, greaterThanOrEqualTo((16000 * 0.9).round()));
+  test('a 300 ms pause containing a single loud 20 ms blip still ends a long phrase', () {
+    final h = Harness();
+    h.audio(tone(4.5));
+    final gap = silence(0.3);
+    gap.setRange((16000 * 0.14).round(), (16000 * 0.16).round(), tone(0.02, 0.6));
+    h.audio(gap);
+    expect(h.results.where((r) => r.isFinal).length, 1);
   });
 
-  test('no token gap means no mid-phrase commit before the thirty-second bound', () {
-    final h = Harness(
-      detector: FakeDetector((block) => block.any((s) => s != 0) ? 1 : 0),
-      results: (count) => const RecognitionResult(
-          text: 'x', tokens: ['x', ' y'], timestamps: [1, 5], durations: [4, 4]),
-    );
-    for (var i = 0; i < 12; i++) {
-      h.audio(tone(1));
+  test('a long phrase does not commit before the forced-commit bound', () {
+    final h = Harness(diagnostics: true);
+    // 8 s of voiced bursts with 250 ms gaps: no pause reaches the endpoint
+    // and the phrase stays under ten seconds, so nothing may commit.
+    for (var i = 0; i < 10; i++) {
+      h.audio(tone(0.55));
+      h.audio(silence(0.25));
     }
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 0);
     expect(h.results.where((r) => r.isFinal).length, 0);
-    for (var i = 0; i < 20; i++) {
-      h.audio(tone(1));
+  });
+
+  test('a seven-second phrase with 250 ms gaps does not commit; its final comes from an endpoint', () {
+    final h = Harness(diagnostics: true);
+    for (var i = 0; i < 9; i++) {
+      h.audio(tone(0.5));
+      h.audio(silence(0.25));
     }
-    expect(h.results.where((r) => r.isFinal).length, greaterThanOrEqualTo(1));
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 0);
+    expect(h.results.where((r) => r.isFinal).length, 0);
+    h.audio(silence(1));
+    expect(h.results.where((r) => r.isFinal).length, 1);
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 0);
+  });
+
+  test('a phrase past forcedCommitSeconds commits at its quietest window', () {
+    final h = Harness(
+        diagnostics: true,
+        results: (count) => count == 1
+            ? const RecognitionResult(text: 'prefix')
+            : const RecognitionResult(text: 'tail'));
+    // 11 s of unbroken tone with a 200 ms dip at 40% amplitude centered on
+    // 6.1 s; the commit must cut there.
+    final audio = tone(11);
+    for (var i = (16000 * 6.0).round(); i < (16000 * 6.2).round(); i++) {
+      audio[i] *= 0.4;
+    }
+    h.audio(audio);
+    final commits =
+        h.diagnostics.where((d) => d['event'] == 'commit').toList();
+    expect(commits.length, 1);
+    expect(commits[0]['forced'], isTrue);
+    expect(commits[0]['cutSeconds'] as double, inInclusiveRange(5.95, 6.25));
+    expect(commits[0]['committedText'], 'prefix');
+    expect(h.results[0].isFinal, isTrue);
+    expect(h.results[0].text, 'prefix');
+    expect(h.results[1].isFinal, isFalse);
+    expect(h.results[1].text, 'tail');
+    expect(h.results[1].utteranceId, isNot(h.results[0].utteranceId));
+    expect(h.decodes[1].length, lessThan(16000 * 6));
+  });
+
+  test('a prefix that decodes to empty text is dropped without a final', () {
+    final h = Harness(
+        diagnostics: true,
+        results: (count) => count == 1
+            ? const RecognitionResult(text: '')
+            : const RecognitionResult(text: 'tail'));
+    h.audio(tone(10.5));
+    final commits =
+        h.diagnostics.where((d) => d['event'] == 'commit').toList();
+    expect(commits.length, 1);
+    expect(h.results.where((r) => r.isFinal).length, 0);
+    expect(h.results.last.isFinal, isFalse);
+    expect(h.results.last.utteranceId, h.results.first.utteranceId);
+    expect(h.decodes[0].length + h.decodes[1].length,
+        lessThanOrEqualTo((16000 * 10.5).round()));
+    expect(h.decodes[1].length, lessThan(16000 * 10.5));
+  });
+
+  test('an endpoint on a phrase longer than forcedCommitSeconds emits two finals', () {
+    final h = Harness(
+        diagnostics: true,
+        results: (count) => count == 1
+            ? const RecognitionResult(text: 'first')
+            : const RecognitionResult(text: 'rest'));
+    // Amplitude ramps down so the quietest window is deterministic at the end.
+    final audio = tone(11);
+    for (var i = 0; i < audio.length; i++) {
+      audio[i] *= 1 - 0.6 * (i / audio.length);
+    }
+    h.audio(audio);
+    h.audio(silence(0.7));
+    final finals = h.results.where((r) => r.isFinal).toList();
+    expect(finals.length, 2);
+    expect(finals[0].text, 'first');
+    expect(finals[1].text, 'rest');
+    expect(finals[1].utteranceId, isNot(finals[0].utteranceId));
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 1);
+    for (final pcm in h.decodes) {
+      expect(pcm.length, lessThan(16000 * 10.2));
+    }
+  });
+
+  test('the forced commit fires within one chunk of crossing forcedCommitSeconds despite a long decode interval', () {
+    final h = Harness(diagnostics: true, inferenceMs: 4000);
+    h.audio(tone(9));
+    expect(h.decodes.length, 1);
+    // 4 s inference stretches the interval to its 8 s cap; the next decode
+    // would not be due until 17 s, but crossing ten seconds must commit.
+    h.audio(tone(1.5));
+    expect(h.decodes.length, 3);
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 1);
+    // After the shift the phrase is below the bound again: no commit storm.
+    h.audio(tone(0.5));
+    expect(h.diagnostics.where((d) => d['event'] == 'commit').length, 1);
   });
 }

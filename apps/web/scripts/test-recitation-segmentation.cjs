@@ -193,41 +193,112 @@ test('a VAD speech decision decodes a quiet tone the energy rule would reject', 
   assert.equal(f.messages.filter(m => m.type === 'result')[0].isFinal, false);
 });
 
-test('a long voiced phrase commits at the last word gap and keeps a one-second tail', async () => {
-  const f = fixture(0, {
-    speechProbability: block => block.some(sample => sample !== 0) ? 1 : 0,
-    results: count => count === 1
-      ? { text: 'الف باء جيم دال', tokens: ['الف', ' باء', ' جيم', ' دال'], timestamps: [0.5, 1.5, 2.5, 3.7], durations: [0.4, 0.4, 0.4, 0.5] }
-      : { text: 'tail' },
-  });
-  await f.start('test');
-  // A 200 ms acoustic gap at 3.5-3.7 s is too short to endpoint the phrase but
-  // is a provable word-gap commit point for the timestamped decode.
-  const audio8 = new Float32Array(16000 * 8);
-  audio8.set(tone(3.5)); audio8.set(tone(4.3), 16000 * 3.7);
-  await f.audio(audio8); f.flush();
-  const results = f.messages.filter(m => m.type === 'result');
-  assert.equal(results[0].isFinal, false);
-  assert.equal(results[0].utteranceId, 0);
-  assert.equal(results[1].isFinal, true);
-  assert.equal(results[1].utteranceId, 0);
-  assert.equal(results[1].text, 'الف باء جيم');
-  assert.equal(results[2].isFinal, false);
-  assert.equal(results[2].utteranceId, 1);
-  assert.ok(f.decodes[1].length < 16000 * 8);
-  assert.ok(f.decodes[1].length >= 16000 * 0.9);
+test('a 300 ms pause containing a single loud 20 ms blip still ends a long phrase', async () => {
+  const f = fixture(); await f.start('test');
+  await f.audio(tone(4.5));
+  const gap = new Float32Array(16000 * 0.3);
+  gap.set(tone(0.02, 0.6), 16000 * 0.14);
+  await f.audio(gap);
+  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
 });
 
-test('no token gap means no mid-phrase commit before the thirty-second bound', async () => {
-  const f = fixture(0, {
-    speechProbability: block => block.some(sample => sample !== 0) ? 1 : 0,
-    results: () => ({ text: 'x', tokens: ['x', ' y'], timestamps: [1, 5], durations: [4, 4] }),
-  });
-  await f.start('test');
-  for (let i = 0; i < 12; i++) await f.audio(tone(1));
+test('a long phrase does not commit before the forced-commit bound', async () => {
+  const f = fixture();
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  // 8 s of voiced bursts with 250 ms gaps: no pause reaches the endpoint and
+  // the phrase stays under ten seconds, so nothing may commit.
+  for (let i = 0; i < 10; i++) {
+    await f.audio(tone(0.55));
+    await f.audio(new Float32Array(16000 * 0.25));
+  }
   f.flush();
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
   assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
-  for (let i = 0; i < 20; i++) await f.audio(tone(1));
+});
+
+test('a seven-second phrase with 250 ms gaps does not commit; its final comes from an endpoint', async () => {
+  const f = fixture();
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  for (let i = 0; i < 9; i++) {
+    await f.audio(tone(0.5));
+    await f.audio(new Float32Array(4000));
+  }
   f.flush();
-  assert.ok(f.messages.filter(m => m.type === 'result' && m.isFinal).length >= 1);
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
+  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
+  await f.audio(new Float32Array(16000));
+  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
+});
+
+test('a phrase past forcedCommitSeconds commits at its quietest window', async () => {
+  const f = fixture(0, { results: count => count === 1 ? { text: 'prefix' } : { text: 'tail' } });
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  // 11 s of unbroken tone with a 200 ms dip at 40% amplitude centered on 6.1 s;
+  // fed as one message under the 12 s per-packet cap, decoded on flush.
+  const audio = tone(11);
+  for (let i = 16000 * 6.0; i < 16000 * 6.2; i++) audio[i] *= 0.4;
+  await f.audio(audio); f.flush();
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0].forced, true);
+  assert.ok(commits[0].cutSeconds > 5.95 && commits[0].cutSeconds < 6.25);
+  assert.equal(commits[0].committedText, 'prefix');
+  const results = f.messages.filter(m => m.type === 'result');
+  assert.equal(results[0].isFinal, true);
+  assert.equal(results[0].text, 'prefix');
+  assert.equal(results[0].utteranceId, 0);
+  assert.equal(results[1].isFinal, false);
+  assert.equal(results[1].text, 'tail');
+  assert.equal(results[1].utteranceId, 1);
+  assert.equal(f.decodes[0].length, Math.round(commits[0].cutSeconds * 16000));
+  assert.ok(f.decodes[1].length < 16000 * 6);
+});
+
+test('a prefix that decodes to empty text is dropped without a final', async () => {
+  const f = fixture(0, { results: count => count === 1 ? { text: '' } : { text: 'tail' } });
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  await f.audio(tone(10.5)); f.flush();
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  const results = f.messages.filter(m => m.type === 'result');
+  assert.equal(results.filter(m => m.isFinal).length, 0);
+  assert.equal(results.at(-1).isFinal, false);
+  assert.equal(results.at(-1).utteranceId, 0);
+  assert.ok(f.decodes[0].length + f.decodes[1].length <= 16000 * 10.5);
+  assert.ok(f.decodes[1].length < 16000 * 10.5);
+});
+
+test('an endpoint on a phrase longer than forcedCommitSeconds emits two finals', async () => {
+  const f = fixture(0, { results: count => count === 1 ? { text: 'first' } : { text: 'rest' } });
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  // Amplitude ramps down so the quietest window is deterministic at the end.
+  const audio = tone(11);
+  for (let i = 0; i < audio.length; i++) audio[i] *= 1 - 0.6 * (i / audio.length);
+  await f.audio(audio); f.flush();
+  await f.audio(new Float32Array(16000 * 0.7));
+  const finals = f.messages.filter(m => m.type === 'result' && m.isFinal);
+  assert.equal(finals.length, 2);
+  assert.equal(finals[0].text, 'first');
+  assert.equal(finals[0].utteranceId, 0);
+  assert.equal(finals[1].text, 'rest');
+  assert.equal(finals[1].utteranceId, 1);
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 1);
+  assert.ok(f.decodes.every(pcm => pcm.length < 16000 * 10.2));
+});
+
+test('the forced commit fires within one chunk of crossing forcedCommitSeconds despite a long decode interval', async () => {
+  const f = fixture(4000);
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  await f.audio(tone(9)); f.flush();
+  assert.equal(f.decodes.length, 1);
+  // 4 s inference stretches the interval to its 8 s cap; the next decode would
+  // not be due until 17 s, but crossing ten seconds must commit immediately.
+  await f.audio(tone(1.5)); f.flush();
+  assert.equal(f.decodes.length, 3);
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  // After the shift the phrase is below the bound again: no commit storm.
+  await f.audio(tone(0.5)); f.flush();
+  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 1);
 });

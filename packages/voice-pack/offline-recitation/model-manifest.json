@@ -65,7 +65,10 @@
     "longPhraseSeconds": 4,
     "longPhraseSilenceEndpointSeconds": 0.28,
     "speechDetector": "silero",
-    "commitAfterSeconds": 6
+    "forcedCommitSeconds": 10,
+    "commitWindowSeconds": 0.2,
+    "commitMinLeadSeconds": 1,
+    "commitTailSeconds": 0.8
   },
   "adaptation": {
     "metadata": {

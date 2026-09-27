@@ -14,7 +14,10 @@ class SegmentTuning {
     this.longPhraseSeconds = 4,
     this.longPhraseSilenceEndpointSeconds = 0.28,
     this.speechDetector = 'silero',
-    this.commitAfterSeconds = 6,
+    this.forcedCommitSeconds = 10,
+    this.commitWindowSeconds = 0.2,
+    this.commitMinLeadSeconds = 1.0,
+    this.commitTailSeconds = 0.8,
   });
   final double partialMinSeconds;
   final double partialMaxSeconds;
@@ -23,7 +26,10 @@ class SegmentTuning {
   final double longPhraseSeconds;
   final double longPhraseSilenceEndpointSeconds;
   final String speechDetector;
-  final double commitAfterSeconds;
+  final double forcedCommitSeconds;
+  final double commitWindowSeconds;
+  final double commitMinLeadSeconds;
+  final double commitTailSeconds;
 }
 
 class SegmentResult {
@@ -42,9 +48,8 @@ class SegmentResult {
 }
 
 /// What a decoder returns for one phrase window. The sherpa Dart binding
-/// exposes text/tokens/timestamps but no token durations (1.13.8), so
-/// [durations] may be null; the commit cut then treats a token's end as its
-/// start, matching the worker's missing-durations fallback.
+/// exposes text/tokens/timestamps but no token durations (1.13.8); the
+/// segmenter uses only [text].
 class RecognitionResult {
   const RecognitionResult(
       {required this.text, this.tokens, this.timestamps, this.durations});
@@ -94,9 +99,14 @@ class PhraseSegmenter {
 
   late final Float32List _phrase =
       Float32List((sampleRate * tuning.maxPhraseSeconds).round());
+  // Per-block DC-removed RMS for the current phrase; the forced commit picks
+  // its cut from these because token timestamps do not track acoustic pauses.
+  late final Float32List _blockRms =
+      Float32List(_phrase.length ~/ blockSamples + 1);
   int _phraseLength = 0;
   int _lastDecodeLength = 0;
   int _trailingSilence = 0;
+  int _speechRun = 0;
   bool _hasSpeech = false;
   int _speechSamples = 0;
   int _candidateSpeech = 0;
@@ -169,6 +179,8 @@ class PhraseSegmenter {
     _phraseLength = 0;
     _lastDecodeLength = 0;
     _trailingSilence = 0;
+    _speechRun = 0;
+    _blockRms.fillRange(0, _blockRms.length, 0);
     _hasSpeech = false;
     _speechSamples = 0;
     _candidateSpeech = 0;
@@ -214,6 +226,7 @@ class PhraseSegmenter {
     }
     final mean = sum / block.length;
     final rms = sqrt(max(0.0, square / block.length - mean * mean));
+    _blockRms[(_phraseLength - block.length) ~/ blockSamples] = rms;
     _phrasePeakRms = max(_phrasePeakRms, rms);
     _energyHistory.add(rms);
     _energyFrames += 1;
@@ -237,28 +250,38 @@ class PhraseSegmenter {
                 _hasSpeech ? _voiceLevel * 0.18 : 0.0));
   }
 
-  // A token-timing gap is only a safe commit point when the audio just before
-  // the next token is quiet by the same adaptive in-speech rule used for pause
-  // endpoints.
-  bool _isQuietAt(double positionSeconds) {
-    final to =
-        min(_phraseLength, (positionSeconds * sampleRate).round() - 160);
-    final from = max(0, to - 1760);
-    if (to - from < 160) return false;
-    double sum = 0, square = 0;
-    for (var i = from; i < to; i++) {
-      final s = _phrase[i];
-      sum += s;
-      square += s * s;
+  // The forced commit is a backstop for unbroken recitation: it cuts at the
+  // center of the quietest 200 ms window of 20 ms blocks, bounded away from
+  // the phrase edges so the tail keeps right context. Quieter-but-voiced
+  // sounds like fricatives cannot be separated from pauses by level, so
+  // nothing commits before forcedCommitSeconds — real pauses end the phrase.
+  int _findCommitCut() {
+    final window =
+        (sampleRate * tuning.commitWindowSeconds / blockSamples).round();
+    final firstStart =
+        (sampleRate * tuning.commitMinLeadSeconds / blockSamples).ceil();
+    final lastEnd =
+        ((_phraseLength - sampleRate * tuning.commitTailSeconds) /
+                blockSamples)
+            .floor();
+    if (lastEnd - firstStart < window) return -1;
+    var cut = -1;
+    var bestMean = double.infinity;
+    for (var s = firstStart; s + window <= lastEnd; s++) {
+      var sum = 0.0;
+      for (var b = s; b < s + window; b++) {
+        sum += _blockRms[b];
+      }
+      if (sum < bestMean) {
+        bestMean = sum;
+        cut = s;
+      }
     }
-    final count = to - from;
-    final mean = sum / count;
-    final rms = sqrt(max(0.0, square / count - mean * mean));
-    return rms < max(0.0002, max(_noiseFloor * 2.2, _voiceLevel * 0.18));
+    return cut < 0 ? -1 : ((cut + window / 2) * blockSamples).round();
   }
 
-  Float32List _recognitionPcm() {
-    final samples = _phrase.sublist(0, _phraseLength);
+  Float32List _recognitionPcm(int start, int end) {
+    final samples = _phrase.sublist(start, end);
     double peak = 0;
     for (final s in samples) {
       peak = max(peak, s.abs());
@@ -310,20 +333,43 @@ class PhraseSegmenter {
         return;
       }
     }
+    // The forced commit runs before every decode — partial and final alike —
+    // so no decode window exceeds forcedCommitSeconds by more than a chunk.
+    // The quietest-window prefix becomes its own final; the retained tail is
+    // then decoded as the next utterance by the ordinary path below.
+    if (_phraseLength >= sampleRate * tuning.forcedCommitSeconds) {
+      final cut = _findCommitCut();
+      if (cut > 0) {
+        final prefix = _recognitionPcm(0, cut);
+        final committed = decode(prefix).text.trim();
+        if (committed.isNotEmpty) {
+          _emit(committed, true, prefix);
+          _utteranceCounter++;
+        }
+        final cutBlocks = cut ~/ blockSamples;
+        _phrase.setRange(0, _phraseLength - cut, _phrase, cut);
+        _phraseLength -= cut;
+        _blockRms.setRange(
+            0, _blockRms.length - cutBlocks, _blockRms, cutBlocks);
+        _speechSamples = max(0, _speechSamples - cut);
+        _lastDecodeLength = 0;
+        _lastText = '';
+        _diag('commit', {
+          'cutSeconds': cut / sampleRate,
+          'forced': true,
+          'committedText': committed,
+          'remainingSeconds': _phraseLength / sampleRate,
+        });
+      }
+    }
     var text = '';
-    List<String>? tokens;
-    List<double>? timestamps;
-    List<double>? durations;
     // Silence-only audio never reaches the recognizer.
     var pcm = Float32List(0);
     if (_hasSpeech && _phraseLength >= sampleRate * 0.35) {
       final began = _now();
-      pcm = _recognitionPcm();
+      pcm = _recognitionPcm(0, _phraseLength);
       final result = decode(pcm);
       text = result.text.trim();
-      tokens = result.tokens;
-      timestamps = result.timestamps;
-      durations = result.durations;
       _lastInferenceMs = _now() - began;
       _diag('decode', {
         'isFinal': isFinal,
@@ -345,55 +391,7 @@ class PhraseSegmenter {
     _lastDecodeLength = _phraseLength;
     if (isFinal) {
       _resetPhrase();
-      return;
     }
-    // Long unbroken phrases are committed mid-utterance at a proven word gap
-    // so confirmations reach the reader without waiting for a breath pause.
-    // The newest second always stays uncommitted: tokens need right context.
-    if (_phraseLength < sampleRate * tuning.commitAfterSeconds ||
-        tokens == null ||
-        timestamps == null ||
-        timestamps.length != tokens.length) {
-      return;
-    }
-    final phraseSeconds = _phraseLength / sampleRate;
-    var cutIndex = -1;
-    var cutTime = 0.0;
-    for (var i = 0; i < tokens.length - 1; i++) {
-      final next = timestamps[i + 1];
-      if (next > phraseSeconds - 1.0) break;
-      final end =
-          timestamps[i] + (durations != null ? (durations[i]) : 0.0);
-      if (next - end < 0.12) continue;
-      // Piece boundaries inside a word are not safe cuts, and a token-timing
-      // gap alone does not prove a real pause — the audio at the cut must
-      // also be quiet by the same adaptive rule that drives pause endpoints.
-      if (!RegExp(r'^[▁ ]').hasMatch(tokens[i + 1])) continue;
-      if (!_isQuietAt(next)) continue;
-      cutIndex = i;
-      cutTime = next;
-    }
-    if (cutIndex < 0) return;
-    final committed =
-        tokens.sublist(0, cutIndex + 1).join('').replaceAll('▁', ' ').trim();
-    if (committed.isEmpty) return;
-    final cutSamples =
-        min(_phraseLength - 1, max(0, (cutTime * sampleRate).round()));
-    _emit(committed, true, pcm);
-    _utteranceCounter++;
-    _phrase.setRange(0, _phraseLength - cutSamples, _phrase, cutSamples);
-    _phraseLength -= cutSamples;
-    _speechSamples = max(0, _speechSamples - cutSamples);
-    _lastDecodeLength = 0;
-    _lastText = '';
-    _diag('commit', {
-      'cutSeconds': cutTime,
-      'committedTokens': cutIndex + 1,
-      'remainingSeconds': _phraseLength / sampleRate,
-    });
-    // Decode the retained tail once so the reader sees the new utterance's
-    // first partial immediately rather than after the next decode interval.
-    decodePhrase(isFinal: false);
   }
 
   /// The UI calls this after queued PCM has been appended — the equivalent of
@@ -433,8 +431,13 @@ class PhraseSegmenter {
       }
       if (detection.energySpeech) {
         _energySeen = true;
-        _trailingSilence = 0;
+        // A single isolated speech block inside a pause is a blip, not
+        // speech: it neither resets nor extends the quiet run, so a noisy
+        // but real pause still meets the endpoint's measured duration.
+        _speechRun += 1;
+        if (_speechRun >= 2) _trailingSilence = 0;
       } else {
+        _speechRun = 0;
         _trailingSilence += block.length;
       }
       // Normal pauses settle at 640 ms; long phrases can settle at a 280 ms
@@ -479,14 +482,21 @@ class PhraseSegmenter {
         // Retain a brief lead-in; do not grow a buffer while the room is quiet.
         _phrase.setRange(0, blockSamples * 10,
             _phrase.sublist(_phraseLength - 3200, _phraseLength));
+        final droppedBlocks = (_phraseLength - 3200) ~/ blockSamples;
+        _blockRms.setRange(
+            0, _blockRms.length - droppedBlocks, _blockRms, droppedBlocks);
         _phraseLength = 3200;
         _lastDecodeLength = 0;
       }
       offset = end;
     }
+    // A phrase past forcedCommitSeconds cannot wait out the adaptive
+    // interval: the commit must run promptly. After the buffer is shifted
+    // below the threshold the normal cadence resumes — once per crossing.
     if (!_partialPending &&
         _hasSpeech &&
-        _phraseLength - _lastDecodeLength >= _decodeInterval) {
+        (_phraseLength - _lastDecodeLength >= _decodeInterval ||
+            _phraseLength >= sampleRate * tuning.forcedCommitSeconds)) {
       _partialPending = true;
     }
   }

@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.8, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', commitAfterSeconds: 6 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.8, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 10, commitWindowSeconds: 0.2, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8 });
 let manifest;
 let runtime;
 let recognizer;
@@ -22,9 +22,13 @@ let runtimeImported = false;
 const SAMPLE_RATE = 16000;
 const MAX_PHRASE_SAMPLES = SAMPLE_RATE * TUNING.maxPhraseSeconds;
 const phrase = new Float32Array(MAX_PHRASE_SAMPLES);
+// Per-block DC-removed RMS for the current phrase; the forced commit picks
+// its cut from these because token timestamps do not track acoustic pauses.
+const blockRms = new Float32Array(Math.floor(MAX_PHRASE_SAMPLES / 320) + 1);
 let phraseLength = 0;
 let lastDecodeLength = 0;
 let trailingSilence = 0;
+let speechRun = 0;
 let hasSpeech = false;
 let speechSamples = 0;
 let candidateSpeech = 0;
@@ -59,6 +63,8 @@ function resetPhrase() {
   phraseLength = 0;
   lastDecodeLength = 0;
   trailingSilence = 0;
+  speechRun = 0;
+  blockRms.fill(0);
   hasSpeech = false;
   speechSamples = 0;
   candidateSpeech = 0;
@@ -108,6 +114,7 @@ function frameHasSpeech(block) {
   for (const sample of block) { sum += sample; square += sample * sample; }
   const mean = sum / block.length;
   const rms = Math.sqrt(Math.max(0, square / block.length - mean * mean));
+  blockRms[Math.floor((phraseLength - block.length) / 320)] = rms;
   phrasePeakRms = Math.max(phrasePeakRms, rms);
   energyHistory.push(rms);
   energyFrames += 1;
@@ -129,20 +136,24 @@ function frameHasSpeech(block) {
   return rms >= Math.max(0.0002, noiseFloor * (hasSpeech ? 2.2 : 3.2), hasSpeech ? voiceLevel * 0.18 : 0);
 }
 
-// A token-timing gap is only a safe commit point when the audio just before
-// the next token is quiet by the same adaptive in-speech rule used for pause
-// endpoints.
-function isQuietAt(positionSeconds) {
-  const to = Math.min(phraseLength, Math.round(positionSeconds * SAMPLE_RATE) - 160);
-  const from = Math.max(0, to - 1760);
-  if (to - from < 160) return false;
-  let sum = 0;
-  let square = 0;
-  for (let i = from; i < to; i++) { const sample = phrase[i]; sum += sample; square += sample * sample; }
-  const count = to - from;
-  const mean = sum / count;
-  const rms = Math.sqrt(Math.max(0, square / count - mean * mean));
-  return rms < Math.max(0.0002, noiseFloor * 2.2, voiceLevel * 0.18);
+// The forced commit is a backstop for unbroken recitation: it cuts at the
+// center of the quietest 200 ms window of 20 ms blocks, bounded away from the
+// phrase edges so the tail keeps right context. Quieter-but-voiced sounds like
+// fricatives cannot be separated from pauses by level, so nothing commits
+// before forcedCommitSeconds — real pauses end the phrase instead.
+function findCommitCut() {
+  const window = Math.round(SAMPLE_RATE * TUNING.commitWindowSeconds / 320);
+  const firstStart = Math.ceil(SAMPLE_RATE * TUNING.commitMinLeadSeconds / 320);
+  const lastEnd = Math.floor((phraseLength - SAMPLE_RATE * TUNING.commitTailSeconds) / 320);
+  if (lastEnd - firstStart < window) return -1;
+  let cut = -1;
+  let bestMean = Infinity;
+  for (let s = firstStart; s + window <= lastEnd; s++) {
+    let sum = 0;
+    for (let b = s; b < s + window; b++) sum += blockRms[b];
+    if (sum < bestMean) { bestMean = sum; cut = s; }
+  }
+  return cut < 0 ? -1 : Math.round((cut + window / 2) * 320);
 }
 
 function cancelled(signal) { if (signal.aborted) throw new DOMException('Cancelled', 'AbortError'); }
@@ -369,8 +380,8 @@ function emitResult(text, isFinal) {
   }
 }
 
-function recognitionPcm() {
-  const samples = phrase.subarray(0, phraseLength);
+function recognitionPcm(start, end) {
+  const samples = phrase.subarray(start, end);
   let peak = 0;
   for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
   // The model is not fully gain-invariant at low microphone levels. Normalize
@@ -403,23 +414,42 @@ function decodePhrase(isFinal) {
       return;
     }
   }
+  // The forced commit runs before every decode — partial and final alike —
+  // so no decode window exceeds forcedCommitSeconds by more than a chunk. The
+  // quietest-window prefix becomes its own final; the retained tail is then
+  // decoded as the next utterance by the ordinary path below.
+  if (phraseLength >= SAMPLE_RATE * TUNING.forcedCommitSeconds) {
+    const cut = findCommitCut();
+    if (cut > 0) {
+      stream = recognizer.createStream();
+      if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
+      let committed = '';
+      try {
+        stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, cut));
+        recognizer.decode(stream);
+        committed = ((recognizer.getResult(stream).text) || '').trim();
+      } finally { stream.free(); stream = null; }
+      if (committed) { emitResult(committed, true); utteranceId += 1; }
+      const cutBlocks = Math.floor(cut / 320);
+      phrase.copyWithin(0, cut, phraseLength);
+      phraseLength -= cut;
+      blockRms.copyWithin(0, cutBlocks);
+      speechSamples = Math.max(0, speechSamples - cut);
+      lastDecodeLength = 0;
+      lastText = '';
+      diag('commit', { cutSeconds: cut / SAMPLE_RATE, forced: true, committedText: committed, remainingSeconds: phraseLength / SAMPLE_RATE });
+    }
+  }
   let text = '';
-  let tokens = null;
-  let timestamps = null;
-  let durations = null;
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
   if (hasSpeech && phraseLength >= SAMPLE_RATE * 0.35) {
     stream = recognizer.createStream();
     if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
     const began = performance.now();
     try {
-      stream.acceptWaveform(SAMPLE_RATE, recognitionPcm());
+      stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, phraseLength));
       recognizer.decode(stream);
-      const result = recognizer.getResult(stream);
-      text = (result.text || '').trim();
-      tokens = Array.isArray(result.tokens) ? result.tokens : null;
-      timestamps = Array.isArray(result.timestamps) ? result.timestamps : null;
-      durations = Array.isArray(result.durations) ? result.durations : null;
+      text = ((recognizer.getResult(stream).text) || '').trim();
     } finally { stream.free(); stream = null; }
     lastInferenceMs = performance.now() - began;
     diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, text });
@@ -429,46 +459,15 @@ function decodePhrase(isFinal) {
   }
   emitResult(text, isFinal);
   lastDecodeLength = phraseLength;
-  if (isFinal) { utteranceId += 1; resetPhrase(); return; }
-  // Long unbroken phrases are committed mid-utterance at a proven word gap so
-  // confirmations reach the reader without waiting for a breath pause. The
-  // newest second always stays uncommitted: tokens still need right context.
-  if (phraseLength < SAMPLE_RATE * TUNING.commitAfterSeconds || !tokens || !timestamps || timestamps.length !== tokens.length) return;
-  const phraseSeconds = phraseLength / SAMPLE_RATE;
-  let cutIndex = -1;
-  let cutTime = 0;
-  for (let i = 0; i < tokens.length - 1; i++) {
-    const next = timestamps[i + 1];
-    if (next > phraseSeconds - 1.0) break;
-    const end = timestamps[i] + (durations ? (durations[i] || 0) : 0);
-    if (next - end < 0.12) continue;
-    // Piece boundaries inside a word are not safe cuts, and a token-timing gap
-    // alone does not prove a real pause — the audio at the cut must also be
-    // quiet by the same adaptive rule that drives pause endpoints.
-    if (!/^[▁ ]/.test(tokens[i + 1] || '')) continue;
-    if (!isQuietAt(next)) continue;
-    cutIndex = i;
-    cutTime = next;
-  }
-  if (cutIndex < 0) return;
-  const committed = tokens.slice(0, cutIndex + 1).join('').replace(/▁/g, ' ').trim();
-  if (!committed) return;
-  const cutSamples = Math.min(phraseLength - 1, Math.max(0, Math.round(cutTime * SAMPLE_RATE)));
-  emitResult(committed, true);
-  utteranceId += 1;
-  phrase.copyWithin(0, cutSamples, phraseLength);
-  phraseLength -= cutSamples;
-  speechSamples = Math.max(0, speechSamples - cutSamples);
-  lastDecodeLength = 0;
-  lastText = '';
-  diag('commit', { cutSeconds: cutTime, committedTokens: cutIndex + 1, remainingSeconds: phraseLength / SAMPLE_RATE });
-  // Decode the retained tail once so the reader sees the new utterance's first
-  // partial immediately rather than after the next decode interval.
-  decodePhrase(false);
+  if (isFinal) { utteranceId += 1; resetPhrase(); }
 }
 
 function schedulePartial() {
-  if (partialTimer !== null || !hasSpeech || phraseLength - lastDecodeLength < decodeInterval) return;
+  if (partialTimer !== null || !hasSpeech) return;
+  // A phrase past forcedCommitSeconds cannot wait out the adaptive interval:
+  // the commit must run promptly, and after the buffer is shifted below the
+  // threshold the normal cadence resumes — this fires once per crossing.
+  if (phraseLength - lastDecodeLength < decodeInterval && phraseLength < SAMPLE_RATE * TUNING.forcedCommitSeconds) return;
   const expectedSession = sessionId;
   const expectedUtterance = utteranceId;
   // Yield to already queued PCM messages. One current prefix is more useful
@@ -506,7 +505,11 @@ function acceptAudio(samples) {
       speechSamples += block.length;
     } else candidateSpeech = 0;
     if (energySpeech) energySeen = true;
-    if (energySpeech) trailingSilence = 0; else trailingSilence += block.length;
+    // A single isolated speech block inside a pause is a blip, not speech: it
+    // neither resets nor extends the quiet run, so a noisy but real pause
+    // still meets the endpoint's measured duration.
+    if (energySpeech) { speechRun += 1; if (speechRun >= 2) trailingSilence = 0; }
+    else { speechRun = 0; trailingSilence += block.length; }
     // Normal pauses settle quickly. Long uninterrupted recitation can also
     // settle at a natural 280ms valley once enough phrase context is available,
     // keeping windows short without an arbitrary time cut or replaying words.
@@ -527,6 +530,7 @@ function acceptAudio(samples) {
     } else if (!hasSpeech && phraseLength > SAMPLE_RATE) {
       // Retain a brief lead-in; do not grow a buffer while the room is quiet.
       phrase.copyWithin(0, phraseLength - 3200, phraseLength);
+      blockRms.copyWithin(0, Math.floor((phraseLength - 3200) / 320));
       phraseLength = 3200;
       lastDecodeLength = 0;
     }
