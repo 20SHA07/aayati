@@ -1,0 +1,111 @@
+// Word-audio playback windows: segment lookup, clip padding, whole-ayah
+// fallback for reciters without segments, and "play from this word". Runs the
+// real hook module in a VM with a fake Audio element; no real sound is played.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import * as practiceTools from '../app/practice-tools.ts';
+
+const source = (name) => ts.transpileModule(readFileSync(new URL(name, import.meta.url), 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+}).outputText;
+
+const pack = {
+  audioBase: 'https://audio.example/',
+  ayahs: { '1:1': { url: '001001.mp3', segments: [[1, 0, 900], [2, 1000, 1600], [3, 1700, 2500], [4, 2600, 3100]] } },
+};
+
+function fakeAudio(events) {
+  const audio = {
+    src: '', currentTime: 0, playbackRate: 1,
+    onloadedmetadata: null, ontimeupdate: null, onended: null, onerror: null,
+    async play() { events.push(['play', this.src]); },
+    pause() { events.push(['pause']); },
+    removeAttribute(name) { if (name === 'src') this.src = ''; },
+    load() {},
+  };
+  return audio;
+}
+
+function loadModule() {
+  const events = [];
+  const audios = [];
+  const sandbox = {
+    exports: {},
+    require(name) {
+      if (name === 'react') return { useCallback: (fn) => fn, useEffect: () => {}, useRef: (value) => ({ current: value }) };
+      if (name === './practice-tools') return practiceTools;
+      throw new Error(`Unexpected dependency: ${name}`);
+    },
+    fetch: async (path) => path === '/recitation-segments/alafasy.json'
+      ? { ok: true, json: async () => pack }
+      : { ok: false, json: async () => ({}) },
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame: () => {},
+  };
+  vm.runInNewContext(source('../app/use-word-audio.ts'), sandbox);
+  const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
+  return { api: sandbox.exports, events, flush, createAudio: () => { const audio = fakeAudio(events); audios.push(audio); return audio; }, audios };
+}
+
+test('wordWindow pads the segment by 100 ms on both sides', () => {
+  const { api } = loadModule();
+  const ayah = pack.ayahs['1:1'];
+  const window = api.wordWindow(ayah, 2); // vm-realm object: compare fields, not identity
+  assert.equal(window.startSeconds, 0.9);
+  assert.equal(window.endSeconds, 1.7);
+  assert.equal(api.wordWindow(ayah, 99), null);
+  assert.equal(api.wordWindow(undefined, 1), null);
+});
+
+test('wordPositionAt reports the segment containing the playback position', () => {
+  const { api } = loadModule();
+  const ayah = pack.ayahs['1:1'];
+  assert.equal(api.wordPositionAt(ayah, 0), 1);
+  assert.equal(api.wordPositionAt(ayah, 1050), 2);
+  assert.equal(api.wordPositionAt(ayah, 1699), null);
+  assert.equal(api.wordPositionAt(ayah, 9999), null);
+});
+
+test('a word clip seeks to the padded start and stops at the padded end', async () => {
+  const { api, events, flush, createAudio, audios } = loadModule();
+  const audio = api.useWordAudio('Mishari Al-Afasy', createAudio);
+  assert.equal(audio.hasSegments, true);
+  const done = audio.play({ chapterId: 1, verseId: 1, position: 2 });
+  await flush();
+  const element = audios[0];
+  assert.equal(element.src, 'https://audio.example/001001.mp3');
+  element.onloadedmetadata?.();
+  assert.equal(element.currentTime, 0.9, 'playback starts 100 ms before the segment');
+  element.currentTime = 1.69; element.ontimeupdate?.();
+  element.currentTime = 1.71; element.ontimeupdate?.();
+  await done;
+  assert.deepEqual(events.at(-1), ['pause'], 'playback stops at the padded end');
+});
+
+test('a reciter without segments falls back to the whole-ayah recording', async () => {
+  const { api, flush, createAudio, audios } = loadModule();
+  const audio = api.useWordAudio('Mahmoud Husary (Mujawwad)', createAudio);
+  assert.equal(audio.hasSegments, false);
+  const done = audio.play({ chapterId: 2, verseId: 255, position: 3 });
+  await flush();
+  const element = audios[0];
+  assert.equal(element.src, 'https://everyayah.com/data/Husary_128kbps_Mujawwad/002255.mp3');
+  element.onended?.();
+  await done;
+});
+
+test('play-from-word starts at the segment and plays to the end of the ayah', async () => {
+  const { api, flush, createAudio, audios } = loadModule();
+  const audio = api.useWordAudio('Mishari Al-Afasy', createAudio);
+  const done = audio.play({ chapterId: 1, verseId: 1, position: 2, from: true });
+  await flush();
+  const element = audios[0];
+  element.onloadedmetadata?.();
+  assert.equal(element.currentTime, 0.9);
+  element.currentTime = 5.0; element.ontimeupdate?.(); // no early clip stop in `from` mode
+  element.onended?.();
+  await done;
+});

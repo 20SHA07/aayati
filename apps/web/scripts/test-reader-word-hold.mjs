@@ -53,7 +53,12 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
       effects.push(() => { slots[index].cleanup?.(); slots[index].cleanup = callback(); });
     }
   };
+  const wordAudioCalls = []; let wordAudioGate = null;
+  const wordAudioStub = { hasSegments: true,
+    play(options) { wordAudioCalls.push(options); return wordAudioGate ? wordAudioGate.promise : Promise.resolve(); },
+    stop() {} };
   const react = {
+    Fragment: 'Fragment',
     useState(initial) {
       const index = cursor++; if (!slots[index]) slots[index] = { value: typeof initial === 'function' ? initial() : initial };
       return [slots[index].value, (update) => { const next = typeof update === 'function' ? update(slots[index].value) : update; if (!Object.is(next, slots[index].value)) { slots[index].value = next; dirty = true; } }];
@@ -110,6 +115,8 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['@hifz/recitation-core'] = { ...alignment, ...wordIndex,
     ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'] };
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
+  dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
+  dependencies['./use-word-audio'] = { SEGMENT_RECITERS: {}, useWordAudio: () => wordAudioStub };
   if (realWarning) {
     const context = { state:'running', currentTime:0, destination:{}, close(){ this.state='closed'; return Promise.resolve(); },
       createOscillator(){ const tone = {frequency:{setValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){},onended:null}; tones.push(tone); return tone; },
@@ -147,6 +154,9 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async unmount() { for (const slot of slots) slot?.cleanup?.(); await settle(); },
     current() { return store.getSnapshot().sessions[0] ?? null; },
     voiceStatus() { return voiceStatus; },
+    wordAudioCalls,
+    holdWordAudio() { let release; wordAudioGate = { promise: new Promise((resolve) => { release = resolve; }), release }; },
+    releaseWordAudio() { wordAudioGate?.release(); wordAudioGate = null; },
     currentWords() { return nodes((node) => node.props['data-reader-page'] && !node.props['data-neighbor']).flatMap((surface) => nodes((node) => node.props['data-word-key'], surface)); },
     hold() { return nodes((node) => node.props.className === 'reader-word-hold'); },
     count() { return text(find((node) => node.props.className === 'voice-word-count')); },
@@ -808,4 +818,28 @@ test('Book layout exposes canonical Arabic only for revealed words and hides dec
   const glyph=host.nodes(node=>String(node.props['aria-hidden'])==='true',first); assert.ok(glyph.length);
   const canonical=host.nodes(node=>node.props.className==='reader-accessible-word',first); assert.equal(canonical.length,1);
   assert.equal(host.text(canonical[0]),pageWords(1)[0].text);
+});
+
+test('the correction card offers word audio, pauses capture while it plays, and resumes after', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation');
+  host.holdWordAudio();
+  await host.emit('بسم الرحمن الرحيم', true, 'missed');
+  assert.equal(host.hold().length, 1);
+  const card = host.hold()[0];
+  assert.match(host.text(card), /Repeat this word to continue/);
+  assert.match(host.text(card), /1:1/, 'the card shows the held word reference');
+  const playWord = host.nodes((node) => node.type === 'button' && host.text(node) === 'Play word', card);
+  assert.equal(playWord.length, 1, 'Play word button is rendered');
+  const playAyah = host.nodes((node) => node.type === 'button' && host.text(node) === 'Play ayah', card);
+  assert.equal(playAyah.length, 1, 'Play ayah button is rendered');
+  const showWord = host.nodes((node) => node.type === 'button' && host.text(node) === 'Show word', card);
+  assert.equal(showWord.length, 1, 'Show word hint button is rendered');
+  playWord[0].props.onClick(); await host.settle();
+  assert.equal(host.voiceStatus(), 'ready', 'capture pauses while the word audio plays');
+  assert.deepEqual(JSON.parse(JSON.stringify(host.wordAudioCalls[0])), { chapterId: 1, verseId: 1, position: 2, from: false });
+  assert.equal(host.current().status, 'paused');
+  host.releaseWordAudio(); await host.settle();
+  assert.equal(host.voiceStatus(), 'listening', 'capture resumes when the word audio ends');
+  assert.equal(host.current().status, 'active');
+  assert.equal(host.current().resumeWordKey, '1:1:2', 'the aligner keeps waiting at the held word');
 });

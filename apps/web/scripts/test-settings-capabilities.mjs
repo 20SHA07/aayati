@@ -75,10 +75,17 @@ test('unimplemented feedback pages have an explanation and no working-looking to
   assert.match(mistake, /Vibrate my device/);
 });
 
-test('Tajweed coloring is explicitly unavailable while implemented markings remain configurable', () => {
-  const html = page('marking', { tajweedColors: true });
-  assert.match(html, /Tajweed coloring is not available/);
-  assert.doesNotMatch(html, /aria-label="Show Tajweed Colors"/);
+test('Tajweed coloring is configurable and scoped to the text layouts', () => {
+  renderedToggles.length = 0;
+  const changes = [];
+  const html = page('marking', { tajweedColors: true }, (patch) => changes.push(patch));
+  const control = renderedToggles.find((toggle) => toggle.label === 'Show Tajweed colors');
+  assert.ok(control, 'the Tajweed switch is rendered');
+  assert.equal(control.value, true);
+  control.onChange(false);
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].tajweedColors, false);
+  assert.match(html, /Quran Text and Translation layouts/);
   assert.match(html, /aria-label="Highlight mistake history"/);
   assert.match(html, /aria-label="Show similar phrases"/);
 });

@@ -46,6 +46,8 @@ next-env.d.ts
 /public/mushaf-manifest.json
 /public/quran-reference-v1.json
 /public/quran-search-index-v1.json
+/public/tajweed-v1.json
+/public/recitation-segments/
 /public/bismillah.svg
 /public/ATTRIBUTIONS.md
 /public/offline-recitation/models/

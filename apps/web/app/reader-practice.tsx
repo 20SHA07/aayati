@@ -6,14 +6,16 @@ import { chapters } from './data';
 import type { Preferences } from './app-model';
 import { Sheet } from './ui';
 import { buildListeningQueue, createSpotTestBag, isPracticeReciter, isPracticeSpeed, practiceReciters, practiceSpeeds, recitationAudioUrl, validPracticeRange, type ListeningStep, type PracticeRange } from './practice-tools';
+import { SEGMENT_RECITERS, loadSegments, wordPositionAt } from './use-word-audio';
 
-export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose }: {
+export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose, onListeningWord }: {
   reference: { chapterId: number; verseId: number };
   preferences: Preferences;
   updatePreferences: (patch: Partial<Preferences>) => void;
   onPractice: (range: PracticeRange, signal?: AbortSignal) => Promise<void>;
   onTest: (range: PracticeRange, signal?: AbortSignal) => Promise<void>;
   onClose: () => void;
+  onListeningWord?: (key: string | null) => void;
 }) {
   const [range, setRange] = useState<PracticeRange>({ chapterId: reference.chapterId, firstVerse: reference.verseId, lastVerse: reference.verseId });
   const [verseRepeats, setVerseRepeats] = useState(3);
@@ -41,10 +43,11 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     if (audioRef.current) {
-      audioRef.current.onended = null; audioRef.current.onerror = null;
+      audioRef.current.onended = null; audioRef.current.onerror = null; audioRef.current.ontimeupdate = null;
       audioRef.current.pause(); audioRef.current.removeAttribute('src'); audioRef.current.load();
     }
     audioRef.current = null;
+    onListeningWord?.(null);
   }
   function stop() { clearPlayback(); setListening(false); setMessage('Listening stopped.'); }
   useEffect(() => {
@@ -52,6 +55,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
     const hidden = () => { if (document.hidden) { practiceRequestRef.current?.abort(); clearPlayback(); setStarting(false); setListening(false); setMessage('Practice paused while you were away.'); } };
     document.addEventListener('visibilitychange', hidden);
     return () => { mountedRef.current = false; practiceRequestRef.current?.abort(); clearPlayback(); document.removeEventListener('visibilitychange', hidden); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only lifecycle; clearPlayback/onListeningWord are stable for this sheet.
   }, []);
 
   function listen() {
@@ -62,12 +66,28 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
     const run = runRef.current;
     const audio = new Audio(); audio.preload = 'auto'; audioRef.current = audio;
     setListening(true);
-    function play(index: number) {
+    async function play(index: number) {
       if (run !== runRef.current || !mountedRef.current) return;
       const next = queue[index];
       if (!next) { clearPlayback(); setListening(false); setMessage('Listening complete. Try the verses from memory.'); return; }
       setStep(next); setMessage(`Verse ${next.verseId} · repeat ${next.repeat} of ${verseRepeats} · round ${next.round} of ${rangeRepeats}`);
-      audio.src = recitationAudioUrl(next.chapterId, next.verseId, reciter);
+      // Reciters with generated word segments play the quran.com audio so the
+      // highlight timings match the recording; others keep EveryAyah audio.
+      const segmentReciter = SEGMENT_RECITERS[reciter];
+      const pack = segmentReciter ? await loadSegments(segmentReciter.slug) : null;
+      if (run !== runRef.current || !mountedRef.current) return;
+      const entry = pack?.ayahs[`${next.chapterId}:${next.verseId}`];
+      if (pack && entry) {
+        audio.src = `${pack.audioBase}${entry.url}`;
+        audio.ontimeupdate = () => {
+          const position = wordPositionAt(entry, audio.currentTime * 1000);
+          onListeningWord?.(position != null ? `${next.chapterId}:${next.verseId}:${position}` : null);
+        };
+      } else {
+        audio.src = recitationAudioUrl(next.chapterId, next.verseId, reciter);
+        audio.ontimeupdate = null;
+        onListeningWord?.(null);
+      }
       audio.playbackRate = speed;
       const failed = () => {
         if (run !== runRef.current || !mountedRef.current) return;
@@ -76,13 +96,13 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
       audio.onerror = failed;
       audio.onended = () => {
         if (run !== runRef.current) return;
-        if (index + 1 >= queue.length) { play(index + 1); return; }
+        if (index + 1 >= queue.length) { void play(index + 1); return; }
         if (gapSeconds) setMessage(`Your turn · ${gapSeconds} seconds to repeat`);
-        timerRef.current = setTimeout(() => play(index + 1), gapSeconds * 1000);
+        timerRef.current = setTimeout(() => { void play(index + 1); }, gapSeconds * 1000);
       };
       void audio.play().catch(failed);
     }
-    play(0);
+    void play(0);
   }
 
   async function practise(test: boolean) {

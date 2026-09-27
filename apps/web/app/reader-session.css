@@ -16,6 +16,18 @@
 .reader-finding-start { border-color: #427464; background: #203c33f5; color: #cdf4dc; }
 .reader-finding-start small { color: #b8d9c7; }
 .reader-word-hold > strong { flex-shrink: 0; max-width: 45%; font: 25px/1.5 'Noto Naskh Arabic',serif; overflow-wrap: anywhere; }
+.reader-word-hold .word-hold-ref { display: block; font: 600 10px/1.2 system-ui,sans-serif; color: #dbc8ad; }
+.reader-word-hold .word-hold-heard { flex-basis: 100%; color: #dbc8ad; font-size: 11px; }
+.reader-word-hold .word-hold-heard b { font: 15px/1.4 'Noto Naskh Arabic',serif; }
+.reader-word-hold button { pointer-events: auto; flex-shrink: 0; border: 1px solid #80623e; border-radius: 9px; padding: 7px 11px; background: #4a3b28; color: #ffe1a4; font-size: 11px; font-weight: 600; }
+.reader-word-hold button:hover { background: #5a4832; }
+.mushaf-token.listening-word,.flow-arabic .listening-word { color: #9fd8ff; background: #2e5a7666; border-radius: .08em; }
+.tajweed-legend { display: grid; gap: 8px; }
+.tajweed-legend .preference-inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.tajweed-legend-row { display: flex; align-items: center; gap: 10px; margin: 0; }
+.tajweed-legend-row .tajweed-swatch { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; }
+.tajweed-legend-row span { display: grid; }
+.tajweed-legend-row small { opacity: .75; }
 @media (min-width: 680px) { .reader-word-hold { width: min(calc(100% - 48px),840px); margin-block: 5px 10px; padding: 12px 18px; }.reader-word-hold b { font-size: 14px; }.reader-word-hold small { font-size: 12px; }.reader-word-hold > strong { font-size: 30px; } }
 @media (min-width: 680px) { .reader-session-strip { font-size: 12px; bottom: 11px; }.reader-session-menu { width: 210px; }.reader-session-menu > button { font-size: 14px; min-height: 43px; } }
 @media (max-width: 360px) { .reader-session-strip { gap: 5px; right: calc(var(--reader-mic) + 25px); left: 14px; font-size: 9px; } }

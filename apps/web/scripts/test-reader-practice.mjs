@@ -43,7 +43,14 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
     },
   };
   const jsx = (type, props, key) => ({ type, props: props ?? {}, key });
-  const dependencies = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Sheet: 'Sheet' }, './practice-tools': practiceTools };
+  const listeningWords = [];
+  const segmentPack = { audioBase: 'https://verses.test/', ayahs: { '1:1': { url: '001001.mp3', segments: [[1, 0, 900], [2, 1000, 1600]] } } };
+  const wordAudio = {
+    SEGMENT_RECITERS: { 'Mishari Al-Afasy': { slug: 'alafasy', reciterId: 7 } },
+    loadSegments: async () => segmentPack,
+    wordPositionAt: (ayah, ms) => ayah.segments.find(([, start, end]) => ms >= start && ms < end)?.[0] ?? null,
+  };
+  const dependencies = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Sheet: 'Sheet' }, './practice-tools': practiceTools, './use-word-audio': wordAudio };
   const exports = {};
   const setTimeout = (callback, delay) => { const id = ++nextTimer; const timer = { callback, delay }; timers.set(id, timer); allTimers.set(id, timer); return id; };
   const clearTimeout = (id) => timers.delete(id);
@@ -53,6 +60,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
     updatePreferences(patch) { preferenceChanges.push(patch); props.preferences = { ...props.preferences, ...patch }; dirty = true; },
     onPractice(...args) { practiceCalls.push(args); return onPractice(...args); },
     onTest(...args) { testCalls.push(args); return onTest(...args); },
+    onListeningWord(key) { listeningWords.push(key); },
     onClose() { unmount(); },
   };
   function render() { cursor = 0; effects = []; dirty = false; tree = exports.ReaderPracticeSheet(props); for (const effect of effects) effect(); }
@@ -67,7 +75,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
   const button = (label) => one((node) => node.type === 'button' && text(node) === label);
   function unmount() { if (!mounted) return; mounted = false; for (const slot of slots) slot?.cleanup?.(); }
   return {
-    audios, plays, timers, allTimers, documentEvents, stored, writes, practiceCalls, testCalls, preferenceChanges, settle, unmount,
+    audios, plays, timers, allTimers, documentEvents, stored, writes, practiceCalls, testCalls, preferenceChanges, settle, unmount, listeningWords,
     async ready() { render(); await settle(); },
     async click(label) { const control = button(label); assert.ok(!control.props.disabled, `${label} must be enabled`); control.props.onClick(); await settle(); },
     button, text: () => text(tree), afterUnmountWrites: () => afterUnmountWrites, mounted: () => mounted,
@@ -86,7 +94,8 @@ test('listening follows verse repeats then range rounds, honors voice/speed/dela
   await host.click('Listen and repeat');
   const verses = [1, 1, 2, 2, 1, 1, 2, 2];
   for (let index = 0; index < verses.length; index++) {
-    assert.equal(host.plays[index].src, practiceTools.recitationAudioUrl(1, verses[index], 'Mishari Al-Afasy'));
+    // Verse 1 has generated segments (quran.com audio); verse 2 falls back to EveryAyah.
+    assert.equal(host.plays[index].src, verses[index] === 1 ? 'https://verses.test/001001.mp3' : practiceTools.recitationAudioUrl(1, verses[index], 'Mishari Al-Afasy'));
     assert.equal(host.plays[index].speed, 0.75);
     await host.ended();
     if (index < verses.length - 1) {
@@ -254,7 +263,7 @@ test('a saved unsupported voice stays visible and cannot silently play a replace
   await host.field('Voice', 'Mishari Al-Afasy');
   await host.click('Listen and repeat');
   assert.equal(host.plays.length, 1);
-  assert.equal(host.plays[0].src, practiceTools.recitationAudioUrl(1, 1, 'Mishari Al-Afasy'));
+  assert.equal(host.plays[0].src, 'https://verses.test/001001.mp3', 'reciters with word segments play the matching recording');
   assert.equal(host.plays[0].speed, 1.75, 'the speed already offered in Settings must be honored');
 });
 
@@ -263,7 +272,7 @@ test('every catalog voice and speed can be played unchanged from saved settings'
     for (const speed of practiceTools.practiceSpeeds) {
       const host = practiceHost({ preferences: { reciter: reciter.name, speed } }); await host.ready();
       await host.click('Listen and repeat');
-      assert.equal(host.plays[0].src, practiceTools.recitationAudioUrl(1, 1, reciter.name));
+      assert.equal(host.plays[0].src, reciter.name === 'Mishari Al-Afasy' ? 'https://verses.test/001001.mp3' : practiceTools.recitationAudioUrl(1, 1, reciter.name));
       assert.equal(host.plays[0].speed, speed);
       assert.deepEqual(host.preferenceChanges, []);
       host.unmount();
@@ -279,4 +288,20 @@ test('an unsupported saved speed requires a choice instead of silently playing a
   assert.equal(host.audios.length, 0);
   await host.field('Reading speed', 1.25); await host.click('Listen and repeat');
   assert.equal(host.plays[0].speed, 1.25);
+});
+
+test('a reciter with word segments reports the spoken word for highlighting', async () => {
+  const host = practiceHost({ preferences: { reciter: 'Mishari Al-Afasy' } });
+  await host.ready();
+  await host.click('Listen and repeat');
+  const audio = host.audios.at(-1);
+  assert.equal(audio.src, 'https://verses.test/001001.mp3');
+  audio.currentTime = 1.2;
+  audio.ontimeupdate?.();
+  assert.equal(host.listeningWords.at(-1), '1:1:2');
+  audio.currentTime = 0.4;
+  audio.ontimeupdate?.();
+  assert.deepEqual(host.listeningWords.at(-1), '1:1:1');
+  await host.click('Stop listening');
+  assert.equal(host.listeningWords.at(-1), null, 'stopping clears the highlight');
 });

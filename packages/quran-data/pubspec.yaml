@@ -13,6 +13,8 @@ flutter:
     - assets/quran-pages-v1/
     - assets/quran-fonts/v1/
     - assets/mushaf-manifest.json
+    - assets/tajweed-v1.json
+    - assets/recitation-segments/
     - assets/quran-reference-v1.json
     - assets/quran-search-index-v1.json
     - assets/bismillah.svg
