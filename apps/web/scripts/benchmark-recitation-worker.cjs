@@ -222,8 +222,9 @@ async function main() {
       assert.ok(typeof item.id === 'string' && typeof item.path === 'string' && Number.isInteger(item.chapterId) && Array.isArray(item.verseIds), 'Fixture requires id/path/chapterId/verseIds');
       const filename = path.resolve(path.dirname(manifestPath), item.path);
       assert.ok(filename.startsWith(path.dirname(manifestPath) + path.sep), 'Fixture path escaped its manifest directory');
-      const expected = canonical.filter(word => word.chapterId === item.chapterId && item.verseIds.includes(word.verseId));
+      let expected = canonical.filter(word => word.chapterId === item.chapterId && item.verseIds.includes(word.verseId));
       if (item.expectedPrefix === 'basmala') expected.unshift(...words.filter(word => word.key.startsWith('1:1:')));
+      if (Number.isInteger(item.repeat) && item.repeat > 1) expected = Array.from({ length: item.repeat }, () => expected).flat();
       assert.ok(expected.length, 'Fixture has no canonical expected words');
       fixtures[item.id] = { samples: readWav(filename), expected, description: `${item.reciter || 'Existing reciter'} ${item.chapterId}:${item.verseIds.join(',')} from existing local audio; 2 s trailing silence.`, source: { ...item, path: filename, sha256: createHash('sha256').update(fs.readFileSync(filename)).digest('hex') } };
     }
@@ -254,12 +255,13 @@ async function main() {
     const fixture = fixtures[name]; assert.ok(fixture, `Unknown case ${name}`);
     const run = { name, description: fixture.description, ...(fixture.source ? { source: fixture.source } : {}), audioSeconds: round(fixture.samples.length / 16000), maxSimulatedBacklogMs: 0, results: [], decodes: [], errors: [], acknowledgements: 0 };
     worker.startRun(run); const start = performance.now(); const cpu = process.cpuUsage();
-    await worker.send({ type: 'start', sessionId: name });
+    await worker.send({ type: 'start', sessionId: name, diagnostics: args.includes('--diagnostics') });
     let sequence = 0;
     const samples = new Float32Array(fixture.samples.length + 32000); samples.set(fixture.samples);
     for (let offset = 0; offset < samples.length; offset += 3200) await worker.send({ type: 'audio', sessionId: name, sequence: ++sequence, sampleRate: 16000, samples: samples.slice(offset, offset + 3200) }, Math.min(offset + 3200, samples.length) / 16000);
     await worker.send({ type: 'stop', sessionId: name }, samples.length / 16000);
     run.processingWallMs = round(performance.now() - start); run.processingCpuMs = round(cpuMs(process.cpuUsage(cpu))); worker.endRun();
+    if (args.includes('--diagnostics')) for (const message of worker.messages.filter(m => m.type === 'diagnostic' && m.sessionId === name)) console.log('  diag', JSON.stringify(message));
     assert.equal(run.acknowledgements, sequence, `Missing PCM acknowledgement in ${name}`);
     assert.equal(run.errors.length, 0, JSON.stringify(run.errors));
     const first = run.results.find(message => message.text.trim());

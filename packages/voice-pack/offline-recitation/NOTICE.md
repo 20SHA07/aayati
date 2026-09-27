@@ -33,9 +33,18 @@ own origin. Cache Storage keeps verified copies when the browser permits it.
 - Runtime: the official [k2-fsa offline WASM demonstration](https://huggingface.co/spaces/k2-fsa/web-assembly-vad-asr-sherpa-onnx-zh-zipformer-ctc)
   pinned at `9d5fc71d88ab1222ed1af2274fb194592af48455` (2026-03-12), including
   ONNX Runtime 1.17.1. The generic single-thread SIMD WASM and matching JavaScript
-  wrapper are used; its Chinese model and VAD model are not included.
+  wrappers (ASR and VAD) are used; its Chinese model is not included.
 - Modification: removed the generated `.data` package preloader. The
   inference WASM is unchanged. The local worker supplies the Arabic model files.
+
+## Voice activity detector
+
+- `models/silero_vad.onnx` is [Silero VAD](https://github.com/snakers4/silero-vad)
+  by the **Silero Team**, MIT License, from the same pinned model revision as
+  the recognizer. It supplies per-block speech decisions and segment
+  boundaries; the worker keeps its energy detector as a fallback.
+- The VAD JavaScript wrapper (`runtime/sherpa-onnx-vad.js`) ships unmodified
+  from the pinned sherpa-onnx space revision above, Apache License 2.0.
 - The runtime lacks a Boolean `Trilu` kernel. The conversion expresses the same
   triangular attention masks using coordinate comparisons and Boolean `And`;
   model attention bounds are preserved exactly.
@@ -62,12 +71,16 @@ respective owners. This attribution does not assert a new license for the record
 This pack uses **whole-phrase inference with replaceable partial transcripts**.
 It is not a cache-streaming model. The first provisional decode is eligible after
 0.8 seconds of buffered speech; later intervals adapt to inference cost between
-0.8 and 8 seconds. A phrase finalizes after 640 ms of quiet, or a 280 ms relative
-energy valley after four seconds of context. A 30-second safety bound limits PCM.
+0.8 and 8 seconds. A phrase finalizes when the VAD ends a speech segment
+(about 500 ms of quiet), on an energy pause when the VAD is unavailable, or at a
+280 ms relative energy valley after four seconds of context. Unbroken phrases
+older than six seconds are committed at recognized word gaps while keeping a
+one-second tail for context. A 30-second safety bound limits PCM.
 Early partials can predict words that were not
 spoken yet or change after more audio; they must not count as confirmed recitation.
-Phrase boundaries use DC-removed energy, an adaptive noise estimate, onset
-hysteresis and relative voice-energy valleys, not a learned speech detector.
+Phrase boundaries use the Silero VAD segment detector with DC-removed energy,
+an adaptive noise estimate, onset hysteresis and relative voice-energy valleys
+as its fallback.
 Bounded peak normalization helps quiet voiced phrases without altering captured
 PCM. Quiet speech can still be missed and background noise can postpone
 boundaries. The Stop action always finalizes the current phrase. Final transcripts

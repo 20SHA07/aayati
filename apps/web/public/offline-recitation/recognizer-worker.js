@@ -1,4 +1,4 @@
-/* global OfflineRecognizer */
+/* global OfflineRecognizer, createVad */
 /* Licensed local speech inference. See NOTICE.md and model-manifest.json. */
 'use strict';
 
@@ -6,10 +6,11 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.8, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'adaptive-energy' });
+const TUNING = Object.freeze({ partialMinSeconds: 0.8, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', commitAfterSeconds: 6 });
 let manifest;
 let runtime;
 let recognizer;
+let vad;
 let stream;
 let sessionId = null;
 let utteranceId = 0;
@@ -27,6 +28,15 @@ let trailingSilence = 0;
 let hasSpeech = false;
 let speechSamples = 0;
 let candidateSpeech = 0;
+// Set when the energy rule fired at least once during the current phrase; a
+// phrase voiced only by the VAD must prove its level before it is decoded —
+// a stale VAD segment can otherwise onset on the silence after a reset.
+let energySeen = false;
+let phrasePeakRms = 0;
+// Loudest voice level observed this session; survives phrase resets so a
+// noise-only phrase can be measured against real speech, not the recalibrated
+// floor of its own quiet tail.
+let sessionVoiceLevel = 0;
 let partialTimer = null;
 let decodeInterval = SAMPLE_RATE * TUNING.partialMinSeconds;
 let lastInferenceMs = 0;
@@ -52,6 +62,8 @@ function resetPhrase() {
   hasSpeech = false;
   speechSamples = 0;
   candidateSpeech = 0;
+  energySeen = false;
+  phrasePeakRms = 0;
   // Prior voiced frames must never become the next phrase's noise baseline.
   energyHistory.length = 0;
   voiceLevel = 0;
@@ -73,12 +85,30 @@ function diag(event, data) {
   if (diagnostics && sessionId) send({ type: 'diagnostic', sessionId, event, ...data });
 }
 
+// Silero VAD augments the adaptive-energy detector when it loaded. The VAD
+// consumes every block (its windowSize is 512; sherpa buffers partial windows
+// internally) and reports the in-progress segment via isDetected(). Energy
+// still drives the pause clock so endpoints keep their measured timing; the
+// VAD can only rescue speech the energy rule misses (onset) and veto a pause
+// endpoint while it still considers the audio voiced.
+function detectSpeech(block) {
+  const energySpeech = frameHasSpeech(block);
+  if (!vad) return { speech: energySpeech, energySpeech, detected: false };
+  vad.acceptWaveform(block);
+  const detected = vad.isDetected();
+  let ended = false;
+  while (!vad.isEmpty()) { vad.pop(); ended = true; }
+  if (ended) diag('vad-segment', { phraseSeconds: phraseLength / SAMPLE_RATE });
+  return { speech: energySpeech || detected, energySpeech, detected };
+}
+
 function frameHasSpeech(block) {
   let sum = 0;
   let square = 0;
   for (const sample of block) { sum += sample; square += sample * sample; }
   const mean = sum / block.length;
   const rms = Math.sqrt(Math.max(0, square / block.length - mean * mean));
+  phrasePeakRms = Math.max(phrasePeakRms, rms);
   energyHistory.push(rms);
   energyFrames += 1;
   if (energyHistory.length > 150) energyHistory.shift();
@@ -89,11 +119,30 @@ function frameHasSpeech(block) {
     // phrase is active, the floor may fall but cannot rise into soft consonants.
     noiseFloor = hasSpeech ? Math.min(noiseFloor, quiet) : noiseFloor * 0.7 + quiet * 0.3;
     voiceLevel = sorted[Math.floor(sorted.length * 0.9)];
+    if (energySeen || !hasSpeech) sessionVoiceLevel = Math.max(sessionVoiceLevel, voiceLevel);
+    // hasSpeech without energySeen means a VAD-only onset; its frames are not
+    // proven voice yet, so they may not raise the session voice reference.
   }
   // A recording can have a nonzero room/reverb bed throughout every pause.
   // Detect its valleys relative to recent voice level instead of requiring
   // near-digital silence. The 90th percentile ignores isolated loud clicks.
   return rms >= Math.max(0.0002, noiseFloor * (hasSpeech ? 2.2 : 3.2), hasSpeech ? voiceLevel * 0.18 : 0);
+}
+
+// A token-timing gap is only a safe commit point when the audio just before
+// the next token is quiet by the same adaptive in-speech rule used for pause
+// endpoints.
+function isQuietAt(positionSeconds) {
+  const to = Math.min(phraseLength, Math.round(positionSeconds * SAMPLE_RATE) - 160);
+  const from = Math.max(0, to - 1760);
+  if (to - from < 160) return false;
+  let sum = 0;
+  let square = 0;
+  for (let i = from; i < to; i++) { const sample = phrase[i]; sum += sample; square += sample * sample; }
+  const count = to - from;
+  const mean = sum / count;
+  const rms = Math.sqrt(Math.max(0, square / count - mean * mean));
+  return rms < Math.max(0.0002, noiseFloor * 2.2, voiceLevel * 0.18);
 }
 
 function cancelled(signal) { if (signal.aborted) throw new DOMException('Cancelled', 'AbortError'); }
@@ -235,7 +284,7 @@ async function load() {
         };
         runtimeImported = true;
         // Execute exactly the SHA-256-verified bytes, also on offline reload.
-        for (const name of ['sherpa-onnx-wasm-main-asr.js', 'sherpa-onnx-asr.js']) {
+        for (const name of ['sherpa-onnx-wasm-main-asr.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js']) {
           const scriptUrl = URL.createObjectURL(new Blob([assets.get('runtime/' + name)], { type: 'text/javascript' }));
           try { importScripts(scriptUrl); } finally { URL.revokeObjectURL(scriptUrl); }
         }
@@ -258,8 +307,22 @@ async function load() {
       decodingMethod: 'greedy_search',
     }, runtime);
     if (!recognizer.handle) { recognizer = null; throw new Error('The voice engine could not load this model. Please retry.'); }
+    // Silero VAD supplies segment boundaries; a load failure keeps the
+    // adaptive-energy decision path (diagnosed as 'vad-fallback' at start).
+    vad = null;
+    try {
+      vad = createVad(runtime, {
+        sileroVad: { model: '/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.1, windowSize: 512, maxSpeechDuration: 30 },
+        tenVad: { model: '', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.25, windowSize: 256, maxSpeechDuration: 20 },
+        sampleRate: 16000, numThreads: 1, provider: 'cpu', debug: 0, bufferSizeInSeconds: 40,
+      });
+      if (!vad || !vad.handle) vad = null;
+    } catch (error) {
+      vad = null;
+      console.warn('[offline-recitation] VAD unavailable, using energy detection', error);
+    }
     // ONNX sessions now own the parameters; remove MEMFS copies.
-    for (const name of ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt']) {
+    for (const name of ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt', 'silero_vad.onnx']) {
       try { runtime.FS_unlink('/' + name); } catch { /* Some builds do not expose unlink. */ }
     }
     assets.clear();
@@ -328,7 +391,22 @@ function decodePhrase(isFinal) {
     }
     return;
   }
+  // A VAD-only onset that the energy rule never corroborated must still prove
+  // its level against this session's voice (or the noise floor on the first
+  // phrase). Otherwise a stale VAD segment can decode near-silence into a
+  // hallucinated final.
+  if (hasSpeech && !energySeen) {
+    const threshold = sessionVoiceLevel > 0 ? sessionVoiceLevel * 0.3 : noiseFloor * 4;
+    if (phrasePeakRms < threshold) {
+      diag('vad-rescue-rejected', { phraseSeconds: phraseLength / SAMPLE_RATE, peakRms: Math.round(phrasePeakRms * 100000) / 100000, threshold: Math.round(threshold * 100000) / 100000 });
+      resetPhrase();
+      return;
+    }
+  }
   let text = '';
+  let tokens = null;
+  let timestamps = null;
+  let durations = null;
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
   if (hasSpeech && phraseLength >= SAMPLE_RATE * 0.35) {
     stream = recognizer.createStream();
@@ -337,7 +415,11 @@ function decodePhrase(isFinal) {
     try {
       stream.acceptWaveform(SAMPLE_RATE, recognitionPcm());
       recognizer.decode(stream);
-      text = (recognizer.getResult(stream).text || '').trim();
+      const result = recognizer.getResult(stream);
+      text = (result.text || '').trim();
+      tokens = Array.isArray(result.tokens) ? result.tokens : null;
+      timestamps = Array.isArray(result.timestamps) ? result.timestamps : null;
+      durations = Array.isArray(result.durations) ? result.durations : null;
     } finally { stream.free(); stream = null; }
     lastInferenceMs = performance.now() - began;
     diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, text });
@@ -347,7 +429,42 @@ function decodePhrase(isFinal) {
   }
   emitResult(text, isFinal);
   lastDecodeLength = phraseLength;
-  if (isFinal) { utteranceId += 1; resetPhrase(); }
+  if (isFinal) { utteranceId += 1; resetPhrase(); return; }
+  // Long unbroken phrases are committed mid-utterance at a proven word gap so
+  // confirmations reach the reader without waiting for a breath pause. The
+  // newest second always stays uncommitted: tokens still need right context.
+  if (phraseLength < SAMPLE_RATE * TUNING.commitAfterSeconds || !tokens || !timestamps || timestamps.length !== tokens.length) return;
+  const phraseSeconds = phraseLength / SAMPLE_RATE;
+  let cutIndex = -1;
+  let cutTime = 0;
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const next = timestamps[i + 1];
+    if (next > phraseSeconds - 1.0) break;
+    const end = timestamps[i] + (durations ? (durations[i] || 0) : 0);
+    if (next - end < 0.12) continue;
+    // Piece boundaries inside a word are not safe cuts, and a token-timing gap
+    // alone does not prove a real pause — the audio at the cut must also be
+    // quiet by the same adaptive rule that drives pause endpoints.
+    if (!/^[▁ ]/.test(tokens[i + 1] || '')) continue;
+    if (!isQuietAt(next)) continue;
+    cutIndex = i;
+    cutTime = next;
+  }
+  if (cutIndex < 0) return;
+  const committed = tokens.slice(0, cutIndex + 1).join('').replace(/▁/g, ' ').trim();
+  if (!committed) return;
+  const cutSamples = Math.min(phraseLength - 1, Math.max(0, Math.round(cutTime * SAMPLE_RATE)));
+  emitResult(committed, true);
+  utteranceId += 1;
+  phrase.copyWithin(0, cutSamples, phraseLength);
+  phraseLength -= cutSamples;
+  speechSamples = Math.max(0, speechSamples - cutSamples);
+  lastDecodeLength = 0;
+  lastText = '';
+  diag('commit', { cutSeconds: cutTime, committedTokens: cutIndex + 1, remainingSeconds: phraseLength / SAMPLE_RATE });
+  // Decode the retained tail once so the reader sees the new utterance's first
+  // partial immediately rather than after the next decode interval.
+  decodePhrase(false);
 }
 
 function schedulePartial() {
@@ -379,27 +496,33 @@ function acceptAudio(samples) {
     }
     phrase.set(block, phraseLength);
     phraseLength += block.length;
-    const speech = frameHasSpeech(block);
+    const { speech, energySpeech, detected } = detectSpeech(block);
     if (speech) {
       candidateSpeech += block.length;
       if (!hasSpeech && candidateSpeech >= SAMPLE_RATE * 0.06) {
         hasSpeech = true;
         diag('speech-onset', { phraseSeconds: phraseLength / SAMPLE_RATE, noiseFloor, voiceLevel });
       }
-      trailingSilence = 0;
       speechSamples += block.length;
-    } else { trailingSilence += block.length; candidateSpeech = 0; }
+    } else candidateSpeech = 0;
+    if (energySpeech) energySeen = true;
+    if (energySpeech) trailingSilence = 0; else trailingSilence += block.length;
     // Normal pauses settle quickly. Long uninterrupted recitation can also
     // settle at a natural 280ms valley once enough phrase context is available,
     // keeping windows short without an arbitrary time cut or replaying words.
-    const pauseLength = phraseLength >= SAMPLE_RATE * TUNING.longPhraseSeconds ? SAMPLE_RATE * TUNING.longPhraseSilenceEndpointSeconds : SAMPLE_RATE * TUNING.silenceEndpointSeconds;
-    if (hasSpeech && speechSamples >= SAMPLE_RATE * 0.12 && trailingSilence >= pauseLength && phraseLength >= SAMPLE_RATE * 0.8) {
+    // The VAD vetoes only the short-phrase pause endpoint: a sustained valley
+    // inside a long phrase still ends it, since the energy rule's measured
+    // boundary proved more reliable than the VAD's segment persistence there.
+    const settled = phraseLength >= SAMPLE_RATE * TUNING.longPhraseSeconds
+      ? trailingSilence >= SAMPLE_RATE * TUNING.longPhraseSilenceEndpointSeconds
+      : trailingSilence >= SAMPLE_RATE * TUNING.silenceEndpointSeconds && !detected;
+    if (hasSpeech && speechSamples >= SAMPLE_RATE * 0.12 && settled && phraseLength >= SAMPLE_RATE * 0.8) {
       // A confirmed quiet valley is a better ambient estimate than the initial
       // hardware-independent floor. Carry it into the next onset so residual
       // room sound/reverb does not immediately become a new spoken phrase.
       const quietFrames = energyHistory.slice(-Math.max(1, Math.floor(trailingSilence / 320))).sort((a, b) => a - b);
       if (quietFrames.length && voiceLevel > 0) noiseFloor = Math.max(0.00004, Math.min(voiceLevel * 0.08, quietFrames[Math.floor(quietFrames.length / 2)]));
-      diag('endpoint', { reason: phraseLength >= SAMPLE_RATE * TUNING.longPhraseSeconds ? 'long-pause' : 'pause', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
+      diag('endpoint', { reason: phraseLength >= SAMPLE_RATE * TUNING.longPhraseSeconds ? 'long-pause' : 'pause', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor, energySeen, peakRms: Math.round(phrasePeakRms * 100000) / 100000 });
       decodePhrase(true);
     } else if (!hasSpeech && phraseLength > SAMPLE_RATE) {
       // Retain a brief lead-in; do not grow a buffer while the room is quiet.
@@ -423,8 +546,11 @@ self.onmessage = async ({ data }) => {
         utteranceId = 0;
         energyHistory.length = 0;
         noiseFloor = 0.00006;
+        sessionVoiceLevel = 0;
         decodeInterval = SAMPLE_RATE * TUNING.partialMinSeconds;
         lastInferenceMs = 0;
+        if (vad) vad.reset();
+        if (!vad) diag('vad-fallback', {});
         break;
       case 'audio':
         if (data.sessionId !== sessionId || !recognizer) return;
@@ -445,6 +571,7 @@ self.onmessage = async ({ data }) => {
         generation += 1;
         abortController?.abort();
         freeStream();
+        if (vad) { vad.free(); vad = null; }
         if (recognizer) recognizer.free();
         recognizer = null;
         loading = null;
@@ -454,6 +581,7 @@ self.onmessage = async ({ data }) => {
         generation += 1;
         abortController?.abort();
         freeStream();
+        if (vad) { vad.free(); vad = null; }
         if (recognizer) recognizer.free();
         recognizer = null;
         loading = null;

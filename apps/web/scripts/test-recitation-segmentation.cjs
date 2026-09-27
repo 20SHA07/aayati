@@ -6,7 +6,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../public/offline-recitation/recognizer-worker.js'), 'utf8');
-function fixture(inferenceMs = 0) {
+// speechProbability(block) -> 0..1 turns the test double into the VAD path:
+// every fed block reports speech/silence instantly and never queues a finished
+// segment, so phrase endpoints still come from the shared state machine.
+function fixture(inferenceMs = 0, { speechProbability = null, results = null } = {}) {
   const messages = [], decodes = [], timers = new Map();
   let timerId = 0, now = 0;
   const sandbox = { URL, Float32Array, performance: { now: () => now }, console,
@@ -15,12 +18,20 @@ function fixture(inferenceMs = 0) {
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
     fakeRecognizer: {
       createStream: () => ({ handle: 1, acceptWaveform(_rate, pcm) { this.pcm = Float32Array.from(pcm); }, free() {} }),
-      decode(stream) { now += inferenceMs; decodes.push(stream.pcm); }, getResult: () => ({ text: 'recognized' }),
+      decode(stream) { now += inferenceMs; decodes.push(stream.pcm); },
+      getResult: () => (results ? results(decodes.length) : { text: 'recognized' }),
+    },
+    fakeVad: speechProbability === null ? null : {
+      detected: false,
+      acceptWaveform(block) { this.detected = speechProbability(block) >= 0.5; },
+      isDetected() { return this.detected; },
+      isEmpty() { return true; },
+      pop() {}, reset() {}, free() {},
     },
   };
   sandbox.self = sandbox;
   const context = vm.createContext(sandbox);
-  vm.runInContext(source + '\nrecognizer = fakeRecognizer;', context);
+  vm.runInContext(source + '\nrecognizer = fakeRecognizer;\nif (fakeVad) vad = fakeVad;', context);
   const send = data => context.onmessage({ data });
   let sequence = 0;
   return { messages, decodes, timers, send,
@@ -172,4 +183,51 @@ test('continuous input remains bounded and every forced-boundary sample is retai
   assert.equal(f.decodes.reduce((sum, pcm) => sum + pcm.length, 0), 640000);
   assert.ok(f.decodes.every(pcm => pcm.length <= 480000));
   assert.equal(f.messages.filter(m => m.type === 'consumed').length, 4);
+});
+
+test('a VAD speech decision decodes a quiet tone the energy rule would reject', async () => {
+  const f = fixture(0, { speechProbability: block => block.some(sample => sample !== 0) ? 1 : 0 });
+  await f.start('test');
+  await f.audio(tone(0.8, 0.0008)); f.flush();
+  assert.equal(f.decodes.length, 1);
+  assert.equal(f.messages.filter(m => m.type === 'result')[0].isFinal, false);
+});
+
+test('a long voiced phrase commits at the last word gap and keeps a one-second tail', async () => {
+  const f = fixture(0, {
+    speechProbability: block => block.some(sample => sample !== 0) ? 1 : 0,
+    results: count => count === 1
+      ? { text: 'الف باء جيم دال', tokens: ['الف', ' باء', ' جيم', ' دال'], timestamps: [0.5, 1.5, 2.5, 3.7], durations: [0.4, 0.4, 0.4, 0.5] }
+      : { text: 'tail' },
+  });
+  await f.start('test');
+  // A 200 ms acoustic gap at 3.5-3.7 s is too short to endpoint the phrase but
+  // is a provable word-gap commit point for the timestamped decode.
+  const audio8 = new Float32Array(16000 * 8);
+  audio8.set(tone(3.5)); audio8.set(tone(4.3), 16000 * 3.7);
+  await f.audio(audio8); f.flush();
+  const results = f.messages.filter(m => m.type === 'result');
+  assert.equal(results[0].isFinal, false);
+  assert.equal(results[0].utteranceId, 0);
+  assert.equal(results[1].isFinal, true);
+  assert.equal(results[1].utteranceId, 0);
+  assert.equal(results[1].text, 'الف باء جيم');
+  assert.equal(results[2].isFinal, false);
+  assert.equal(results[2].utteranceId, 1);
+  assert.ok(f.decodes[1].length < 16000 * 8);
+  assert.ok(f.decodes[1].length >= 16000 * 0.9);
+});
+
+test('no token gap means no mid-phrase commit before the thirty-second bound', async () => {
+  const f = fixture(0, {
+    speechProbability: block => block.some(sample => sample !== 0) ? 1 : 0,
+    results: () => ({ text: 'x', tokens: ['x', ' y'], timestamps: [1, 5], durations: [4, 4] }),
+  });
+  await f.start('test');
+  for (let i = 0; i < 12; i++) await f.audio(tone(1));
+  f.flush();
+  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
+  for (let i = 0; i < 20; i++) await f.audio(tone(1));
+  f.flush();
+  assert.ok(f.messages.filter(m => m.type === 'result' && m.isFinal).length >= 1);
 });

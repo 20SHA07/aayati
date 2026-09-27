@@ -115,14 +115,15 @@ def main():
         text = text[:start] + text[end:]
         runtime.write_text(text, encoding='utf-8')
     manifest = json.loads((OUT / 'model-manifest.json').read_text(encoding='utf-8'))
-    manifest['packVersion'] = 'arabic-fastconformer-v1.1-offline-phrase-1'
+    manifest['packVersion'] = 'arabic-fastconformer-v1.1-offline-phrase-2'
     manifest['mode'] = 'offline-phrase-cumulative'
     for obsolete in ('partialIntervalSeconds', 'maxPhraseSeconds', 'silenceEndpointSeconds'):
         manifest.pop(obsolete, None)
     manifest['recognitionTuning'] = {
         'partialMinSeconds': 0.8, 'partialMaxSeconds': 8, 'maxPhraseSeconds': 30,
         'silenceEndpointSeconds': 0.64, 'longPhraseSeconds': 4,
-        'longPhraseSilenceEndpointSeconds': 0.28, 'speechDetector': 'adaptive-energy',
+        'longPhraseSilenceEndpointSeconds': 0.28, 'speechDetector': 'silero',
+        'commitAfterSeconds': 6,
     }
     manifest['adaptation'] = {'metadata': metadata, 'graphConstants': changes,
                               'portableOps': 'Boolean Trilu replaced by equivalent coordinate comparison and And',
