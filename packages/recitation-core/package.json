@@ -1,0 +1,17 @@
+{
+  "name": "@hifz/recitation-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.mjs"
+  },
+  "devDependencies": {
+    "quran-meta": "^6.0.17",
+    "typescript": "5.9.3"
+  }
+}

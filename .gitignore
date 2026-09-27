@@ -16,7 +16,7 @@ coverage/
 # Python caches and reproducible model preparation artifacts
 __pycache__/
 *.py[cod]
-/app/scripts/offline-recitation-build/
+/packages/voice-pack/build/
 
 # Logs and operating system files
 *.log

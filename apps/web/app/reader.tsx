@@ -1,0 +1,1125 @@
+'use client';
+
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import {
+  Bookmark,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  EyeOff,
+  GripHorizontal,
+  Highlighter,
+  Languages,
+  LayoutDashboard,
+  Layers3,
+  Brain,
+  ArrowDownUp,
+  Menu,
+  MoreHorizontal,
+  Mic,
+  Search,
+  Settings,
+  Square,
+  Text,
+  X,
+} from 'lucide-react';
+import type { Preferences } from './app-model';
+import { QuranRecitationLocator } from '@hifz/recitation-core';
+import { chapters } from './data';
+import type { Chapter } from './data';
+import { Sheet, Toast } from './ui';
+import { QuranSearchPanel, SimilarPhrasesPanel } from './quran-search-panel';
+import { ReaderPracticeSheet } from './reader-practice';
+import { nextHintWordKeys, practiceEndWordKey, validPracticeRange, wordInPracticeRange, type PracticeRange } from './practice-tools';
+import { useReaderPageSwipe } from './reader-page-swipe';
+import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation';
+import { useRecitationWarning } from './use-recitation-warning';
+import { VoicePackSheet } from './voice-pack-sheet';
+import { loadRecitationReference, RecitationReferenceWindow } from '@hifz/recitation-core';
+import { QuranTranscriptAligner, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
+import { getRecitationResumeWordKey, ReaderSessionJournal } from './reader-session';
+import { getWordPage, parseWordKey, type RecitationSession } from './recitation-sessions';
+import { useRecitationSessions } from './use-recitation-sessions';
+import {
+  findAyahIdBySurah,
+  findPage,
+  getAyahMeta,
+  getJuzMeta,
+  getPageMeta,
+  getRubAlHizbMeta,
+} from 'quran-meta/hafs';
+import type { AyahNo, Juz, Page as QuranPage, RubAlHizbId, Surah } from 'quran-meta/hafs';
+
+type ReaderOverlay = null | 'navigation' | 'layout';
+type NavTab = 'Chapters' | 'Parts' | 'Bookmarks';
+type VerseReference = { chapterId: number; verseId: number };
+type SearchResult = Chapter & { targetVerse?: number; targetPage?: number };
+type MushafWord = {
+  id: number;
+  position: number;
+  charType: string;
+  code: string;
+  text: string;
+  lineNumber: number;
+  chapterId: number;
+  verseId: number;
+};
+type MushafSpecialLine = { lineNumber: number; kind: 'surah-header' | 'basmala'; chapterId: number };
+type MushafPageData = {
+  pageNumber: number;
+  firstVerse: string;
+  lastVerse: string;
+  words: MushafWord[];
+  specialLines: MushafSpecialLine[];
+};
+
+const initialRecentReads: VerseReference[] = [{ chapterId: 1, verseId: 1 }, { chapterId: 2, verseId: 1 }, { chapterId: 50, verseId: 1 }, { chapterId: 21, verseId: 91 }];
+type ReadingVerse = { id: number; text: string; transliteration?: string; translation?: string };
+type ReadingChapter = { id: number; verses: ReadingVerse[] };
+type PreparedReaderPage = { page: MushafPageData; fontFamily: string | null; verses: Array<ReadingVerse & VerseReference>; layout: string };
+const chapterDataCache = new Map<string, Promise<ReadingChapter>>();
+function fetchReadingChapter(chapterId: number, translated = false) {
+  const path = `/${translated ? 'quran-en' : 'quran'}/${chapterId}.json`;
+  const cached = chapterDataCache.get(path);
+  if (cached) return cached;
+  const request = fetch(path).then(async (response) => {
+    if (!response.ok) throw new Error('Quran text unavailable');
+    return await response.json() as ReadingChapter;
+  }).catch((error) => { chapterDataCache.delete(path); throw error; });
+  chapterDataCache.set(path, request);
+  return request;
+}
+function validReference(value: unknown): value is VerseReference {
+  if (!value || typeof value !== 'object') return false;
+  const { chapterId, verseId } = value as VerseReference;
+  return Number.isInteger(chapterId) && chapterId >= 1 && chapterId <= 114 && Number.isInteger(verseId) && verseId >= 1 && verseId <= chapters[chapterId - 1].total_verses;
+}
+function normalizeSearch(value: string) { return value.toLowerCase().normalize('NFKD').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[’'\-]/g, '').replace(/\s+/g, ' ').trim(); }
+
+function formatTimer(seconds: number) { return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; }
+function quranPage(value: number) { return value as QuranPage; }
+function surah(value: number) { return value as Surah; }
+function ayah(value: number) { return value as AyahNo; }
+function juz(value: number) { return value as Juz; }
+function rub(value: number) { return value as RubAlHizbId; }
+function sessionClock() { return { iso: new Date().toISOString(), monotonicMs: performance.now() }; }
+function referenceKey(reference: VerseReference) { return `${reference.chapterId}:${reference.verseId}`; }
+
+const pageDataCache = new Map<number, Promise<MushafPageData>>();
+const pageFontCache = new Map<number, Promise<string>>();
+const centeredMushafLines: Record<number, number[]> = {
+  255: [2], 528: [9], 534: [6], 545: [6], 586: [1], 593: [2], 594: [5],
+  600: [10], 602: [5, 15], 603: [10, 15], 604: [4, 9, 14, 15],
+};
+
+function fetchMushafPage(pageNumber: number) {
+  const cached = pageDataCache.get(pageNumber);
+  if (cached) return cached;
+  const request = fetch(`/quran-pages-v1/${pageNumber}.json`).then(async (response) => {
+    if (!response.ok) throw new Error('Quran page unavailable');
+    const data = await response.json() as MushafPageData;
+    if (data.pageNumber !== pageNumber || data.words.some((word) => word.lineNumber < 1 || word.lineNumber > 15)) throw new Error('Unexpected Quran page data');
+    return data;
+  }).catch((error) => { pageDataCache.delete(pageNumber); throw error; });
+  pageDataCache.set(pageNumber, request);
+  return request;
+}
+
+function loadMushafFont(pageNumber: number) {
+  const cached = pageFontCache.get(pageNumber);
+  if (cached) return cached;
+  const family = `qcf-v1-page-${pageNumber}`;
+  const request = (async () => {
+    const face = new FontFace(family, `url("/quran-fonts/v1/p${pageNumber}.woff2") format("woff2")`);
+    face.display = 'block';
+    document.fonts.add(face);
+    await face.load();
+    return family;
+  })().catch((error) => { pageFontCache.delete(pageNumber); throw error; });
+  pageFontCache.set(pageNumber, request);
+  return request;
+}
+
+async function prepareReaderPage(pageNumber: number, layout: string): Promise<PreparedReaderPage> {
+  const [page, fontFamily] = await Promise.all([fetchMushafPage(pageNumber), loadMushafFont(pageNumber).catch(() => null)]);
+  let verses: Array<ReadingVerse & VerseReference> = [];
+  if (layout !== 'Book') {
+    const chapterIds = [...new Set(page.words.map((word) => word.chapterId))];
+    const references = new Set(page.words.map((word) => `${word.chapterId}:${word.verseId}`));
+    const loaded = await Promise.all(chapterIds.map((id) => fetchReadingChapter(id, true)));
+    verses = loaded.flatMap((chapter) => chapter.verses.filter((verse) => references.has(`${chapter.id}:${verse.id}`)).map((verse) => ({ ...verse, chapterId: chapter.id, verseId: verse.id })));
+  }
+  return { page, fontFamily, verses, layout };
+}
+
+function shouldCenterMushafLine(pageNumber: number, lineNumber: number) {
+  return pageNumber <= 2 || centeredMushafLines[pageNumber]?.includes(lineNumber) === true;
+}
+
+function groupMushafLines(page: MushafPageData | null) {
+  const lines = new Map<number, MushafWord[]>();
+  for (const word of page?.words ?? []) {
+    const line = lines.get(word.lineNumber) ?? [];
+    line.push(word);
+    lines.set(word.lineNumber, line);
+  }
+  return lines;
+}
+
+function useReaderDialogFocus(dialogRef: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled),input,[tabindex="0"]')).filter((element) => element.getClientRects().length > 0);
+    focusable()[0]?.focus();
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
+      if (event.key !== 'Tab') return;
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    dialog.addEventListener('keydown', handleKey);
+    return () => { dialog.removeEventListener('keydown', handleKey); if (previous?.isConnected) previous.focus(); };
+  }, [dialogRef]);
+}
+
+export function ReaderPage({ preferences, updatePreferences, onBack, onSettings, initialChapterId, initialVerseId, resumeSessionId, reviewWordKey, onSessionSaved, onReview, initialPracticeOpen = false, isActive = true }: { preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onBack: () => void; onSettings: () => void; initialChapterId?: number; initialVerseId?: number; resumeSessionId?: string; reviewWordKey?: string; onSessionSaved?: (id: string) => void; onReview?: () => void; isActive?: boolean; initialPracticeOpen?: boolean }) {
+  const [chapterId, setChapterId] = useState(1);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [mushafPage, setMushafPage] = useState<MushafPageData | null>(null);
+  const [mushafFont, setMushafFont] = useState<{ pageNumber: number; family: string } | null>(null);
+  const [adjacentPages, setAdjacentPages] = useState<Record<number, PreparedReaderPage>>({});
+  const [view, setView] = useState<'reader' | 'search'>('reader');
+  const [overlay, setOverlay] = useState<ReaderOverlay>(null);
+  const [navTab, setNavTab] = useState<NavTab>('Chapters');
+  const [sortOrder, setSortOrder] = useState<'Ascending' | 'Descending'>('Ascending');
+  const [sortOpen, setSortOpen] = useState(false);
+  const [expandedJuz, setExpandedJuz] = useState<number | null>(1);
+  const hiddenLive = preferences.hiddenVerses;
+  const [hintedWordKeys, setHintedWordKeys] = useState<string[]>([]);
+  const [practiceOpen, setPracticeOpen] = useState(initialPracticeOpen);
+  const [practiceRange, setPracticeRange] = useState<PracticeRange | null>(null);
+  const [practiceComplete, setPracticeComplete] = useState(false);
+  const [testMode, setTestMode] = useState(false);
+  const [correctedKeys, setCorrectedKeys] = useState<string[]>([]);
+  const [pausedForWord, setPausedForWord] = useState<string | null>(null);
+  const [unclearWordKey, setUnclearWordKey] = useState<string | null>(null);
+  const referenceWindowRef = useRef<RecitationReferenceWindow | null>(null);
+  const startLocatorRef = useRef<{ locator: QuranRecitationLocator; text: readonly string[]; intent: number } | null>(null);
+  const locatedFinalIdsRef = useRef(new Set<string>());
+  const locationJumpRef = useRef<AbortController | null>(null);
+  const locationPageRetryRef = useRef<{ wordKey: string; sessionId: string } | null>(null);
+  const [findingStart, setFindingStart] = useState<'listening' | 'ambiguous' | 'not-found' | null>(null);
+  const preserveWarningRef = useRef(false);
+  const practiceRangeRef = useRef<PracticeRange | null>(null);
+  const correctedTimerRef = useRef<number | null>(null);
+  const lastIssueRef = useRef<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [bookmarks, setBookmarks] = useState<Array<{ chapterId: number; verseId: number }>>([]);
+  const [bookmarksReady, setBookmarksReady] = useState(false);
+  const [contextVerse, setContextVerse] = useState<VerseReference | null>(null);
+  const [voicePackOpen, setVoicePackOpen] = useState(false);
+  const [alignment, setAlignment] = useState<AlignmentSnapshot | null>(null);
+  const [confirmedReviewKeys, setConfirmedReviewKeys] = useState<string[]>([]);
+  const [confirmedPage, setConfirmedPage] = useState<number | null>(null);
+  const [recentReads, setRecentReads] = useState<VerseReference[]>(initialRecentReads);
+  const [selectedReference, setSelectedReference] = useState<VerseReference | null>(null);
+  const [selectedWordKey, setSelectedWordKey] = useState<string | null>(null);
+  const [currentSession, setCurrentSession] = useState<RecitationSession | null>(null);
+  const [sessionSaved, setSessionSaved] = useState(true);
+  const [sessionActionsOpen, setSessionActionsOpen] = useState(false);
+  const { sessions, ready: sessionsReady, storageError, saveSession, removeSession, getSession } = useRecitationSessions();
+  const [readingVerses, setReadingVerses] = useState<Array<ReadingVerse & VerseReference>>([]);
+  const [textSize, setTextSize] = useState(30);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [referenceLoading, setReferenceLoading] = useState(false);
+  const [pageError, setPageError] = useState<number | null>(null);
+  const [voiceSearch, setVoiceSearch] = useState(false);
+  const voiceSearchRef = useRef(false);
+  const voiceSearchGenerationRef = useRef(0);
+  const readerRef = useRef<HTMLElement | null>(null);
+  const [drawerOffset, setDrawerOffset] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const drawerStartY = useRef<number | null>(null);
+  const longPressTimer = useRef<number | null>(null);
+  const alignerRef = useRef<QuranTranscriptAligner | null>(null);
+  const trackingGenerationRef = useRef(0);
+  const wordPagesRef = useRef(new Map<string, number>());
+  const autoTurnRef = useRef<number | null>(null);
+  const manualNavigationRef = useRef<number | null>(null);
+  const journalRef = useRef(new ReaderSessionJournal());
+  const sessionAttachedRef = useRef(false);
+  const explicitResumeRef = useRef(false);
+  const recordingIntentRef = useRef(0);
+  const startAttemptRef = useRef<object | null>(null);
+  const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
+  const readerMountedRef = useRef(true);
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone });
+  const warning = useRecitationWarning(preferences.mistakeSound, isActive);
+  const { elapsed, micLevel } = voice;
+  const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';
+  const chapterRequestRef = useRef(0);
+  const toastTimerRef = useRef<number | null>(null);
+  const { viewportRef: mushafViewportRef, surfaceRef: pageSurfaceRef, previousRef: previousPageRef, nextRef: nextPageRef, turnPage, cancel: cancelPageSwipe, handlers: pageSwipeHandlers } = useReaderPageSwipe({
+    pageNumber,
+    ready: !!mushafPage && !pageLoading,
+    disabled: view !== 'reader' || !!overlay || !!contextVerse || voicePackOpen || practiceOpen,
+    layout: preferences.readingLayout,
+    onGestureMove: cancelLongPress,
+    onPageChange: (next, beforeDisplay) => loadPage(next, undefined, beforeDisplay, autoTurnRef.current === next),
+  });
+
+
+  const pageMeta = useMemo(() => getPageMeta(quranPage(pageNumber)), [pageNumber]);
+  const mushafFontFamily = mushafFont?.pageNumber === pageNumber ? mushafFont.family : null;
+  const allWords = useMemo(() => (mushafPage?.words ?? []).filter((word) => word.charType === 'word').map((word, wordIndex) => ({ ...word, word: word.text, wordIndex })), [mushafPage]);
+  const globalWordIndexes = useMemo(() => new Map(allWords.map((word, index) => [word.id, index])), [allWords]);
+  const wordsByLine = useMemo(() => {
+    const lines = new Map<number, MushafWord[]>();
+    for (const word of mushafPage?.words ?? []) {
+      const line = lines.get(word.lineNumber) ?? [];
+      line.push(word);
+      lines.set(word.lineNumber, line);
+    }
+    return lines;
+  }, [mushafPage]);
+  const specialLines = useMemo(() => new Map((mushafPage?.specialLines ?? []).map((line) => [line.lineNumber, line])), [mushafPage]);
+  const followedKeys = useMemo(() => new Set([...(currentSession?.confirmedWordKeys ?? []), ...(alignment?.confirmedWordKeys ?? [])]), [alignment, currentSession]);
+  // Live hypotheses may reveal words immediately, but never enter the saved
+  // count. Replace the entire tentative set on each ASR revision or stop.
+  const tentativeKeys = useMemo(() => new Set(recitation === 'idle' ? [] : (alignment?.tentativeWordKeys ?? []).filter((key) => !followedKeys.has(key))), [alignment, followedKeys, recitation]);
+  const reviewKeys = useMemo(() => new Set([...(currentSession?.reviewWords.filter((word) => !word.resolvedAt && !word.dismissedAt).map((word) => word.key) ?? []), ...confirmedReviewKeys]), [confirmedReviewKeys, currentSession]);
+  const historyKeys = useMemo(() => new Set(preferences.mistakeHistory ? sessions.filter((session) => session.kind === 'recitation').flatMap((session) => session.reviewWords.filter((word) => !word.dismissedAt).map((word) => word.key)) : []), [preferences.mistakeHistory, sessions]);
+  const hintedKeys = useMemo(() => new Set(hintedWordKeys), [hintedWordKeys]);
+  const blockedWordKey = alignment?.blockedWordKey ?? null;
+  const waitingWordKey = (recitation !== 'idle' ? alignment?.issue?.wordKey ?? blockedWordKey : pausedForWord) ?? unclearWordKey;
+  const waitingWord = waitingWordKey ? allWords.find((word) => referenceWordKey(word) === waitingWordKey) : null;
+  const activeWordKey = alignment?.activeWordKey ?? selectedWordKey;
+  const activeGlobalWord = activeWordKey ? allWords.findIndex((word) => referenceWordKey(word) === activeWordKey) : -1;
+  const activeReference = activeGlobalWord >= 0 ? allWords[activeGlobalWord] ?? null : null;
+  const displayReference = activeReference ?? selectedReference ?? { chapterId: pageMeta.first[0], verseId: pageMeta.first[1] };
+  const chapterMeta = chapters[displayReference.chapterId - 1] ?? chapters[0];
+  const ayahMeta = getAyahMeta(findAyahIdBySurah(surah(displayReference.chapterId), ayah(displayReference.verseId)));
+  const hintStartKey = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : null);
+  const availableHintKeys = allWords.filter((word) => !practiceRange || wordInPracticeRange(word, practiceRange)).map(referenceWordKey);
+  const visibleHintKeys = new Set([...followedKeys, ...tentativeKeys, ...hintedKeys, ...(waitingWordKey ? [waitingWordKey] : [])]);
+  const nextHint = nextHintWordKeys(availableHintKeys, visibleHintKeys, hintStartKey, false);
+
+  function flash(message: string) { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); setToast(message); toastTimerRef.current = window.setTimeout(() => setToast(null), 1700); }
+  function rememberReference(reference: VerseReference) {
+    setRecentReads((current) => [reference, ...current.filter((item) => item.chapterId !== reference.chapterId)].slice(0, 8));
+    try { window.localStorage.setItem('hifz-reader-location-v1', JSON.stringify(reference)); } catch { /* Reading remains available without storage. */ }
+  }
+  function persistSession(session: RecitationSession | null) {
+    if (!session) return false;
+    const saved = saveSession(session);
+    if (!saved && journalRef.current.isListening) {
+      // Keep the unsaved evidence in memory, but stop capture immediately if
+      // another tab claimed the session or durable storage became unavailable.
+      session = journalRef.current.checkpoint('interrupted', sessionClock()) ?? session;
+      recordingIntentRef.current++; startAttemptRef.current = null;
+      warning.stop();
+      void voice.stop(true);
+    }
+    if (readerMountedRef.current) { setCurrentSession(session); setSessionSaved(saved); }
+    return saved;
+  }
+  function checkpointSession(status: RecitationSession['status']) {
+    const next = journalRef.current.checkpoint(status, sessionClock());
+    if (next) persistSession(next);
+    return next;
+  }
+  function retrySessionSave() {
+    const saved = persistSession(journalRef.current.getSnapshot());
+    if (saved) {
+      const accepted = currentSession ? getSession(currentSession.id) : null;
+      if (accepted) {
+        journalRef.current.restore(accepted); setCurrentSession(accepted);
+        setHintedWordKeys((current) => [...new Set([...current, ...accepted.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])]);
+      }
+      setSessionActionsOpen(false);
+    }
+    flash(saved ? 'Session saved on this device.' : 'The session still could not be saved. Your progress remains here.');
+  }
+  function refreshAttachedSession() {
+    if (!sessionAttachedRef.current || !sessionSaved || journalRef.current.isListening || startAttemptRef.current) return;
+    const current = journalRef.current.getSnapshot();
+    const latest = current ? sessions.find((session) => session.id === current.id) : null;
+    if (!current || !latest || Date.parse(latest.updatedAt) < Date.parse(current.updatedAt)) return;
+    if (latest.updatedAt === current.updatedAt && latest.status === current.status) return;
+    journalRef.current.restore(latest);
+    setCurrentSession(journalRef.current.getSnapshot()); setSessionSaved(true);
+    setHintedWordKeys((current) => [...new Set([...current, ...latest.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])]);
+    // An older reader can sit behind the session detail while a second reader
+    // continues it. Reuse its latest checkpoint when returning to that reader.
+    const resumeKey = getRecitationResumeWordKey(latest);
+    if (resumeKey) {
+      setSelectedWordKey(resumeKey);
+      const reference = parseWordKey(resumeKey);
+      if (reference && getWordPage(resumeKey) === pageNumber) setSelectedReference(reference);
+    }
+    alignerRef.current = null; trackingGenerationRef.current++;
+    setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
+  }
+  function discardPendingDraft() {
+    const pending = pendingDraftRef.current;
+    if (!pending) return;
+    pendingDraftRef.current = null;
+    removeSession(pending.id);
+    if (journalRef.current.getSnapshot()?.id === pending.id) {
+      journalRef.current.restore(pending.previous);
+      if (readerMountedRef.current) setCurrentSession(pending.previous);
+      sessionAttachedRef.current = false;
+    }
+  }
+  async function loadPage(next: number, reference?: VerseReference, beforeDisplay?: () => Promise<boolean>, preserveRecitation = false, signal?: AbortSignal) {
+    if (signal?.aborted || !readerMountedRef.current) return false;
+    const requestId = ++chapterRequestRef.current;
+    if (!beforeDisplay) cancelPageSwipe();
+    if (!preserveRecitation) {
+      locationPageRetryRef.current = null;
+      manualNavigationRef.current = requestId;
+      try {
+        await stopRecitation();
+        if (requestId !== chapterRequestRef.current || signal?.aborted) return false;
+        alignerRef.current = null; trackingGenerationRef.current++;
+        practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null); setUnclearWordKey(null);
+        sessionAttachedRef.current = false; explicitResumeRef.current = false;
+        setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
+        setSelectedWordKey(null);
+      } finally {
+        if (manualNavigationRef.current === requestId) manualNavigationRef.current = null;
+      }
+    }
+    const requestedPage = Math.min(604, Math.max(1, next));
+    if (requestedPage === pageNumber && mushafPage?.pageNumber === requestedPage) { setSelectedReference(reference ?? null); if (reference) rememberReference(reference); return true; }
+    const requestedMeta = getPageMeta(quranPage(requestedPage));
+    setPageLoading(true); setPageError(null);
+    try {
+      const prepared = await prepareReaderPage(requestedPage, preferences.readingLayout);
+      const { page: loadedPage, fontFamily: family, verses: loadedVerses } = prepared;
+      if (requestId !== chapterRequestRef.current || signal?.aborted) return false;
+      if (beforeDisplay) {
+        // Commit the prepared neighbor before its animation starts, including
+        // when a fast swipe outruns the background prefetch.
+        flushSync(() => setAdjacentPages((current) => ({ ...current, [requestedPage]: prepared })));
+        if (!await beforeDisplay()) return false;
+      }
+      if (requestId !== chapterRequestRef.current || signal?.aborted) return false;
+      setMushafPage(loadedPage);
+      setMushafFont(family ? { pageNumber: requestedPage, family } : null);
+      setReadingVerses(loadedVerses);
+      setChapterId(requestedMeta.first[0]);
+      setPageNumber(requestedPage);
+      if (!preserveRecitation) setHintedWordKeys([]);
+      setContextVerse(null);
+      const nextReference = reference ?? { chapterId: requestedMeta.first[0], verseId: requestedMeta.first[1] };
+      setSelectedReference(reference ?? null);
+      rememberReference(nextReference);
+      return true;
+    } catch { if (requestId === chapterRequestRef.current && !signal?.aborted && readerMountedRef.current) { setPageError(requestedPage); flash('This Quran page could not be loaded. Please try again.'); } }
+    finally { if (requestId === chapterRequestRef.current) setPageLoading(false); }
+    return false;
+  }
+  function changeReference(nextChapter: number, nextVerse = 1) { setDrawerOffset(0); setSortOpen(false); setOverlay(null); setView('reader'); void loadPage(findPage(surah(nextChapter), ayah(nextVerse)), { chapterId: nextChapter, verseId: nextVerse }); }
+
+  function extendTrackingReference() {
+    const aligner = alignerRef.current;
+    if (!aligner || !referenceWindowRef.current) return;
+    const words = referenceWindowRef.current.take(aligner.getSnapshot().nextWordKey);
+    if (!words.length) return;
+    for (const word of words) wordPagesRef.current.set(referenceWordKey(word), getWordPage(referenceWordKey(word))!);
+    aligner.addReferenceWords(words);
+  }
+  function cancelLocationJump() {
+    if (!locationJumpRef.current) return;
+    locationJumpRef.current.abort(); locationJumpRef.current = null;
+    locationPageRetryRef.current = null;
+    // A cancelled distant jump must not become ordinary one-page auto-turns.
+    if (readerMountedRef.current) { setPageLoading(false); setConfirmedPage(null); }
+  }
+  function showStartingPage(wordKey: string) {
+    const reference = parseWordKey(wordKey);
+    const page = getWordPage(wordKey);
+    const session = journalRef.current.getSnapshot();
+    if (!reference || !page || !session || !readerMountedRef.current || !isActive) return;
+    cancelLocationJump();
+    voice.diagnostics.note('page', { page, reason: 'locate' });
+    const request = new AbortController(); locationJumpRef.current = request;
+    locationPageRetryRef.current = { wordKey, sessionId: session.id };
+    void loadPage(page, reference, undefined, true, request.signal).then((loaded) => {
+      if (loaded && locationJumpRef.current === request) locationPageRetryRef.current = null;
+    }).finally(() => { if (locationJumpRef.current === request) locationJumpRef.current = null; });
+  }
+  function receiveTranscript(result: VoiceResult) {
+    if (voiceSearchRef.current) {
+      setQuery(result.text.trim());
+      if (result.isFinal) { if (!result.text.trim()) flash('I could not hear Quran words clearly. Try again.'); void stopVoiceSearch(); }
+      return;
+    }
+    const searching = startLocatorRef.current;
+    if (searching) {
+      const found = searching.locator.accept(result);
+      voice.diagnostics.note('locator', { status: found.status, located: found.status === 'located', wordKey: found.match?.wordKey ?? null, utteranceId: result.utteranceId });
+      if (found.status !== 'located' || !found.match) {
+        if (journalRef.current.isListening && readerMountedRef.current && isActive) setFindingStart(found.status === 'located' ? 'listening' : found.status);
+        return;
+      }
+      const { wordKey, replay, consumedUtteranceIds } = found.match;
+      if (!journalRef.current.locateStart(wordKey, sessionClock())) return;
+      // Lock before replay or page loading: no later phrase may re-run discovery.
+      startLocatorRef.current = null;
+      explicitResumeRef.current = true;
+      locatedFinalIdsRef.current = new Set(consumedUtteranceIds);
+      if (readerMountedRef.current) setFindingStart(null);
+      referenceWindowRef.current = new RecitationReferenceWindow(searching.text, wordKey);
+      alignerRef.current = new QuranTranscriptAligner([]);
+      wordPagesRef.current.clear(); extendTrackingReference();
+      setSelectedWordKey(wordKey);
+      // Only recognized final text is replayed. No skipped words are invented.
+      for (const final of replay) applyTranscript(final, false);
+      if (searching.intent === recordingIntentRef.current && journalRef.current.isListening && readerMountedRef.current && isActive) {
+        const latest = alignerRef.current.getSnapshot();
+        const visibleKey = latest.confirmedWordKeys.at(-1) ?? wordKey;
+        showStartingPage(visibleKey);
+        setConfirmedPage(getWordPage(visibleKey));
+        const reference = parseWordKey(wordKey)!;
+        flash(`Found ${chapters[reference.chapterId - 1].transliteration} ${reference.chapterId}:${reference.verseId}. Following your recitation.`);
+      }
+      return;
+    }
+    if (locatedFinalIdsRef.current.has(result.utteranceId)) return;
+    applyTranscript(result);
+  }
+  function applyTranscript(result: VoiceResult, followPage = true) {
+    extendTrackingReference();
+    const snapshot = alignerRef.current?.update(result);
+    if (!snapshot) return;
+    setAlignment(snapshot);
+    voice.diagnostics.note('aligner', { isFinal: result.isFinal, utteranceId: result.utteranceId, confirmed: snapshot.confirmedWordKeys.length, tentative: snapshot.tentativeWordKeys.length, matched: snapshot.matchedWordKeys.length, blocked: snapshot.blockedWordKey, issue: snapshot.issue ? { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey } : null, ignoredTokens: snapshot.ignoredTokenCount, next: snapshot.nextWordKey });
+    // A revised partial can clear a visual hold. Only a settled correction
+    // rearms sound, so changing hypotheses cannot repeatedly warn for one gap.
+    // Final audio draining on exit is saved silently.
+    if (result.isFinal) {
+      const issueKey = snapshot.issue?.wordKey ?? snapshot.blockedWordKey;
+      const unclear = !issueKey && snapshot.ignoredTokenCount > 0 ? snapshot.nextWordKey : null;
+      setUnclearWordKey(unclear);
+      if (hiddenLive && (issueKey || unclear)) {
+        const shownKey = issueKey ?? unclear!;
+        journalRef.current.recordHints([shownKey]);
+        setHintedWordKeys((current) => current.includes(shownKey) ? current : [...current, shownKey]);
+      }
+      const corrected = lastIssueRef.current;
+      if (corrected && snapshot.matchedWordKeys.includes(corrected)) {
+        if (correctedTimerRef.current) window.clearTimeout(correctedTimerRef.current);
+        setCorrectedKeys([corrected]);
+        correctedTimerRef.current = window.setTimeout(() => setCorrectedKeys([]), 1800);
+        setPausedForWord(null); setUnclearWordKey(null);
+      }
+      if (!issueKey) warning.clear();
+      setConfirmedReviewKeys(issueKey ? [issueKey] : []);
+      persistSession(journalRef.current.recordFinal(snapshot, sessionClock()));
+      if (issueKey && journalRef.current.isListening && isActive && readerMountedRef.current && voice.status === 'listening' && voice.inputKind === 'microphone') {
+        warning.notify(issueKey);
+        if (issueKey !== lastIssueRef.current && preferences.mistakeVibrate && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(70);
+        if (preferences.pauseOnMistake) {
+          setPausedForWord(issueKey); explicitResumeRef.current = true;
+          preserveWarningRef.current = true; warning.finishCue();
+          void stopRecitation('paused', true, true);
+        }
+      }
+      lastIssueRef.current = issueKey;
+      const range = practiceRangeRef.current;
+      if (range && !issueKey && snapshot.confirmedWordKeys.includes(practiceEndWordKey(range))) {
+        setPracticeComplete(true);
+        void stopRecitation('completed', true);
+      }
+    }
+    const confirmedKey = snapshot.blockedWordKey ?? snapshot.confirmedWordKeys.at(-1);
+    const activePage = confirmedKey ? wordPagesRef.current.get(confirmedKey) : undefined;
+    if (followPage && result.isFinal && activePage) setConfirmedPage(activePage);
+  }
+  const followConfirmedPage = useEffectEvent(() => {
+    if (!confirmedPage || confirmedPage <= pageNumber || autoTurnRef.current || locationJumpRef.current || manualNavigationRef.current !== null || pageLoading || pageError || overlay || contextVerse || voicePackOpen || practiceOpen || view !== 'reader' || !isActive) return;
+    const next = pageNumber + 1;
+    autoTurnRef.current = next;
+    voice.diagnostics.note('page', { page: next, reason: 'auto-turn' });
+    void turnPage(next).finally(() => { autoTurnRef.current = null; });
+  });
+  useEffect(() => {
+    if (!confirmedPage || confirmedPage <= pageNumber || !isActive) return;
+    followConfirmedPage();
+    // Retry a confirmed turn after a gesture/dialog finishes. This never moves
+    // words: the target can only come from a final recognized transcript.
+    const retry = window.setInterval(followConfirmedPage, 500);
+    return () => window.clearInterval(retry);
+  }, [confirmedPage, pageNumber, isActive]);
+  async function startRecitation() {
+    if (voice.status !== 'ready') { setVoicePackOpen(true); return; }
+    if (!mushafPage || pageLoading || !sessionsReady || !isActive || !allWords.length || startAttemptRef.current) return;
+    locationPageRetryRef.current = null;
+    preserveWarningRef.current = false; warning.prepare();
+    const attempt = {}; startAttemptRef.current = attempt;
+    try {
+    const intent = ++recordingIntentRef.current;
+    trackingGenerationRef.current++;
+    const previous = journalRef.current.getSnapshot();
+    const resume = !!(sessionAttachedRef.current && previous?.kind === 'recitation' && previous.status !== 'completed' && previous.resumeWordKey && (explicitResumeRef.current || preferences.resumableSessions));
+    const findStart = preferences.autoFindStart && !practiceRangeRef.current && !reviewWordKey
+      && !(resume && (previous!.confirmedWordKeys.length || previous!.reviewWords.length));
+    const segmentHints = resume ? [...new Set([...hintedWordKeys, ...previous!.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])] : hintedWordKeys;
+    const selected = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
+    const wordKey = resume ? previous!.resumeWordKey! : selected;
+    const reference = parseWordKey(wordKey);
+    const targetPage = getWordPage(wordKey);
+    if (!reference || !targetPage) { flash('Choose a word or verse to start a new session.'); return; }
+    // Claim a paused draft before requesting permission, so a storage conflict
+    // cannot start a microphone whose confirmed progress cannot be saved.
+    if (!resume) journalRef.current.prepare({ id: crypto.randomUUID(), kind: 'recitation', wordKey, memorization: hiddenLive }, sessionClock());
+    if (!persistSession(journalRef.current.getSnapshot())) { journalRef.current.restore(previous); setCurrentSession(previous); flash('Your session could not be saved. Please check session storage.'); return; }
+    const draftId = journalRef.current.getSnapshot()!.id;
+    if (!resume) pendingDraftRef.current = { id: draftId, previous };
+    if (targetPage !== pageNumber && !await loadPage(targetPage, reference, undefined, true)) { discardPendingDraft(); return; }
+    setReferenceLoading(true);
+    const [page, referenceText] = await Promise.all([fetchMushafPage(targetPage), loadRecitationReference()]).catch(() => [null, null] as const);
+    if (intent !== recordingIntentRef.current) return;
+    if (!page || !referenceText) { discardPendingDraft(); flash('The Quran word reference could not load. Connect once and retry.'); return; }
+    const ordered = page.words.filter((word) => word.charType === 'word');
+    const selectedIndex = ordered.findIndex((word) => referenceWordKey(word) === wordKey);
+    if (selectedIndex < 0) { discardPendingDraft(); flash('The saved word could not be found. Choose a verse to continue.'); return; }
+    const words = ordered.slice(selectedIndex).filter((word) => !practiceRangeRef.current || wordInPracticeRange(word, practiceRangeRef.current));
+    if (!words.length) { discardPendingDraft(); flash('Choose a word inside your practice range.'); return; }
+    locatedFinalIdsRef.current.clear();
+    startLocatorRef.current = findStart ? { locator: new QuranRecitationLocator(referenceText), text: referenceText, intent } : null;
+    setFindingStart(findStart ? 'listening' : null);
+    referenceWindowRef.current = findStart ? null : new RecitationReferenceWindow(referenceText, wordKey, practiceRangeRef.current ? practiceEndWordKey(practiceRangeRef.current) : undefined);
+    alignerRef.current = findStart ? null : new QuranTranscriptAligner([]);
+    wordPagesRef.current.clear(); extendTrackingReference();
+    setSelectedWordKey(wordKey); setSelectedReference(reference);
+    setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setPausedForWord(null); setUnclearWordKey(null); setPracticeComplete(false);
+    sessionAttachedRef.current = true;
+    const started = await voice.start();
+    if (intent !== recordingIntentRef.current) return;
+    if (started) {
+      voice.diagnostics.note('session', { wordKey, findStart, resume, hidden: hiddenLive, page: pageNumber, practiceRange: !!practiceRangeRef.current });
+      pendingDraftRef.current = null;
+      if (!persistSession(journalRef.current.begin({ sessionId: draftId, segmentId: crypto.randomUUID(), kind: 'recitation', wordKey, memorization: hiddenLive, hintedWordKeys: segmentHints, resume: true }, sessionClock()))) { setVoicePackOpen(true); return; }
+      setVoicePackOpen(false); setSessionActionsOpen(false);
+    } else {
+      startLocatorRef.current = null; setFindingStart(null);
+      if (!resume) discardPendingDraft();
+      setVoicePackOpen(true);
+      return;
+    }
+    } finally {
+      if (startAttemptRef.current === attempt) {
+        if (readerMountedRef.current) setReferenceLoading(false);
+        if (!journalRef.current.isListening) warning.stop();
+        startAttemptRef.current = null;
+      }
+    }
+  }
+  async function stopRecitation(status: RecitationSession['status'] = 'paused', immediate = false, preserveCue = false) {
+    if (voiceSearchRef.current) { await stopVoiceSearch(); return; }
+    if (!preserveCue) { preserveWarningRef.current = false; warning.stop(); }
+    recordingIntentRef.current++;
+    if (!preserveCue) cancelLocationJump();
+    if (readerMountedRef.current) setFindingStart(null);
+    const searching = startLocatorRef.current;
+    startAttemptRef.current = null;
+    if (readerMountedRef.current) setReferenceLoading(false);
+    discardPendingDraft();
+    if (journalRef.current.isListening) checkpointSession(status);
+    voice.diagnostics.note('stop', { status });
+    await voice.stop(immediate);
+    if (startLocatorRef.current === searching) startLocatorRef.current = null;
+    const session = journalRef.current.getSnapshot();
+    if (session?.segments.length && session.status !== 'completed') checkpointSession(status);
+  }
+  async function endSession() {
+    setSessionActionsOpen(false);
+    await stopRecitation('completed');
+    if (journalRef.current.getSnapshot()) checkpointSession('completed');
+    sessionAttachedRef.current = false; explicitResumeRef.current = false;
+  }
+  async function startNewSession() {
+    setSessionActionsOpen(false);
+    await stopRecitation();
+    journalRef.current.restore(null); sessionAttachedRef.current = false; explicitResumeRef.current = false;
+    alignerRef.current = null; trackingGenerationRef.current++;
+    setCurrentSession(null); setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
+    setSelectedWordKey(null); setSessionSaved(true);
+    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); setUnclearWordKey(null); lastIssueRef.current = null;
+  }
+  async function selectRecitationVerse(reference: VerseReference) {
+    await loadPage(findPage(surah(reference.chapterId), ayah(reference.verseId)), reference);
+    setContextVerse(null); setVoicePackOpen(true);
+  }
+  async function startVoiceSearch() {
+    if (voice.status !== 'ready') { setVoicePackOpen(true); return; }
+    if (!isActive) return;
+    const generation = ++voiceSearchGenerationRef.current;
+    warning.stop(); voiceSearchRef.current = true; setVoiceSearch(true);
+    const started = await voice.start();
+    if (generation !== voiceSearchGenerationRef.current || !readerMountedRef.current) return;
+    if (started && voiceSearchRef.current) setVoicePackOpen(false);
+    else { voiceSearchRef.current = false; setVoiceSearch(false); setVoicePackOpen(true); }
+  }
+  async function stopVoiceSearch() {
+    voiceSearchGenerationRef.current++;
+    await voice.stop(true);
+    voiceSearchRef.current = false; setVoiceSearch(false);
+  }
+  async function preparePractice(range: PracticeRange, testing = false, signal?: AbortSignal) {
+    if (!validPracticeRange(range) || signal?.aborted || !readerMountedRef.current) return;
+    await stopRecitation();
+    if (signal?.aborted || !readerMountedRef.current) return;
+    if (!await loadPage(findPage(surah(range.chapterId), ayah(range.firstVerse)), { chapterId: range.chapterId, verseId: range.firstVerse }, undefined, false, signal)) throw new Error('Practice page unavailable');
+    if (signal?.aborted || !readerMountedRef.current) return;
+    journalRef.current.restore(null); setCurrentSession(null); sessionAttachedRef.current = false; explicitResumeRef.current = false;
+    practiceRangeRef.current = range; setPracticeRange(range); setPracticeComplete(false); setTestMode(testing);
+    setSelectedWordKey(`${range.chapterId}:${range.firstVerse}:1`);
+    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); setUnclearWordKey(null); lastIssueRef.current = null;
+    updatePreferences({ hiddenVerses: true }); if (!signal) setPracticeOpen(false); setContextVerse(null);
+    flash(testing ? 'Try this verse from memory. Use a hint if you need one.' : 'Your verses are ready. Tap the microphone to begin.');
+  }
+  async function openPractice(reference?: VerseReference) {
+    await stopRecitation();
+    if (reference) setSelectedReference(reference);
+    setContextVerse(null); setPracticeOpen(true);
+  }
+  async function trySample() {
+    if (voice.status !== 'ready' || !sessionsReady || !isActive || startAttemptRef.current) return;
+    warning.stop();
+    if (!await loadPage(1, { chapterId: 1, verseId: 1 })) return;
+    if (startAttemptRef.current) return;
+    const attempt = {}; startAttemptRef.current = attempt;
+    try {
+    const intent = ++recordingIntentRef.current;
+    const page = await fetchMushafPage(1);
+    if (intent !== recordingIntentRef.current) return;
+    const words = page.words.filter((word) => word.charType === 'word');
+    const previous = journalRef.current.getSnapshot();
+    const draft = journalRef.current.prepare({ id: crypto.randomUUID(), kind: 'sample', wordKey: referenceWordKey(words[0]), memorization: hiddenLive }, sessionClock())!;
+    if (!persistSession(draft)) { journalRef.current.restore(previous); setCurrentSession(previous); flash('The sample session could not be saved.'); return; }
+    pendingDraftRef.current = { id: draft.id, previous };
+    referenceWindowRef.current = null;
+    startLocatorRef.current = null; locatedFinalIdsRef.current.clear(); setFindingStart(null);
+    alignerRef.current = new QuranTranscriptAligner(words);
+    wordPagesRef.current = new Map(words.map((word) => [referenceWordKey(word), 1]));
+    setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); sessionAttachedRef.current = false;
+    const started = await voice.startSample();
+    if (intent !== recordingIntentRef.current) return;
+    if (started) {
+      pendingDraftRef.current = null;
+      if (!persistSession(journalRef.current.begin({ sessionId: draft.id, segmentId: crypto.randomUUID(), kind: 'sample', wordKey: draft.startWordKey, memorization: hiddenLive, resume: true }, sessionClock()))) return;
+      setVoicePackOpen(false);
+    } else discardPendingDraft();
+    } finally { if (startAttemptRef.current === attempt) startAttemptRef.current = null; }
+  }
+
+  const initializeReader = useEffectEvent(async (requestId: number) => {
+    if (journalRef.current.isListening) await stopRecitation();
+    if (requestId !== chapterRequestRef.current) return;
+    const restored = resumeSessionId ? sessions.find((session) => session.id === resumeSessionId && session.kind === 'recitation') ?? null : null;
+    const exactKey = reviewWordKey && parseWordKey(reviewWordKey) ? reviewWordKey : restored ? getRecitationResumeWordKey(restored) : null;
+    const exactReference = exactKey ? parseWordKey(exactKey) : null;
+    let reference: VerseReference = { chapterId: initialChapterId ?? 1, verseId: initialVerseId ?? 1 };
+    if (exactReference) reference = exactReference;
+    else if (!initialChapterId && !resumeSessionId && !reviewWordKey) {
+      try { const saved = JSON.parse(window.localStorage.getItem('hifz-reader-location-v1') ?? 'null'); if (validReference(saved)) reference = saved; } catch { /* Use the first page when no valid reading position is saved. */ }
+    }
+    if (!validReference(reference)) reference = { chapterId: 1, verseId: 1 };
+    const initialPage = exactKey ? getWordPage(exactKey) ?? findPage(surah(reference.chapterId), ayah(reference.verseId)) : findPage(surah(reference.chapterId), ayah(reference.verseId));
+    try {
+      const loadedPage = await fetchMushafPage(initialPage);
+      if (requestId !== chapterRequestRef.current || !readerMountedRef.current) return;
+      trackingGenerationRef.current++; recordingIntentRef.current++;
+      alignerRef.current = null;
+      journalRef.current.restore(reviewWordKey ? null : restored);
+      setHintedWordKeys(reviewWordKey ? [] : [...new Set(restored?.segments.flatMap((segment) => segment.hintedWordKeys ?? []) ?? [])]);
+      sessionAttachedRef.current = !!restored && !reviewWordKey;
+      explicitResumeRef.current = !!restored && !reviewWordKey;
+      setCurrentSession(journalRef.current.getSnapshot()); setSessionSaved(true);
+      setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
+      setMushafPage(loadedPage); setPageNumber(initialPage); setChapterId(reference.chapterId);
+      setSelectedReference(reference); setSelectedWordKey(exactKey); rememberReference(reference);
+      if (resumeSessionId && !restored) flash('That saved session is unavailable. You can start a new recitation here.');
+    } catch { if (requestId === chapterRequestRef.current) { setPageError(initialPage); setToast('This Quran page could not be loaded'); } }
+  });
+  const invalidateInitialRequest = useEffectEvent((requestId: number) => { if (requestId === chapterRequestRef.current) chapterRequestRef.current++; });
+  const initialSessionReady = !resumeSessionId || sessionsReady;
+  useEffect(() => {
+    if (!initialSessionReady) return;
+    const requestId = ++chapterRequestRef.current;
+    void initializeReader(requestId);
+    return () => invalidateInitialRequest(requestId);
+  }, [initialChapterId, initialVerseId, resumeSessionId, reviewWordKey, initialSessionReady]);
+
+  const saveListeningCheckpoint = useEffectEvent(() => { if (journalRef.current.isListening) checkpointSession('active'); });
+  const refreshReaderSession = useEffectEvent(refreshAttachedSession);
+  useEffect(() => {
+    if (isActive && sessionsReady && voice.status !== 'listening' && voice.status !== 'starting' && voice.status !== 'stopping') queueMicrotask(refreshReaderSession);
+  }, [isActive, sessionsReady, voice.status]);
+  useEffect(() => {
+    if (voice.status !== 'listening') return;
+    const timer = window.setInterval(saveListeningCheckpoint, 5000);
+    return () => window.clearInterval(timer);
+  }, [voice.status]);
+  const settleVoiceCheckpoint = useEffectEvent(() => {
+    if (voice.status !== 'listening' && voice.status !== 'starting' && !preserveWarningRef.current) warning.stop();
+    if (voice.status !== 'listening' && voice.status !== 'starting' && journalRef.current.isListening) {
+      const current = journalRef.current.getSnapshot();
+      checkpointSession(voice.status === 'error' ? 'interrupted' : current?.kind === 'sample' ? 'completed' : 'paused');
+    }
+  });
+  useEffect(() => {
+    // The audio hook owns immediate device cleanup; this records its completed
+    // state transition, including an automatically finished sample or an error.
+    queueMicrotask(settleVoiceCheckpoint);
+  }, [voice.status]);
+  function interruptSession() {
+    preserveWarningRef.current = false; warning.stop();
+    voiceSearchGenerationRef.current++; voiceSearchRef.current = false;
+    if (readerMountedRef.current) setVoiceSearch(false);
+    recordingIntentRef.current++;
+    cancelLocationJump();
+    if (readerMountedRef.current) setFindingStart(null);
+    startAttemptRef.current = null;
+    if (readerMountedRef.current) setReferenceLoading(false);
+    discardPendingDraft();
+    if (journalRef.current.isListening) checkpointSession('interrupted');
+    void voice.stop(true);
+  }
+  const interruptCheckpoint = useEffectEvent(interruptSession);
+  useEffect(() => {
+    const hidden = () => { if (document.hidden) interruptCheckpoint(); };
+    const leaving = () => interruptCheckpoint();
+    document.addEventListener('visibilitychange', hidden); window.addEventListener('pagehide', leaving);
+    return () => { document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', leaving); };
+  }, []);
+  useLayoutEffect(() => () => { if (isActive) interruptCheckpoint(); }, [isActive]);
+  useEffect(() => {
+    readerMountedRef.current = true;
+    return () => { readerMountedRef.current = false; interruptCheckpoint(); };
+  }, []);
+  useEffect(() => {
+    if (!sessionActionsOpen) return;
+    const outside = (event: PointerEvent) => { if (!(event.target instanceof Element) || !event.target.closest('.reader-session-strip')) setSessionActionsOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setSessionActionsOpen(false); };
+    document.addEventListener('pointerdown', outside); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [sessionActionsOpen]);
+  useEffect(() => {
+    let active = true;
+    void loadMushafFont(pageNumber).then((family) => { if (active) setMushafFont({ pageNumber, family }); }).catch(() => { if (active) setMushafFont(null); });
+    for (const neighbor of [pageNumber - 1, pageNumber + 1]) {
+      if (neighbor >= 1 && neighbor <= 604) {
+        void prepareReaderPage(neighbor, preferences.readingLayout).then((prepared) => {
+          if (active) setAdjacentPages((current) => ({
+            ...Object.fromEntries(Object.entries(current).filter(([key]) => Math.abs(Number(key) - pageNumber) <= 1)),
+            [neighbor]: prepared,
+          }));
+        }).catch(() => undefined);
+      }
+    }
+    return () => { active = false; };
+  }, [pageNumber, preferences.readingLayout]);
+  useEffect(() => () => { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); if (longPressTimer.current) window.clearTimeout(longPressTimer.current); if (correctedTimerRef.current) window.clearTimeout(correctedTimerRef.current); }, []);
+  useEffect(() => { const timer = window.setTimeout(() => { try { const saved = JSON.parse(window.localStorage.getItem('hifz-bookmarks-v1') ?? '[]'); if (Array.isArray(saved)) setBookmarks(saved.filter(validReference)); const savedReads = JSON.parse(window.localStorage.getItem('hifz-recent-reads-v1') ?? 'null'); if (Array.isArray(savedReads) && savedReads.some(validReference)) setRecentReads(savedReads.filter(validReference).slice(0, 8)); } catch { /* bookmark persistence is optional */ } setBookmarksReady(true); }, 0); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { if (!bookmarksReady) return; try { window.localStorage.setItem('hifz-bookmarks-v1', JSON.stringify(bookmarks)); } catch { /* bookmark persistence is optional */ } }, [bookmarks, bookmarksReady]);
+  useEffect(() => { if (!bookmarksReady) return; try { window.localStorage.setItem('hifz-recent-reads-v1', JSON.stringify(recentReads)); } catch { /* Recent reading is still available during this visit. */ } }, [recentReads, bookmarksReady]);
+  useEffect(() => {
+    if (preferences.readingLayout === 'Book' || !mushafPage) return;
+    let active = true;
+    const chapterIds = [...new Set(mushafPage.words.map((word) => word.chapterId))];
+    const references = new Set(mushafPage.words.map((word) => `${word.chapterId}:${word.verseId}`));
+    void Promise.all(chapterIds.map((id) => fetchReadingChapter(id, true))).then((loaded) => {
+      if (active) setReadingVerses(loaded.flatMap((chapter) => chapter.verses.filter((verse) => references.has(`${chapter.id}:${verse.id}`)).map((verse) => ({ ...verse, chapterId: chapter.id, verseId: verse.id }))));
+    }).catch(() => { if (active) setToast('The reading text could not be loaded. Please try Book layout.'); });
+    return () => { active = false; };
+  }, [preferences.readingLayout, mushafPage]);
+  useEffect(() => {
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setContextVerse(null); return; }
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !readerRef.current?.contains(target) || target.closest('input,textarea,select,[contenteditable="true"]') || event.altKey || event.ctrlKey || event.metaKey || event.repeat || overlay || contextVerse || view !== 'reader' || readerRef.current.closest('[hidden]')) return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); void turnPage(pageNumber - 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); void turnPage(pageNumber + 1); }
+    };
+    window.addEventListener('keydown', keyDown);
+    return () => window.removeEventListener('keydown', keyDown);
+  });
+
+  const searchResults = useMemo<SearchResult[]>(() => {
+    const normalized = normalizeSearch(query).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+    if (!normalized) return [];
+    const reference = normalized.match(/^(\d{1,3})\s*:\s*(\d{1,3})$/);
+    if (reference) { const id = Number(reference[1]); const verse = Number(reference[2]); return chapters.filter((item) => item.id === id && verse >= 1 && verse <= item.total_verses).map((item) => ({ ...item, targetVerse: verse })); }
+    const pageMatch = normalized.match(/^(?:pg\.?|page)\s*(\d+)$/);
+    if (pageMatch) { const targetPage = Number(pageMatch[1]); if (targetPage < 1 || targetPage > 604) return []; const id = getPageMeta(quranPage(targetPage)).first[0]; return chapters.filter((item) => item.id === id).map((item) => ({ ...item, targetPage })); }
+    if (/^\d+$/.test(normalized)) return chapters.filter((item) => item.id === Number(normalized));
+    const chapterQuery = normalized.replace(/^(surah|sura|chapter)\s+/, '').replace(/\s/g, '');
+    return chapters.filter((item) => normalizeSearch(`${item.transliteration} ${item.name} ${item.translation}`).replace(/\s/g, '').includes(chapterQuery)).slice(0, 20);
+  }, [query]);
+
+  function beginLongPress(event: React.PointerEvent<HTMLElement>) {
+    cancelLongPress();
+    if (!event.isPrimary || event.button !== 0) return;
+    const [chapterId, verseId] = (event.currentTarget.dataset.verse ?? '').split(':').map(Number);
+    const reference = { chapterId, verseId };
+    if (validReference(reference)) longPressTimer.current = window.setTimeout(() => setContextVerse(reference), 520);
+  }
+  function cancelLongPress() { if (longPressTimer.current) window.clearTimeout(longPressTimer.current); longPressTimer.current = null; }
+  function toggleBookmark(reference: VerseReference) { const exists = bookmarks.some((item) => item.chapterId === reference.chapterId && item.verseId === reference.verseId); setBookmarks((current) => exists ? current.filter((item) => !(item.chapterId === reference.chapterId && item.verseId === reference.verseId)) : [...current, reference]); setContextVerse(null); flash(exists ? 'Bookmark removed' : 'Verse bookmarked'); }
+  function openSearchResult(result: SearchResult) { setView('reader'); if (result.targetPage) void loadPage(result.targetPage); else changeReference(result.id, result.targetVerse ?? 1); }
+  function revealNextVerse() {
+    const keys = nextHintWordKeys(availableHintKeys, visibleHintKeys, hintStartKey, true);
+    setHintedWordKeys((current) => [...new Set([...current, ...keys])]);
+    if (journalRef.current.isListening) persistSession(journalRef.current.recordHints(keys));
+  }
+  function revealNextWord() {
+    setHintedWordKeys((current) => [...new Set([...current, ...nextHint])]);
+    if (journalRef.current.isListening) persistSession(journalRef.current.recordHints(nextHint));
+  }
+  async function toggleHiddenVerses() {
+    const next = !hiddenLive;
+    await stopRecitation();
+    updatePreferences({ hiddenVerses: next }); setHintedWordKeys([]);
+    flash(next ? 'Words hidden. Tap the microphone to practise from memory.' : 'Words shown. Tap the microphone to continue reading.');
+  }
+  function renderFlowArabic(verse: ReadingVerse & VerseReference, preview = false, page: MushafPageData | null = mushafPage) {
+    return (page?.words ?? []).filter((word) => word.charType === 'word' && word.chapterId === verse.chapterId && word.verseId === verse.verseId).map((word) => {
+      const key = referenceWordKey(word);
+      const active = !preview && key === activeWordKey;
+      const tentative = !preview && tentativeKeys.has(key);
+      const waiting = !preview && key === waitingWordKey;
+      const revealed = !hiddenLive || (!preview && (waiting || tentative || followedKeys.has(key) || hintedKeys.has(key)));
+      return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyKeys.has(key)) ? 'review-word' : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''}`} key={key}>{word.text}{' '}</span>;
+    });
+  }
+
+  function renderPageSurface(prepared?: PreparedReaderPage, neighbor?: 'previous' | 'next') {
+    const preview = !!neighbor;
+    const surfaceRef = neighbor === 'previous' ? previousPageRef : neighbor === 'next' ? nextPageRef : pageSurfaceRef;
+    const surfacePageData = prepared?.page ?? mushafPage;
+    const surfacePageNumber = surfacePageData?.pageNumber ?? pageNumber;
+    const surfaceFontFamily = prepared ? prepared.fontFamily : mushafFontFamily;
+    const surfaceReadingVerses = prepared ? prepared.verses : readingVerses;
+    const surfaceLines = preview ? groupMushafLines(surfacePageData) : wordsByLine;
+    const surfaceSpecialLines = preview ? new Map((surfacePageData?.specialLines ?? []).map((line) => [line.lineNumber, line])) : specialLines;
+    const surfaceIndexes = preview ? new Map<number, number>() : globalWordIndexes;
+    return (
+preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neighbor} data-reader-page={surfacePageNumber} aria-hidden={preview || undefined} inert={preview} className={preview ? "mushaf-frame reader-neighbor" : "mushaf-frame"}>
+          <div
+            className={`quran-lines ${hiddenLive ? 'verses-hidden' : ''} ${surfaceFontFamily ? 'qcf-ready' : 'qcf-pending'}`}
+            dir="rtl"
+            key={surfacePageNumber}
+            data-page={surfacePageNumber}
+            style={{ '--qcf-page-font': surfaceFontFamily ? `"${surfaceFontFamily}"` : '"Noto Naskh Arabic"' } as React.CSSProperties}
+          >
+            {Array.from({ length: 15 }, (_, index) => index + 1).map((lineNumber) => {
+              const specialLine = surfaceSpecialLines.get(lineNumber);
+              if (specialLine?.kind === 'surah-header') {
+                return <div className="mushaf-line mushaf-surah-header" data-line={lineNumber} key={`special-${lineNumber}`}><div className="surah-cartouche"><SurahOrnament /><b>سُورَةُ {chapters[specialLine.chapterId - 1]?.name}</b><SurahOrnament /></div></div>;
+              }
+              if (specialLine?.kind === 'basmala') {
+                return <div className="mushaf-line mushaf-basmala" data-line={lineNumber} key={`special-${lineNumber}`}><span className="basmala-calligraphy" role="img" aria-label="بسم الله الرحمن الرحيم" /></div>;
+              }
+              const lineWords = surfaceLines.get(lineNumber) ?? [];
+              const centeredLine = shouldCenterMushafLine(surfacePageNumber, lineNumber);
+              return <div className={`mushaf-line mushaf-text-line ${centeredLine ? 'centered-line' : ''} ${lineWords.length === 0 ? 'empty-line' : ''}`} id={preview ? undefined : `Page${surfacePageNumber}-Line${lineNumber}`} data-line={lineNumber} key={lineNumber} aria-label={lineWords.length > 0 ? `Quran page ${surfacePageNumber}, line ${lineNumber}` : undefined} aria-hidden={lineWords.length === 0 ? true : undefined}>
+                {lineWords.map((word) => {
+                  const reference = { chapterId: word.chapterId, verseId: word.verseId };
+                  const globalIndex = surfaceIndexes.get(word.id);
+                  const isEndMarker = word.charType === 'end';
+                  const active = !preview && globalIndex === activeGlobalWord;
+                  const currentAyah = !preview && activeReference?.chapterId === word.chapterId && activeReference.verseId === word.verseId;
+                  const tentative = !preview && word.charType === 'word' && tentativeKeys.has(referenceWordKey(word));
+                  const waiting = !preview && word.charType === 'word' && referenceWordKey(word) === waitingWordKey;
+                  const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || tentative || hintedKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))));
+                  const similar = false;
+                  const renderedText = surfaceFontFamily ? word.code : isEndMarker ? `۝${word.text}` : word.text;
+                  return <span
+                    className={`mushaf-token ${word.charType === 'word' ? 'quran-word' : 'mushaf-sign'} ${isEndMarker ? 'ayah-marker' : ''} ${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${currentAyah ? 'current-ayah' : ''} ${similar ? 'similar-word' : ''} ${revealed ? '' : 'hidden-word'} ${isEndMarker && hiddenLive && preferences.hideMarkers ? 'hidden-marker' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(referenceWordKey(word)) || historyKeys.has(referenceWordKey(word))) ? 'review-word' : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(referenceWordKey(word)) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(referenceWordKey(word)) && !followedKeys.has(referenceWordKey(word)) ? 'hinted-word' : ''}`}
+                    lang={isEndMarker ? undefined : 'ar'}
+                    aria-hidden={!isEndMarker && !revealed || undefined}
+                    data-recitation-waiting={waiting || undefined}
+                    data-word-id={word.id}
+                    data-word-key={word.charType === 'word' ? referenceWordKey(word) : undefined}
+                    data-recitation-evidence={preview || word.charType !== 'word' ? undefined : tentative ? 'tentative' : followedKeys.has(referenceWordKey(word)) ? 'confirmed' : hintedKeys.has(referenceWordKey(word)) ? 'hint' : undefined}
+                    data-verse={referenceKey(reference)}
+                    data-char-type={word.charType}
+                    key={word.id}
+                    role={isEndMarker ? 'button' : undefined}
+                    tabIndex={isEndMarker ? 0 : undefined}
+                    aria-label={isEndMarker ? `${chapters[word.chapterId - 1]?.transliteration} verse ${word.verseId}. Open verse actions` : undefined}
+                    onClick={isEndMarker ? () => setContextVerse(reference) : undefined}
+                    onPointerDown={beginLongPress}
+                    onPointerUp={cancelLongPress}
+                    onPointerCancel={cancelLongPress}
+                    onPointerLeave={cancelLongPress}
+                    onContextMenu={(event) => event.preventDefault()}
+                    onKeyDown={isEndMarker ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setContextVerse(reference); } } : undefined}
+                  ><span aria-hidden="true">{renderedText}</span>{!isEndMarker && revealed ? <span className="reader-accessible-word">{word.text}</span> : null}</span>;
+                })}
+              </div>;
+            })}
+          </div>
+        </div> : <div ref={surfaceRef} data-neighbor={neighbor} data-reader-page={surfacePageNumber} aria-hidden={preview || undefined} inert={preview} className={preview ? "flow-reading reader-neighbor" : "flow-reading"}><div className="reading-size-control"><span>{preferences.readingLayout === 'Quran Text' ? 'Quran Text' : 'Saheeh International'}</span><button type="button" aria-label="Decrease Quran text size" disabled={textSize <= 22} onClick={() => setTextSize((value) => Math.max(22, value - 2))}>A−</button><button type="button" aria-label="Increase Quran text size" disabled={textSize >= 44} onClick={() => setTextSize((value) => Math.min(44, value + 2))}>A+</button></div>{surfaceReadingVerses.filter((verse) => surfacePageData?.words.some((word) => word.chapterId === verse.chapterId && word.verseId === verse.verseId)).map((verse) => <article className="reading-verse" key={referenceKey(verse)}><button className="reading-verse-reference" type="button" onClick={() => setContextVerse(verse)}>{referenceKey(verse)}<Bookmark size={15} /></button><p className={hiddenLive ? 'flow-arabic hidden-flow' : 'flow-arabic'} dir="rtl" style={{ '--reading-text-size': `${textSize}px` } as React.CSSProperties}>{renderFlowArabic(verse, preview, surfacePageData)}</p>{preferences.readingLayout === 'Translation / Transliteration' ? <>{!hiddenLive ? <p className="verse-transliteration">{verse.transliteration}</p> : null}<p className="verse-translation">{verse.translation}</p></> : null}</article>)}</div>
+    );
+  }
+
+  if (view === 'search') return (
+    <main ref={readerRef} className="reader-page search-page">
+      <header><button type="button" onClick={() => { void stopRecitation().then(() => setView('reader')); }} aria-label="Back to Quran"><ChevronLeft size={28} /></button><h1>Search</h1></header>
+      <section className="search-results" aria-label="Quran search results">{searchResults.map((result) => <button type="button" key={`${result.id}-${'targetVerse' in result ? result.targetVerse ?? '' : ''}-${'targetPage' in result ? result.targetPage ?? '' : ''}`} onClick={() => openSearchResult(result)}><span>{result.id}</span><span><b>{result.transliteration}</b><small>{'targetPage' in result && result.targetPage ? `Page ${result.targetPage}` : 'targetVerse' in result && result.targetVerse ? `${result.id}:${result.targetVerse}` : `${result.translation} · ${result.total_verses} verses`}</small></span><strong dir="rtl">{result.name}</strong><ChevronRight size={16} /></button>)}<QuranSearchPanel query={query} onSelect={changeReference} /></section>
+      {voiceSearch ? <div className="voice-search-message" role="status"><Mic size={42} /><h2>Recite a few words</h2><p>I will look for them in the Quran. Your voice stays on this device.</p><button type="button" onClick={() => { void stopVoiceSearch(); }}>Stop voice search</button></div> : null}
+      <form className="search-dock" onSubmit={(event) => { event.preventDefault(); if (searchResults[0]) openSearchResult(searchResults[0]); }}><label><Search size={26} /><input ref={searchInputRef} aria-label="Search by chapter, verse, Arabic words, or English meaning" autoFocus enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(event.target.value); }} placeholder="Chapter, 1:4, Arabic words, English meaning…" />{query ? <button type="button" aria-label="Clear search" onClick={() => { setQuery(''); searchInputRef.current?.focus(); }}><X size={17} /></button> : null}</label><button type="button" aria-label="Voice search" onClick={() => { searchInputRef.current?.blur(); if (voiceSearch) void stopVoiceSearch(); else void startVoiceSearch(); }}><Mic size={24} /></button></form>
+      {toast ? <Toast>{toast}</Toast> : null}
+      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
+    </main>
+  );
+
+  return (
+    <main ref={readerRef} className="reader-page">
+      <header className="reader-header">
+        <button type="button" onClick={() => setOverlay('navigation')} aria-label="Open Quran navigation"><Menu size={30} /></button>
+        <button className="reader-location" type="button" onClick={() => setOverlay('navigation')}>
+          <span><b>{chapterMeta.transliteration}</b><small>Page {pageNumber} | Juz {ayahMeta.juz} | Hizb {ayahMeta.hizbId}{activeReference ? ` | ${activeReference.chapterId}:${activeReference.verseId}` : ''}</small></span><Bookmark size={25} fill={bookmarks.some((item) => item.chapterId === displayReference.chapterId && item.verseId === displayReference.verseId) ? 'currentColor' : 'none'} />
+        </button>
+        <button type="button" onClick={() => { if (recitation !== 'idle') stopRecitation(); setView('search'); }} aria-label="Search Quran"><Search size={29} /></button>
+        <button type="button" aria-label="Listen and practise" title="Listen and practise" onClick={() => { void openPractice(); }}><Brain size={24} /></button>
+        <button type="button" onClick={() => { stopRecitation(); onSettings(); }} aria-label="Reader settings"><Settings size={30} /></button>
+      </header>
+      <section ref={mushafViewportRef} className={`mushaf-viewport layout-${preferences.readingLayout.toLowerCase().replaceAll(' ', '-').replace('/', '')}`} aria-label="Quran pages. Swipe right for the next page, or left for the previous page. Use the left arrow key for the next page, or the right arrow key for the previous page." aria-busy={pageLoading} {...pageSwipeHandlers}>
+        <div className="reader-page-window">
+          {renderPageSurface()}
+          {adjacentPages[pageNumber - 1]?.layout === preferences.readingLayout ? renderPageSurface(adjacentPages[pageNumber - 1], 'previous') : null}
+          {adjacentPages[pageNumber + 1]?.layout === preferences.readingLayout ? renderPageSurface(adjacentPages[pageNumber + 1], 'next') : null}
+        </div>
+        {pageError ? <button className="reader-page-error" type="button" onClick={() => {
+          const retry = locationPageRetryRef.current;
+          if (retry && retry.sessionId === journalRef.current.getSnapshot()?.id) showStartingPage(retry.wordKey);
+          else void loadPage(pageError);
+        }}>This page could not be loaded. Tap to try again.</button> : !mushafPage || pageLoading ? <span className="reader-page-loading" role="status">Loading page…</span> : null}
+      </section>
+      {findingStart && recitation === 'live' ? <div className="reader-word-hold reader-finding-start" role="status" aria-live="polite" aria-atomic="true"><span><b>Finding your place…</b><small>{findingStart === 'ambiguous' ? 'These words appear in more than one place. Keep reciting a little more.' : findingStart === 'not-found' ? 'I could not find a clear match. Pause, then recite a few words again.' : 'Recite a few words. I will open the matching page when the phrase is clear.'}</small></span></div> : null}
+      {waitingWordKey ? <div className="reader-word-hold" role="status" aria-live="polite" aria-atomic="true"><span><b>{unclearWordKey && !alignment?.issue ? 'Try this word again' : 'Repeat this word to continue'}</b><small>{unclearWordKey && !alignment?.issue ? 'I could not hear the next word clearly. Pause, then try again.' : pausedForWord ? 'Microphone paused. Tap it when you are ready to retry.' : alignment?.issue?.kind === 'different' ? 'I heard a different word. Try the highlighted word again.' : alignment?.issue?.kind === 'extra' ? 'I heard an extra word. Continue with the highlighted word.' : 'I may have missed it. Pause, then repeat.'}</small></span>{waitingWord ? <strong dir="rtl" lang="ar">{waitingWord.text}</strong> : <strong>{waitingWordKey.split(':').slice(0, 2).join(':')}</strong>}<button type="button" onClick={() => { void openPractice(waitingWord ?? parseWordKey(waitingWordKey) ?? displayReference); }}>Hear verse</button></div> : null}
+      {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X size={16} /></button></div> : null}
+      <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of 604. {chapterMeta.transliteration}.</span>
+      <section className="reader-deck">
+        <div className="reader-metrics"><span className="voice-word-count" title="Confirmed words only. Highlighted live words remain pending until the phrase is complete; this is not a pronunciation score."><Mic size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
+        <div className="reader-actions">
+          <button type="button" onClick={() => setOverlay('layout')} aria-label="Mushaf layout"><BookOpen size={23} /></button>
+          <div className={`hidden-verse-controls ${hiddenLive ? 'enabled' : ''}`}><button type="button" aria-pressed={hiddenLive} onClick={() => { void toggleHiddenVerses(); }} aria-label="Toggle hidden verses"><EyeOff size={23} /></button>{hiddenLive ? <><button type="button" disabled={!nextHint.length} onClick={revealNextWord} aria-label="Reveal next word"><ChevronLeft size={24} /></button><button type="button" disabled={!nextHint.length} onClick={revealNextVerse} aria-label="Reveal next verse"><ChevronsLeft size={24} /></button></> : null}</div>
+          <button className={preferences.mistakeHistory ? 'active' : ''} type="button" aria-pressed={preferences.mistakeHistory} onClick={() => { const next = !preferences.mistakeHistory; updatePreferences({ mistakeHistory: next }); flash(`Highlight Mistakes: ${next ? 'Enabled' : 'Disabled'}`); }} aria-label="Mistake history"><Highlighter size={23} /></button>
+          <button className={preferences.similarPhrases ? 'active' : ''} type="button" aria-pressed={preferences.similarPhrases} onClick={() => { void stopRecitation().then(() => updatePreferences({ similarPhrases: !preferences.similarPhrases })); }} aria-label="Similar phrases"><Layers3 size={23} /></button>
+        </div>
+        <button className={`mic-control ${recitation !== 'idle' ? 'recording' : ''}`} style={{ '--mic-level': micLevel } as React.CSSProperties} type="button" disabled={voice.status === 'stopping' || pageLoading && recitation === 'idle' || !sessionsReady} onClick={() => { if (recitation === 'idle') void startRecitation(); else void stopRecitation(); }} aria-label={recitation === 'idle' ? 'Start recitation' : 'Stop recitation'}>{recitation === 'connecting' ? <span className="mic-spinner" /> : recitation === 'live' ? <Square size={36} fill="currentColor" strokeWidth={0} /> : <Mic size={40} />}</button>
+        {currentSession || storageError ? <div className={`reader-session-strip ${!sessionSaved || storageError ? 'has-error' : ''}`}>
+          <button className="reader-session-summary" type="button" onClick={() => setVoicePackOpen(true)} title={storageError ?? (tentativeKeys.size ? 'Highlighted words are being followed live. They can change until the phrase is complete.' : undefined)} aria-label="Session status and voice settings">{!sessionSaved || storageError ? 'Session not saved' : referenceLoading ? 'Preparing Quran words…' : voice.status === 'stopping' ? 'Saving final words…' : waitingWordKey ? 'Waiting for the highlighted word' : currentSession?.kind === 'sample' ? `Sample test · ${tentativeKeys.size ? `${tentativeKeys.size} pending` : currentSession.status === 'active' ? 'Listening' : 'Saved'}` : currentSession?.status === 'active' ? tentativeKeys.size ? `Following live · ${tentativeKeys.size} pending` : 'Listening on this device' : currentSession?.status === 'completed' ? 'Session complete' : `${currentSession?.status === 'interrupted' ? 'Interrupted' : 'Paused'} · ${formatTimer(currentSession?.durationSeconds ?? 0)}`}</button>
+          {currentSession && currentSession.segments.length > 0 && recitation === 'idle' && onSessionSaved ? <button className="reader-session-view" type="button" onClick={() => onSessionSaved(currentSession.id)}>View session</button> : null}
+          <button className="reader-session-more" type="button" aria-label="Session actions" aria-haspopup="menu" aria-expanded={sessionActionsOpen} onClick={() => setSessionActionsOpen((open) => !open)}><MoreHorizontal size={21} /></button>
+          {sessionActionsOpen ? <div className="reader-session-menu" role="menu" aria-label="Session actions">
+            {currentSession && !sessionSaved ? <button type="button" role="menuitem" onClick={retrySessionSave}>Retry saving</button> : null}
+            <button type="button" role="menuitem" onClick={() => { void startNewSession(); }}>Start new session</button>
+            {currentSession && currentSession.status !== 'completed' ? <button type="button" role="menuitem" onClick={() => { void endSession(); }}>End session</button> : null}
+            {onReview ? <button type="button" role="menuitem" onClick={() => { setSessionActionsOpen(false); void stopRecitation().then(onReview); }}>Review words</button> : null}
+            <button type="button" role="menuitem" onClick={() => { setSessionActionsOpen(false); setVoicePackOpen(true); }}>Voice settings</button>
+          </div> : null}
+        </div> : <button className={`reader-voice-status ${voice.error ? 'has-error' : ''}`} type="button" onClick={() => setVoicePackOpen(true)} aria-label="Manage offline voice recognition">{voice.error ? 'Voice recognition needs attention · Tap to open' : recitation === 'live' ? alignment?.uncertain ? 'Listening · Repeat the phrase to help me follow' : voice.inputKind === 'sample' ? 'Following sample recitation on this device' : 'Listening on this device' : voice.status === 'starting' ? voice.inputKind === 'sample' ? 'Starting the sample…' : 'Opening the microphone…' : voice.status === 'stopping' ? 'Finishing the last phrase…' : voice.status === 'downloading' ? 'Downloading voice pack…' : voice.status === 'loading' ? 'Preparing voice engine…' : voice.status === 'ready' ? 'On-device voice ready' : 'Set up offline voice recognition'}</button>}
+      </section>
+      {practiceOpen && isActive ? <ReaderPracticeSheet reference={selectedReference ?? displayReference} preferences={preferences} updatePreferences={updatePreferences} onPractice={(range, signal) => preparePractice(range, false, signal)} onTest={(range, signal) => preparePractice(range, true, signal)} onClose={() => setPracticeOpen(false)} /> : null}
+      {preferences.similarPhrases && isActive ? <Sheet className="reader-similar-sheet" onClose={() => updatePreferences({ similarPhrases: false })}><SimilarPhrasesPanel reference={displayReference} onSelect={(chapter, verse) => { updatePreferences({ similarPhrases: false }); changeReference(chapter, verse); }} onClose={() => updatePreferences({ similarPhrases: false })} /></Sheet> : null}
+      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error ?? storageError} cacheWarning={voice.cacheWarning} transcript={voice.transcript} onLoad={voice.load} onStart={() => { void startRecitation(); }} onSample={() => { void trySample(); }} onStop={() => { void stopRecitation(); }} onCancel={() => { interruptSession(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
+      {toast ? <Toast>{toast}</Toast> : null}
+      {contextVerse ? <div className="verse-context" role="dialog" aria-label={`Verse ${contextVerse.chapterId}:${contextVerse.verseId} actions`}><span>{contextVerse.chapterId}:{contextVerse.verseId}</span><button type="button" onClick={() => toggleBookmark(contextVerse)}><Bookmark size={17} />{bookmarks.some((item) => item.chapterId === contextVerse.chapterId && item.verseId === contextVerse.verseId) ? 'Remove bookmark' : 'Bookmark verse'}</button><button type="button" onClick={() => { void selectRecitationVerse(contextVerse); }}><Mic size={17} />Recite from here</button><button type="button" onClick={() => setContextVerse(null)} aria-label="Close verse actions"><X size={17} /></button></div> : null}
+      {overlay === 'navigation' ? <NavigationDrawer chapterId={chapterId} recentReads={recentReads} navTab={navTab} setNavTab={setNavTab} sortOrder={sortOrder} setSortOrder={setSortOrder} sortOpen={sortOpen} setSortOpen={setSortOpen} expandedJuz={expandedJuz} setExpandedJuz={setExpandedJuz} bookmarks={bookmarks} onSelect={changeReference} onHome={() => { stopRecitation(); onBack(); }} onClose={() => { setDrawerOffset(0); setSortOpen(false); setOverlay(null); }} offset={drawerOffset} setOffset={setDrawerOffset} startYRef={drawerStartY} /> : null}
+      {overlay === 'layout' ? <LayoutSheet preferences={preferences} updatePreferences={updatePreferences} onClose={() => setOverlay(null)} /> : null}
+    </main>
+  );
+}
+
+function SurahOrnament() {
+  return <svg className="surah-ornament" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M2 2h116v36H2zM7 5c13 0 17 8 10 14S8 33 20 35c8 0 14-7 9-12S12 21 12 29M7 35c14-2 23-12 16-22S9 9 13 13s17-7 22 0-5 10-8 8M4 20c10-10 22-10 32 0S23 39 15 30M29 3c12 2 11 11 4 13s-6-9 1-8 3 16 15 18c7 0 9-9 3-11s-8 7-3 7M29 37c14-1 16-11 9-13s-5 8 1 7 6-15 18-17M43 3c6 11 23 1 23 10s-9 5-8 1 9-5 11 5M43 37c7-11 23-1 23-10s-9-5-8-1 9 5 11-5M3 6c10 2 8 11 0 14M3 34c10-2 8-11 0-14M77 5c-12 4-12 26 0 30M77 5h19c13 0 22 8 22 15s-9 15-22 15H77"/><ellipse cx="89" cy="20" rx="17" ry="14"/><path d="M70 4 66 1M70 36l-4 3M7 3l5 3M7 37l5-3"/></g></svg>;
+}
+
+function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder, setSortOrder, sortOpen, setSortOpen, expandedJuz, setExpandedJuz, bookmarks, onSelect, onHome, onClose, offset, setOffset, startYRef }: { chapterId: number; recentReads: VerseReference[]; navTab: NavTab; setNavTab: (tab: NavTab) => void; sortOrder: 'Ascending' | 'Descending'; setSortOrder: (value: 'Ascending' | 'Descending') => void; sortOpen: boolean; setSortOpen: (value: boolean) => void; expandedJuz: number | null; setExpandedJuz: (value: number | null) => void; bookmarks: VerseReference[]; onSelect: (id: number, verse?: number) => void; onHome: () => void; onClose: () => void; offset: number; setOffset: (value: number) => void; startYRef: React.MutableRefObject<number | null> }) {
+  const [shownProgress, setShownProgress] = useState('Memorization');
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [snippets, setSnippets] = useState<Record<string, string>>({});
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useReaderDialogFocus(dialogRef, onClose);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const orderedJuz = Array.from({ length: 30 }, (_, index) => index + 1);
+  if (sortOrder === 'Descending') orderedJuz.reverse();
+  const chapterJuz = useMemo(() => new Map(chapters.map((chapter) => [chapter.id, getAyahMeta(findAyahIdBySurah(surah(chapter.id), ayah(1))).juz])), []);
+  const sortedBookmarks = [...bookmarks].sort((a, b) => (sortOrder === 'Ascending' ? 1 : -1) * (a.chapterId - b.chapterId || a.verseId - b.verseId));
+
+  useEffect(() => {
+    if (navTab !== 'Parts') return;
+    let active = true;
+    const references = Array.from({ length: 30 }, (_, index) => getJuzMeta(juz(index + 1)).first);
+    if (expandedJuz) references.push(...Array.from({ length: 8 }, (_, index) => getRubAlHizbMeta(rub((expandedJuz - 1) * 8 + index + 1)).first));
+    const chapterIds = [...new Set(references.map(([id]) => id))];
+    void Promise.all(chapterIds.map((id) => fetchReadingChapter(id))).then((loaded) => {
+      if (!active) return;
+      const next: Record<string, string> = {};
+      references.forEach(([id, verse]) => { const text = loaded.find((chapter) => chapter.id === id)?.verses.find((item) => item.id === verse)?.text; if (text) next[`${id}:${verse}`] = text.split(/\s+/).slice(0, 4).join(' '); });
+      setSnippets(next);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [navTab, expandedJuz]);
+
+  function drawerMove(event: React.PointerEvent) { if (startYRef.current == null) return; setOffset(Math.max(0, event.clientY - startYRef.current)); }
+  function drawerEnd(event: React.PointerEvent) { const finalOffset = startYRef.current == null ? offset : Math.max(0, event.clientY - startYRef.current); startYRef.current = null; if (finalOffset > 100) onClose(); setOffset(0); }
+  function jumpToJuz(juzNumber: number) {
+    const scroll = listRef.current;
+    const target = scroll?.querySelector<HTMLElement>(`#${navTab === 'Parts' ? 'part' : 'juz'}-${juzNumber}`);
+    if (scroll && target) scroll.scrollTo({ top: target.offsetTop - scroll.offsetTop, behavior: 'smooth' });
+  }
+
+  return <div className="drawer-backdrop navigation-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
+    <section ref={dialogRef} className="quran-drawer" role="dialog" aria-modal="true" aria-label="Quran navigation" style={{ transform: `translateY(${offset}px)` }} onPointerMove={drawerMove} onPointerUp={drawerEnd} onPointerCancel={drawerEnd}>
+      <button className="drawer-grabber" type="button" onClick={onClose} onPointerDown={(event) => { startYRef.current = event.clientY - offset; event.currentTarget.setPointerCapture(event.pointerId); }} aria-label="Close Quran navigation"><GripHorizontal size={30} /></button>
+      <div className="drawer-heading">
+        <h2>Recently Read<button className="drawer-home" type="button" onClick={onHome} aria-label="Back to dashboard" title="Dashboard"><LayoutDashboard size={20} /></button></h2>
+        <div className="recent-reads">{recentReads.map((item) => <button className={chapterId === item.chapterId ? 'active' : ''} type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><span>{referenceKey(item)}</span><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>PG. {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight size={26} /></button>)}</div>
+        <h2>Chapter and Juz Lists</h2>
+        <div className="drawer-tabs" role="tablist" aria-label="Quran navigation sections">{(['Chapters', 'Parts', 'Bookmarks'] as NavTab[]).map((tab) => <button className={navTab === tab ? 'active' : ''} type="button" role="tab" aria-selected={navTab === tab} key={tab} onClick={() => { setNavTab(tab); setSortOpen(false); setProgressOpen(false); listRef.current?.scrollTo(0, 0); }}>{tab === 'Bookmarks' ? <Bookmark size={18} fill="currentColor" /> : null}{tab}</button>)}</div>
+        <div className={`drawer-filters ${navTab === 'Bookmarks' ? 'bookmarks-filters' : ''}`}>
+          <div className="drawer-filter"><ArrowDownUp size={21} /><div><small>SORT BY</small><button type="button" aria-haspopup="menu" aria-expanded={sortOpen} onClick={() => { setSortOpen(!sortOpen); setProgressOpen(false); }}>{navTab === 'Bookmarks' ? 'QURAN ORDER ' : ''}{sortOrder.toUpperCase()}</button></div>{sortOpen ? <div className="sort-menu" role="menu">{(['Ascending', 'Descending'] as const).map((value) => <button type="button" role="menuitemradio" aria-checked={sortOrder === value} key={value} onClick={() => { setSortOrder(value); setSortOpen(false); listRef.current?.scrollTo(0, 0); }}>{sortOrder === value ? <Check size={16} /> : <span />}{value}</button>)}</div> : null}</div>
+          {navTab !== 'Bookmarks' ? <div className="drawer-filter"><Brain size={23} /><div><small>SHOWN PROGRESS</small><button type="button" aria-haspopup="menu" aria-expanded={progressOpen} onClick={() => { setProgressOpen(!progressOpen); setSortOpen(false); }}>{shownProgress.toUpperCase()}</button></div>{progressOpen ? <div className="sort-menu" role="menu">{['Memorization', 'Completion'].map((value) => <button type="button" key={value} role="menuitemradio" aria-checked={shownProgress === value} onClick={() => { setShownProgress(value); setProgressOpen(false); }}>{shownProgress === value ? <Check size={16} /> : <span />}{value}</button>)}</div> : null}</div> : null}
+        </div>
+      </div>
+      <div className={`drawer-list-area ${navTab === 'Bookmarks' ? 'bookmarks-area' : ''}`}>
+        <div className="drawer-scroll" ref={listRef}>
+          {navTab === 'Chapters' ? <div className="drawer-chapters" role="tabpanel">{orderedJuz.map((juzNumber) => { const items = chapters.filter((item) => chapterJuz.get(item.id) === juzNumber); if (sortOrder === 'Descending') items.reverse(); return <section key={juzNumber} id={`juz-${juzNumber}`}><h3>Juz {juzNumber}</h3>{items.map((item) => <button className={item.id === chapterId ? 'current' : ''} type="button" key={item.id} onClick={() => onSelect(item.id)}><span>{item.id}</span><span><b>{item.transliteration}</b><small>{item.total_verses} Verses<br />{item.type === 'meccan' ? 'Meccan' : 'Medinan'}</small></span><strong dir="rtl">{item.name}</strong></button>)}</section>; })}</div> : null}
+          {navTab === 'Parts' ? <div className="parts-list" role="tabpanel">{orderedJuz.map((juzNumber) => { const meta = getJuzMeta(juz(juzNumber)); return <section key={juzNumber} id={`part-${juzNumber}`}><button type="button" aria-expanded={expandedJuz === juzNumber} onClick={() => setExpandedJuz(expandedJuz === juzNumber ? null : juzNumber)}><span><b>Juz {juzNumber}</b><small>{chapters[meta.first[0] - 1].transliteration} - {meta.first[0]}:{meta.first[1]}</small></span><strong dir="rtl">{snippets[`${meta.first[0]}:${meta.first[1]}`]}</strong><ChevronDown className={expandedJuz === juzNumber ? 'rotated' : ''} size={21} /></button>{expandedJuz === juzNumber ? <div className="part-subdivisions">{Array.from({ length: 8 }, (_, quarter) => { const quarterMeta = getRubAlHizbMeta(rub((juzNumber - 1) * 8 + quarter + 1)); return <button type="button" key={quarter} onClick={() => onSelect(quarterMeta.first[0], quarterMeta.first[1])}><i>{quarter % 4 === 0 ? (juzNumber - 1) * 2 + quarter / 4 + 1 : ''}</i><span>{chapters[quarterMeta.first[0] - 1].transliteration} - {quarterMeta.first[0]}:{quarterMeta.first[1]}</span><strong dir="rtl">{snippets[`${quarterMeta.first[0]}:${quarterMeta.first[1]}`]}</strong></button>; })}</div> : null}</section>; })}</div> : null}
+          {navTab === 'Bookmarks' ? sortedBookmarks.length ? <div className="bookmark-list" role="tabpanel">{sortedBookmarks.map((item) => <button type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><Bookmark size={22} /><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>{referenceKey(item)} · Page {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight size={22} /></button>)}</div> : <div className="bookmarks-empty" role="tabpanel"><p>You have no bookmarks. To create one, long press on an ayah and then tap the bookmark button.</p></div> : null}
+        </div>
+        {navTab !== 'Bookmarks' ? <aside className="juz-rail" aria-label="Jump to Juz">{Array.from({ length: 30 }, (_, index) => index + 1).map((juzNumber) => <button type="button" key={juzNumber} onClick={() => jumpToJuz(juzNumber)} aria-label={`Jump to Juz ${juzNumber}`}>{juzNumber}</button>)}</aside> : null}
+      </div>
+    </section>
+  </div>;
+}
+
+function LayoutSheet({ preferences, updatePreferences, onClose }: { preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onClose: () => void }) {
+  const [fontDetails, setFontDetails] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  useReaderDialogFocus(dialogRef, onClose);
+  return <div className="drawer-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section ref={dialogRef} className="layout-sheet" role="dialog" aria-modal="true" aria-labelledby="layout-sheet-title"><button className="sheet-close" type="button" onClick={onClose} aria-label="Close Mushaf layout"><X size={28} /></button><h1 id="layout-sheet-title">Mushaf Layout</h1><small>READING LAYOUT</small><p>Select how you wish to read the Quran.</p><div className="layout-options" role="radiogroup" aria-label="Reading layout">{(['Book', 'Quran Text', 'Translation / Transliteration'] as const).map((item, index) => <button className={preferences.readingLayout === item ? 'selected' : ''} type="button" role="radio" aria-checked={preferences.readingLayout === item} key={item} onClick={() => updatePreferences({ readingLayout: item })}>{index === 0 ? <BookOpen size={26} /> : index === 1 ? <Text size={26} /> : <Languages size={26} />}<span><b>{item}</b><small>{index === 0 ? 'Madani Mushaf (1405)' : index === 1 ? 'Resizable Quran Text' : 'Saheeh International'}</small></span><i /></button>)}</div><button className="layout-font-row" type="button" aria-expanded={fontDetails} onClick={() => setFontDetails((value) => !value)}><span><small>MUSHAF LAYOUT AND FONT</small><b>Choose the different Mushaf layouts and fonts.</b></span><ChevronRight size={23} className={fontDetails ? 'rotated' : ''} /></button>{fontDetails ? <div className="layout-font-details"><BookOpen size={24} /><span><b>Madani Mushaf (1405)</b><small>Hafs · 604 pages · 15 lines per page</small></span><Check size={21} /></div> : null}</section></div>;
+}
+
+

@@ -1,0 +1,77 @@
+# Agent commands
+
+npm-workspaces monorepo. Run everything from the repository root unless a
+package-specific command is listed. Node.js >= 22.13 required.
+
+## Setup
+
+```sh
+git lfs pull   # required: packages/voice-pack/offline-recitation/models/*.onnx are LFS
+npm ci         # installs all workspaces, links @hifz/* packages
+```
+
+## Develop / build
+
+```sh
+npm run dev        # vinext dev server on :3000
+npm run build      # production build
+npm start          # serve production build
+```
+
+`apps/web` `predev`/`prebuild`/`pretest` hooks run
+`apps/web/scripts/sync-shared-assets.mjs`, which hard-links (copy fallback;
+skips unchanged size+mtime; never deletes) `packages/quran-data/assets/*` into
+`apps/web/public/` and `packages/voice-pack/offline-recitation/*` into
+`apps/web/public/offline-recitation/`. Mirrored paths are gitignored; the web
+app reads them only through `public/`. The worker `recognizer-worker.js` is
+web-specific and stays tracked in `apps/web/public/offline-recitation/`.
+
+## Verify
+
+```sh
+npm run verify          # lint + typecheck + npm test -ws + validate:quran + build
+npm run lint            # eslint (apps/web)
+npm run typecheck       # tsc --noEmit (apps/web)
+npm test                # every workspace's test script
+npm run test:core       # @hifz/recitation-core suites
+npm run validate:quran  # 604 pages / fonts / ayah counts (packages/quran-data)
+```
+
+Per-suite web tests (from root, `-w @hifz/web`):
+`test:recitation`, `test:sessions`, `test:practice`, `test:offline`.
+
+## Recognition tooling
+
+```sh
+cd apps/web
+node scripts/benchmark-recitation-worker.cjs --wav <file.wav> --expected 112:1-4 \
+  --label <name> --output ../../research/<dir>/replay.json
+node scripts/offline-recitation-wasm-smoke.cjs
+node --expose-gc scripts/offline-recitation-worker-smoke.cjs --output /tmp/smoke.json
+```
+
+Voice-pack preparation (Python; dedicated venv recommended):
+
+```sh
+cd packages/voice-pack
+python -m pip install -r scripts/offline-recitation-requirements.txt
+npm run download   # fetch pinned model + runtime, verify hashes
+npm run prepare:pack
+npm run smoke      # native sherpa-onnx smoke
+```
+
+`packages/voice-pack/build/` is the gitignored scratch area for upstream model
+copies, the Python venv, and experiments (e.g. the streaming PoC). Never commit
+its contents.
+
+## Conventions
+
+- Shared recitation logic lives in `packages/recitation-core/src` (pure TS, no
+  build step). Web code imports `@hifz/recitation-core`; tests may also import
+  `packages/recitation-core/src/<file>.ts` directly.
+- Node runs `.ts` via `--experimental-strip-types`; internal package imports use
+  explicit `.ts` extensions (`.js` only for real JS files like
+  `quran-word-index.js`).
+- Git LFS: `.gitattributes` marks `packages/voice-pack/offline-recitation/**` as
+  `-text` and `models/*.onnx` for the LFS filter. Index entries must stay LFS
+  pointers — verify with `git lfs ls-files`.

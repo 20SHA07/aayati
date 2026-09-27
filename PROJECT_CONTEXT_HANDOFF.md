@@ -4,6 +4,8 @@ Prepared: **26 September 2026** (Asia/Dubai). Working product name: **Hifz**, te
 
 This file is a standalone handoff for the owner's friend and their AI. It consolidates the accessible project conversations, current source code, plans, research, historical verification reports, and fresh checks. Paths below are relative to the repository root so they remain useful on another computer.
 
+> **Note (27 September 2026):** the repository was restructured into an npm-workspaces monorepo after this handoff was written. `app/` is now `apps/web/`; shared paths mentioned below live under `packages/` — see `README.md` and `AGENTS.md` for the current layout.
+
 **Reading guide:** sections 1–5 cover intent, history and status; 6–9 explain the implementation; 10–11 give setup and verified checks; 12–14 contain unresolved work, the continuation plan and invariants; 15 is the evidence index; 16 is a compact instruction for the receiving AI. The main context is complete in this file; the repository is needed to run or change the app.
 
 ## 1. Read this first

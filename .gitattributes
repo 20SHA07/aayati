@@ -2,5 +2,5 @@
 * text=auto eol=lf
 
 # Preserve exact bytes for the checksum-verified voice pack.
-app/public/offline-recitation/** -text
-app/public/offline-recitation/models/*.onnx filter=lfs diff=lfs merge=lfs -text
+packages/voice-pack/offline-recitation/** -text
+packages/voice-pack/offline-recitation/models/*.onnx filter=lfs diff=lfs merge=lfs -text

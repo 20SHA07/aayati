@@ -1,0 +1,12 @@
+{
+  "name": "@hifz/voice-pack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:pack": "python scripts/offline-recitation-prepare.py",
+    "download": "python scripts/offline-recitation-download.py",
+    "sample": "python scripts/offline-recitation-sample.py",
+    "smoke": "python scripts/offline-recitation-smoke.py"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@hifz/quran-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate:quran": "node scripts/validate-quran-mushaf.mjs",
+    "validate:quran:geometry": "python scripts/validate_quran_font_geometry.py",
+    "sync": "node scripts/sync-quran-mushaf.mjs",
+    "generate:search-index": "node scripts/generate-quran-search-index.mjs",
+    "generate:word-index": "node scripts/generate-quran-word-index.mjs",
+    "generate:recitation-reference": "node scripts/generate-recitation-reference.mjs"
+  }
+}
