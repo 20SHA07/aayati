@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../capture.dart';
+import '../mushaf/mushaf_script.dart';
 import '../mushaf/page_model.dart';
 import '../mushaf/page_view.dart';
 import '../phrase_segmenter.dart';
@@ -35,6 +36,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Map<String, String> _paths = const {};
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
+  MushafScript _script = fallbackScript;
 
   String _status = 'Loading…';
   bool _listening = false;
@@ -42,10 +44,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int _page = 1; // 1-based Mushaf page
 
   Future<MushafPage> _loadPage(int page) => _pageCache.putIfAbsent(
-      page, () => loadMushafPage(page));
+      page, () => loadMushafPage(_script, page));
 
   Future<String> _loadFont(int page) =>
-      _fontCache.putIfAbsent(page, () => MushafFonts.load(page));
+      _fontCache.putIfAbsent(page, () => MushafFonts.load(_script, page));
+
+  Future<void> _setScript(MushafScript script) async {
+    if (script.id == _script.id) return;
+    _script = script;
+    _pageCache.clear();
+    _fontCache.clear();
+    setState(() => _page = 1);
+    if (_pageController.hasClients) _pageController.jumpToPage(0);
+    await saveSelectedScript(script.id);
+  }
 
   @override
   void initState() {
@@ -54,6 +66,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _init() async {
+    _script = await loadSelectedScript();
+    if (mounted) setState(() {});
     try {
       // Parse the 1.5 MB reference JSON off the UI isolate.
       final json = await rootBundle.loadString(
@@ -192,7 +206,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           controller: _pageController,
           // RTL mushaf: swipe right → next page.
           reverse: true,
-          itemCount: 604,
+          itemCount: _script.pages,
           onPageChanged: (index) {
             setState(() => _page = index + 1);
           },
@@ -214,6 +228,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       horizontal: 10, vertical: 6),
                   child: MushafPageView(
                     page: mushaf,
+                    script: _script,
                     fontFamily: family.isEmpty ? null : family,
                     wordState: _wordState,
                     onWordTap: _listening
@@ -234,8 +249,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
         findStart: _findStart,
         onMic: _toggleMic,
         onFindStartChanged: (v) => setState(() => _findStart = v),
-        onOpenPack: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const RecitationScreen())),
+        onOpenPack: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) =>
+                RecitationScreen(script: _script, onScriptChanged: _setScript))),
       ),
     );
   }

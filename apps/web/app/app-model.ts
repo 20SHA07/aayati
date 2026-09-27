@@ -71,6 +71,7 @@ export type Preferences = {
   language: string;
   theme: 'Auto' | 'Light' | 'Dark';
   readingLayout: 'Book' | 'Quran Text' | 'Translation / Transliteration';
+  mushafScript: string;
   reciter: string;
   speed: number;
 };
@@ -103,6 +104,7 @@ export const defaultPreferences: Preferences = {
   language: 'English',
   theme: 'Auto',
   readingLayout: 'Book',
+  mushafScript: 'qpc-v1',
   reciter: 'Mahmoud Husary (Mujawwad)',
   speed: 1,
 };

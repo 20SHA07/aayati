@@ -53,6 +53,7 @@ import {
   getRubAlHizbMeta,
 } from 'quran-meta/hafs';
 import type { AyahNo, Juz, Page as QuranPage, RubAlHizbId, Surah } from 'quran-meta/hafs';
+import { fallbackMushafManifest, fetchMushafManifest, mushafFontFamily, mushafFontUrl, mushafPageUrl, resolveMushafScript, type MushafScript } from './mushaf-scripts';
 
 type ReaderOverlay = null | 'navigation' | 'layout';
 type NavTab = 'Chapters' | 'Parts' | 'Bookmarks';
@@ -62,7 +63,7 @@ type MushafWord = {
   id: number;
   position: number;
   charType: string;
-  code: string;
+  code?: string;
   text: string;
   lineNumber: number;
   chapterId: number;
@@ -75,6 +76,7 @@ type MushafPageData = {
   lastVerse: string;
   words: MushafWord[];
   specialLines: MushafSpecialLine[];
+  centeredLines?: number[];
 };
 
 const initialRecentReads: VerseReference[] = [{ chapterId: 1, verseId: 1 }, { chapterId: 2, verseId: 1 }, { chapterId: 50, verseId: 1 }, { chapterId: 21, verseId: 91 }];
@@ -109,43 +111,49 @@ function rub(value: number) { return value as RubAlHizbId; }
 function sessionClock() { return { iso: new Date().toISOString(), monotonicMs: performance.now() }; }
 function referenceKey(reference: VerseReference) { return `${reference.chapterId}:${reference.verseId}`; }
 
-const pageDataCache = new Map<number, Promise<MushafPageData>>();
-const pageFontCache = new Map<number, Promise<string>>();
+const pageDataCache = new Map<string, Promise<MushafPageData>>();
+const pageFontCache = new Map<string, Promise<string>>();
+// Centring for the bundled qpc-v1 print; other scripts carry centeredLines on
+// their page JSON (written by the QUL importer from the layout's is_centered).
 const centeredMushafLines: Record<number, number[]> = {
   255: [2], 528: [9], 534: [6], 545: [6], 586: [1], 593: [2], 594: [5],
   600: [10], 602: [5, 15], 603: [10, 15], 604: [4, 9, 14, 15],
 };
 
-function fetchMushafPage(pageNumber: number) {
-  const cached = pageDataCache.get(pageNumber);
+function fetchMushafPage(script: MushafScript, pageNumber: number) {
+  const cacheKey = `${script.id}:${pageNumber}`;
+  const cached = pageDataCache.get(cacheKey);
   if (cached) return cached;
-  const request = fetch(`/quran-pages-v1/${pageNumber}.json`).then(async (response) => {
+  const request = fetch(mushafPageUrl(script, pageNumber)).then(async (response) => {
     if (!response.ok) throw new Error('Quran page unavailable');
     const data = await response.json() as MushafPageData;
-    if (data.pageNumber !== pageNumber || data.words.some((word) => word.lineNumber < 1 || word.lineNumber > 15)) throw new Error('Unexpected Quran page data');
+    if (data.pageNumber !== pageNumber || data.words.some((word) => word.lineNumber < 1 || word.lineNumber > script.linesPerPage)) throw new Error('Unexpected Quran page data');
     return data;
-  }).catch((error) => { pageDataCache.delete(pageNumber); throw error; });
-  pageDataCache.set(pageNumber, request);
+  }).catch((error) => { pageDataCache.delete(cacheKey); throw error; });
+  pageDataCache.set(cacheKey, request);
   return request;
 }
 
-function loadMushafFont(pageNumber: number) {
-  const cached = pageFontCache.get(pageNumber);
+function loadMushafFont(script: MushafScript, pageNumber: number) {
+  const cacheKey = script.kind === 'text' ? script.id : `${script.id}:${pageNumber}`;
+  const cached = pageFontCache.get(cacheKey);
   if (cached) return cached;
-  const family = `qcf-v1-page-${pageNumber}`;
+  const family = mushafFontFamily(script, pageNumber);
   const request = (async () => {
-    const face = new FontFace(family, `url("/quran-fonts/v1/p${pageNumber}.woff2") format("woff2")`);
+    const url = mushafFontUrl(script, pageNumber);
+    const format = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' }[url.split('.').pop() ?? ''] ?? 'woff2';
+    const face = new FontFace(family, `url("${url}") format("${format}")`);
     face.display = 'block';
     document.fonts.add(face);
     await face.load();
     return family;
-  })().catch((error) => { pageFontCache.delete(pageNumber); throw error; });
-  pageFontCache.set(pageNumber, request);
+  })().catch((error) => { pageFontCache.delete(cacheKey); throw error; });
+  pageFontCache.set(cacheKey, request);
   return request;
 }
 
-async function prepareReaderPage(pageNumber: number, layout: string): Promise<PreparedReaderPage> {
-  const [page, fontFamily] = await Promise.all([fetchMushafPage(pageNumber), loadMushafFont(pageNumber).catch(() => null)]);
+async function prepareReaderPage(script: MushafScript, pageNumber: number, layout: string): Promise<PreparedReaderPage> {
+  const [page, fontFamily] = await Promise.all([fetchMushafPage(script, pageNumber), loadMushafFont(script, pageNumber).catch(() => null)]);
   let verses: Array<ReadingVerse & VerseReference> = [];
   if (layout !== 'Book') {
     const chapterIds = [...new Set(page.words.map((word) => word.chapterId))];
@@ -156,7 +164,9 @@ async function prepareReaderPage(pageNumber: number, layout: string): Promise<Pr
   return { page, fontFamily, verses, layout };
 }
 
-function shouldCenterMushafLine(pageNumber: number, lineNumber: number) {
+function shouldCenterMushafLine(script: MushafScript, page: MushafPageData | null | undefined, pageNumber: number, lineNumber: number) {
+  if (page?.centeredLines) return page.centeredLines.includes(lineNumber);
+  if (script.id !== 'qpc-v1') return false;
   return pageNumber <= 2 || centeredMushafLines[pageNumber]?.includes(lineNumber) === true;
 }
 
@@ -195,6 +205,7 @@ function useReaderDialogFocus(dialogRef: React.RefObject<HTMLElement | null>, on
 export function ReaderPage({ preferences, updatePreferences, onBack, onSettings, initialChapterId, initialVerseId, resumeSessionId, reviewWordKey, onSessionSaved, onReview, initialPracticeOpen = false, isActive = true }: { preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onBack: () => void; onSettings: () => void; initialChapterId?: number; initialVerseId?: number; resumeSessionId?: string; reviewWordKey?: string; onSessionSaved?: (id: string) => void; onReview?: () => void; isActive?: boolean; initialPracticeOpen?: boolean }) {
   const [chapterId, setChapterId] = useState(1);
   const [pageNumber, setPageNumber] = useState(1);
+  const [mushafScript, setMushafScript] = useState<MushafScript>(() => resolveMushafScript(fallbackMushafManifest, preferences.mushafScript));
   const [mushafPage, setMushafPage] = useState<MushafPageData | null>(null);
   const [mushafFont, setMushafFont] = useState<{ pageNumber: number; family: string } | null>(null);
   const [adjacentPages, setAdjacentPages] = useState<Record<number, PreparedReaderPage>>({});
@@ -270,6 +281,19 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';
   const chapterRequestRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    void fetchMushafManifest().then((manifest) => { if (active) setMushafScript((current) => current.id === resolveMushafScript(manifest, preferences.mushafScript).id ? current : resolveMushafScript(manifest, preferences.mushafScript)); });
+    return () => { active = false; };
+  }, [preferences.mushafScript]);
+  const previousScriptRef = useRef(mushafScript.id);
+  useEffect(() => {
+    if (previousScriptRef.current === mushafScript.id) return;
+    previousScriptRef.current = mushafScript.id;
+    setAdjacentPages({});
+    void loadPage(Math.min(pageNumber, mushafScript.pages));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when the script id changes; loadPage/pageNumber are read for the reload.
+  }, [mushafScript]);
   const { viewportRef: mushafViewportRef, surfaceRef: pageSurfaceRef, previousRef: previousPageRef, nextRef: nextPageRef, turnPage, cancel: cancelPageSwipe, handlers: pageSwipeHandlers } = useReaderPageSwipe({
     pageNumber,
     ready: !!mushafPage && !pageLoading,
@@ -401,12 +425,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
         if (manualNavigationRef.current === requestId) manualNavigationRef.current = null;
       }
     }
-    const requestedPage = Math.min(604, Math.max(1, next));
+    const requestedPage = Math.min(mushafScript.pages, Math.max(1, next));
     if (requestedPage === pageNumber && mushafPage?.pageNumber === requestedPage) { setSelectedReference(reference ?? null); if (reference) rememberReference(reference); return true; }
     const requestedMeta = getPageMeta(quranPage(requestedPage));
     setPageLoading(true); setPageError(null);
     try {
-      const prepared = await prepareReaderPage(requestedPage, preferences.readingLayout);
+      const prepared = await prepareReaderPage(mushafScript, requestedPage, preferences.readingLayout);
       const { page: loadedPage, fontFamily: family, verses: loadedVerses } = prepared;
       if (requestId !== chapterRequestRef.current || signal?.aborted) return false;
       if (beforeDisplay) {
@@ -591,7 +615,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (!resume) pendingDraftRef.current = { id: draftId, previous };
     if (targetPage !== pageNumber && !await loadPage(targetPage, reference, undefined, true)) { discardPendingDraft(); return; }
     setReferenceLoading(true);
-    const [page, referenceText] = await Promise.all([fetchMushafPage(targetPage), loadRecitationReference()]).catch(() => [null, null] as const);
+    const [page, referenceText] = await Promise.all([fetchMushafPage(mushafScript, targetPage), loadRecitationReference()]).catch(() => [null, null] as const);
     if (intent !== recordingIntentRef.current) return;
     if (!page || !referenceText) { discardPendingDraft(); flash('The Quran word reference could not load. Connect once and retry.'); return; }
     const ordered = page.words.filter((word) => word.charType === 'word');
@@ -706,7 +730,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const attempt = {}; startAttemptRef.current = attempt;
     try {
     const intent = ++recordingIntentRef.current;
-    const page = await fetchMushafPage(1);
+    const page = await fetchMushafPage(mushafScript, 1);
     if (intent !== recordingIntentRef.current) return;
     const words = page.words.filter((word) => word.charType === 'word');
     const previous = journalRef.current.getSnapshot();
@@ -742,7 +766,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (!validReference(reference)) reference = { chapterId: 1, verseId: 1 };
     const initialPage = exactKey ? getWordPage(exactKey) ?? findPage(surah(reference.chapterId), ayah(reference.verseId)) : findPage(surah(reference.chapterId), ayah(reference.verseId));
     try {
-      const loadedPage = await fetchMushafPage(initialPage);
+      const loadedPage = await fetchMushafPage(mushafScript, initialPage);
       if (requestId !== chapterRequestRef.current || !readerMountedRef.current) return;
       trackingGenerationRef.current++; recordingIntentRef.current++;
       alignerRef.current = null;
@@ -822,10 +846,10 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }, [sessionActionsOpen]);
   useEffect(() => {
     let active = true;
-    void loadMushafFont(pageNumber).then((family) => { if (active) setMushafFont({ pageNumber, family }); }).catch(() => { if (active) setMushafFont(null); });
+    void loadMushafFont(mushafScript, pageNumber).then((family) => { if (active) setMushafFont({ pageNumber, family }); }).catch(() => { if (active) setMushafFont(null); });
     for (const neighbor of [pageNumber - 1, pageNumber + 1]) {
-      if (neighbor >= 1 && neighbor <= 604) {
-        void prepareReaderPage(neighbor, preferences.readingLayout).then((prepared) => {
+      if (neighbor >= 1 && neighbor <= mushafScript.pages) {
+        void prepareReaderPage(mushafScript, neighbor, preferences.readingLayout).then((prepared) => {
           if (active) setAdjacentPages((current) => ({
             ...Object.fromEntries(Object.entries(current).filter(([key]) => Math.abs(Number(key) - pageNumber) <= 1)),
             [neighbor]: prepared,
@@ -834,7 +858,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       }
     }
     return () => { active = false; };
-  }, [pageNumber, preferences.readingLayout]);
+  }, [pageNumber, preferences.readingLayout, mushafScript]);
   useEffect(() => () => { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); if (longPressTimer.current) window.clearTimeout(longPressTimer.current); if (correctedTimerRef.current) window.clearTimeout(correctedTimerRef.current); }, []);
   useEffect(() => { const timer = window.setTimeout(() => { try { const saved = JSON.parse(window.localStorage.getItem('hifz-bookmarks-v1') ?? '[]'); if (Array.isArray(saved)) setBookmarks(saved.filter(validReference)); const savedReads = JSON.parse(window.localStorage.getItem('hifz-recent-reads-v1') ?? 'null'); if (Array.isArray(savedReads) && savedReads.some(validReference)) setRecentReads(savedReads.filter(validReference).slice(0, 8)); } catch { /* bookmark persistence is optional */ } setBookmarksReady(true); }, 0); return () => window.clearTimeout(timer); }, []);
   useEffect(() => { if (!bookmarksReady) return; try { window.localStorage.setItem('hifz-bookmarks-v1', JSON.stringify(bookmarks)); } catch { /* bookmark persistence is optional */ } }, [bookmarks, bookmarksReady]);
@@ -867,11 +891,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const reference = normalized.match(/^(\d{1,3})\s*:\s*(\d{1,3})$/);
     if (reference) { const id = Number(reference[1]); const verse = Number(reference[2]); return chapters.filter((item) => item.id === id && verse >= 1 && verse <= item.total_verses).map((item) => ({ ...item, targetVerse: verse })); }
     const pageMatch = normalized.match(/^(?:pg\.?|page)\s*(\d+)$/);
-    if (pageMatch) { const targetPage = Number(pageMatch[1]); if (targetPage < 1 || targetPage > 604) return []; const id = getPageMeta(quranPage(targetPage)).first[0]; return chapters.filter((item) => item.id === id).map((item) => ({ ...item, targetPage })); }
+    if (pageMatch) { const targetPage = Number(pageMatch[1]); if (targetPage < 1 || targetPage > mushafScript.pages) return []; const id = getPageMeta(quranPage(targetPage)).first[0]; return chapters.filter((item) => item.id === id).map((item) => ({ ...item, targetPage })); }
     if (/^\d+$/.test(normalized)) return chapters.filter((item) => item.id === Number(normalized));
     const chapterQuery = normalized.replace(/^(surah|sura|chapter)\s+/, '').replace(/\s/g, '');
     return chapters.filter((item) => normalizeSearch(`${item.transliteration} ${item.name} ${item.translation}`).replace(/\s/g, '').includes(chapterQuery)).slice(0, 20);
-  }, [query]);
+  }, [query, mushafScript]);
 
   function beginLongPress(event: React.PointerEvent<HTMLElement>) {
     cancelLongPress();
@@ -937,7 +961,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                 return <div className="mushaf-line mushaf-basmala" data-line={lineNumber} key={`special-${lineNumber}`}><span className="basmala-calligraphy" role="img" aria-label="بسم الله الرحمن الرحيم" /></div>;
               }
               const lineWords = surfaceLines.get(lineNumber) ?? [];
-              const centeredLine = shouldCenterMushafLine(surfacePageNumber, lineNumber);
+              const centeredLine = shouldCenterMushafLine(mushafScript, surfacePageData, surfacePageNumber, lineNumber);
               return <div className={`mushaf-line mushaf-text-line ${centeredLine ? 'centered-line' : ''} ${lineWords.length === 0 ? 'empty-line' : ''}`} id={preview ? undefined : `Page${surfacePageNumber}-Line${lineNumber}`} data-line={lineNumber} key={lineNumber} aria-label={lineWords.length > 0 ? `Quran page ${surfacePageNumber}, line ${lineNumber}` : undefined} aria-hidden={lineWords.length === 0 ? true : undefined}>
                 {lineWords.map((word) => {
                   const reference = { chapterId: word.chapterId, verseId: word.verseId };
@@ -949,7 +973,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const waiting = !preview && word.charType === 'word' && referenceWordKey(word) === waitingWordKey;
                   const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || tentative || hintedKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))));
                   const similar = false;
-                  const renderedText = surfaceFontFamily ? word.code : isEndMarker ? `۝${word.text}` : word.text;
+                  const renderedText = surfaceFontFamily && word.code != null ? word.code : isEndMarker ? `۝${word.text}` : word.text;
                   return <span
                     className={`mushaf-token ${word.charType === 'word' ? 'quran-word' : 'mushaf-sign'} ${isEndMarker ? 'ayah-marker' : ''} ${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${currentAyah ? 'current-ayah' : ''} ${similar ? 'similar-word' : ''} ${revealed ? '' : 'hidden-word'} ${isEndMarker && hiddenLive && preferences.hideMarkers ? 'hidden-marker' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(referenceWordKey(word)) || historyKeys.has(referenceWordKey(word))) ? 'review-word' : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(referenceWordKey(word)) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(referenceWordKey(word)) && !followedKeys.has(referenceWordKey(word)) ? 'hinted-word' : ''}`}
                     lang={isEndMarker ? undefined : 'ar'}
@@ -1017,7 +1041,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {findingStart && recitation === 'live' ? <div className="reader-word-hold reader-finding-start" role="status" aria-live="polite" aria-atomic="true"><span><b>Finding your place…</b><small>{findingStart === 'ambiguous' ? 'These words appear in more than one place. Keep reciting a little more.' : findingStart === 'not-found' ? 'I could not find a clear match. Pause, then recite a few words again.' : 'Recite a few words. I will open the matching page when the phrase is clear.'}</small></span></div> : null}
       {waitingWordKey ? <div className="reader-word-hold" role="status" aria-live="polite" aria-atomic="true"><span><b>{unclearWordKey && !alignment?.issue ? 'Try this word again' : 'Repeat this word to continue'}</b><small>{unclearWordKey && !alignment?.issue ? 'I could not hear the next word clearly. Pause, then try again.' : pausedForWord ? 'Microphone paused. Tap it when you are ready to retry.' : alignment?.issue?.kind === 'different' ? 'I heard a different word. Try the highlighted word again.' : alignment?.issue?.kind === 'extra' ? 'I heard an extra word. Continue with the highlighted word.' : 'I may have missed it. Pause, then repeat.'}</small></span>{waitingWord ? <strong dir="rtl" lang="ar">{waitingWord.text}</strong> : <strong>{waitingWordKey.split(':').slice(0, 2).join(':')}</strong>}<button type="button" onClick={() => { void openPractice(waitingWord ?? parseWordKey(waitingWordKey) ?? displayReference); }}>Hear verse</button></div> : null}
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X size={16} /></button></div> : null}
-      <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of 604. {chapterMeta.transliteration}.</span>
+      <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of {mushafScript.pages}. {chapterMeta.transliteration}.</span>
       <section className="reader-deck">
         <div className="reader-metrics"><span className="voice-word-count" title="Confirmed words only. Highlighted live words remain pending until the phrase is complete; this is not a pronunciation score."><Mic size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
         <div className="reader-actions">

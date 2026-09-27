@@ -27,6 +27,7 @@ const dependencies = {
   './use-recitation-sessions': {},
   './use-recitation-warning': { previewRecitationWarning: noop },
   './practice-tools': practiceTools,
+  './mushaf-scripts': { defaultMushafScriptId: 'qpc-v1' },
   './ui': {
     BrandMark: icon,
     Sheet: ({ children }) => React.createElement('section', null, children),

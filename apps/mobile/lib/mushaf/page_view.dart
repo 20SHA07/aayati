@@ -8,33 +8,34 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'mushaf_script.dart';
 import 'page_model.dart';
 
 enum RecitationWordState { none, tentative, confirmed, waiting, issue }
 
-/// Loads and caches the per-page QCF fonts as Flutter font families.
+/// Loads and caches the per-page (glyph) or shared (text) script fonts.
 class MushafFonts {
-  static final Map<int, Future<String>> _cache = {};
+  static final Map<String, Future<String>> _cache = {};
 
-  /// Resolves to family name `qcf-p<page>` once the font bytes are registered.
-  static Future<String> load(int page) {
-    return _cache.putIfAbsent(page, () async {
-      final family = 'qcf-p$page';
+  /// Resolves to the registered family name for this script/page.
+  static Future<String> load(MushafScript script, int page) {
+    final key = script.isGlyph ? '${script.id}:$page' : script.id;
+    return _cache.putIfAbsent(key, () async {
+      final family = script.familyFor(page);
       final loader = FontLoader(family)
-        ..addFont(rootBundle.load(
-            'packages/quran_data/assets/quran-fonts/v1/p$page.woff2'));
+        ..addFont(rootBundle.load(script.fontAsset(page)));
       await loader.load();
       return family;
     });
   }
 
-  static void evict(int page) => _cache.remove(page);
+  static void evict(MushafScript script, int page) =>
+      _cache.remove('${script.id}:$page');
 }
 
-Future<MushafPage> loadMushafPage(int page) async {
-  final data = await rootBundle
-      .loadString('packages/quran_data/assets/quran-pages-v1/$page.json');
-  return MushafPage.parse(data, page);
+Future<MushafPage> loadMushafPage(MushafScript script, int page) async {
+  final data = await rootBundle.loadString(script.pageAsset(page));
+  return MushafPage.parse(data, page, linesPerPage: script.linesPerPage);
 }
 
 final Map<int, Future<String>> _surahNameCache = {};
@@ -53,6 +54,7 @@ class MushafPageView extends StatelessWidget {
   const MushafPageView({
     super.key,
     required this.page,
+    this.script = fallbackScript,
     this.fontFamily,
     this.wordState,
     this.onWordTap,
@@ -60,6 +62,7 @@ class MushafPageView extends StatelessWidget {
   });
 
   final MushafPage page;
+  final MushafScript script;
 
   /// Loaded family (`qcf-p<n>`), or null while the font is pending — then the
   /// canonical text is shown as fallback, like the web's qcf-pending state.
@@ -75,7 +78,7 @@ class MushafPageView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var line = 1; line <= MushafPage.lineCount; line++)
+          for (var line = 1; line <= page.linesPerPage; line++)
             Expanded(child: _buildLine(context, line)),
         ],
       ),
@@ -96,8 +99,10 @@ class MushafPageView extends StatelessWidget {
     if (words.isEmpty) {
       return SizedBox.shrink(key: Key('line-$lineNumber'));
     }
-    // Pages 1–2 centre their short lines in the printed Mushaf.
-    final centered = page.pageNumber <= 2;
+    // Pages 1–2 of the 1405H print centre their short lines; imported scripts
+    // carry explicit centeredLines from the layout's is_centered flags.
+    final centered = page.centeredLines?.contains(lineNumber) ??
+        (script.id == 'qpc-v1' && page.pageNumber <= 2);
     final row = Row(
       mainAxisAlignment:
           centered ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
@@ -116,8 +121,8 @@ class MushafPageView extends StatelessWidget {
     final state =
         word.isWord && wordState != null ? wordState!(word.wordKey) : RecitationWordState.none;
     final bool fontReady = fontFamily != null;
-    final String rendered = fontReady
-        ? word.code
+    final String rendered = fontReady && word.code != null
+        ? word.code!
         : (word.isEndMarker ? '۝${word.text}' : word.text);
     final baseColor = Theme.of(context).colorScheme.onSurface;
     final style = TextStyle(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../capture.dart';
+import '../mushaf/mushaf_script.dart';
 import '../phrase_segmenter.dart';
 import '../recognizer.dart';
 import '../silero_vad.dart';
@@ -20,7 +21,12 @@ class _Line {
 }
 
 class RecitationScreen extends StatefulWidget {
-  const RecitationScreen({super.key});
+  const RecitationScreen({super.key, this.script, this.onScriptChanged});
+
+  /// Currently selected mushaf script; choosing another in the selector below
+  /// reports it to the reader so pages/fonts reload from the new script.
+  final MushafScript? script;
+  final ValueChanged<MushafScript>? onScriptChanged;
 
   @override
   State<RecitationScreen> createState() => _RecitationScreenState();
@@ -41,11 +47,16 @@ class _RecitationScreenState extends State<RecitationScreen> {
   bool _downloading = false;
   bool _listening = false;
   bool _busy = false;
+  List<MushafScript> _scripts = const [];
+  late MushafScript _script = widget.script ?? fallbackScript;
 
   @override
   void initState() {
     super.initState();
     _refreshPackState();
+    MushafManifest.load().then((manifest) {
+      if (mounted) setState(() => _scripts = manifest.scripts);
+    });
   }
 
   Future<void> _refreshPackState() async {
@@ -217,6 +228,26 @@ class _RecitationScreenState extends State<RecitationScreen> {
                 ),
               ],
             ),
+            if (_scripts.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                initialValue: _script.id,
+                decoration: const InputDecoration(labelText: 'Mushaf script'),
+                items: [
+                  for (final script in _scripts)
+                    DropdownMenuItem(
+                        value: script.id,
+                        child: Text(
+                            '${script.name} (${script.pages} pages)')),
+                ],
+                onChanged: (id) {
+                  final script =
+                      _scripts.firstWhere((entry) => entry.id == id);
+                  setState(() => _script = script);
+                  widget.onScriptChanged?.call(script);
+                },
+              ),
+            ],
             const Divider(height: 32),
             Expanded(
               child: Directionality(

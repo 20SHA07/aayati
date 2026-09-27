@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { MushafScript } from './mushaf-scripts';
 
 const QURAN_CACHE = 'hifz-offline-quran-v1';
 export const OFFLINE_STATUS_EVENT = 'hifz-offline-status';
@@ -111,10 +112,10 @@ export default function OfflineSupport() {
   return null;
 }
 
-export async function getOfflineSupportStatus(): Promise<OfflineSupportStatus> {
+export async function getOfflineSupportStatus(mushaf?: MushafScript): Promise<OfflineSupportStatus> {
   if (!production || !available()) return initialStatus(!production ? 'Offline app loading requires the production build.' : 'Offline storage is unavailable in this browser.');
   try {
-    const reply = await messageWorker(await registeredWorker(), 'HIFZ_OFFLINE_STATUS');
+    const reply = await messageWorker(await registeredWorker(), 'HIFZ_OFFLINE_STATUS', mushaf ? { mushaf } : {});
     const status = { ...initialStatus(), ...reply.status };
     if (!status.shellReady && !status.shellPreparing && !status.error && latestStatus?.error) status.error = latestStatus.error;
     return status;
@@ -149,22 +150,25 @@ async function validQuranFile(path: string, response: Response): Promise<boolean
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const data = value as Record<string, unknown>;
     if (path === '/quran-reference-v1.json') return data.version === 1 && Array.isArray(data.words) && data.words.length === 77429 && data.words.every((word) => typeof word === 'string' && word.length > 0);
+    if (path === '/mushaf-manifest.json') return data.version === 1 && Array.isArray(data.scripts);
     if (path.endsWith('/manifest.json')) return data.pages === 604 && data.chapters === 114;
     const number = Number(path.match(/\/(\d+)\.json$/)?.[1]);
-    return path.startsWith('/quran-pages-v1/') ? data.pageNumber === number && Array.isArray(data.words) && data.words.length > 0 : data.id === number && Array.isArray(data.verses) && data.verses.length > 0;
+    return path.startsWith('/quran-pages-') ? data.pageNumber === number && Array.isArray(data.words) && data.words.length > 0 : data.id === number && Array.isArray(data.verses) && data.verses.length > 0;
   } catch { return false; }
 }
 
-/** Text only by default. includeFonts explicitly adds all604 Madani calligraphy fonts. */
-export async function downloadQuranText({ onProgress, signal, includeFonts = false }: { onProgress?: (progress: QuranTextDownloadProgress) => void; signal?: AbortSignal; includeFonts?: boolean } = {}): Promise<OfflineSupportStatus> {
+/** Text only by default. includeFonts explicitly adds the script's page fonts. */
+export async function downloadQuranText({ onProgress, signal, includeFonts = false, script }: { onProgress?: (progress: QuranTextDownloadProgress) => void; signal?: AbortSignal; includeFonts?: boolean; script?: MushafScript } = {}): Promise<OfflineSupportStatus> {
   if (downloadPromise) throw new Error('A Quran text download is already running.');
   async function download() {
     await registeredWorker();
+    const mushaf = script ?? { pagesPath: 'quran-pages-v1', fontsPath: 'quran-fonts/v1', pages: 604, kind: 'glyph' as const, fontFile: null };
     const urls = [
-      '/quran-pages-v1/manifest.json', '/quran-reference-v1.json',
-      ...Array.from({ length: 604 }, (_, index) => `/quran-pages-v1/${index + 1}.json`),
+      '/mushaf-manifest.json', '/quran-reference-v1.json',
+      ...(mushaf.pagesPath === 'quran-pages-v1' ? [`/${mushaf.pagesPath}/manifest.json`] : []),
+      ...Array.from({ length: mushaf.pages }, (_, index) => `/${mushaf.pagesPath}/${index + 1}.json`),
       ...Array.from({ length: 114 }, (_, index) => [`/quran/${index + 1}.json`, `/quran-en/${index + 1}.json`]).flat(),
-      ...(includeFonts ? Array.from({ length: 604 }, (_, index) => `/quran-fonts/v1/p${index + 1}.woff2`) : []),
+      ...(includeFonts ? (mushaf.kind === 'text' && mushaf.fontFile ? [`/${mushaf.fontsPath}/${mushaf.fontFile}`] : Array.from({ length: mushaf.pages }, (_, index) => `/${mushaf.fontsPath}/p${index + 1}.woff2`)) : []),
     ];
     const cache = await window.caches.open(QURAN_CACHE);
     let next = 0;
@@ -192,7 +196,7 @@ export async function downloadQuranText({ onProgress, signal, includeFonts = fal
     const results = await Promise.allSettled(Array.from({ length: 4 }, downloadNext));
     const rejected = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
     if (rejected) throw rejected.reason;
-    let status = await getOfflineSupportStatus();
+    let status = await getOfflineSupportStatus(mushaf as MushafScript);
     if (includeFonts ? !status.quranReadingReady : !status.quranTextReady) throw new Error(status.error || 'The Quran download did not finish. Try again to resume it.');
     if (includeFonts && !status.shellReady && navigator.onLine) {
       signal?.throwIfAborted();

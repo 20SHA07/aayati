@@ -9,6 +9,9 @@
     "sync": "node scripts/sync-quran-mushaf.mjs",
     "generate:search-index": "node scripts/generate-quran-search-index.mjs",
     "generate:word-index": "node scripts/generate-quran-word-index.mjs",
-    "generate:recitation-reference": "node scripts/generate-recitation-reference.mjs"
+    "generate:recitation-reference": "node scripts/generate-recitation-reference.mjs",
+    "test": "node --test test/*.test.mjs",
+    "import:qul": "node scripts/import-qul-mushaf.mjs",
+    "export:qul-shape": "node scripts/export-qul-shape.mjs"
   }
 }

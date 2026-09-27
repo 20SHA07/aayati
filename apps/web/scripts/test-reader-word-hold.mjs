@@ -109,6 +109,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['./recitation-locator'] = load(coreSource('recitation-locator.ts'));
   dependencies['@hifz/recitation-core'] = { ...alignment, ...wordIndex,
     ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'] };
+  dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
   if (realWarning) {
     const context = { state:'running', currentTime:0, destination:{}, close(){ this.state='closed'; return Promise.resolve(); },
       createOscillator(){ const tone = {frequency:{setValueAtTime(){}},connect(){},disconnect(){},start(){},stop(){},onended:null}; tones.push(tone); return tone; },
@@ -449,7 +450,7 @@ if (process.argv.includes('--visual')) {
   for (const layout of ['Book', 'Quran Text']) {
     const host = readerHost({ layout }); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الرحمن الرحيم');
     const markup = renderToStaticMarkup(toReact(host.tree()));
-    writeFileSync(new URL(`reader-held-${layout === 'Book' ? 'book' : 'flow'}.html`, output), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="http://localhost:3000/"><title>Held word verification — ${layout}</title><style>${preflight}\n${styles}\n@font-face{font-family:'Noto Naskh Arabic';font-weight:400;src:url(data:font/woff2;base64,${font}) format('woff2')}@font-face{font-family:qcf-v1-page-1;src:url('/quran-fonts/v1/p1.woff2')}@font-face{font-family:qcf-v1-page-2;src:url('/quran-fonts/v1/p2.woff2')}</style></head><body><div class="site-canvas"><div class="mobile-product theme-dark"><aside class="web-sidebar" aria-hidden="true"></aside><div class="app-stage"><div class="route-viewport route-reader">${markup}</div></div></div></div></body></html>`);
+    writeFileSync(new URL(`reader-held-${layout === 'Book' ? 'book' : 'flow'}.html`, output), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="http://localhost:3000/"><title>Held word verification — ${layout}</title><style>${preflight}\n${styles}\n@font-face{font-family:'Noto Naskh Arabic';font-weight:400;src:url(data:font/woff2;base64,${font}) format('woff2')}@font-face{font-family:qcf-p1;src:url('/quran-fonts/v1/p1.woff2')}@font-face{font-family:qcf-p2;src:url('/quran-fonts/v1/p2.woff2')}</style></head><body><div class="site-canvas"><div class="mobile-product theme-dark"><aside class="web-sidebar" aria-hidden="true"></aside><div class="app-stage"><div class="route-viewport route-reader">${markup}</div></div></div></div></body></html>`);
   }
 }
 

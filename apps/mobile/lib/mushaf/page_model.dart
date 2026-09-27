@@ -10,7 +10,7 @@ class MushafWord {
     required this.id,
     required this.position,
     required this.charType,
-    required this.code,
+    this.code,
     required this.text,
     required this.lineNumber,
     required this.chapterId,
@@ -21,7 +21,7 @@ class MushafWord {
   final int id;
   final int position;
   final String charType; // 'word' | 'end'
-  final String code;     // glyph text in the page's QCF font
+  final String? code;    // glyph text in the page font (absent for text scripts)
   final String text;     // canonical Uthmani text
   final int lineNumber;  // 1..15
   final int chapterId;
@@ -35,7 +35,7 @@ class MushafWord {
         id: (json['id'] as num).toInt(),
         position: (json['position'] as num).toInt(),
         charType: json['charType'] as String,
-        code: json['code'] as String,
+        code: json['code'] as String?,
         text: json['text'] as String,
         lineNumber: (json['lineNumber'] as num).toInt(),
         chapterId: (json['chapterId'] as num).toInt(),
@@ -69,6 +69,8 @@ class MushafPage {
     required this.lastVerse,
     required this.words,
     required this.specialLines,
+    this.centeredLines,
+    this.linesPerPage = 15,
   });
 
   static const int lineCount = 15;
@@ -80,6 +82,11 @@ class MushafPage {
   final String lastVerse;
   final List<MushafWord> words;
   final List<MushafSpecialLine> specialLines;
+
+  /// Ayah lines the print centres; when absent the caller falls back to the
+  /// qpc-v1 centring table (pages 1–2) or nothing for other scripts.
+  final List<int>? centeredLines;
+  final int linesPerPage;
 
   late final Map<int, List<MushafWord>> wordsByLine = () {
     final lines = <int, List<MushafWord>>{};
@@ -96,7 +103,8 @@ class MushafPage {
   List<MushafWord> get recitableWords =>
       words.where((word) => word.isWord).toList();
 
-  factory MushafPage.fromJson(Map<String, dynamic> json, int expectedPage) {
+  factory MushafPage.fromJson(Map<String, dynamic> json, int expectedPage,
+      {int linesPerPage = lineCount}) {
     final pageNumber = (json['pageNumber'] as num).toInt();
     if (pageNumber != expectedPage) {
       throw FormatException(
@@ -106,7 +114,7 @@ class MushafPage {
         .map((w) => MushafWord.fromJson(w as Map<String, dynamic>))
         .toList();
     for (final word in words) {
-      if (word.lineNumber < 1 || word.lineNumber > lineCount) {
+      if (word.lineNumber < 1 || word.lineNumber > linesPerPage) {
         throw FormatException('Unexpected Quran page data');
       }
     }
@@ -118,10 +126,16 @@ class MushafPage {
       specialLines: ((json['specialLines'] ?? const []) as List<dynamic>)
           .map((l) => MushafSpecialLine.fromJson(l as Map<String, dynamic>))
           .toList(),
+      centeredLines: (json['centeredLines'] as List<dynamic>?)
+          ?.map((line) => (line as num).toInt())
+          .toList(),
+      linesPerPage: linesPerPage,
     );
   }
 
-  factory MushafPage.parse(String json, int expectedPage) =>
+  factory MushafPage.parse(String json, int expectedPage,
+          {int linesPerPage = lineCount}) =>
       MushafPage.fromJson(
-          jsonDecode(json) as Map<String, dynamic>, expectedPage);
+          jsonDecode(json) as Map<String, dynamic>, expectedPage,
+          linesPerPage: linesPerPage);
 }

@@ -59,7 +59,10 @@ network-security-config exception added.
   token timestamps (`commit`).
 - Madani Mushaf page rendering from bundled `quran_data` assets — 15-line
   RTL pages in the per-page QCF fonts, per-word recitation state colours,
-  page swipe, tap-to-set start word, auto page advance.
+  page swipe, tap-to-set start word, auto page advance. The mushaf script is
+  pluggable via `assets/mushaf-manifest.json` (glyph scripts = per-page fonts,
+  text scripts = one shared font + Unicode words); the pack screen has a
+  script selector, persisted in app documents.
 - `SessionController` driving the Dart `recitation_core` locator → lock →
   replay → aligner flow exactly like the web `receiveTranscript`.
 - "Test with sample" fetches `sample.wav` and transcribes it — expected

@@ -1,0 +1,125 @@
+// Pluggable mushaf script registry, mirroring apps/web/app/mushaf-scripts.ts.
+// Reads packages/quran_data/assets/mushaf-manifest.json; falls back to the
+// bundled qpc-v1 definition when the manifest is missing or malformed. The
+// selected script id persists as a small file in the app documents directory.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+class MushafScript {
+  const MushafScript({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.pages,
+    required this.linesPerPage,
+    required this.pagesPath,
+    required this.fontsPath,
+    this.fontFile,
+    this.fontFamilyPrefix,
+    this.fontFamily,
+    this.edition,
+  });
+
+  final String id;
+  final String name;
+
+  /// 'glyph' (per-page fonts, word.code) or 'text' (one font, word.text).
+  final String kind;
+  final int pages;
+  final int linesPerPage;
+  final String pagesPath;
+  final String fontsPath;
+  final String? fontFile;
+  final String? fontFamilyPrefix;
+  final String? fontFamily;
+  final String? edition;
+
+  bool get isGlyph => kind == 'glyph';
+
+  String pageAsset(int page) =>
+      'packages/quran_data/assets/$pagesPath/$page.json';
+  String fontAsset(int page) => isGlyph
+      ? 'packages/quran_data/assets/$fontsPath/p$page.woff2'
+      : 'packages/quran_data/assets/$fontsPath/$fontFile';
+  String familyFor(int page) =>
+      isGlyph ? '${fontFamilyPrefix ?? '$id-p'}$page' : (fontFamily ?? '$id-text');
+
+  factory MushafScript.fromJson(Map<String, dynamic> json) => MushafScript(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? json['id'] as String,
+        kind: json['kind'] as String,
+        pages: (json['pages'] as num?)?.toInt() ?? 604,
+        linesPerPage: (json['linesPerPage'] as num?)?.toInt() ?? 15,
+        pagesPath: json['pagesPath'] as String,
+        fontsPath:
+            json['fontsPath'] as String? ?? 'quran-fonts/${json['id']}',
+        fontFile: json['fontFile'] as String?,
+        fontFamilyPrefix: json['fontFamilyPrefix'] as String?,
+        fontFamily: json['fontFamily'] as String?,
+        edition: json['edition'] as String?,
+      );
+}
+
+const fallbackScript = MushafScript(
+  id: 'qpc-v1',
+  name: 'Madani (Uthman Taha 1405H) — QPC V1',
+  kind: 'glyph',
+  pages: 604,
+  linesPerPage: 15,
+  pagesPath: 'quran-pages-v1',
+  fontsPath: 'quran-fonts/v1',
+  fontFamilyPrefix: 'qcf-p',
+);
+
+class MushafManifest {
+  const MushafManifest({required this.scripts, required this.defaultId});
+  final List<MushafScript> scripts;
+  final String defaultId;
+
+  static const fallback = MushafManifest(scripts: [fallbackScript], defaultId: 'qpc-v1');
+
+  MushafScript resolve(String? id) => scripts.firstWhere(
+      (script) => script.id == id,
+      orElse: () => scripts.firstWhere((script) => script.id == defaultId,
+          orElse: () => scripts.first));
+
+  static Future<MushafManifest> load() async {
+    try {
+      final raw = await rootBundle
+          .loadString('packages/quran_data/assets/mushaf-manifest.json');
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      final scripts = (json['scripts'] as List<dynamic>? ?? [])
+          .map((item) => MushafScript.fromJson(item as Map<String, dynamic>))
+          .toList();
+      if (scripts.isEmpty) return fallback;
+      return MushafManifest(
+          scripts: scripts, defaultId: json['default'] as String? ?? scripts.first.id);
+    } catch (_) {
+      return fallback;
+    }
+  }
+}
+
+Future<File> _selectionFile() async =>
+    File('${(await getApplicationDocumentsDirectory()).path}/mushaf-script.txt');
+
+Future<MushafScript> loadSelectedScript() async {
+  final manifest = await MushafManifest.load();
+  try {
+    final id = (await (await _selectionFile()).readAsString()).trim();
+    return manifest.resolve(id.isEmpty ? null : id);
+  } catch (_) {
+    return manifest.resolve(null);
+  }
+}
+
+Future<void> saveSelectedScript(String id) async {
+  try {
+    await (await _selectionFile()).writeAsString(id);
+  } catch (_) {
+    // Optional persistence; selection still applies for this session.
+  }
+}

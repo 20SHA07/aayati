@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hifz_mobile/mushaf/mushaf_script.dart';
 import 'package:hifz_mobile/mushaf/page_model.dart';
 import 'package:hifz_mobile/mushaf/page_view.dart';
 
@@ -72,5 +74,92 @@ void main() {
         findsNWidgets(page.recitableWords.length));
     // Ayah markers render but are never word-keyed.
     expect(find.byKey(const Key('word-114:6:1')), findsOneWidget);
+  });
+
+  group('MushafScript manifest', () {
+    test('bundled manifest registers qpc-v1 with its existing asset paths', () {
+      final manifest = jsonDecode(
+          File('$_assets/mushaf-manifest.json').readAsStringSync())
+          as Map<String, dynamic>;
+      final scripts = (manifest['scripts'] as List<dynamic>)
+          .map((item) => MushafScript.fromJson(item as Map<String, dynamic>))
+          .toList();
+      final registry = MushafManifest(
+          scripts: scripts, defaultId: manifest['default'] as String);
+      final script = registry.resolve('qpc-v1');
+      expect(script.isGlyph, isTrue);
+      expect(script.pages, 604);
+      expect(script.linesPerPage, 15);
+      expect(script.pageAsset(1),
+          'packages/quran_data/assets/quran-pages-v1/1.json');
+      expect(script.fontAsset(1),
+          'packages/quran_data/assets/quran-fonts/v1/p1.woff2');
+      expect(script.familyFor(1), 'qcf-p1');
+      // Unknown ids and a null selection resolve to the default script.
+      expect(registry.resolve('missing').id, 'qpc-v1');
+      expect(registry.resolve(null).id, 'qpc-v1');
+    });
+
+    test('a text script resolves a single shared font and family', () {
+      const script = MushafScript(
+          id: 'indopak-15',
+          name: 'IndoPak 15-line',
+          kind: 'text',
+          pages: 604,
+          linesPerPage: 15,
+          pagesPath: 'quran-pages-indopak-15',
+          fontsPath: 'quran-fonts/indopak-15',
+          fontFile: 'indopak.ttf',
+          fontFamily: 'indopak-15-text');
+      expect(script.isGlyph, isFalse);
+      expect(script.fontAsset(7),
+          'packages/quran_data/assets/quran-fonts/indopak-15/indopak.ttf');
+      expect(script.familyFor(7), 'indopak-15-text');
+      expect(script.familyFor(99), 'indopak-15-text');
+    });
+  });
+
+  testWidgets('a text-kind page renders word.text without glyph codes',
+      (tester) async {
+    final page = MushafPage.parse(jsonEncode({
+      'pageNumber': 1,
+      'firstVerse': '1:1',
+      'lastVerse': '1:1',
+      'words': [
+        {
+          'id': 1,
+          'position': 1,
+          'charType': 'word',
+          'text': 'بِسْمِ',
+          'lineNumber': 1,
+          'chapterId': 1,
+          'verseId': 1,
+        },
+      ],
+      'specialLines': [],
+    }), 1, linesPerPage: 13);
+    expect(page.linesPerPage, 13);
+    expect(page.words.single.code, isNull);
+    const script = MushafScript(
+        id: 'indopak-15',
+        name: 'IndoPak 15-line',
+        kind: 'text',
+        pages: 604,
+        linesPerPage: 13,
+        pagesPath: 'quran-pages-indopak-15',
+        fontsPath: 'quran-fonts/indopak-15',
+        fontFamily: 'indopak-15-text');
+    await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+            body: MushafPageView(
+                page: page, script: script, fontFamily: 'indopak-15-text'))));
+    final word =
+        tester.widget<Text>(find.byKey(const Key('word-1:1:1')));
+    expect(word.data, 'بِسْمِ');
+    expect(word.style?.fontFamily, 'indopak-15-text');
+    for (var line = 1; line <= 13; line++) {
+      expect(find.byKey(Key('line-$line')), findsOneWidget,
+          reason: 'line $line');
+    }
   });
 }

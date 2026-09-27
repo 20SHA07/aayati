@@ -22,13 +22,17 @@ function resourceKind(value) {
   if (url.pathname.startsWith('/offline-recitation/')) return null;
   if (/\/(?:@vite|@id|@fs|@react-refresh|__vite|node_modules)(?:\/|$)/.test(url.pathname)) return null;
   if (url.searchParams.has('_rsc') || url.searchParams.has('t') || url.searchParams.has('import')) return null;
-  const page = url.pathname.match(/^\/quran-pages-v1\/(\d+)\.json$/);
+  const page = url.pathname.match(/^\/quran-pages-[\w-]+\/(\d+)\.json$/);
   if (page) return !url.search && +page[1] >= 1 && +page[1] <= 604 ? 'quran' : null;
   const chapter = url.pathname.match(/^\/quran(?:-en)?\/(\d+)\.json$/);
   if (chapter) return !url.search && +chapter[1] >= 1 && +chapter[1] <= 114 ? 'quran' : null;
-  const font = url.pathname.match(/^\/quran-fonts\/v1\/p(\d+)\.woff2$/);
-  if (font) return !url.search && +font[1] >= 1 && +font[1] <= 604 ? 'quran' : null;
-  if (url.pathname === '/quran-pages-v1/manifest.json' && !url.search) return 'quran';
+  const font = url.pathname.match(/^\/quran-fonts\/([\w-]+)\/p?(\d+|[\w-]+)\.(?:woff2?|ttf|otf)$/);
+  if (font) {
+    if (url.search) return null;
+    if (font[1] === 'v1' && (+font[2] < 1 || +font[2] > 604)) return null;
+    return 'quran';
+  }
+  if ((url.pathname === '/mushaf-manifest.json' || /^\/quran-pages-[\w-]+\/manifest\.json$/.test(url.pathname)) && !url.search) return 'quran';
   if (['/quran-search-index-v1.json', '/quran-reference-v1.json'].includes(url.pathname) && !url.search) return 'quran';
   if (/^\/(?:_next\/static|assets)\/.+\.(?:m?js|css|woff2?|ttf|otf|png|jpe?g|webp|svg|ico)$/.test(url.pathname)) return 'asset';
   if (/^\/art\/[^/]+\.(?:png|jpe?g|webp|svg)$/.test(url.pathname)) return 'asset';
@@ -105,7 +109,7 @@ async function prepareShell(initialResources) {
   if (!response.ok || response.redirected || response.type === 'opaque') throw new Error('The app could not be saved for offline use.');
   const html = await response.clone().text();
   if (!isProductionHTML(html)) throw new Error('Offline app loading is available in the production build, not the development preview.');
-  const resources = new Set([`${ORIGIN}/manifest.webmanifest`, `${ORIGIN}/quran-reference-v1.json`, ...RECOGNITION_BOOTSTRAP.map((path) => `${ORIGIN}${path}`)]);
+  const resources = new Set([`${ORIGIN}/manifest.webmanifest`, `${ORIGIN}/mushaf-manifest.json`, `${ORIGIN}/quran-reference-v1.json`, ...RECOGNITION_BOOTSTRAP.map((path) => `${ORIGIN}${path}`)]);
   for (const match of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
     try { const url = new URL(match[1].replaceAll('&amp;', '&'), SHELL_URL); if (resourceKind(url.href)) resources.add(url.href); } catch { /* Ignore malformed attributes. */ }
   }
@@ -158,14 +162,19 @@ async function prepareShell(initialResources) {
   return offlineStatus();
 }
 
-async function offlineStatus() {
+async function offlineStatus(mushaf) {
   const shell = await caches.open(SHELL_CACHE);
   const quran = await caches.open(QURAN_CACHE);
   const paths = new Set((await quran.keys()).map((key) => new URL(key.url).pathname));
-  const pages = Array.from({ length: 604 }, (_, index) => `/quran-pages-v1/${index + 1}.json`);
+  const script = mushaf && typeof mushaf.pagesPath === 'string' ? mushaf : { pagesPath: 'quran-pages-v1', fontsPath: 'quran-fonts/v1', pages: 604, kind: 'glyph' };
+  const pages = Array.from({ length: script.pages || 604 }, (_, index) => `/${script.pagesPath}/${index + 1}.json`);
   const chapters = Array.from({ length: 114 }, (_, index) => [`/quran/${index + 1}.json`, `/quran-en/${index + 1}.json`]).flat();
-  const fonts = Array.from({ length: 604 }, (_, index) => `/quran-fonts/v1/p${index + 1}.woff2`);
-  const quranTextReady = [...pages, ...chapters, '/quran-pages-v1/manifest.json', '/quran-reference-v1.json'].every((path) => paths.has(path));
+  const fonts = script.kind === 'text'
+    ? (script.fontFile ? [`/${script.fontsPath}/${script.fontFile}`] : [])
+    : Array.from({ length: script.pages || 604 }, (_, index) => `/${script.fontsPath}/p${index + 1}.woff2`);
+  const required = [...pages, ...chapters, '/quran-reference-v1.json'];
+  if (script.pagesPath === 'quran-pages-v1') required.push(`/${script.pagesPath}/manifest.json`);
+  const quranTextReady = required.every((path) => paths.has(path));
   const shellReady = !!await shell.match(SHELL_URL);
   return {
     version: VERSION,
@@ -231,7 +240,7 @@ self.addEventListener('message', (event) => {
         await self.registration.unregister();
         port?.postMessage({ ok: true });
       } else if (message.type === 'HIFZ_OFFLINE_STATUS') {
-        port?.postMessage({ ok: true, status: await offlineStatus() });
+        port?.postMessage({ ok: true, status: await offlineStatus(message.mushaf) });
       } else if (message.type === 'HIFZ_OFFLINE_PREPARE' && !disabled) {
         if (!preparing) { preparationError = null; preparing = prepareShell(Array.isArray(message.resources) ? message.resources : []).finally(() => { preparing = null; }); }
         port?.postMessage({ ok: true, status: await preparing });

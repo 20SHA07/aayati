@@ -90,6 +90,7 @@ function harness() {
 
 function productionRoutes(app) {
   app.route('/quran-reference-v1.json', '{}', { headers: { 'Content-Type': 'application/json' } });
+  app.route('/mushaf-manifest.json', '{}', { headers: { 'Content-Type': 'application/json' } });
   app.route('/', '<!doctype html><html><head><link rel="stylesheet" href="/_next/static/css/main.css"></head><body>Hifz<script src="/_next/static/chunks/entry.js"></script></body></html>', { headers: { 'Content-Type': 'text/html' } });
   app.route('/manifest.webmanifest', '{}', { headers: { 'Content-Type': 'application/manifest+json' } });
   app.route('/_next/static/chunks/entry.js', 'import { start } from "./reader.js"; start();');
@@ -374,12 +375,12 @@ test('the client defaults to text-only, validates cached fonts, and explicitly u
   const text = await api.downloadQuranText();
   assert.equal(text.quranTextReady, true);
   assert.equal(text.quranReadingReady, false);
-  assert.equal(fetched.length, 834);
+  assert.equal(fetched.length, 835);
   assert.ok(fetched.every((path) => path.endsWith('.json')));
   await (await app.storage.open(quranName)).put('/quran-fonts/v1/p1.woff2', new Response('truncated'));
   const full = await api.downloadQuranText({ includeFonts: true });
   assert.equal(full.quranReadingReady, true);
-  assert.equal(fetched.length, 1438);
+  assert.equal(fetched.length, 1439);
   assert.equal(full.cachedPageFonts, 604);
   await app.storage.open('hifz-offline-recitation-model-v1');
   const removed = await api.removeOfflineQuranDownload();
@@ -393,9 +394,9 @@ test('cancelling the client download retains partial files and a retry resumes s
   const controller = new AbortController();
   await assert.rejects(api.downloadQuranText({ signal: controller.signal, onProgress: ({ completed }) => { if (completed >= 4) controller.abort(); } }), { name: 'AbortError' });
   const kept = (await (await app.storage.open(quranName)).keys()).length;
-  assert.ok(kept >= 4 && kept < 834, `Unexpected saved-file count after cancellation: ${kept}`);
+  assert.ok(kept >= 4 && kept < 835, `Unexpected saved-file count after cancellation: ${kept}`);
   const earlier = fetched.length;
   const result = await api.downloadQuranText();
   assert.equal(result.quranTextReady, true);
-  assert.equal(fetched.length - earlier, 834 - kept);
+  assert.equal(fetched.length - earlier, 835 - kept);
 });
