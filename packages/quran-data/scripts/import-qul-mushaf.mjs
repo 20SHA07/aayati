@@ -30,12 +30,60 @@ if (!scriptId || !['glyph', 'text'].includes(kind) || !layoutFile || !wordsFile)
 }
 if (!/^[a-z0-9-]+$/.test(scriptId)) throw new Error(`Invalid script id ${scriptId}`);
 
-const layoutJson = JSON.parse(await readFile(layoutFile, 'utf8'));
-const layoutRows = Array.isArray(layoutJson) ? layoutJson : layoutJson.pages;
+const isDb = (file) => /\.(db|sqlite3?)$/i.test(file);
+
+// --layout accepts either the documented JSON shape or the sqlite download
+// directly: the `pages` table uses '' (empty string) for NULLs and 0/1 for
+// is_centered — normalize both to the JSON shape's null/true.
+let layoutRows;
+if (isDb(layoutFile)) {
+  const { readTable } = await import('./lib/qul-sqlite.mjs');
+  layoutRows = (await readTable(layoutFile, 'pages')).map((row) => ({
+    page_number: row.page_number,
+    line_number: row.line_number,
+    line_type: row.line_type,
+    is_centered: row.is_centered === true || row.is_centered === 1,
+    first_word_id: row.first_word_id === '' ? null : row.first_word_id,
+    last_word_id: row.last_word_id === '' ? null : row.last_word_id,
+    surah_number: row.surah_number === '' ? null : row.surah_number,
+  }));
+} else {
+  const layoutJson = JSON.parse(await readFile(layoutFile, 'utf8'));
+  layoutRows = Array.isArray(layoutJson) ? layoutJson : layoutJson.pages;
+}
 if (!Array.isArray(layoutRows)) throw new Error('Layout JSON must be an array or { pages: [...] }');
 
-const wordsJson = JSON.parse(await readFile(wordsFile, 'utf8'));
-const verses = Array.isArray(wordsJson) ? wordsJson : Object.values(wordsJson);
+// --words accepts the documented JSON, or the sqlite download: table `words`
+// (id = global word_index, location "s:a:w", surah, ayah, word, text per
+// lib/exporter/export_quran_word_script.rb; some exports also carry
+// char_type_name / line_number / page_number). Rows become the same
+// { verse_key, words: [...] } records the JSON path consumes — char_type is
+// left absent so the last word per ayah is treated as the end marker.
+let verses;
+if (isDb(wordsFile)) {
+  const { readTable } = await import('./lib/qul-sqlite.mjs');
+  const byVerse = new Map();
+  for (const row of await readTable(wordsFile, 'words')) {
+    const [surah, ayah, position] = String(row.location ?? `${row.surah}:${row.ayah}:${row.word}`).split(':').map(Number);
+    const key = `${surah}:${ayah}`;
+    if (!byVerse.has(key)) byVerse.set(key, { verse_key: key, words: [] });
+    byVerse.get(key).words.push({
+      id: row.id ?? row.word_index,
+      position: Number(row.word ?? position),
+      char_type: row.char_type_name ?? row.char_type ?? undefined,
+      text: row.text,
+      unicode: row.text_uthmani ?? row.unicode ?? undefined,
+      location: row.location ?? `${key}:${position}`,
+      line_number: row.line_number ?? undefined,
+      page_number: row.page_number ?? undefined,
+    });
+  }
+  for (const verse of byVerse.values()) verse.words.sort((a, b) => a.id - b.id);
+  verses = [...byVerse.values()];
+} else {
+  const wordsJson = JSON.parse(await readFile(wordsFile, 'utf8'));
+  verses = Array.isArray(wordsJson) ? wordsJson : Object.values(wordsJson);
+}
 
 // Global word-id → word record. QUL layout ranges include ayah-end markers.
 const wordsById = new Map();

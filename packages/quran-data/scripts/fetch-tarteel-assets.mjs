@@ -6,9 +6,11 @@
 // Raw files are cached under build/tarteel-quran-assets/ (gitignored);
 // --skip-download reuses the cache and only regenerates the assets.
 
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LANGUAGE_NAMES } from './lib/language-names.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const assets = join(root, 'assets');
@@ -27,22 +29,8 @@ const sections = ['translations', 'tafsir', 'indopak', 'metadata'].filter((name)
 
 // --- language names ------------------------------------------------------
 
-const LANGUAGE_NAMES = {
-  am: 'Amharic', ankobambara: 'Anko Bambara', ar: 'العربية', asante: 'Asante Twi',
-  assamese: 'Assamese', az: 'Azərbaycan', ber: 'Tamazight', bg: 'Български',
-  bn: 'বাংলা', bs: 'Bosanski', cs: 'Čeština', dagbani: 'Dagbani', de: 'Deutsch',
-  dv: 'ދިވެހި', en: 'English', es: 'Español', fa: 'فارسی', fr: 'Français',
-  gu: 'ગુજરાતી', ha: 'Hausa', he: 'עברית', hi: 'हिन्दी', id: 'Bahasa Indonesia',
-  it: 'Italiano', ja: '日本語', kk: 'Қазақша', km: 'ខ្មែរ', ko: '한국어',
-  ku: 'Kurdî', lg: 'Luganda', ml: 'മലയാളം', mr: 'मराठी', ms: 'Bahasa Melayu',
-  ne: 'नेपाली', nl: 'Nederlands', no: 'Norsk', ny: 'Chichewa', om: 'Afaan Oromoo',
-  pl: 'Polski', ps: 'پښتو', pt: 'Português', ro: 'Română', ru: 'Русский',
-  rw: 'Kinyarwanda', sd: 'سنڌي', si: 'සිංහල', so: 'Soomaali', sq: 'Shqip',
-  sv: 'Svenska', sw: 'Kiswahili', ta: 'தமிழ்', te: 'తెలుగు', tg: 'Тоҷикӣ',
-  th: 'ไทย', tl: 'Tagalog', tr: 'Türkçe', tt: 'Татарча', ug: 'ئۇيغۇرچە',
-  uk: 'Українська', ur: 'اردو', uz: 'Oʻzbek', vi: 'Tiếng Việt',
-  yaw: 'Yaw', yo: 'Yorùbá', zh: '中文',
-};
+// LANGUAGE_NAMES moved to scripts/lib/language-names.mjs (shared with the
+// QUL word-by-word importer); it is imported at the top of this file.
 
 // Well-known translator display names; anything unlisted falls back to a
 // humanised file basename.
@@ -285,59 +273,74 @@ async function runTafsir(tree, counts) {
 const BIDI_MARKS = /[‎‏‪-‮]/g;
 
 async function runIndopak(tree, counts) {
-  // Load the word-by-word files: { "<ayah>": { total_words, words[] } } per
-  // surah; the last "word" is the ayah-number marker.
-  const indopak = new Map();
-  const files = tree.filter((entry) => /^indopak-word-by-word\/\d+\.json$/.test(entry.path));
-  if (files.length !== 114) throw new Error(`indopak-word-by-word: expected 114 files, found ${files.length}`);
+  // pages/*.json carry the same word sequence as our QCF V1 pages (same glyph
+  // codes, same per-page order) with a per-word `indopak` Nastaliq string;
+  // ayah-end markers have text: null and the page's digit in `indopak`. The
+  // indopak-word-by-word files use a different segmentation and can't be
+  // mapped onto the V1 layout, so we take the per-word strings here instead.
+  const files = tree.filter((entry) => /^pages\/\d+\.json$/.test(entry.path));
+  if (files.length !== 604) throw new Error(`pages: expected 604 files, found ${files.length}`);
+  const tarteelPages = new Map();
   for (const entry of files) {
-    const chapter = Number(entry.path.split('/')[1].replace(/\.json$/, ''));
+    const page = Number(entry.path.split('/')[1].replace(/\.json$/, ''));
     if (!skipDownload) await downloadFile(entry.path, entry.size);
     const data = JSON.parse(await readFile(join(scratch, entry.path), 'utf8'));
-    for (const [ayahKey, value] of Object.entries(data)) {
-      const words = value.words.map((word) => word.replace(BIDI_MARKS, ''));
-      if (value.total_words !== words.length) throw new Error(`indopak ${chapter}:${ayahKey}: total_words ${value.total_words} != ${words.length} words`);
-      indopak.set(`${chapter}:${Number(ayahKey)}`, words);
-    }
+    if (data.pageNumber !== page) throw new Error(`pages/${page}.json: pageNumber ${data.pageNumber}`);
+    tarteelPages.set(page, data.surahs.flatMap((surah) => surah.ayahs.flatMap((ayah) => ayah.words)));
   }
 
-  // Sanity: every ayah's word count (excluding the end marker) must match the
-  // count of charType 'word' entries across the V1 pages.
-  const expected = new Map();
+  // Emit the pages with code removed and text replaced by the indopak string,
+  // verifying the word sequence and glyph codes align exactly.
   for (let page = 1; page <= 604; page += 1) {
     const data = JSON.parse(await readFile(join(assets, 'quran-pages-v1', `${page}.json`), 'utf8'));
-    for (const word of data.words) {
-      if (word.charType !== 'word') continue;
-      const key = `${word.chapterId}:${word.verseId}`;
-      expected.set(key, (expected.get(key) ?? 0) + 1);
-    }
-  }
-  if (expected.size !== indopak.size) throw new Error(`indopak ayah coverage ${indopak.size} != V1 ayah coverage ${expected.size}`);
-  for (const [key, words] of indopak) {
-    const want = expected.get(key) ?? 0;
-    if (words.length - 1 !== want) throw new Error(`indopak ${key}: ${words.length - 1} words, V1 pages have ${want}`);
-  }
-
-  // Second pass: emit the pages with code removed and text replaced,
-  // streaming the indopak words in page order.
-  const cursor = new Map();
-  for (let page = 1; page <= 604; page += 1) {
-    const data = JSON.parse(await readFile(join(assets, 'quran-pages-v1', `${page}.json`), 'utf8'));
-    const words = data.words.map((word) => {
+    const tarteelWords = tarteelPages.get(page);
+    // Most pages align 1:1; a few V1 words merge two upstream words (the code
+    // field then holds the concatenated glyph codes), so consume upstream
+    // words until their codes add up to ours.
+    let cursor = 0;
+    // Diacritics-insensitive comparison for the merge fallback below.
+    const norm = (s) => (s || '').replace(/[ً-ٰٟۖ-ۭ‌‍ـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s/g, '');
+    const words = data.words.map((word, index) => {
       const { code, ...rest } = word;
-      const key = `${word.chapterId}:${word.verseId}`;
-      const list = indopak.get(key);
-      if (word.charType === 'end') return { ...rest, text: list.at(-1) };
-      const index = cursor.get(key) ?? 0;
-      cursor.set(key, index + 1);
-      return { ...rest, text: list[index] };
+      const want = code.replace(/\s/g, '');
+      const target = norm(word.text);
+      let taken = null;
+      // Prefer matching on normalized text (captures the real word content and
+      // resolves V1 merges like "بَعْدَ مَا" even where codes were renumbered);
+      // fall back to matching the concatenated glyph codes when the texts are
+      // edition-different.
+      let acc = '';
+      let end = cursor;
+      while (end < tarteelWords.length && target.startsWith(acc) && acc !== target && end - cursor < 4) {
+        acc += norm(tarteelWords[end].text);
+        end += 1;
+      }
+      if (acc === target) {
+        taken = tarteelWords.slice(cursor, end);
+      } else {
+        acc = '';
+        end = cursor;
+        while (end < tarteelWords.length && want.startsWith(acc) && acc !== want) {
+          acc += tarteelWords[end].code.replace(/\s/g, '');
+          end += 1;
+        }
+        if (acc === want) taken = tarteelWords.slice(cursor, end);
+      }
+      if (!taken) throw new Error(`indopak page ${page} word ${index}: upstream ${JSON.stringify(tarteelWords[cursor]?.text)} (code ${JSON.stringify(tarteelWords[cursor]?.code)}) diverges from V1 ${JSON.stringify(word.text)} (code ${JSON.stringify(code)})`);
+      cursor = end;
+      const parts = taken.map((tarteel) => (typeof tarteel.indopak === 'string' ? tarteel.indopak.replace(BIDI_MARKS, '') : ''));
+      const text = parts.join(' ').trim();
+      if (!text) throw new Error(`indopak page ${page} word ${index}: missing indopak text`);
+      return { ...rest, text };
     });
+    if (cursor !== tarteelWords.length) throw new Error(`indopak page ${page}: ${tarteelWords.length - cursor} upstream words left over`);
     await writeJson(join(assets, 'quran-pages-indopak', `${page}.json`), { ...data, words });
   }
 
   // Merge the manifest entry (qpc-v1 stays first and default).
   const manifestPath = join(assets, 'mushaf-manifest.json');
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+  const fontFile = existsSync(join(assets, 'quran-fonts', 'indopak', 'indopak.ttf')) ? 'indopak.ttf' : null;
   const entry = {
     id: 'indopak',
     name: 'IndoPak (Madani 15-line layout)',
@@ -346,10 +349,11 @@ async function runIndopak(tree, counts) {
     linesPerPage: 15,
     pagesPath: 'quran-pages-indopak',
     fontsPath: 'quran-fonts/indopak',
-    fontFile: null,
+    fontFile,
     fontFamilyPrefix: null,
     fontFamily: 'indopak-text',
-    source: 'TarteelAI/quran-assets indopak-word-by-word (layout: QCF V1 pages)',
+    source: 'TarteelAI/quran-assets pages/*.json indopak text (layout: QCF V1 pages)',
+    license: 'QUL font 242 (https://qul.tarteel.ai/resources/font/242); site terms https://www.tarteel.ai/terms',
     edition: 'IndoPak text',
   };
   manifest.scripts = [manifest.scripts[0], entry, ...manifest.scripts.slice(1).filter((script) => script.id !== 'indopak')];

@@ -65,6 +65,105 @@ produced from the sqlite `words` table — see `export-qul-shape.mjs`):
   back to `text`.
 - `lines[].is_centered` → written to the page JSON as `centeredLines`.
 
+`--layout` and `--words` also accept the sqlite download directly (`.db`): the
+`pages` and `words` tables are read with `node:sqlite` (Node >= 22.13) via
+`scripts/lib/qul-sqlite.mjs` and normalized to the JSON shapes above (`''`
+empty strings → `null`, `is_centered` 0/1 → bool; `words` provides
+`id`/`location`/`surah`/`ayah`/`word`/`text`, so `char_type` defaults to "last
+word of the ayah is the end marker").
+
+### Recitation with word segments (`resources/recitation/<id>`, tag "With segments")
+
+Two package shapes exist; the importer detects which one it was given:
+
+- **Ayah-by-ayah** — json `{ "1:1": { surah_number, ayah_number, audio_url,
+  duration, segments: [[wordPosition, startMs, endMs], ...] }, ... }`; sqlite
+  has a `verses` table with the same columns (`segments` is a JSON string).
+- **Surah-by-surah** — a directory with `surah.json`
+  (`{ "<surah>": { surah_number, audio_url, duration } }`) and
+  `segments.json` (`{ "s:a": { segments, duration_sec, duration_ms,
+  timestamp_from, timestamp_to } }`, absolute ms inside the surah file);
+  sqlite has `surah_list` + `segments` tables.
+
+QUL asks that recitation audio be **self-hosted in production** rather than
+hotlinking `audio-cdn.tarteel.ai` — mirror the files the pack's `audioBase`
+points at before shipping.
+
+```sh
+node scripts/import-qul-recitation.mjs --input <file.json|file.db|dir> \
+  --slug <slug> --name "<Reciter name>" \
+  [--style murattal|mujawwad|muallim] [--qul <resource id>] [--allow-gaps]
+node scripts/generate-segments-catalog.mjs   # regenerate catalog.json
+```
+
+Output `assets/recitation-segments/<slug>.json`:
+
+```json
+{ "version": 1,                                  // 2 for surah-by-surah packs
+  "source": { "qul": "…", "kind": "ayah",        // "surah" for version 2
+              "importedAt": "YYYY-MM-DD",
+              "note": "word-level timing; segments are [wordPosition, startMs, endMs]" },
+  "reciterId": null, "name": "…", "style": "murattal",
+  "audioBase": "https://…/",                     // common prefix of audio_urls
+  "ayahs": { "1:1": { "url": "<remainder>",      // v2 adds "startMs"/"endMs"
+                      "segments": [[pos, ms, ms], ...] } } }
+```
+
+Segments are validated against our `quran-pages-v1` word counts: out-of-range
+positions are dropped (reported), an ayah with no usable segments keeps
+`segments: []` (plays as a whole ayah), and an ayah missing from the package
+aborts the import unless `--allow-gaps`. `catalog.json` is rebuilt by scanning
+every `<slug>.json` in the directory (`writeSegmentsCatalog`).
+
+### Word-by-word translation (`resources/translation/<id>` filtered "Word by word")
+
+json `{ "s:a:wordPosition": "text", ... }`; sqlite table `word_translation`
+(`surah_number`, `ayah_number`, `word_number`, `text`).
+
+```sh
+node scripts/import-qul-word-translation.mjs --input <file.json|file.db> \
+  --id <en-wbw-qul> --name "<Name>" --language en [--qul <id>] [--license "..."]
+```
+
+Output `assets/word-translations/<id>/<chapter>.json`:
+
+```json
+{ "id": "en-wbw-qul", "chapter": 1,
+  "verses": { "1": ["In", "the", "name", "…"] } }
+```
+
+Gloss arrays are dense 1..n (n = max position seen or our word count; missing
+positions are `""`), HTML tags are stripped and whitespace collapsed; verses
+whose gloss count differs from our word count produce a warning, not a
+failure. `assets/word-translations/catalog.json`
+(`{ version: 1, wordTranslations: [{ id, name, language, languageName,
+license, path }] }`) is merged by id and sorted by languageName then name.
+The per-chapter files are Git LFS; the catalog is plain JSON.
+
+### Mutashabihat (`resources/mutashabihat/<id>`) and similar ayah (`resources/similar-ayah/<id>`)
+
+Mutashabihat is a directory with `phrases.json` (`{ "<phraseId>": { surahs,
+ayahs, count, source: { key, from, to }, ayah: { "<key>": [[from, to], ...] } }
+}`) and `phrase_verses.json` (`{ "<key>": [phraseId, ...] }`). Similar-ayah is
+json `{ "<key>": [{ matched_ayah_key, matched_words_count, coverage, score,
+match_words: [[from, to], ...] }] }`; sqlite table `similar_ayahs` with the
+same columns plus `match_words_range` (JSON string).
+
+```sh
+node scripts/import-qul-mutashabihat.mjs --input <mutashabihat dir> \
+  [--similar <matching_ayah.json|.db>] [--qul 73] [--similar-qul 74]
+```
+
+Outputs `assets/mutashabihat-v1.json`
+(`{ version, source, phrases, byVerse }` — `byVerse` ids sorted by phrase
+`count` desc) and `assets/similar-ayah-v1.json`
+(`{ version, source, byVerse: { "<key>": [{ key, words, coverage, score,
+ranges }] } }` — matches sorted by score then coverage desc). Both are small
+plain JSON mirrored to `public/` normally. Word ranges are clipped or dropped
+against our word counts (similar-ayah validates against the *matched* ayah),
+phrases left with no ranges are removed, and dangling ids are pruned from
+`byVerse`.
+
 ### Fonts (`resources/font/<id>`)
 
 Per the font tutorial (`docs/tutorial-font-end-to-end`), font resources ship
@@ -164,9 +263,21 @@ first, pick the **json** (script) / **sqlite→convert** (layout) / **woff2**
 | IndoPak 16-line (Taj) | same as 15-line | 11 | same as 15-line |
 | Digital Khatt (V2 Madani text) | 48 | 21 | 247 (Digital Khatt V2 otf) |
 
-Layouts are also distributed as sqlite only; export the `pages` table to the
-JSON shape above (`sqlite3 file.db '.mode json' 'select * from pages'` or a
-small script).
+Layouts are also distributed as sqlite only; `import-qul-mushaf.mjs` reads the
+`.db` directly, or export the `pages` table to the JSON shape above
+(`sqlite3 file.db '.mode json' 'select * from pages'` or a small script).
+
+Non-mushaf downloads:
+
+| what | QUL resource | format | importer |
+|---|---|---|---|
+| Recitations | `resources/recitation` — filter tag "With segments" | json or sqlite; ayah-by-ayah or surah-by-surah packages | `import-qul-recitation.mjs` |
+| Word-by-word | `resources/translation` filtered by "Word by word" | json or sqlite | `import-qul-word-translation.mjs` |
+| Mutashabihat | `resources/mutashabihat/73` | json directory | `import-qul-mutashabihat.mjs` |
+| Similar ayah | `resources/similar-ayah/74` | json or sqlite | `import-qul-mutashabihat.mjs --similar` |
+
+QUL asks that recitation audio be self-hosted in production rather than
+hotlinking `audio-cdn.tarteel.ai` — mirror the files before a public release.
 
 ### IndoPak script note
 

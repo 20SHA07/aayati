@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "reciters": [
+    {
+      "slug": "abdul-basit",
+      "name": "Abdul Basit Abdul Samad (Murattal)",
+      "style": "murattal",
+      "audioKind": "surah",
+      "hasSegments": true,
+      "source": "408"
+    },
+    {
+      "slug": "sudais",
+      "name": "Abdur-Rahman as-Sudais",
+      "style": "murattal",
+      "audioKind": "ayah",
+      "hasSegments": true,
+      "source": "102"
+    },
+    {
+      "slug": "husary",
+      "name": "Mahmoud Khalil Al-Husary",
+      "style": null,
+      "audioKind": "ayah",
+      "hasSegments": true,
+      "source": "https://api.quran.com/api/v4/recitations/6/by_chapter/{chapter}?fields=segments"
+    },
+    {
+      "slug": "alafasy",
+      "name": "Mishari Rashid Alafasy",
+      "style": null,
+      "audioKind": "ayah",
+      "hasSegments": true,
+      "source": "https://api.quran.com/api/v4/recitations/7/by_chapter/{chapter}?fields=segments"
+    },
+    {
+      "slug": "alafasy-tarteel",
+      "name": "Mishari Rashid Alafasy (Tarteel)",
+      "style": "murattal",
+      "audioKind": "surah",
+      "hasSegments": true,
+      "source": ""
+    },
+    {
+      "slug": "yasser-ad-dussary",
+      "name": "Yasser Ad-Dussary",
+      "style": "murattal",
+      "audioKind": "surah",
+      "hasSegments": true,
+      "source": "422"
+    }
+  ]
+}

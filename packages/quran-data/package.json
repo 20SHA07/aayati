@@ -12,7 +12,12 @@
     "generate:recitation-reference": "node scripts/generate-recitation-reference.mjs",
     "test": "node --test test/*.test.mjs",
     "import:qul": "node scripts/import-qul-mushaf.mjs",
+    "import:qul:recitation": "node scripts/import-qul-recitation.mjs",
+    "import:qul:wbw": "node scripts/import-qul-word-translation.mjs",
+    "import:qul:mutashabihat": "node scripts/import-qul-mutashabihat.mjs",
+    "generate:segments-catalog": "node scripts/generate-segments-catalog.mjs",
     "fetch:tarteel": "node scripts/fetch-tarteel-assets.mjs",
+    "build:fonts:ttx": "node scripts/build-fonts-ttx.mjs",
     "export:qul-shape": "node scripts/export-qul-shape.mjs"
   }
 }

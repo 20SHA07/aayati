@@ -621,6 +621,21 @@
       ],
       "source": "KFGQPC / Quran Foundation (existing attribution)",
       "edition": "1405H"
+    },
+    {
+      "id": "indopak",
+      "name": "IndoPak (Madani 15-line layout)",
+      "kind": "text",
+      "pages": 604,
+      "linesPerPage": 15,
+      "pagesPath": "quran-pages-indopak",
+      "fontsPath": "quran-fonts/indopak",
+      "fontFile": "indopak.ttf",
+      "fontFamilyPrefix": null,
+      "fontFamily": "indopak-text",
+      "source": "TarteelAI/quran-assets pages/*.json indopak text (layout: QCF V1 pages)",
+      "license": "QUL font 242 (https://qul.tarteel.ai/resources/font/242); site terms https://www.tarteel.ai/terms",
+      "edition": "IndoPak text"
     }
   ]
 }

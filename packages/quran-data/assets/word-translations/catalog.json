@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "wordTranslations": [
+    {
+      "id": "id-wbw-qul",
+      "name": "Indonesian wbw translation",
+      "language": "id",
+      "languageName": "Bahasa Indonesia",
+      "license": "Per QUL resource page (https://qul.tarteel.ai/resources/translation/96); site terms https://www.tarteel.ai/terms",
+      "path": "word-translations/id-wbw-qul"
+    },
+    {
+      "id": "en-wbw-qul",
+      "name": "English Word by Word Translation",
+      "language": "en",
+      "languageName": "English",
+      "license": "Per QUL resource page (https://qul.tarteel.ai/resources/translation/92); site terms https://www.tarteel.ai/terms",
+      "path": "word-translations/en-wbw-qul"
+    },
+    {
+      "id": "tr-wbw-qul",
+      "name": "Turkish wbw translation",
+      "language": "tr",
+      "languageName": "Türkçe",
+      "license": "Per QUL resource page (https://qul.tarteel.ai/resources/translation/99); site terms https://www.tarteel.ai/terms",
+      "path": "word-translations/tr-wbw-qul"
+    },
+    {
+      "id": "ur-wbw-qul",
+      "name": "Urdu wbw translation",
+      "language": "ur",
+      "languageName": "اردو",
+      "license": "Per QUL resource page (https://qul.tarteel.ai/resources/translation/93); site terms https://www.tarteel.ai/terms",
+      "path": "word-translations/ur-wbw-qul"
+    },
+    {
+      "id": "bn-wbw-qul",
+      "name": "Bengali wbw translation",
+      "language": "bn",
+      "languageName": "বাংলা",
+      "license": "Per QUL resource page (https://qul.tarteel.ai/resources/translation/94); site terms https://www.tarteel.ai/terms",
+      "path": "word-translations/bn-wbw-qul"
+    }
+  ]
+}
