@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import OfflineSupport from './offline-support';
-import { Geist } from 'next/font/google';
+import { Inter, Fraunces } from 'next/font/google';
 import '@fontsource/noto-naskh-arabic/400.css';
 import './globals.css';
+import './theme.css';
+import './shell.css';
+import './home.css';
 import './product.css';
 import './advanced.css';
 import './refinement.css';
@@ -16,8 +19,11 @@ import './reader-session.css';
 import './home-sessions.css';
 import './session-pages.css';
 import './reader-practice.css';
+import './reader-tajweed.css';
+import './reader-tajweed-drill.css';
 
-const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+const inter = Inter({ variable: '--font-ui', subsets: ['latin'], display: 'swap' });
+const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz'], display: 'swap', adjustFontFallback: true });
 
 export const metadata: Metadata = {
   title: 'Hifz — Memorize with clarity',
@@ -25,6 +31,7 @@ export const metadata: Metadata = {
   applicationName: 'Hifz',
   keywords: ['Quran', 'memorization', 'Hifz', 'revision', 'recitation', 'study'],
   manifest: '/manifest.webmanifest',
+  icons: { icon: '/favicon.ico' },
   openGraph: {
     title: 'Hifz — Memorize with clarity',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
@@ -40,10 +47,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#121214',
-  colorScheme: 'dark',
+  themeColor: '#EDE4D3',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body className={`${geist.variable} antialiased`}>{children}<OfflineSupport /></body></html>;
+  return <html lang="en"><body className={`${inter.variable} ${fraunces.variable} antialiased`}>{children}<OfflineSupport /></body></html>;
 }

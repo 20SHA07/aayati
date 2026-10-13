@@ -31,3 +31,6 @@ desktop.ini
 /packages/quran-data/assets/tafsir/
 /packages/quran-data/assets/quran-pages-indopak/
 /packages/quran-data/assets/revelation-order-v1.json
+
+# Local screenshot/audit scratch
+/tmp-shots/

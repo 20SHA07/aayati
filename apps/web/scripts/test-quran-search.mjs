@@ -39,6 +39,31 @@ test('English phrase search matches translation text and result limits remain bo
   assert.equal(searchQuranText(index, '1:4').total, 0);
 });
 
+test('ordinary Arabic spellings find lexical miniature letters in the canonical corpus without adding pronoun consonants', () => {
+  const cases = [
+    ['وإذ ابتلى إبراهيم', 2, 124],
+    ['وآتينا داوود', 4, 163],
+    ['وآتينا داود', 17, 55],
+    ['إن الله لا يستحيي', 2, 26],
+    ['له ما في السماوات', 2, 255],
+    ['يضل به كثيرا', 2, 26],
+  ];
+  for (const [query, chapter, ayah] of cases) {
+    const match = searchQuranText(index, query).matches.find(({ verse }) => verse.chapterId === chapter && verse.verseId === ayah);
+    assert.ok(match, query);
+    const original = payload.verses.find((row) => row[0] === chapter && row[1] === ayah)[2];
+    assert.equal(match.verse.text, original, 'search must not rewrite Quran source text');
+    const parts = splitHighlightedText(original, match.ranges);
+    assert.equal(parts.map((part) => part.text).join(''), original, 'highlight offsets must preserve every source character');
+    assert.ok(parts.some((part) => part.highlighted));
+  }
+  for (const [query, chapter, ayah] of [['وإذ ابتلى إبراهم', 2, 124], ['لهو ما في السماوات', 2, 255], ['يضل بهي كثيرا', 2, 26]]) {
+    assert.ok(!searchQuranText(index, query).matches.some(({ verse }) => verse.chapterId === chapter && verse.verseId === ayah), query);
+  }
+  assert.equal(normalizeQuranSearch('إِبۡرَٰهِـۧمَ'), 'ابرهيم');
+  assert.deepEqual(findSimilarQuranPhrases(index, { chapterId: 2, verseId: 124 }), findSimilarQuranPhrases(createQuranSearchIndex(payload.verses), { chapterId: 2, verseId: 124 }), 'similar phrase indexing remains deterministic');
+});
+
 test('similar phrases exclude the source, require three consecutive words, and rank longer shared phrases first', () => {
   const fixture = createQuranSearchIndex([[1, 1, 'قال الله رب العالمين'], [1, 2, 'الله رب العالمين'], [1, 3, 'قال الله رب العالمين ثم'], [1, 4, 'الله رب'], [1, 5, 'قال رب الله العالمين']]);
   const matches = findSimilarQuranPhrases(fixture, { chapterId: 1, verseId: 1 });

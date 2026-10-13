@@ -1,0 +1,256 @@
+/* App shell: canvas, sidebar (desktop), bottom tab bar (mobile), splash. */
+
+.app-canvas { height: 100dvh; min-height: 0; background: var(--bg-deep); }
+.app-root {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  isolation: isolate;
+  color-scheme: dark;
+}
+.app-root.theme-light { color-scheme: light; }
+.app-stage { position: relative; height: 100%; min-width: 0; overflow: hidden; }
+.route-viewport { height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; }
+.route-viewport::-webkit-scrollbar, .bottom-sheet::-webkit-scrollbar { display: none; }
+.route-viewport[hidden] { display: none !important; }
+
+/* Splash */
+.launch-splash {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+}
+.launch-splash.girih-wash::before { color: var(--gold); }
+.basmala-logo {
+  width: min(52vw, 240px);
+  aspect-ratio: 309.92 / 344.86;
+  background: currentColor;
+  -webkit-mask: url('/art/basmala-thuluth.svg') center / contain no-repeat;
+  mask: url('/art/basmala-thuluth.svg') center / contain no-repeat;
+}
+.splash-brand {
+  position: absolute;
+  left: 50%;
+  bottom: max(56px, env(safe-area-inset-bottom) + 48px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.splash-brand .brand-glyph { position: relative; left: auto; top: auto; transform: none; }
+.splash-brand b { font-family: var(--font-display), Georgia, serif; font-size: 26px; font-weight: 560; letter-spacing: .02em; }
+
+/* Brand mark: eight-point star. */
+.brand-glyph { display: inline-grid; place-items: center; width: 26px; height: 26px; color: var(--gold); }
+.brand-glyph svg { width: 100%; height: 100%; }
+
+/* Slim home header (mobile) — icon buttons only. */
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(16px);
+}
+.header-controls { position: relative; height: 56px; padding: 0 17px; display: flex; align-items: center; gap: 8px; }
+.header-spacer { flex: 1; }
+.header-controls .icon-btn { width: 42px; height: 42px; }
+
+/* Bottom tab bar (mobile). */
+.home-tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.home-tabbar > button {
+  min-width: 44px;
+  min-height: 50px;
+  padding: 5px 2px 3px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+}
+.home-tabbar > button > span { font-size: 11px; line-height: 14px; }
+.home-tabbar > button.active { color: var(--accent); }
+.home-tabbar > button.active > span { font-weight: 600; }
+.home-tabbar .tabbar-reader {
+  align-self: start;
+  justify-self: center;
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+  margin-top: -22px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow), 0 0 0 5px var(--surface);
+}
+.home-tabbar .tabbar-reader svg { width: 26px; height: 26px; }
+
+/* Keep tab pages clear of the bottom tab bar on mobile. */
+@media (max-width: 1099.98px) {
+  .route-home .tab-page { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+
+/* Desktop sidebar hidden below 1100px; page heading only on desktop. */
+.web-sidebar { display: none; }
+.web-page-heading { display: none; }
+
+@media (min-width: 1100px) {
+  .app-root { display: grid; grid-template-columns: 248px minmax(0, 1fr); --app-safe-top: 18px; }
+  .web-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    padding: 30px 18px 18px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--line);
+  }
+  .web-sidebar > * { flex-shrink: 0; }
+  .web-brand {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 10px;
+    margin-bottom: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+  }
+  .web-brand .brand-glyph { width: 26px; height: 26px; }
+  .web-brand > span:last-child {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 30px;
+    font-weight: 560;
+    letter-spacing: -.02em;
+  }
+  .web-reader-link {
+    min-height: 50px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 560;
+    box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 2px var(--hairline);
+    text-align: left;
+  }
+  .web-reader-link > span { flex: 1; }
+  .web-sidebar nav { display: grid; gap: 4px; margin-top: 26px; }
+  .web-sidebar nav button, .web-settings-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-2);
+    font-size: 15px;
+    text-align: left;
+  }
+  .web-sidebar :is(nav button, .web-settings-link).active {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  .web-sidebar nav button.active > svg { color: var(--accent); }
+  .web-sidebar button:hover { background: var(--surface-2); }
+  .web-sidebar-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+  .web-profile {
+    display: grid;
+    grid-template-columns: 33px minmax(0, 1fr) 17px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+  }
+  .web-profile b, .web-profile small { display: block; }
+  .web-profile b { font-size: 15px; font-weight: 500; }
+  .web-profile small { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .home-header { display: none; }
+  .home-tabbar { display: none; }
+  .web-page-heading {
+    display: block;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 38px 32px 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 32px;
+    font-weight: 560;
+    letter-spacing: -.02em;
+  }
+}
+
+/* Phase E — motion & interaction polish (all under reduced-motion guard). */
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes page-push { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes reader-in { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-page, .home-page { animation: page-in 180ms cubic-bezier(.2,.8,.2,1) both; }
+  .route-viewport:not(.route-home):not(.route-reader) { animation: page-push 220ms cubic-bezier(.2,.8,.2,1) both; }
+  .route-reader .reader-page { animation: reader-in 240ms cubic-bezier(.2,.8,.2,1) both; }
+}
+
+/* Shell chrome fades out while the reader owns the stage. */
+.web-sidebar { transition: opacity 160ms ease; }
+.app-root.reader-active .web-sidebar { opacity: 0; visibility: hidden; transition: opacity 160ms ease, visibility 0s 160ms; }
+/* The reader owns the whole width: collapse the sidebar column instead of leaving an empty strip. */
+@media (min-width: 1100px) {
+  .app-root { transition: grid-template-columns 200ms cubic-bezier(.2,.8,.2,1); }
+  .app-root.reader-active { grid-template-columns: 0px minmax(0, 1fr); }
+  .app-root.reader-active .web-sidebar { overflow: hidden; padding-inline: 0; border-right: 0; }
+}
+.web-sidebar nav button, .web-settings-link, .web-reader-link, .web-brand, .web-profile {
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.home-tabbar > button { transition: color 150ms, transform 150ms; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.home-tabbar > button.active { transform: translateY(-1px); }
+
+/* Splash fade-out over the live app. */
+.splash-overlay { position: fixed; inset: 0; z-index: 200; }
+.splash-overlay.leaving { opacity: 0; transition: opacity 240ms ease; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .splash-overlay.leaving { transition: none; } }

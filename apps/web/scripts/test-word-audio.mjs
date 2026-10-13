@@ -32,10 +32,30 @@ function fakeAudio(events) {
 function loadModule() {
   const events = [];
   const audios = [];
+  const slots = [];
+  let cursor = 0;
+  const sameDeps = (a, b) => a && b && a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
+  const react = {
+    useCallback(callback, deps) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (!previous || !sameDeps(previous.deps, deps)) slots[index] = { callback, deps };
+      return slots[index].callback;
+    },
+    useMemo(factory, deps) {
+      const index = cursor++;
+      const previous = slots[index];
+      if (!previous || !sameDeps(previous.deps, deps)) slots[index] = { value: factory(), deps };
+      return slots[index].value;
+    },
+    useEffect() {},
+    useRef(value) { const index = cursor++; if (!slots[index]) slots[index] = { current: value }; return slots[index]; },
+    useState(value) { const index = cursor++; if (!slots[index]) slots[index] = { value }; return [slots[index].value, () => {}]; },
+  };
   const sandbox = {
     exports: {},
     require(name) {
-      if (name === 'react') return { useCallback: (fn) => fn, useEffect: () => {}, useRef: (value) => ({ current: value }) };
+      if (name === 'react') return react;
       if (name === './practice-tools') return practiceTools;
       throw new Error(`Unexpected dependency: ${name}`);
     },
@@ -47,7 +67,9 @@ function loadModule() {
   };
   vm.runInNewContext(source('../app/use-word-audio.ts'), sandbox);
   const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
-  return { api: sandbox.exports, events, flush, createAudio: () => { const audio = fakeAudio(events); audios.push(audio); return audio; }, audios };
+  // Simulates one component instance re-rendering with different args.
+  const render = (...args) => { cursor = 0; return sandbox.exports.useWordAudio(...args); };
+  return { api: sandbox.exports, events, flush, render, createAudio: () => { const audio = fakeAudio(events); audios.push(audio); return audio; }, audios };
 }
 
 test('wordWindow pads the segment by 100 ms on both sides', () => {
@@ -97,6 +119,15 @@ test('a reciter without segments falls back to the whole-ayah recording', async 
   await done;
 });
 
+test('useWordAudio returns a stable object across renders of the same reciter', () => {
+  const { render, createAudio } = loadModule();
+  const first = render('Mishari Al-Afasy', createAudio);
+  const second = render('Mishari Al-Afasy', createAudio);
+  assert.ok(Object.is(first, second), 'same reciter reuses the memoized object');
+  const other = render('Mahmoud Husary (Murattal)', createAudio);
+  assert.ok(!Object.is(second, other), 'a different reciter yields a new object');
+});
+
 test('play-from-word starts at the segment and plays to the end of the ayah', async () => {
   const { api, flush, createAudio, audios } = loadModule();
   const audio = api.useWordAudio('Mishari Al-Afasy', createAudio);
@@ -108,4 +139,27 @@ test('play-from-word starts at the segment and plays to the end of the ayah', as
   element.currentTime = 5.0; element.ontimeupdate?.(); // no early clip stop in `from` mode
   element.onended?.();
   await done;
+});
+
+test('reciter lists merge catalog entries that re-serve a built-in reciter', () => {
+  const { api } = loadModule();
+  const catalog = {
+    version: 1,
+    reciters: [
+      { slug: 'husary', name: 'Mahmoud Khalil Al-Husary', style: null, audioKind: 'ayah', hasSegments: true, source: '' },
+      { slug: 'alafasy', name: 'Mishari Rashid Alafasy', style: null, audioKind: 'ayah', hasSegments: true, source: '' },
+      { slug: 'alafasy-tarteel', name: 'Mishari Rashid Alafasy (Tarteel)', style: 'murattal', audioKind: 'surah', hasSegments: true, source: '' },
+      { slug: 'sudais', name: 'Abdur-Rahman as-Sudais', style: 'murattal', audioKind: 'ayah', hasSegments: true, source: '102' },
+    ],
+  };
+  const names = api.reciterNames(catalog);
+  assert.ok(!names.includes('Mahmoud Khalil Al-Husary'), 'catalog alias merges into the built-in reciter');
+  assert.ok(!names.includes('Mishari Rashid Alafasy'), 'catalog alias merges into the built-in reciter');
+  assert.ok(names.includes('Mahmoud Husary (Murattal)'), 'built-in name remains the picker label');
+  assert.ok(names.includes('Mishari Al-Afasy'), 'built-in name remains the picker label');
+  assert.ok(names.includes('Mishari Rashid Alafasy (Tarteel)'), 'a different recording keeps its own entry');
+  assert.ok(names.includes('Abdur-Rahman as-Sudais'), 'new catalog reciters still appear');
+  const resolved = api.resolveSegmentReciter('Mishari Al-Afasy', catalog); // vm-realm object: compare fields
+  assert.equal(resolved.slug, 'alafasy', 'stored preference still resolves to its pack');
+  assert.equal(api.isKnownReciter('Mishari Al-Afasy', catalog), true);
 });

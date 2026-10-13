@@ -9,16 +9,27 @@ export type QuranTextMatch = { verse: IndexedVerse; ranges: TextRange[]; languag
 export type SimilarPhraseMatch = QuranTextMatch & { sharedWords: number; sourceRange: TextRange };
 
 function normalizeArabicWord(value: string) {
-  return value.normalize('NFKC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
+  // High yeh/noon are lexical miniature letters, not disposable vowel signs.
+  return value.replace(/\u06e7/g, 'ي').replace(/\u06e8/g, 'ن').normalize('NFKC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
     .replace(/ـ/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك')
+    .replace(/ءا/g, 'ا')
     .replace(/[^\u0621-\u063a\u0641-\u064a\u066e-\u066f\u0671-\u06d3\u06fa-\u06fc]/g, '');
 }
 
 function wordForms(value: string) {
   // Uthmani dagger alif can be present where everyday spelling writes alif.
   // Retain both forms; never drop all lexical alifs or merge ta marbuta with ha.
-  const modernWaw = value.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
-  return new Set([value, modernWaw, value.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا')].map(normalizeArabicWord).filter(Boolean));
+  // Small waw/yeh may supply lexical letters (داوۥد / يستحيۦ), but those
+  // following pronoun heh are elongation signs (لهۥ / بهۦ), not consonants.
+  const expanded = value.replace(/(ه[\u0640\u064b-\u065f]*)([\u06e5\u06e6])/g, '$1')
+    .replace(/\u06e5/g, 'و').replace(/\u06e6/g, 'ي');
+  const forms = new Set<string>();
+  for (const source of [value, expanded]) {
+    const modernWaw = source.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
+    for (const variant of [source, modernWaw, source.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا')]) forms.add(normalizeArabicWord(variant));
+  }
+  forms.delete('');
+  return forms;
 }
 
 function arabicTokens(text: string): Token[] {
@@ -155,3 +166,95 @@ export function createQuranIndexLoader(fetcher: typeof fetch = fetch) {
 }
 
 export const loadQuranSearchIndex = createQuranIndexLoader();
+
+// --- Curated phrase data (QUL mutashabihat / similar-ayah) -----------------
+// assets/mutashabihat-v1.json and assets/similar-ayah-v1.json are produced by
+// scripts/import-qul-mutashabihat.mjs. Both are optional: the files are absent
+// until the owner imports them, so fetchers resolve to null on failure.
+
+export type MutashabihatPhrase = {
+  count: number;
+  surahs: number;
+  ayahs: number;
+  source: { key: string; from: number; to: number };
+  ayah: Record<string, Array<[number, number]>>;
+};
+export type MutashabihatData = {
+  version: number;
+  source: { qul: string | null; importedAt: string };
+  phrases: Record<string, MutashabihatPhrase>;
+  byVerse: Record<string, number[]>;
+};
+export type SimilarAyahData = {
+  version: number;
+  source: { qul: string | null; importedAt: string };
+  byVerse: Record<string, Array<{ key: string; words: number; coverage: number; score: number; ranges: Array<[number, number]> }>>;
+};
+
+let mutashabihatRequest: Promise<MutashabihatData | null> | undefined;
+export function fetchMutashabihat(): Promise<MutashabihatData | null> {
+  return (mutashabihatRequest ??= fetch('/mutashabihat-v1.json')
+    .then(async (response) => (response.ok ? (await response.json()) as MutashabihatData : null))
+    .catch(() => null));
+}
+
+let similarAyahRequest: Promise<SimilarAyahData | null> | undefined;
+export function fetchSimilarAyahs(): Promise<SimilarAyahData | null> {
+  return (similarAyahRequest ??= fetch('/similar-ayah-v1.json')
+    .then(async (response) => (response.ok ? (await response.json()) as SimilarAyahData : null))
+    .catch(() => null));
+}
+
+export type CuratedPhrase = {
+  id: string;
+  /** Words of the phrase inside this verse (requires the indexed verse). */
+  phrase: string;
+  count: number;
+  surahs: number;
+  ayahs: number;
+  /** Word ranges inside THIS verse, from the phrase's ayah map. */
+  sourceRange: Array<[number, number]>;
+  /** Every verse key the phrase appears in (including this verse). */
+  occurrences: Array<{ key: string; ranges: Array<[number, number]> }>;
+};
+
+/** 1-based word ranges → character ranges inside a verse's text. Tokens are
+ * ordered word matches, so position n maps to tokens[n - 1]. */
+export function wordRangesToTextRanges(verse: IndexedVerse | undefined, ranges: Array<[number, number]>): TextRange[] {
+  if (!verse) return [];
+  const out: TextRange[] = [];
+  for (const [from, to] of ranges) {
+    const first = verse.tokens[from - 1];
+    const last = verse.tokens[to - 1];
+    if (first && last) out.push({ start: first.start, end: last.end });
+  }
+  return out;
+}
+
+/** Text of the given word ranges joined by a space. */
+export function wordRangesText(verse: IndexedVerse | undefined, ranges: Array<[number, number]>): string {
+  if (!verse) return '';
+  return wordRangesToTextRanges(verse, ranges).map((range) => verse.text.slice(range.start, range.end)).join(' ');
+}
+
+/** Phrases from the curated mutashabihat data that include `key` ("s:a"),
+ * sorted by phrase count descending (already the byVerse order — kept). */
+export function curatedPhrasesForVerse(data: MutashabihatData | null, key: string, verse?: IndexedVerse): CuratedPhrase[] {
+  const out: CuratedPhrase[] = [];
+  for (const id of data?.byVerse[key] ?? []) {
+    const phrase = data!.phrases[String(id)];
+    if (!phrase) continue;
+    const sourceRange = phrase.ayah[key] ?? [];
+    if (!sourceRange.length) continue;
+    out.push({
+      id: String(id),
+      phrase: wordRangesText(verse, sourceRange),
+      count: phrase.count,
+      surahs: phrase.surahs,
+      ayahs: phrase.ayahs,
+      sourceRange,
+      occurrences: Object.entries(phrase.ayah).map(([occurrenceKey, ranges]) => ({ key: occurrenceKey, ranges })),
+    });
+  }
+  return out;
+}

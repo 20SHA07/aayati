@@ -27,7 +27,14 @@ const dependencies = {
   './use-recitation-sessions': {},
   './use-recitation-warning': { previewRecitationWarning: noop },
   './practice-tools': practiceTools,
+  './use-word-audio': {
+    SEGMENT_RECITERS: {},
+    fetchSegmentCatalog: async () => ({ version: 1, reciters: [] }),
+    reciterNames: () => practiceTools.practiceReciters.map((reciter) => reciter.name),
+    isKnownReciter: (name) => practiceTools.isPracticeReciter(name),
+  },
   './mushaf-scripts': { defaultMushafScriptId: 'qpc-v1' },
+  './bug-report-list': { BugReportList: icon },
   './quran-resources': { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) },
   './ui': {
     BrandMark: icon,
@@ -102,11 +109,7 @@ test('Settings shows only playable catalog reciters and openly identifies a lega
   assert.doesNotMatch(listening, /Hold down the green button/);
 });
 
-test('feature and audio pages state current capability before offering any action', () => {
-  const features = renderToStaticMarkup(React.createElement(exports.PremiumPage, { onClose: noop, onSubscribe: noop }));
-  assert.match(features, /There is no paid plan or trial countdown/);
-  assert.match(features, /Tashkeel, Tajweed grading, and microphone recording playback are not available/);
-  assert.doesNotMatch(features, /Included in Premium|after your trial ends|UPGRADE TO/);
+test('audio page states current capability before offering any action', () => {
   const audio = page('delete-audio');
   assert.match(audio, /No microphone recordings are saved/);
   assert.doesNotMatch(audio, /permanently deleted|existing recitations/);

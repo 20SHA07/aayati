@@ -1,4 +1,4 @@
-export type HomeTab = 'Dashboard' | 'Goals' | 'Memorization' | 'Activity' | 'Community';
+export type HomeTab = 'Home' | 'Plan' | 'Memorize' | 'Activity';
 
 export type SettingKey =
   | 'recitation'
@@ -29,7 +29,6 @@ export type Page =
   | { kind: 'account' }
   | { kind: 'settings' }
   | { kind: 'setting'; key: SettingKey }
-  | { kind: 'premium' }
   | { kind: 'reader'; chapterId?: number; verseId?: number; resumeSessionId?: string; reviewWordKey?: string; initialPracticeOpen?: boolean };
 
 export type ManualSession = {
@@ -57,6 +56,7 @@ export type Preferences = {
   mistakeSound: boolean;
   mistakeVibrate: boolean;
   pauseOnMistake: boolean;
+  followPastMistakes: boolean;
   correctedHighlight: boolean;
   sessionSound: boolean;
   sessionVibrate: boolean;
@@ -68,14 +68,18 @@ export type Preferences = {
   allowTraining: boolean;
   voiceDiagnostics: boolean;
   rawMicrophone: boolean;
+  developerMode: boolean;
   language: string;
   theme: 'Auto' | 'Light' | 'Dark';
   readingLayout: 'Book' | 'Quran Text' | 'Translation / Transliteration';
   mushafScript: string;
   translationId: string;
+  wordTranslationId: string;
   tafsirId: string;
   reciter: string;
   speed: number;
+  recitationMode: 'recitation' | 'tajweed';
+  askRecitationMode: boolean;
 };
 
 export const defaultPreferences: Preferences = {
@@ -83,7 +87,7 @@ export const defaultPreferences: Preferences = {
   detectMistakes: true,
   detectTashkeel: true,
   resumableSessions: false,
-  hiddenVerses: true,
+  hiddenVerses: false,
   hideMarkers: false,
   tajweedColors: false,
   mistakeHistory: false,
@@ -92,6 +96,7 @@ export const defaultPreferences: Preferences = {
   mistakeSound: true,
   mistakeVibrate: true,
   pauseOnMistake: false,
+  followPastMistakes: true,
   correctedHighlight: true,
   sessionSound: true,
   sessionVibrate: true,
@@ -103,14 +108,18 @@ export const defaultPreferences: Preferences = {
   allowTraining: false,
   voiceDiagnostics: false,
   rawMicrophone: false,
+  developerMode: false,
   language: 'English',
   theme: 'Auto',
   readingLayout: 'Book',
   mushafScript: 'qpc-v1',
   translationId: 'quran-en',
+  wordTranslationId: '',
   tafsirId: 'en-tafsir-mokhtasar',
   reciter: 'Mahmoud Husary (Mujawwad)',
   speed: 1,
+  recitationMode: 'recitation',
+  askRecitationMode: true,
 };
 
 export const settingTitles: Record<SettingKey, string> = {

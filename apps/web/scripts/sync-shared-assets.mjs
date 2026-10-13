@@ -1,5 +1,9 @@
 // Mirror shared package assets into public/ so vite/vinext serves them at
 // their original URL paths. Runs via predev/prebuild/pretest.
+// The top-level translations/, tafsir/ and word-translations/ dirs are
+// excluded (large LFS data served by the hifz-quran-resources dev plugin
+// instead) unless HIFZ_SYNC_LARGE_ASSETS=1 is set, e.g. for a
+// self-contained build.
 // Incremental: files are synced only when size or mtime changed; nothing is
 // ever deleted here.
 // Hard links are used ONLY for large immutable binaries (models, fonts, WASM)
@@ -15,9 +19,15 @@ const root = join(app, '..', '..');
 
 const MIRRORS = [
   // quran text/pages/fonts/search assets -> public root (URLs unchanged)
-  [join(root, 'packages/quran-data/assets'), join(app, 'public')],
+  {
+    src: join(root, 'packages/quran-data/assets'),
+    dst: join(app, 'public'),
+    skip: (name) =>
+      (name === 'translations' || name === 'tafsir' || name === 'word-translations') &&
+      process.env.HIFZ_SYNC_LARGE_ASSETS !== '1',
+  },
   // voice pack -> public/offline-recitation (merges with recognizer-worker.js)
-  [join(root, 'packages/voice-pack/offline-recitation'), join(app, 'public/offline-recitation')],
+  { src: join(root, 'packages/voice-pack/offline-recitation'), dst: join(app, 'public/offline-recitation') },
 ];
 
 const LINKABLE = new Set(['.onnx', '.wasm', '.ttf', '.woff', '.woff2']);
@@ -50,9 +60,11 @@ function mirrorFile(src, dst) {
   synced++;
 }
 
-function mirrorDir(src, dst) {
+// `skip` applies only to the mirror's top-level entries.
+function mirrorDir(src, dst, skip) {
   if (!existsSync(src)) return;
   for (const name of readdirSync(src)) {
+    if (skip?.(name)) continue;
     const s = join(src, name);
     const d = join(dst, name);
     if (statSync(s).isDirectory()) mirrorDir(s, d);
@@ -60,5 +72,5 @@ function mirrorDir(src, dst) {
   }
 }
 
-for (const [src, dst] of MIRRORS) mirrorDir(src, dst);
+for (const { src, dst, skip } of MIRRORS) mirrorDir(src, dst, skip);
 console.log(`sync-shared-assets: ${synced} synced, ${skipped} unchanged`);

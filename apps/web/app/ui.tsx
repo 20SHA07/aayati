@@ -1,16 +1,27 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, ChevronRight, X } from 'lucide-react';
 
 export function BrandMark() {
-  return <span className="brand-glyph" aria-label="Hifz"><i /><i /></span>;
+  return <span className="brand-glyph" aria-label="Hifz"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22.5 12 16.44 13.84 19.42 19.42 13.84 16.44 12 22.5 10.16 16.44 4.58 19.42 7.56 13.84 1.5 12 7.56 10.16 4.58 4.58 10.16 7.56 12 1.5 13.84 7.56 19.42 4.58 16.44 10.16Z" /></svg></span>;
 }
 
 export function SubpageHeader({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    const scroller = header?.parentElement?.querySelector<HTMLElement>('.subpage-scroll')
+      ?? header?.closest('.route-viewport');
+    if (!header || !scroller) return;
+    const onScroll = () => header.classList.toggle('is-scrolled', scroller.scrollTop > 0);
+    onScroll();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, []);
   return (
-    <header className="subpage-header">
-      <button className="circled-control" type="button" onClick={onBack} aria-label="Go back"><ArrowLeft size={19} /></button>
+    <header ref={headerRef} className="subpage-header">
+      <button className="icon-btn" type="button" onClick={onBack} aria-label="Go back"><ArrowLeft size={19} /></button>
       <h1>{title}</h1>
       <span className="subpage-right">{right}</span>
     </header>
@@ -70,22 +81,37 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
-export function Toast({ children }: { children: ReactNode }) {
-  return <div className="app-toast" role="status"><Check size={14} />{children}</div>;
+export function GoalRing({ percent }: { percent: number }) {
+  const radius = 12.5;
+  const circumference = 2 * Math.PI * radius;
+  return <svg className="goal-ring" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle className="goal-ring-track" cx="14" cy="14" r={radius} /><circle className="goal-ring-arc" cx="14" cy="14" r={radius} strokeDasharray={circumference} strokeDashoffset={circumference * (1 - Math.min(100, Math.max(0, percent)) / 100)} /></svg>;
+}
+
+export function Toast({ children, leaving = false }: { children: ReactNode; leaving?: boolean }) {
+  return <div className={`app-toast ${leaving ? 'leaving' : ''}`} role="status"><Check size={14} />{children}</div>;
 }
 
 export function Sheet({ children, onClose, className = '' }: { children: ReactNode; onClose: () => void; className?: string }) {
   const dialogRef = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   const titleId = useId();
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestClose = () => {
+    if (closeTimer.current) return;
+    setClosing(true);
+    // Fallback if the exit animation does not run (e.g. reduced motion edge cases).
+    closeTimer.current = setTimeout(() => closeRef.current(), 260);
+  };
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const heading = dialog.querySelector('h1, h2');
     if (heading) { heading.id ||= titleId; dialog.setAttribute('aria-labelledby', heading.id); }
-    const viewport = dialog.closest('.mobile-product')?.querySelector<HTMLElement>('.route-viewport:not([hidden])');
+    const viewport = dialog.closest('.app-root')?.querySelector<HTMLElement>('.route-viewport:not([hidden])');
     const previousOverflow = viewport?.style.overflow;
     if (viewport) viewport.style.overflow = 'hidden';
     const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')).filter((element) => element.getClientRects().length > 0);
@@ -93,7 +119,7 @@ export function Sheet({ children, onClose, className = '' }: { children: ReactNo
     function onKeyDown(event: KeyboardEvent) {
       const visibleDialogs = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).filter((element) => element.getClientRects().length > 0);
       if (visibleDialogs.at(-1) !== dialog) return;
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setClosing(true); if (!closeTimer.current) closeTimer.current = setTimeout(() => closeRef.current(), 260); }
       if (event.key === 'Tab') {
         const elements = focusable();
         const first = elements[0]; const last = elements.at(-1);
@@ -106,10 +132,10 @@ export function Sheet({ children, onClose, className = '' }: { children: ReactNo
     return () => { document.removeEventListener('keydown', onKeyDown); if (viewport) viewport.style.overflow = previousOverflow || ''; if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true }); };
   }, [titleId]);
   return (
-    <div className="sheet-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section ref={dialogRef} tabIndex={-1} className={`bottom-sheet ${className}`} role="dialog" aria-modal="true" aria-label="Details">
+    <div className={`sheet-backdrop ${closing ? 'closing' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) requestClose(); }}>
+      <section ref={dialogRef} tabIndex={-1} className={`bottom-sheet ${className}`} role="dialog" aria-modal="true" aria-label="Details" onAnimationEnd={(event) => { if (closing && event.target === dialogRef.current) { if (closeTimer.current) clearTimeout(closeTimer.current); closeRef.current(); } }}>
         <span className="sheet-grabber" />
-        <button className="sheet-close" type="button" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        <button className="sheet-close" type="button" onClick={requestClose} aria-label="Close"><X size={18} /></button>
         {children}
       </section>
     </div>

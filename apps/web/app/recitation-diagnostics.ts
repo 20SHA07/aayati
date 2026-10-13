@@ -56,6 +56,7 @@ export class RecitationDiagnosticsRecorder {
 
   get active(): boolean { return this.running && !this.finished; }
   get hasData(): boolean { return this.running && (this.length > 0 || this.events.length > 0); }
+  get startedAt(): string | null { return typeof this.meta.startedAt === 'string' ? this.meta.startedAt : null; }
   get seconds(): number { return this.length / 16000; }
   get eventCount(): number { return this.events.length; }
 

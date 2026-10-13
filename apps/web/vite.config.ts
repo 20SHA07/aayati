@@ -1,7 +1,10 @@
 import { sites } from '@openai/sites-vite-plugin';
 import tailwindcss from '@tailwindcss/postcss';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vinext from 'vinext';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import hostingConfig from './.openai/hosting.json';
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
@@ -11,6 +14,75 @@ const { d1, r2 } = hostingConfig;
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === 'seatbelt';
+
+// Serve the large LFS translation/tafsir assets straight from
+// packages/quran-data so they stay out of public/ and the build output.
+// Production hosts them via NEXT_PUBLIC_QURAN_RESOURCES_BASE or a
+// HIFZ_SYNC_LARGE_ASSETS=1 build (see AGENTS.md).
+const quranDataAssets = fileURLToPath(
+  new URL('../../packages/quran-data/assets', import.meta.url),
+);
+const quranResourceDirs: Record<string, string> = {
+  '/translations/': path.join(quranDataAssets, 'translations'),
+  '/tafsir/': path.join(quranDataAssets, 'tafsir'),
+  '/word-translations/': path.join(quranDataAssets, 'word-translations'),
+};
+// Catalog files are optional: a missing directory (e.g. the QUL word-by-word
+// import has not run) must answer with an empty catalog instead of a 404 so
+// the browser console stays clean.
+const quranEmptyCatalogs: Record<string, string> = {
+  '/translations/': 'translations',
+  '/tafsir/': 'tafsirs',
+  '/word-translations/': 'wordTranslations',
+};
+
+function hifzQuranResources(): Plugin {
+  return {
+    name: 'hifz-quran-resources',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const url = req.url ?? '';
+        const prefix = Object.keys(quranResourceDirs).find((p) => url.startsWith(p));
+        if (!prefix) return next();
+        let pathname: string;
+        try {
+          pathname = decodeURIComponent(url.split('?')[0]);
+        } catch {
+          return next();
+        }
+        const base = quranResourceDirs[prefix];
+        const filePath = path.resolve(base, pathname.slice(prefix.length));
+        if (!filePath.startsWith(base + path.sep)) return next();
+        const exists = (() => {
+          try {
+            return fs.statSync(filePath).isFile();
+          } catch {
+            return false;
+          }
+        })();
+        if (!exists) {
+          if (pathname.slice(prefix.length) === 'catalog.json') {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache');
+            return res.end(JSON.stringify({ version: 1, [quranEmptyCatalogs[prefix]]: [] }));
+          }
+          return next();
+        }
+        res.setHeader(
+          'Content-Type',
+          filePath.endsWith('.json')
+            ? 'application/json; charset=utf-8'
+            : 'application/octet-stream',
+        );
+        res.setHeader('Cache-Control', 'no-cache');
+        if (req.method === 'HEAD') return res.end();
+        fs.createReadStream(filePath).pipe(res);
+      });
+    },
+  };
+}
 
 const localBindingConfig = {
   main: 'vinext/server/app-router-entry',
@@ -51,6 +123,7 @@ export default defineConfig(async () => {
       : undefined,
     plugins: [
       vinext(),
+      hifzQuranResources(),
       sites(),
       cloudflare({
         viteEnvironment: { name: 'rsc', childEnvironments: ['ssr'] },

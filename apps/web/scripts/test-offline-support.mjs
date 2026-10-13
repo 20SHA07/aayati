@@ -313,7 +313,7 @@ test('text readiness requires every page and both chapter sets, without any page
   assert.ok(component.includes(`const QURAN_CACHE = '${quranName}'`), 'Client download cache must match the worker cache version');
 });
 
-test('the full reading pack requires all604 valid font files and totals about64 MB', async () => {
+test('the full reading pack requires all604 valid font files and totals about59 MB', async () => {
   const app = harness();
   const cache = await app.storage.open(quranName);
   const text = ['/quran-pages-v1/manifest.json', '/quran-reference-v1.json', ...Array.from({ length: 604 }, (_, i) => `/quran-pages-v1/${i + 1}.json`), ...Array.from({ length: 114 }, (_, i) => [`/quran/${i + 1}.json`, `/quran-en/${i + 1}.json`]).flat()];
@@ -335,7 +335,8 @@ test('the full reading pack requires all604 valid font files and totals about64 
   const complete = (await app.message('HIFZ_OFFLINE_STATUS')).status;
   assert.equal(complete.quranReadingReady, true);
   assert.equal(complete.cachedPageFonts, 604);
-  assert.ok(bytes > 60_000_000 && bytes < 67_000_000, `Reading pack size: ${bytes}`);
+  // quran-ttx rebuild shrunk the page fonts ~13%; pack is ~59 MB today.
+  assert.ok(bytes > 55_000_000 && bytes < 62_000_000, `Reading pack size: ${bytes}`);
 });
 
 async function clientHarness() {

@@ -144,6 +144,20 @@ test('real cumulative partials remain replaceable and final evidence alone enter
   assert.deepEqual(journal.recordFinal(final, clock(3)).confirmedWordKeys, saved.confirmedWordKeys);
 });
 
+test('detectMistakes off flags nothing new but earlier review words still resolve when heard', () => {
+  const journal = new ReaderSessionJournal();
+  journal.begin(options(), clock(0));
+  const issue = { kind: 'skipped', wordKey: '1:1:2', heardText: 'سمعت' };
+  journal.recordFinal(snapshot(['1:1:1'], { issues: [issue], issue }), clock(2));
+  assert.deepEqual(journal.getSnapshot().reviewWords.map((word) => word.key), ['1:1:2']);
+  const later = { kind: 'skipped', wordKey: '1:1:4', heardText: 'اخرى' };
+  const saved = valid(journal.recordFinal(snapshot(['1:1:2'], { confirmedWordKeys: ['1:1:1', '1:1:2'], activeWordKey: '1:1:2', issues: [later], issue: later }), clock(4), false));
+  const resolved = saved.reviewWords.find((word) => word.key === '1:1:2');
+  assert.ok(resolved.resolvedAt, 'a flagged word heard later still resolves');
+  assert.ok(!saved.reviewWords.some((word) => word.key === '1:1:4'), 'no new review word while detection is off');
+  assert.equal(saved.reviewWords.length, 1);
+});
+
 test('stop checkpoints synchronously and a later final cannot charge inference or paused time', () => {
   const journal = new ReaderSessionJournal();
   journal.begin(options(), clock(0));
@@ -400,4 +414,16 @@ test('a dismissed recognition flag no longer forces an older resume position and
   assert.equal(fresh.reviewWords[0].flaggedAt, clock(4).iso);
   assert.equal(fresh.reviewWords[0].dismissedAt, undefined);
   assert.equal(fresh.reviewWords[0].reviewAfter, undefined);
+});
+
+test('a continue-past-issues final credits later words and flags the skipped word for review', () => {
+  const journal = new ReaderSessionJournal();
+  journal.begin(options(), clock(0));
+  const aligner = new QuranTranscriptAligner(words, { continuePastIssues: true });
+  const aligned = aligner.update({ text: 'بسم الله الرحيم الحمد لله', isFinal: true, utteranceId: 'u1' });
+  const saved = valid(journal.recordFinal(aligned, clock(3)));
+  assert.deepEqual(saved.confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:4', '1:2:1', '1:2:2']);
+  assert.deepEqual(saved.reviewWords, [{ key: '1:1:3', reason: 'skipped', flaggedAt: clock(3).iso, issueKind: 'skipped', heardText: 'الرحيم' }]);
+  // Following continued, so resume stays at the next expected word.
+  assert.equal(saved.resumeWordKey, '1:2:3');
 });

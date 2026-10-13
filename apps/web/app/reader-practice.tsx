@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Brain, Headphones, Play, Square } from 'lucide-react';
+import { AudioLines, Brain, BookOpenCheck, Headphones, Play, Square } from 'lucide-react';
 import { chapters } from './data';
 import type { Preferences } from './app-model';
 import { Sheet } from './ui';
-import { buildListeningQueue, createSpotTestBag, isPracticeReciter, isPracticeSpeed, practiceReciters, practiceSpeeds, recitationAudioUrl, validPracticeRange, type ListeningStep, type PracticeRange } from './practice-tools';
-import { SEGMENT_RECITERS, loadSegments, wordPositionAt } from './use-word-audio';
+import { buildListeningQueue, createSpotTestBag, isPracticeSpeed, practiceSpeeds, validPracticeRange, type ListeningStep, type PracticeRange } from './practice-tools';
+import { fetchSegmentCatalog, isKnownReciter, reciterNames, resolveAyahAudio, wordPositionAt, type SegmentCatalog } from './use-word-audio';
 
-export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose, onListeningWord }: {
+export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose, onListeningWord, onTajweedQuiz, onTajweedDrill }: {
   reference: { chapterId: number; verseId: number };
   preferences: Preferences;
   updatePreferences: (patch: Partial<Preferences>) => void;
@@ -16,6 +16,8 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   onTest: (range: PracticeRange, signal?: AbortSignal) => Promise<void>;
   onClose: () => void;
   onListeningWord?: (key: string | null) => void;
+  onTajweedQuiz?: () => void;
+  onTajweedDrill?: () => void;
 }) {
   const [range, setRange] = useState<PracticeRange>({ chapterId: reference.chapterId, firstVerse: reference.verseId, lastVerse: reference.verseId });
   const [verseRepeats, setVerseRepeats] = useState(3);
@@ -28,6 +30,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   const [step, setStep] = useState<ListeningStep | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [segmentCatalog, setSegmentCatalog] = useState<SegmentCatalog | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runRef = useRef(0);
@@ -35,7 +38,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   const practiceRequestRef = useRef<AbortController | null>(null);
   const total = chapters[range.chapterId - 1].total_verses;
   const valid = validPracticeRange(range);
-  const voiceAvailable = isPracticeReciter(reciter);
+  const voiceAvailable = isKnownReciter(reciter, segmentCatalog);
   const speedAvailable = isPracticeSpeed(speed);
 
   function clearPlayback() {
@@ -52,6 +55,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   function stop() { clearPlayback(); setListening(false); setMessage('Listening stopped.'); }
   useEffect(() => {
     mountedRef.current = true;
+    void fetchSegmentCatalog().then((catalog) => { if (mountedRef.current) setSegmentCatalog(catalog); });
     const hidden = () => { if (document.hidden) { practiceRequestRef.current?.abort(); clearPlayback(); setStarting(false); setListening(false); setMessage('Practice paused while you were away.'); } };
     document.addEventListener('visibilitychange', hidden);
     return () => { mountedRef.current = false; practiceRequestRef.current?.abort(); clearPlayback(); document.removeEventListener('visibilitychange', hidden); };
@@ -71,28 +75,31 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
       const next = queue[index];
       if (!next) { clearPlayback(); setListening(false); setMessage('Listening complete. Try the verses from memory.'); return; }
       setStep(next); setMessage(`Verse ${next.verseId} · repeat ${next.repeat} of ${verseRepeats} · round ${next.round} of ${rangeRepeats}`);
-      // Reciters with generated word segments play the quran.com audio so the
-      // highlight timings match the recording; others keep EveryAyah audio.
-      const segmentReciter = SEGMENT_RECITERS[reciter];
-      const pack = segmentReciter ? await loadSegments(segmentReciter.slug) : null;
-      if (run !== runRef.current || !mountedRef.current) return;
-      const entry = pack?.ayahs[`${next.chapterId}:${next.verseId}`];
-      if (pack && entry) {
-        audio.src = `${pack.audioBase}${entry.url}`;
-        audio.ontimeupdate = () => {
-          const position = wordPositionAt(entry, audio.currentTime * 1000);
-          onListeningWord?.(position != null ? `${next.chapterId}:${next.verseId}:${position}` : null);
-        };
-      } else {
-        audio.src = recitationAudioUrl(next.chapterId, next.verseId, reciter);
-        audio.ontimeupdate = null;
-        onListeningWord?.(null);
-      }
-      audio.playbackRate = speed;
       const failed = () => {
         if (run !== runRef.current || !mountedRef.current) return;
         clearPlayback(); setListening(false); setError('The recording could not play. Check your connection and tap Listen to retry.');
       };
+      // Pack audio (quran.com or QUL) wins so highlight timings match the
+      // recording; practice reciters without a pack keep EveryAyah audio.
+      const resolved = await resolveAyahAudio(reciter, next.chapterId, next.verseId, segmentCatalog).catch(() => null);
+      if (run !== runRef.current || !mountedRef.current) return;
+      if (!resolved) { failed(); return; }
+      const entry = resolved.ayah;
+      audio.src = resolved.url;
+      if (resolved.startMs != null) audio.onloadedmetadata = () => { audio.currentTime = resolved.startMs! / 1000; };
+      audio.ontimeupdate = () => {
+        if (resolved.endMs != null && audio.currentTime >= resolved.endMs / 1000) {
+          // Surah pack: the ayah is a slice of a longer file — end it here.
+          audio.ontimeupdate = null;
+          audio.pause();
+          audio.onended?.(new Event('ended'));
+          return;
+        }
+        const position = entry ? wordPositionAt(entry, audio.currentTime * 1000) : null;
+        onListeningWord?.(position != null ? `${next.chapterId}:${next.verseId}:${position}` : null);
+      };
+      if (!entry) onListeningWord?.(null);
+      audio.playbackRate = speed;
       audio.onerror = failed;
       audio.onended = () => {
         if (run !== runRef.current) return;
@@ -137,19 +144,21 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
       <label className="practice-chapter">Chapter<select value={range.chapterId} onChange={(event) => setRange({ chapterId: Number(event.target.value), firstVerse: 1, lastVerse: 1 })}>{chapters.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapter.id}. {chapter.transliteration}</option>)}</select></label>
       <label>From verse<input type="number" min="1" max={total} value={range.firstVerse} onChange={(event) => setRange({ ...range, firstVerse: Number(event.target.value) })} /></label>
       <label>To verse<input type="number" min={range.firstVerse} max={total} value={range.lastVerse} onChange={(event) => setRange({ ...range, lastVerse: Number(event.target.value) })} /></label>
-      <label className="practice-chapter">Voice<select value={reciter} onChange={(event) => { setReciter(event.target.value); updatePreferences({ reciter: event.target.value }); }}>{!voiceAvailable ? <option value={reciter} disabled>{reciter || 'Saved voice'} — unavailable</option> : null}{practiceReciters.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
+      <label className="practice-chapter">Voice<select value={reciter} onChange={(event) => { setReciter(event.target.value); updatePreferences({ reciter: event.target.value }); }}>{!voiceAvailable ? <option value={reciter} disabled>{reciter || 'Saved voice'} — unavailable</option> : null}{reciterNames(segmentCatalog).map((name) => <option key={name}>{name}</option>)}</select></label>
       <label>Each verse<select value={verseRepeats} onChange={(event) => setVerseRepeats(Number(event.target.value))}>{[1, 2, 3, 5, 10].map((value) => <option value={value} key={value}>{value} {value === 1 ? 'time' : 'times'}</option>)}</select></label>
       <label>Whole range<select value={rangeRepeats} onChange={(event) => setRangeRepeats(Number(event.target.value))}>{[1, 2, 3, 5, 10].map((value) => <option value={value} key={value}>{value} {value === 1 ? 'time' : 'times'}</option>)}</select></label>
       <label>Reading speed<select value={speed} onChange={(event) => { setSpeed(Number(event.target.value)); updatePreferences({ speed: Number(event.target.value) }); }}>{!speedAvailable ? <option value={speed} disabled>{speed}× — unavailable</option> : null}{practiceSpeeds.map((value) => <option value={value} key={value}>{value}×</option>)}</select></label>
       <label>Time to repeat<select value={gapSeconds} onChange={(event) => setGapSeconds(Number(event.target.value))}>{[0, 2, 5, 10].map((value) => <option value={value} key={value}>{value ? `${value} seconds` : 'No pause'}</option>)}</select></label>
     </fieldset>
-    {!voiceAvailable ? <p className="practice-error" role="status">Your saved voice, {reciter || 'unnamed'}, is unavailable. Choose one of the four available voices to listen.</p> : null}
+    {!voiceAvailable ? <p className="practice-error" role="status">Your saved voice, {reciter || 'unnamed'}, is unavailable. Choose an available voice to listen.</p> : null}
     {!speedAvailable ? <p className="practice-error" role="status">Your saved reading speed is unavailable. Choose an available speed to listen.</p> : null}
     {!valid ? <p className="practice-error" role="alert">Choose verses from 1 to {total}, with the start before the end.</p> : null}
     {error ? <p className="practice-error" role="alert">{error}</p> : null}
     {message ? <div className="practice-play-status" role="status"><Headphones size={19} /><span>{message}{listening && step ? <small>{chapters[step.chapterId - 1].transliteration} {step.chapterId}:{step.verseId}</small> : null}</span></div> : null}
     <button type="button" className="primary-action" disabled={!valid || starting || !voiceAvailable || !speedAvailable} onClick={listening ? stop : listen}>{listening ? <Square size={18} /> : <Play size={18} />}{listening ? 'Stop listening' : 'Listen and repeat'}</button>
     <div className="practice-start-actions"><button type="button" className="secondary-action" disabled={!valid || starting} onClick={() => { void practise(false); }}><Brain size={18} />Practise from memory</button><button type="button" className="secondary-action" disabled={!valid || starting} onClick={() => { void practise(true); }}>Test me</button></div>
+    {onTajweedQuiz ? <button type="button" className="secondary-action tajweed-quiz-open" onClick={onTajweedQuiz}><BookOpenCheck size={18} />Tajweed quiz</button> : null}
+    {onTajweedDrill ? <button type="button" className="secondary-action tajweed-drill-open" onClick={onTajweedDrill}><AudioLines size={18} />Tajweed practice</button> : null}
     <p className="practice-note">“Test me” picks one verse from your range. Questions change until you have tried every verse. Listening needs internet. Tap the microphone when you are ready to recite.</p>
   </Sheet>;
 }

@@ -45,10 +45,20 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
   const jsx = (type, props, key) => ({ type, props: props ?? {}, key });
   const listeningWords = [];
   const segmentPack = { audioBase: 'https://verses.test/', ayahs: { '1:1': { url: '001001.mp3', segments: [[1, 0, 900], [2, 1000, 1600]] } } };
+  const segmentCatalog = { version: 1, reciters: [] };
   const wordAudio = {
-    SEGMENT_RECITERS: { 'Mishari Al-Afasy': { slug: 'alafasy', reciterId: 7 } },
-    loadSegments: async () => segmentPack,
-    wordPositionAt: (ayah, ms) => ayah.segments.find(([, start, end]) => ms >= start && ms < end)?.[0] ?? null,
+    fetchSegmentCatalog: async () => segmentCatalog,
+    reciterNames: (catalog) => [...new Set([...practiceTools.practiceReciters.map((reciter) => reciter.name), ...(catalog ?? segmentCatalog).reciters.map((entry) => entry.name)])],
+    isKnownReciter: (name, catalog) => practiceTools.isPracticeReciter(name) || !!(catalog ?? segmentCatalog).reciters.some((entry) => entry.name === name),
+    resolveAyahAudio: async (reciter, chapterId, verseId) => {
+      if (reciter === 'Mishari Al-Afasy') {
+        const ayah = segmentPack.ayahs[`${chapterId}:${verseId}`];
+        if (ayah) return { url: `${segmentPack.audioBase}${ayah.url}`, startMs: ayah.startMs, endMs: ayah.endMs, ayah };
+      }
+      if (practiceTools.isPracticeReciter(reciter)) return { url: practiceTools.recitationAudioUrl(chapterId, verseId, reciter) };
+      throw new Error('no audio for reciter');
+    },
+    wordPositionAt: (ayah, ms) => ayah?.segments.find(([, start, end]) => ms >= start && ms < end)?.[0] ?? null,
   };
   const dependencies = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Sheet: 'Sheet' }, './practice-tools': practiceTools, './use-word-audio': wordAudio };
   const exports = {};
@@ -254,7 +264,7 @@ test('a saved unsupported voice stays visible and cannot silently play a replace
   const host = practiceHost({ preferences: { reciter: 'Yasser Al-Dosari', speed: 1.75 } });
   await host.ready();
   assert.match(host.text(), /Yasser Al-Dosari — unavailable/);
-  assert.match(host.text(), /Choose one of the four available voices/);
+  assert.match(host.text(), /Choose an available voice to listen/);
   assert.equal(host.button('Listen and repeat').props.disabled, true);
   host.button('Listen and repeat').props.onClick(); await host.settle();
   assert.equal(host.audios.length, 0);

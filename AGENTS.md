@@ -87,6 +87,14 @@ node scripts/offline-recitation-wasm-smoke.cjs
 node --expose-gc scripts/offline-recitation-worker-smoke.cjs --output /tmp/smoke.json
 ```
 
+- Benchmark triage ("second reader", dev-only): benchmark first with
+  `--fixtures ../../research/voice-improvement/fixtures/manifest.json --output <report>`,
+  then from repo root
+  `node --experimental-strip-types apps/web/scripts/triage-recitation-transcripts.mjs --report <report>`.
+  Needs `OPENAI_API_KEY` (e.g. `node --env-file=.env ...`); transcripts cache to
+  `research/voice-improvement/triage/transcript-cache.json`; `--offline` classifies
+  only cached transcripts.
+
 Voice-pack preparation (Python; dedicated venv recommended):
 
 ```sh
@@ -100,6 +108,34 @@ npm run smoke      # native sherpa-onnx smoke
 `packages/voice-pack/build/` is the gitignored scratch area for upstream model
 copies, the Python venv, and experiments (e.g. the streaming PoC). Never commit
 its contents.
+
+## QUL imports (packages/quran-data)
+
+```sh
+npm run import:qul -w @hifz/quran-data            # mushaf layout+words (json or .db)
+npm run import:qul:recitation -w @hifz/quran-data # recitation pack (json/.db/dir)
+npm run import:qul:wbw -w @hifz/quran-data        # word-by-word translation
+npm run import:qul:mutashabihat -w @hifz/quran-data
+npm run generate:segments-catalog -w @hifz/quran-data
+```
+
+QUL downloads need a signed-in account — pass local files via `--input`.
+Input/output shapes and resource ids are documented in
+`packages/quran-data/docs/qul-import.md`.
+
+## Page fonts (packages/quran-data)
+
+```sh
+npm run build:fonts:ttx -w @hifz/quran-data                        # download + compile to build/quran-ttx/woff2/
+npm run build:fonts:ttx -w @hifz/quran-data -- --verify --exclude 254 --allow 1,94,307
+npm run build:fonts:ttx -w @hifz/quran-data -- --install --exclude 254
+```
+
+Rebuilds `assets/quran-fonts/v1/p*.woff2` from TarteelAI/quran-ttx @ cd7631f3
+(needs fontTools+brotli; uses the voice-pack venv when present). Verify must
+pass before install; page 254 stays on the original KFGQPC font because
+upstream renumbered its codepoints (glyph inserted at U+FB90). Afterwards run
+`node apps/web/scripts/sync-shared-assets.mjs` to update the web mirror.
 
 ## Conventions
 
@@ -125,9 +161,11 @@ its contents.
   `NEXT_PUBLIC_QURAN_RESOURCES_BASE` to a bucket/CDN holding
   `assets/translations` + `assets/tafsir` or build with
   `HIFZ_SYNC_LARGE_ASSETS=1` to bundle them.
-  The `indopak` mushaf script (`kind: "text"`) has `fontFile: null` and renders
-  through a system Nastaliq/Naskh stack; drop a QUL IndoPak font into
-  `assets/quran-fonts/indopak/` and set `fontFile` to upgrade it.
+  The `indopak` mushaf script (`kind: "text"`) ships the QUL IndoPak Nastaliq
+  TTF (font 242) at `assets/quran-fonts/indopak/indopak.ttf`
+  (`fontFile: "indopak.ttf"`, family `indopak-text`); its page text comes from
+  `pages/*.json` per-word `indopak` strings, not the differently-segmented
+  `indopak-word-by-word` files.
 
 ## Mobile app (apps/mobile, Flutter `hifz_mobile`)
 

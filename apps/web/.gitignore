@@ -50,6 +50,8 @@ next-env.d.ts
 /public/quran-reference-v1.json
 /public/quran-search-index-v1.json
 /public/tajweed-v1.json
+/public/mutashabihat-v1.json
+/public/similar-ayah-v1.json
 /public/recitation-segments/
 /public/bismillah.svg
 /public/ATTRIBUTIONS.md

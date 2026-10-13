@@ -1,8 +1,9 @@
 // Translations and tafsirs imported from TarteelAI/quran-assets into
 // packages/quran-data/assets (see scripts/fetch-tarteel-assets.mjs) and
-// mirrored to /translations and /tafsir on this origin. Catalogs are fetched
-// once per session; absent catalogs resolve to empty lists so older asset
-// bundles keep working.
+// served at /translations and /tafsir (hifz-quran-resources dev plugin; in
+// production NEXT_PUBLIC_QURAN_RESOURCES_BASE points at a CDN copy).
+// Catalogs are fetched once per session; absent catalogs resolve to empty
+// lists so older asset bundles keep working.
 
 export type TranslationEntry = {
   id: string;
@@ -27,6 +28,17 @@ export type TafsirCatalog = { version: number; tafsirs: TafsirEntry[] };
 
 export type TranslationData = { id: string; chapters: string[][] };
 export type TafsirChapter = { id: string; chapter: number; ayahs: string[] };
+
+export type WordTranslationEntry = {
+  id: string;
+  name: string;
+  language: string;
+  languageName: string;
+  license: string | null;
+  path: string;
+};
+export type WordTranslationCatalog = { version: number; wordTranslations: WordTranslationEntry[] };
+export type WordTranslationChapter = { id: string; chapter: number; verses: Record<string, string[]> };
 
 async function fetchJson<T>(url: string): Promise<T | null> {
   const response = await fetch(url);
@@ -53,11 +65,14 @@ function memoizedOnce<V>(load: () => Promise<V>) {
 
 const emptyTranslations: TranslationCatalog = { version: 1, translations: [] };
 const emptyTafsirs: TafsirCatalog = { version: 1, tafsirs: [] };
+const emptyWordTranslations: WordTranslationCatalog = { version: 1, wordTranslations: [] };
 
-export const fetchTranslationCatalog = memoizedOnce(async (): Promise<TranslationCatalog> => (await fetchJson('/translations/catalog.json')) ?? emptyTranslations);
-export const fetchTafsirCatalog = memoizedOnce(async (): Promise<TafsirCatalog> => (await fetchJson('/tafsir/catalog.json')) ?? emptyTafsirs);
+const RESOURCES_BASE = (process.env.NEXT_PUBLIC_QURAN_RESOURCES_BASE ?? '').replace(/\/+$/, '');
 
-export const fetchTranslation = memoized((id: string) => fetchJson<TranslationData>(`/translations/${encodeURIComponent(id)}.json`));
+export const fetchTranslationCatalog = memoizedOnce(async (): Promise<TranslationCatalog> => (await fetchJson(`${RESOURCES_BASE}/translations/catalog.json`)) ?? emptyTranslations);
+export const fetchTafsirCatalog = memoizedOnce(async (): Promise<TafsirCatalog> => (await fetchJson(`${RESOURCES_BASE}/tafsir/catalog.json`)) ?? emptyTafsirs);
+
+export const fetchTranslation = memoized((id: string) => fetchJson<TranslationData>(`${RESOURCES_BASE}/translations/${encodeURIComponent(id)}.json`));
 
 /** chapter → revelation order (1 = first revealed). From Tanzil
  * metadata/revelation-data.csv; generated as assets/revelation-order-v1.json. */
@@ -65,8 +80,22 @@ export const fetchRevelationOrder = memoizedOnce(async () => (await fetchJson<Re
 
 export const fetchTafsirChapter = memoized((key: string) => {
   const [id, chapter] = key.split('::');
-  return fetchJson<TafsirChapter>(`/tafsir/${encodeURIComponent(id)}/${encodeURIComponent(chapter)}.json`);
+  return fetchJson<TafsirChapter>(`${RESOURCES_BASE}/tafsir/${encodeURIComponent(id)}/${encodeURIComponent(chapter)}.json`);
 });
+
+// Word-by-word translations imported from QUL (scripts/import-qul-word-translation.mjs);
+// absent catalogs resolve to an empty list like translations/tafsir.
+export const fetchWordTranslationCatalog = memoizedOnce(async (): Promise<WordTranslationCatalog> => (await fetchJson(`${RESOURCES_BASE}/word-translations/catalog.json`)) ?? emptyWordTranslations);
+
+export const fetchWordTranslationChapter = memoized((key: string) => {
+  const [id, chapter] = key.split('::');
+  return fetchJson<WordTranslationChapter>(`${RESOURCES_BASE}/word-translations/${encodeURIComponent(id)}/${encodeURIComponent(chapter)}.json`);
+});
+
+/** 1-based word-position gloss for a verse, or null when the entry is absent. */
+export function wordGloss(chapter: WordTranslationChapter | null, verseId: number, position: number): string | null {
+  return chapter?.verses[String(verseId)]?.[position - 1] || null;
+}
 
 /** Display label for the active translation; `quran-en` is the bundled
  * Saheeh International path (assets/quran-en/<c>.json), not a catalog file. */

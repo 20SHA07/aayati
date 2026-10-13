@@ -1,22 +1,33 @@
-.quran-discovery { color: #eee8f2; min-width: 0; text-align: left; }
-.quran-discovery h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; line-height: 1.45; font-weight: 650; }
+.quran-discovery { color: var(--text); min-width: 0; text-align: left; }
+.quran-discovery h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-sans, inherit); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .quran-text-search { padding: 12px 18px 28px; }
 .quran-discovery-list { display: grid; gap: 10px; min-width: 0; }
-.quran-discovery .quran-discovery-result { display: block; width: 100%; min-width: 0; padding: 14px; border: 1px solid #514556; border-radius: 12px; background: #251e2b; color: inherit; text-align: left; }
-.quran-discovery-result:hover { background: #302738; }
-.quran-discovery button:focus-visible { outline: 2px solid var(--green, #83dcab); outline-offset: 3px; }
-.quran-discovery-reference { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 8px; font-size: 13px; }
-.quran-discovery-reference b { font-weight: 600; }
-.quran-discovery-reference svg { flex: none; }
-.quran-discovery-result > small,.quran-discovery-source > small { color: #bdafc7; font-size: 12px; }
-.quran-discovery .quran-discovery-arabic { display: block; margin: 8px 0 0; color: #f7f0fc; font-family: 'Noto Naskh Arabic','Traditional Arabic',serif; font-size: clamp(22px, 5vw, 27px); font-weight: 400; line-height: 2.05; text-align: right; overflow-wrap: break-word; }
-.quran-discovery mark { padding: 0 1px; border-radius: 3px; background: #36563f; color: #dcffe7; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.quran-discovery-translation { display: block; margin-top: 12px; color: #d0c3db; font-size: 14px; line-height: 1.65; }
-.quran-discovery-status,.quran-discovery-count,.quran-discovery-explanation { margin: 12px 0; color: #beafc9; font-size: 13px; line-height: 1.6; }
-.quran-discovery-status button { min-height: 42px; padding: 8px 16px; border: 1px solid #779885; border-radius: 9px; background: #263e30; color: #d1f6df; }
+.quran-discovery .quran-discovery-result { display: block; width: 100%; min-width: 0; min-height: 56px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: inherit; text-align: left; }
+.quran-discovery-result:hover { background: var(--surface-2); }
+.quran-discovery button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 3px; }
+.quran-discovery-reference { display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 8px; font-size: 15px; }
+.quran-discovery-reference b { font-weight: 500; }
+.quran-discovery-reference svg { flex: none; color: var(--muted); }
+.quran-discovery-result > small, .quran-discovery-source > small { color: var(--muted); font-size: 13px; }
+.quran-discovery .quran-discovery-arabic { display: block; margin: 8px 0 0; color: var(--text); font-family: var(--font-quran); font-size: 20px; font-weight: 400; line-height: 2.05; text-align: right; overflow-wrap: break-word; }
+.quran-discovery mark { padding: 0 1px; border-radius: 3px; background: var(--gold-soft); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.quran-discovery-translation { display: block; margin-top: 12px; color: var(--text-2); font-size: 14px; line-height: 1.65; }
+.quran-discovery-status, .quran-discovery-count, .quran-discovery-explanation { margin: 12px 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.quran-discovery-status button { min-height: 42px; padding: 8px 16px; border: 1px solid var(--accent); border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
 .quran-similar-panel { width: 100%; padding: 18px; overflow-y: auto; overscroll-behavior: contain; }
 .quran-similar-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.quran-similar-panel > header p { margin: 3px 0 12px; color: #beafc9; font-size: 13px; }
-.quran-discovery-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 9px; background: transparent; color: #d0c3db; }
-.quran-discovery-source { padding: 12px 14px; border: 1px solid #685477; border-radius: 12px; background: #31243c; }
-@media (max-width: 380px) { .quran-text-search,.quran-similar-panel { padding-inline: 12px; }.quran-discovery .quran-discovery-result { padding: 11px; } }
+.quran-similar-panel > header p { margin: 3px 0 12px; color: var(--muted); font-size: 13px; }
+.quran-discovery-close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); }
+.quran-discovery-close:hover { background: var(--surface-2); color: var(--text); }
+.quran-discovery-source { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.quran-discovery-phrase { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.quran-discovery-phrase-text { margin: 0; color: var(--text); font-family: var(--font-quran); font-size: 20px; line-height: 1.9; text-align: right; }
+.quran-discovery-phrase-summary { display: block; margin: 4px 0 10px; color: var(--muted); font-size: 13px; }
+.quran-discovery-subheading { margin: 16px 0 8px; font-family: var(--font-sans, inherit); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.quran-discovery-more { margin-top: 10px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--text-2); font-size: 12px; }
+.quran-discovery-more:hover { background: var(--surface-2); }
+ @media (max-width: 380px) {.quran-text-search, .quran-similar-panel { padding-inline: 12px; }
+.quran-discovery .quran-discovery-result { padding: 11px; }
+
+ }
+

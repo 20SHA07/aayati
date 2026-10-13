@@ -37,9 +37,11 @@ function memoryStorage() {
 function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionId, reviewWordKey, preferences = {}, initialChapterId, initialVerseId, initialVoiceStatus = 'ready', voiceStart = null, referenceLoad = null, pageFetch = null, realWarning = false } = {}) {
   const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive;
   let voiceStatus = initialVoiceStatus; let inputKind = null; let elapsed = 0; let stopFinal = null; let voiceOperation = 0;
-  // Existing word-following cases exercise the explicit selected-place setting.
-  // Startup discovery cases below opt into the production default separately.
-  let props = { preferences: { ...defaultPreferences, autoFindStart: false, readingLayout: layout, hiddenVerses: true, resumableSessions: true, ...preferences },
+  const downloadNowCalls = [];
+  // Existing word-following cases exercise the explicit selected-place setting
+  // and the hold-at-a-mistake mode; tests opt into the production defaults
+  // (find-start, keep-following) separately.
+  let props = { preferences: { ...defaultPreferences, autoFindStart: false, followPastMistakes: false, askRecitationMode: false, readingLayout: layout, hiddenVerses: true, resumableSessions: true, ...preferences },
     onBack() {}, onSettings() {}, updatePreferences(patch) { props = { ...props, preferences: { ...props.preferences, ...patch } }; dirty = true; },
     resumeSessionId, reviewWordKey, initialChapterId, initialVerseId, isActive: true };
   const warnings = []; const turns = []; const voiceActions = []; const windowEvents = new Map(); const documentEvents = new Map();
@@ -80,7 +82,8 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async startSample() { voiceStatus = 'listening'; inputKind = 'sample'; dirty = true; return true; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, load() {}, removePack() {},
-    diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {} },
+    diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
+    recording: { noteFlag() {}, takeWav: () => null },
   });
   const warningSheet = 'VoicePackSheet';
   const practiceSheet = 'ReaderPracticeSheet';
@@ -89,10 +92,15 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Toast: 'Toast', Sheet: 'Sheet' },
     './recitation-alignment': alignment, './recitation-alignment.js': alignment, './recitation-alignment.ts': alignment, './recitation-sessions': sessions, 'quran-meta/hafs': quranMeta,
     './quran-word-index.js': wordIndex, './practice-tools': practiceTools, './reader-practice': { ReaderPracticeSheet: practiceSheet },
+    './reader-tajweed': { TajweedQuizSheet: 'TajweedQuizSheet' },
+    './reader-tajweed-drill': { TajweedDrillSheet: 'TajweedDrillSheet' },
+    './recitation-mode-sheet': { RecitationModeSheet: 'RecitationModeSheet' },
+    './tajweed-quiz': { tajweedRulesIn: () => [] },
     './quran-search-panel': { QuranSearchPanel: 'QuranSearchPanel', SimilarPhrasesPanel: 'SimilarPhrasesPanel' },
     './use-recitation-sessions': { useRecitationSessions: () => ({ ...store.getSnapshot(), saveSession: store.saveSession, removeSession: store.removeSession, getSession: store.getSession }) },
     './use-offline-recitation': { useOfflineRecitation: (callback) => { receive = callback; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
+    './use-mushaf-fit': { useMushafLineFit: () => {} },
     './reader-page-swipe': { useReaderPageSwipe: (options) => ({ viewportRef: { current: null }, surfaceRef: { current: null }, previousRef: { current: null }, nextRef: { current: null },
       async turnPage(next) { turns.push(next); return options.onPageChange(next); }, cancel() {}, handlers: {} }) },
   };
@@ -114,8 +122,10 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['./recitation-reference'] = load(coreSource('recitation-reference.ts'));
   dependencies['./recitation-locator'] = load(coreSource('recitation-locator.ts'));
   dependencies['@hifz/recitation-core'] = { ...alignment, ...wordIndex,
-    ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'] };
+    ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'], ...load(coreSource('tashkeel.ts')) };
+  dependencies['./session-recordings'] = { saveRecording: async () => true, listSessionRecordings: async () => [], deleteSessionRecordings: async () => {} };
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
+  dependencies['./mistake-heat'] = load(source('../app/mistake-heat.ts'));
   dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
   dependencies['./quran-resources'] = { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) };
   dependencies['./use-word-audio'] = { SEGMENT_RECITERS: {}, useWordAudio: () => wordAudioStub };
@@ -161,6 +171,8 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     releaseWordAudio() { wordAudioGate?.release(); wordAudioGate = null; },
     currentWords() { return nodes((node) => node.props['data-reader-page'] && !node.props['data-neighbor']).flatMap((surface) => nodes((node) => node.props['data-word-key'], surface)); },
     hold() { return nodes((node) => node.props.className === 'reader-word-hold'); },
+    devReport() { return nodes((node) => node.props.className === 'reader-dev-report'); },
+    downloadNowCalls,
     count() { return text(find((node) => node.props.className === 'voice-word-count')); },
     notifications() { return warnings.filter(([kind]) => kind === 'notify').map(([, word]) => word); },
   };
@@ -174,8 +186,7 @@ for (const layout of ['Book', 'Quran Text']) test(`${layout}: the missed word is
   await host.emit('بسم الرحمن الرحيم', true, 'missed');
   assert.equal(host.count(), '1 word');
   assert.equal(host.current().resumeWordKey, '1:1:2');
-  assert.equal(host.hold().length, 1);
-  assert.match(host.text(host.hold()[0]), /Repeat this word to continue/);
+  assert.equal(host.hold().length, 0, 'no correction card is rendered');
   assert.deepEqual(host.notifications(), ['1:1:2']);
   const missed = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:2');
   assert.equal(missed.props['data-recitation-waiting'], true);
@@ -216,7 +227,7 @@ test('sample mistakes and final transcripts drained after Stop are saved without
   const sample = readerHost(); await sample.ready(); await sample.sample(); await sample.emit('بسم الرحمن الرحيم');
   assert.equal(sample.current().kind, 'sample');
   assert.equal(sample.current().resumeWordKey, '1:1:2');
-  assert.equal(sample.hold().length, 1);
+  assert.equal(sample.hold().length, 0);
   assert.deepEqual(sample.notifications(), []);
   const stopped = readerHost(); await stopped.ready(); await stopped.click('Start recitation');
   stopped.stopWithFinal('بسم الرحمن الرحيم'); await stopped.click('Stop recitation');
@@ -233,7 +244,8 @@ test('a gap on the current page prevents confirmed words or automatic page turns
   assert.equal(host.current().resumeWordKey, key(first[gap]));
   assert.deepEqual(host.current().confirmedWordKeys, first.slice(0, gap).map(key));
   assert.deepEqual(host.turns, []);
-  assert.equal(host.hold().length, 1);
+  assert.equal(host.hold().length, 0);
+  assert.equal(host.currentWords().find((node) => node.props['data-word-key'] === key(first[gap])).props['data-recitation-waiting'], true);
 });
 
 test('final audio drained when leaving the active reader stays silent', async () => {
@@ -309,7 +321,7 @@ for (const layout of ['Book', 'Quran Text']) test(`${layout}: pause on a differe
   assert.equal(host.current().status, 'paused');
   assert.equal(host.current().resumeWordKey, '1:1:2');
   assert.equal(host.current().reviewWords[0].issueKind, 'different');
-  assert.match(host.text(host.hold()[0]), /Microphone paused/);
+  assert.equal(host.hold().length, 0);
   const held = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:2');
   assert.equal(held.props['data-recitation-waiting'], true);
   assert.doesNotMatch(held.props.className, /hidden-(?:flow-)?word/);
@@ -331,10 +343,12 @@ test('an extra word triggers its own held-word message and the optional micropho
   await host.emit('بسم خطأ الله الرحمن الرحيم');
   assert.equal(host.voiceStatus(), 'listening');
   assert.equal(host.current().reviewWords[0].issueKind, 'extra');
-  assert.match(host.text(host.hold()[0]), /extra word/);
+  assert.equal(host.hold().length, 0);
   assert.equal(host.current().resumeWordKey, '1:1:2');
   await host.preferences({ pauseOnMistake: true });
-  await host.emit('خطأ الله الرحمن الرحيم');
+  // The spurious token must sit mid-utterance: a leading unknown token whose
+  // followers re-anchor exactly is stepped over as recognizer clipping.
+  await host.emit('الله خطأ الرحمن الرحيم');
   assert.equal(host.voiceStatus(), 'ready');
   assert.equal(host.current().status, 'paused');
 });
@@ -462,7 +476,7 @@ if (process.argv.includes('--visual')) {
   for (const layout of ['Book', 'Quran Text']) {
     const host = readerHost({ layout }); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الرحمن الرحيم');
     const markup = renderToStaticMarkup(toReact(host.tree()));
-    writeFileSync(new URL(`reader-held-${layout === 'Book' ? 'book' : 'flow'}.html`, output), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="http://localhost:3000/"><title>Held word verification — ${layout}</title><style>${preflight}\n${styles}\n@font-face{font-family:'Noto Naskh Arabic';font-weight:400;src:url(data:font/woff2;base64,${font}) format('woff2')}@font-face{font-family:qcf-p1;src:url('/quran-fonts/v1/p1.woff2')}@font-face{font-family:qcf-p2;src:url('/quran-fonts/v1/p2.woff2')}</style></head><body><div class="site-canvas"><div class="mobile-product theme-dark"><aside class="web-sidebar" aria-hidden="true"></aside><div class="app-stage"><div class="route-viewport route-reader">${markup}</div></div></div></div></body></html>`);
+    writeFileSync(new URL(`reader-held-${layout === 'Book' ? 'book' : 'flow'}.html`, output), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="http://localhost:3000/"><title>Held word verification — ${layout}</title><style>${preflight}\n${styles}\n@font-face{font-family:'Noto Naskh Arabic';font-weight:400;src:url(data:font/woff2;base64,${font}) format('woff2')}@font-face{font-family:qcf-p1;src:url('/quran-fonts/v1/p1.woff2')}@font-face{font-family:qcf-p2;src:url('/quran-fonts/v1/p2.woff2')}</style></head><body><div class="app-canvas"><div class="app-root theme-dark"><aside class="web-sidebar" aria-hidden="true"></aside><div class="app-stage"><div class="route-viewport route-reader">${markup}</div></div></div></div></body></html>`);
   }
 }
 
@@ -499,7 +513,7 @@ test('empty voice revisions retract old text and empty finals end search without
 test('uncertain short phrases show a neutral retry prompt without calling them a definite mistake', async () => {
   const host=readerHost({initialChapterId:112,initialVerseId:2,preferences:{pauseOnMistake:true}}); await host.ready(); await host.click('Start recitation');
   await host.emit('الله أكبر'); assert.equal(host.current().resumeWordKey,'112:2:2');
-  assert.match(host.text(host.hold()[0]),/could not hear the next word clearly/); assert.deepEqual(host.notifications(),[]);
+  assert.equal(host.hold().length,0); assert.deepEqual(host.notifications(),[]);
   await host.emit('الصمد'); assert.equal(host.hold().length,0);
 });
 
@@ -782,7 +796,7 @@ test('automatic mistake pause lets an identified page finish loading so the held
   assert.ok(held, 'the held word must be on the displayed Quran page');
   assert.equal(held.props['data-recitation-waiting'], true);
   assert.doesNotMatch(held.props.className, /hidden-(?:flow-)?word/);
-  assert.match(host.text(host.hold()[0]), /Microphone paused/);
+  assert.equal(host.hold().length, 0);
   assert.equal(host.current().resumeWordKey, '112:2:2');
 });
 
@@ -822,26 +836,32 @@ test('Book layout exposes canonical Arabic only for revealed words and hides dec
   assert.equal(host.text(canonical[0]),pageWords(1)[0].text);
 });
 
-test('the correction card offers word audio, pauses capture while it plays, and resumes after', async () => {
-  const host = readerHost(); await host.ready(); await host.click('Start recitation');
-  host.holdWordAudio();
-  await host.emit('بسم الرحمن الرحيم', true, 'missed');
-  assert.equal(host.hold().length, 1);
-  const card = host.hold()[0];
-  assert.match(host.text(card), /Repeat this word to continue/);
-  assert.match(host.text(card), /1:1/, 'the card shows the held word reference');
-  const playWord = host.nodes((node) => node.type === 'button' && host.text(node) === 'Play word', card);
-  assert.equal(playWord.length, 1, 'Play word button is rendered');
-  const playAyah = host.nodes((node) => node.type === 'button' && host.text(node) === 'Play ayah', card);
-  assert.equal(playAyah.length, 1, 'Play ayah button is rendered');
-  const showWord = host.nodes((node) => node.type === 'button' && host.text(node) === 'Show word', card);
-  assert.equal(showWord.length, 1, 'Show word hint button is rendered');
-  playWord[0].props.onClick(); await host.settle();
-  assert.equal(host.voiceStatus(), 'ready', 'capture pauses while the word audio plays');
-  assert.deepEqual(JSON.parse(JSON.stringify(host.wordAudioCalls[0])), { chapterId: 1, verseId: 1, position: 2, from: false });
-  assert.equal(host.current().status, 'paused');
-  host.releaseWordAudio(); await host.settle();
-  assert.equal(host.voiceStatus(), 'listening', 'capture resumes when the word audio ends');
-  assert.equal(host.current().status, 'active');
-  assert.equal(host.current().resumeWordKey, '1:1:2', 'the aligner keeps waiting at the held word');
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: keep-following marks the missed word for review while later words still confirm`, async () => {
+  const host = readerHost({ layout, preferences: { followPastMistakes: true } });
+  await host.ready(); await host.click('Start recitation');
+  await host.emit('بسم الرحمن الرحيم');
+  assert.equal(host.hold().length, 0, 'A review flag must not become a hold banner');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1', '1:1:3', '1:1:4']);
+  assert.deepEqual(host.current().reviewWords.map((word) => [word.key, word.reason]), [['1:1:2', 'skipped']]);
+  assert.equal(host.current().resumeWordKey, '1:2:1');
+  assert.deepEqual(host.notifications(), ['1:1:2']);
+  const missed = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:2');
+  assert.equal(missed.props['data-recitation-waiting'], undefined);
+  assert.match(missed.props.className, /review-word/);
+  const later = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:4');
+  assert.equal(later.props['data-recitation-evidence'], 'confirmed');
+});
+
+test('developer mode shows a save-bug-report button while listening and it triggers a live download', async () => {
+  const host = readerHost({ preferences: { developerMode: true } });
+  await host.ready();
+  assert.equal(host.devReport().length, 0, 'no button before a session has data');
+  await host.click('Start recitation');
+  const button = host.devReport();
+  assert.equal(button.length, 1, 'the button appears while listening');
+  button[0].props.onClick();
+  assert.equal(host.downloadNowCalls.length, 1);
+  const off = readerHost({ preferences: { developerMode: false } });
+  await off.ready(); await off.click('Start recitation');
+  assert.equal(off.devReport().length, 0, 'hidden without developer mode');
 });

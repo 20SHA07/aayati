@@ -2,11 +2,25 @@
 
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { RecitationDiagnosticsRecorder } from './recitation-diagnostics.ts';
+import { bugReportSummary, saveBugReport } from './bug-reports.ts';
+import { prepareRecitationAudio } from './recitation-audio-start.js';
 
-export type VoiceStatus = 'unloaded' | 'downloading' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
+export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
 export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string };
-export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void };
-type RuntimeMessage = { type: string; phase?: 'downloading' | 'loading'; loaded?: number; total?: number; sessionId?: string; utteranceId?: string | number; sequence?: number; text?: string; isFinal?: boolean; message?: string; event?: string; packVersion?: string; [key: string]: unknown };
+export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void; downloadNow: () => void };
+export type RecordingFlag = { wordKey: string; atSeconds: number };
+export type VoiceRecordingTake = { wav: Uint8Array; seconds: number; flags: RecordingFlag[] };
+/** Opt-in user-owned recording of the microphone stream. Kept in memory while
+ * listening; the reader decides whether to persist it after the session is
+ * saved. Flags mark the audio position of words flagged for review. */
+export type VoiceRecording = {
+  active: boolean;
+  noteFlag: (wordKey: string) => void;
+  /** Detaches and returns the buffered WAV, or null when nothing usable was
+   * captured. Calling it ends the in-memory recording. */
+  takeWav: () => VoiceRecordingTake | null;
+};
+type RuntimeMessage = { type: string; phase?: 'downloading' | 'loading'; source?: 'cache' | 'network'; update?: boolean; saved?: boolean; loaded?: number; total?: number; sessionId?: string; utteranceId?: string | number; sequence?: number; text?: string; isFinal?: boolean; message?: string; event?: string; packVersion?: string; [key: string]: unknown };
 
 /** Applies the worker's stable session/utterance protocol before UI delivery.
  * Reordered, repeated, malformed, and already-final packets cannot reopen text. */
@@ -46,17 +60,20 @@ export class RecitationResultGate {
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [progress, setProgress] = useState({ loaded: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
   const [cacheWarning, setCacheWarning] = useState<string | null>(null);
+  const [packUpdate, setPackUpdate] = useState(false);
+  const [savedPack, setSavedPack] = useState<{ version: string } | null>(null);
   const [micLevel, setMicLevel] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscript] = useState('');
   const [inputKind, setInputKind] = useState<'microphone' | 'sample'>('microphone');
   const workerRef = useRef<Worker | null>(null);
   const contextRef = useRef<AudioContext | null>(null);
+  const preparedAudioRef = useRef<ReturnType<typeof prepareRecitationAudio> | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const captureRef = useRef<AudioWorkletNode | null>(null);
   const sessionRef = useRef<string | null>(null);
@@ -76,6 +93,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   const optionsRef = useRef(options);
   useEffect(() => { optionsRef.current = options; }, [options]);
   const diagnosticsRef = useRef(new RecitationDiagnosticsRecorder());
+  const recordingRef = useRef<{ recorder: RecitationDiagnosticsRecorder; flags: RecordingFlag[] } | null>(null);
+  const [recordingActive, setRecordingActive] = useState(false);
   const packVersionRef = useRef<string | null>(null);
   const lastLevelEventRef = useRef(0);
   const [diagState, setDiagState] = useState({ available: false, seconds: 0, events: 0 });
@@ -95,7 +114,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     flushRef.current?.(); flushRef.current = null;
     const capture = captureRef.current; captureRef.current = null;
     if (capture) { capture.port.onmessage = null; capture.port.close(); capture.disconnect(); }
-    const context = contextRef.current; contextRef.current = null;
+    const context = contextRef.current; contextRef.current = null; preparedAudioRef.current = null;
     if (context) { context.onstatechange = null; if (context.state !== 'closed') void context.close().catch(() => undefined); }
     if (mountedRef.current) setMicLevel(0);
   }, [stopInput]);
@@ -106,6 +125,26 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   const finishStopRequest = useCallback(() => {
     stopRequestRef.current?.resolve(); stopRequestRef.current = null;
   }, []);
+  // Developer mode keeps a finished diagnostic recording of every session in
+  // IndexedDB so a bug report can be downloaded later. Persistence failures
+  // are swallowed inside bug-reports.
+  const persistBugReport = useCallback((reason: string) => {
+    if (optionsRef.current.developerMode !== true) return;
+    const recorder = diagnosticsRef.current;
+    if (!recorder.hasData) return;
+    const json = recorder.exportJson();
+    void saveBugReport({
+      id: crypto.randomUUID(),
+      startedAt: recorder.startedAt ?? new Date().toISOString(),
+      endedAt: new Date().toISOString(),
+      reason,
+      seconds: recorder.seconds,
+      events: recorder.eventCount,
+      json,
+      wav: recorder.exportWav(),
+      summary: bugReportSummary(json, reason),
+    });
+  }, []);
   const fail = useCallback((message: string) => {
     generationRef.current++; sessionRef.current = null;
     resultGateRef.current.begin(null); finishStopRequest();
@@ -114,9 +153,12 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     pendingRef.current.clear();
     diagnosticsRef.current.event('fail', { message });
     diagnosticsRef.current.finish();
+    persistBugReport(`fail: ${message}`);
+    recordingRef.current = null;
+    if (mountedRef.current) setRecordingActive(false);
     const recorder = diagnosticsRef.current;
-    if (mountedRef.current) { setError(message); setStatus('error'); setDiagState({ available: recorder.hasData, seconds: recorder.seconds, events: recorder.eventCount }); }
-  }, [closeMicrophone, clearWatchdog, finishStopRequest]);
+    if (mountedRef.current) { setError(message); setStatus('error'); setPackUpdate(false); setDiagState({ available: recorder.hasData, seconds: recorder.seconds, events: recorder.eventCount }); }
+  }, [closeMicrophone, clearWatchdog, finishStopRequest, persistBugReport]);
   const armWatchdog = useCallback((milliseconds: number, message: string) => {
     clearWatchdog(); watchdogRef.current = setTimeout(() => fail(message), milliseconds);
   }, [clearWatchdog, fail]);
@@ -128,9 +170,12 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     pendingRef.current.clear();
     diagnosticsRef.current.event('cancel');
     diagnosticsRef.current.finish();
+    persistBugReport('cancel');
+    recordingRef.current = null;
+    if (mountedRef.current) setRecordingActive(false);
     const recorder = diagnosticsRef.current;
     if (mountedRef.current) { setStatus('unloaded'); setError(null); setProgress({ loaded: 0, total: 0 }); setDiagState({ available: recorder.hasData, seconds: recorder.seconds, events: recorder.eventCount }); }
-  }, [closeMicrophone, clearWatchdog, finishStopRequest]);
+  }, [closeMicrophone, clearWatchdog, finishStopRequest, persistBugReport]);
 
   const handleMessage = useCallback((message: RuntimeMessage) => {
     if (!message || typeof message !== 'object') return;
@@ -140,14 +185,19 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     if (message.type === 'progress') {
       if (sessionRef.current || startingRef.current) return;
       if (mountedRef.current) {
-        setStatus(message.phase === 'loading' ? 'loading' : 'downloading');
+        setStatus(message.phase === 'loading' ? 'loading' : message.source === 'cache' ? 'verifying' : 'downloading');
+        setPackUpdate(message.update === true);
         setProgress({ loaded: message.loaded ?? 0, total: message.total ?? 0 });
       }
       armWatchdog(180000, 'The voice engine stopped responding. Try loading it again.');
     } else if (message.type === 'ready') {
       packVersionRef.current = typeof message.packVersion === 'string' ? message.packVersion : null;
+      if (message.saved && packVersionRef.current) {
+        setSavedPack({ version: packVersionRef.current });
+        void navigator.storage?.persist?.().catch(() => false);
+      }
       if (sessionRef.current || startingRef.current) return;
-      clearWatchdog(); if (mountedRef.current) { setStatus('ready'); setError(null); }
+      clearWatchdog(); if (mountedRef.current) { setStatus('ready'); setError(null); setPackUpdate(false); }
     } else if (message.type === 'result' && sessionRef.current) {
       const result = resultGateRef.current.accept(message);
       if (!result) return;
@@ -163,6 +213,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       pendingRef.current.clear(); finishStopRequest(); if (mountedRef.current) setStatus('ready');
       diagnosticsRef.current.event('stopped');
       diagnosticsRef.current.finish();
+      persistBugReport('stopped');
+      recordingRef.current?.recorder.finish();
+      if (mountedRef.current) setRecordingActive(false);
       const recorder = diagnosticsRef.current;
       if (mountedRef.current) setDiagState({ available: recorder.hasData, seconds: recorder.seconds, events: recorder.eventCount });
     } else if (message.type === 'error') {
@@ -171,15 +224,16 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       if (mountedRef.current) setCacheWarning(message.message || 'The voice pack could not be saved for offline use.');
     } else if (message.type === 'cleared') {
       cancel();
+      if (mountedRef.current) setSavedPack(null);
     }
-  }, [armWatchdog, clearWatchdog, fail, cancel, finishStopRequest]);
+  }, [armWatchdog, clearWatchdog, fail, cancel, finishStopRequest, persistBugReport]);
 
   const load = useCallback(() => {
     if (workerRef.current) return;
     if (!window.isSecureContext || !window.Worker || !window.WebAssembly) {
       setError('Offline recognition needs a browser with microphone and WebAssembly support, opened over HTTPS or localhost.'); setStatus('error'); return;
     }
-    setError(null); setCacheWarning(null); setStatus('loading'); setProgress({ loaded: 0, total: 0 });
+    setError(null); setCacheWarning(null); setPackUpdate(false); setStatus('loading'); setProgress({ loaded: 0, total: 0 });
     try {
       const worker = new Worker('/offline-recitation/recognizer-worker.js');
       workerRef.current = worker;
@@ -192,21 +246,20 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     } catch { fail('The voice engine could not be loaded. Please try again.'); }
   }, [fail, armWatchdog, handleMessage]);
 
-  const openAudioContext = useCallback(async () => {
+  const prepareAudio = useCallback(() => {
+    if (preparedAudioRef.current && preparedAudioRef.current.context.state !== 'closed') return;
     if (!window.AudioWorkletNode) throw new Error('This browser does not support audio processing. Try a recent Safari, Chrome, or Edge.');
     let context: AudioContext;
     try { context = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' }); }
     catch { context = new AudioContext({ latencyHint: 'interactive' }); }
     contextRef.current = context;
-    // resume() is invoked synchronously when start/startSample is clicked,
-    // before fetching audio or waiting for a microphone permission response.
-    await context.resume();
-    // Prepare the processor before opening microphone hardware. Fetching this
-    // module after permission would leave a live microphone with no capture
-    // connection, dropping the user's first words on a slower connection.
-    await context.audioWorklet.addModule('/audio/recitation-capture.js');
-    return context;
+    preparedAudioRef.current = prepareRecitationAudio(context);
   }, []);
+
+  const openAudioContext = useCallback(async () => {
+    prepareAudio();
+    return await preparedAudioRef.current!.ready;
+  }, [prepareAudio]);
 
   const createCapture = useCallback((context: AudioContext, generation: number, kind: 'microphone' | 'sample') => {
     if (generation !== generationRef.current || contextRef.current !== context || !activeRef.current) return null;
@@ -214,7 +267,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     captureRef.current = capture;
     const sessionId = crypto.randomUUID(); sessionRef.current = sessionId;
     resultGateRef.current.begin(sessionId); sequenceRef.current = 0; pendingRef.current.clear();
-    const recording = optionsRef.current.diagnostics === true;
+    const recording = optionsRef.current.diagnostics === true || optionsRef.current.developerMode === true;
     if (recording) {
       diagnosticsRef.current.begin({
         sessionId, kind, startedAt: new Date().toISOString(), userAgent: navigator.userAgent,
@@ -223,6 +276,17 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       });
       lastLevelEventRef.current = 0;
       setDiagState({ available: false, seconds: 0, events: 0 });
+    }
+    // The user's own recording is microphone-only; sample audio is the
+    // shipped fixture, not the reader's voice.
+    if (optionsRef.current.saveAudio === true && kind === 'microphone') {
+      const recorder = new RecitationDiagnosticsRecorder();
+      recorder.begin({ kind: 'recording', sessionId, startedAt: new Date().toISOString() });
+      recordingRef.current = { recorder, flags: [] };
+      setRecordingActive(true);
+    } else {
+      recordingRef.current = null;
+      setRecordingActive(false);
     }
     workerRef.current?.postMessage({ type: 'start', sessionId, ...(recording ? { diagnostics: true } : {}) });
     capture.port.onmessage = ({ data }) => {
@@ -244,6 +308,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         return;
       }
       if (mountedRef.current) setMicLevel(Number.isFinite(data.level) ? Math.max(0, Math.min(1, data.level)) : 0);
+      recordingRef.current?.recorder.addPcm(samples);
       if (diagnosticsRef.current.active) {
         diagnosticsRef.current.addPcm(samples);
         const now = performance.now();
@@ -395,12 +460,25 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       if (navigator.locks) await navigator.locks.request('hifz-voice-pack', remove);
       else await remove();
       if (generation === generationRef.current && mountedRef.current) {
-        startingRef.current = false; setStatus('unloaded'); setProgress({ loaded: 0, total: 0 });
+        startingRef.current = false; setStatus('unloaded'); setSavedPack(null); setProgress({ loaded: 0, total: 0 });
       }
     } catch (reason) {
       if (generation === generationRef.current) fail(reason instanceof Error ? reason.message : 'Saved voice files could not be removed. Please retry.');
     }
   }, [cancel, fail]);
+  // A pack that was fully verified and committed is marked by its bootstrap
+  // manifest; peek once so the sheet can say "Saved on this device".
+  useEffect(() => {
+    if (typeof caches === 'undefined') return;
+    void (async () => {
+      try {
+        const bootstrap = await caches.open('hifz-offline-recitation-bootstrap');
+        const stored = await bootstrap.match(new URL('/offline-recitation/model-manifest.json', window.location.href).href);
+        const manifest: { packVersion?: unknown } | null = stored?.ok ? await stored.json() : null;
+        if (mountedRef.current) setSavedPack(typeof manifest?.packVersion === 'string' ? { version: manifest.packVersion } : null);
+      } catch { /* No saved pack, or storage is unavailable. */ }
+    })();
+  }, []);
   useEffect(() => {
     if (status !== 'listening') return;
     const startedAt = Date.now();
@@ -431,6 +509,37 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       void stop(true).finally(() => { if (!mountedRef.current) cancel(); });
     };
   }, [stop, cancel]);
+  // Developer mode feeds runtime failures and status transitions into the
+  // diagnostic recorder so a stopped-mid-session report shows what happened.
+  const developerMode = options.developerMode === true;
+  useEffect(() => {
+    if (!developerMode) return;
+    const record = (source: string, error: unknown) => {
+      const recorder = diagnosticsRef.current;
+      if (!recorder.active && !recorder.hasData) return;
+      const message = error instanceof Error ? error.message : typeof error === 'string' ? error : error instanceof PromiseRejectionEvent ? String(error.reason) : String(error ?? '');
+      const stack = error instanceof Error ? error.stack?.slice(0, 2000) : error instanceof PromiseRejectionEvent && error.reason instanceof Error ? error.reason.stack?.slice(0, 2000) : undefined;
+      recorder.event('console-error', { message: message.slice(0, 2000), stack, source });
+    };
+    const onError = (event: ErrorEvent) => record('error', event.error ?? event.message);
+    const onRejection = (event: PromiseRejectionEvent) => record('unhandledrejection', event);
+    const consoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      record('console.error', args.map((arg) => arg instanceof Error ? arg : String(arg)).join(' '));
+      consoleError.apply(console, args);
+    };
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+    return () => {
+      console.error = consoleError;
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+    };
+  }, [developerMode]);
+  useEffect(() => {
+    if (!developerMode) return;
+    diagnosticsRef.current.event('status', { status, error });
+  }, [developerMode, status, error]);
   const diagnosticsNote = useCallback((kind: string, data?: Record<string, unknown>) => {
     const recorder = diagnosticsRef.current;
     if (recorder.active || recorder.hasData) recorder.event(kind, data);
@@ -450,6 +559,18 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       URL.revokeObjectURL(url);
     }
   }, []);
-  const diagnostics: VoiceDiagnostics = { available: diagState.available && !['listening', 'starting', 'stopping'].includes(status), seconds: diagState.seconds, events: diagState.events, note: diagnosticsNote, download: diagnosticsDownload };
-  return { status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, start, startSample, stop, cancel, removePack, diagnostics };
+  const diagnostics: VoiceDiagnostics = { available: diagState.available && !['listening', 'starting', 'stopping'].includes(status), seconds: diagState.seconds, events: diagState.events, note: diagnosticsNote, download: diagnosticsDownload, downloadNow: diagnosticsDownload };
+  const noteRecordingFlag = useCallback((wordKey: string) => {
+    const recording = recordingRef.current;
+    if (recording) recording.flags.push({ wordKey, atSeconds: recording.recorder.seconds });
+  }, []);
+  const takeRecording = useCallback((): VoiceRecordingTake | null => {
+    const recording = recordingRef.current;
+    recordingRef.current = null;
+    if (mountedRef.current) setRecordingActive(false);
+    const wav = recording?.recorder.exportWav();
+    return recording && wav ? { wav, seconds: recording.recorder.seconds, flags: recording.flags } : null;
+  }, []);
+  const recording: VoiceRecording = { active: recordingActive, noteFlag: noteRecordingFlag, takeWav: takeRecording };
+  return { status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate };
 }
