@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../mushaf/mushaf_script.dart';
 import '../mushaf/page_view.dart';
+import '../ui/primitives.dart';
 import '../recitation/session_controller.dart' show wordPage;
 import '../sessions/session_store.dart';
 import '../tajweed/tajweed.dart';
@@ -43,9 +44,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
         ? 'A different word was heard'
         : item['issueKind'] == 'extra'
             ? 'An extra word was heard'
-            : item['reason'] == 'skipped'
-                ? 'A word may have been missed'
-                : 'The word was not clear';
+            : item['reason'] == 'tashkeel'
+                ? 'A vowel or ending may differ'
+                : item['reason'] == 'skipped'
+                    ? 'A word may have been missed'
+                    : 'The word was not clear';
   }
 
   /// Applies a review action to every session flagging [key] (web: reopen is
@@ -197,10 +200,30 @@ class _ReviewScreenState extends State<ReviewScreen> {
               Expanded(
                 child: queue.isEmpty
                     ? Center(
-                        child: Text(history.isEmpty
-                            ? 'No words waiting for review.\nMissed or unclear words from your recitations appear here.'
-                            : 'No words in this view.',
-                            textAlign: TextAlign.center),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: FramedCard(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text('لا شيء للمراجعة',
+                                      textDirection: TextDirection.rtl,
+                                      style: TextStyle(
+                                          fontFamily: 'Noto Naskh Arabic',
+                                          fontSize: 26)),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                      history.isEmpty
+                                          ? 'No words waiting for review.\nMissed or unclear words from your recitations appear here.'
+                                          : 'No words in this view.',
+                                      textAlign: TextAlign.center),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       )
                     : ListView.builder(
                         itemCount: queue.length,
@@ -280,6 +303,7 @@ class _ReviewCard extends StatelessWidget {
                 child: Text('Heard: ${item['heardText']}',
                     textDirection: TextDirection.rtl),
               ),
+            _TajweedRules(key),
             if (!open)
               Text(
                 item['state'] == 'dismissed'
@@ -337,6 +361,62 @@ class _ReviewCard extends StatelessWidget {
     final word = parseWordKey(key);
     if (word == null) return key;
     return 'Surah ${word.chapterId} · verse ${word.verseId} · word ${word.position}';
+  }
+}
+
+/// Tajweed rules present on the word, as guidance for the flagged letters —
+/// rule names come from the shared legend (tajweedLegendEntries).
+class _TajweedRules extends StatelessWidget {
+  const _TajweedRules(this.wordKey);
+
+  final String wordKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<TajweedData>(
+      future: TajweedData.load(),
+      builder: (context, snapshot) {
+        final markup = snapshot.data?.markupFor(wordKey);
+        if (markup == null) return const SizedBox.shrink();
+        final rules = {
+          for (final span in parseTajweed(markup))
+            if (span.rule != null) span.rule!,
+        };
+        if (rules.isEmpty) return const SizedBox.shrink();
+        String name(String rule) =>
+            tajweedLegend
+                .where((entry) => entry.rule == rule)
+                .firstOrNull
+                ?.name ??
+            rule;
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Tajweed on this word:',
+                  style: Theme.of(context).textTheme.bodySmall),
+              for (final rule in rules)
+                Tooltip(
+                  message: tajweedLegend
+                          .where((entry) => entry.rule == rule)
+                          .firstOrNull
+                          ?.note ??
+                      rule,
+                  child: Chip(
+                    label: Text(name(rule),
+                        style: const TextStyle(fontSize: 11)),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 

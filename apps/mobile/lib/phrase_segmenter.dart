@@ -7,7 +7,7 @@ import 'dart:typed_data';
 
 class SegmentTuning {
   const SegmentTuning({
-    this.partialMinSeconds = 0.8,
+    this.partialMinSeconds = 0.6,
     this.partialMaxSeconds = 8,
     this.maxPhraseSeconds = 30,
     this.silenceEndpointSeconds = 0.64,
@@ -384,7 +384,7 @@ class PhraseSegmenter {
       _decodeInterval = max(
           sampleRate * tuning.partialMinSeconds,
           min(sampleRate * tuning.partialMaxSeconds,
-                  (_lastInferenceMs * sampleRate / 1000 * 2.5).ceil().toDouble()))
+                  (_lastInferenceMs * sampleRate / 1000 * 2.0).ceil().toDouble()))
           .round();
     }
     _emit(text, isFinal, pcm);

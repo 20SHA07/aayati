@@ -35,7 +35,9 @@ void main() {
   });
 
   test('omitting a word holds at the skipped word', () {
-    final controller = SessionController(referenceText: reference);
+    // Hold mode: the app default keeps following (followPastMistakes).
+    final controller = SessionController(referenceText: reference)
+      ..followPastMistakes = false;
     controller.start(startKey: '112:1:1');
     // Expected: قل هو الله أحد الله الصمد — drop word 3 (الله, 112:1:3).
     // Two later exact words (أحد الله) are the omission evidence; the
@@ -50,8 +52,24 @@ void main() {
     expect(controller.status, SessionStatus.holdingAtIssue);
   });
 
-  test('a hold exposes correction-card data (key, kind, heardText)', () {
+  test('followPastMistakes flags the missed word while later words confirm',
+      () {
+    // App default: the word is review evidence, not a hold.
     final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قل هو أحد الله الصمد'));
+    expect(controller.status, SessionStatus.listening);
+    expect(controller.waitingKey, isNull);
+    expect(controller.issueKey, '112:1:3');
+    expect(controller.snapshot?.issue?.kind, 'skipped');
+    expect(controller.confirmed,
+        containsAll(['112:1:1', '112:1:2', '112:1:4', '112:2:1', '112:2:2']));
+    expect(controller.confirmed, isNot(contains('112:1:3')));
+  });
+
+  test('a hold exposes correction-card data (key, kind, heardText)', () {
+    final controller = SessionController(referenceText: reference)
+      ..followPastMistakes = false;
     controller.start(startKey: '112:1:1');
     // Recite a WRONG fourth word: اعلم instead of أحد (112:1:4).
     controller.accept(_final('u1', 'قل هو الله اعلم'));
@@ -95,7 +113,8 @@ void main() {
   });
 
   test('start → final → pause → resume keeps the hold and evidence', () {
-    final controller = SessionController(referenceText: reference);
+    final controller = SessionController(referenceText: reference)
+      ..followPastMistakes = false;
     controller.start(startKey: '112:1:1');
     controller.accept(_final('u1', 'قل هو الله اعلم')); // wrong 4th word
     expect(controller.status, SessionStatus.holdingAtIssue);
@@ -147,6 +166,52 @@ void main() {
     expect(controller.practiceTest, isTrue);
     controller.start();
     expect(controller.startWordKey, '112:3:1');
+  });
+
+  test('vocalized finals flag real vowel mismatches for review', () {
+    final controller = SessionController(referenceText: reference);
+    final flags = <String>[];
+    controller.onFlag = flags.add;
+    controller.start(startKey: '112:1:1');
+    // 112:1 = قُلۡ هُوَ ٱللَّهُ أَحَدٌ — heard أَحَدَ ends the last word
+    // with a fatha instead of tanween-damm.
+    controller.accept(_final('u1', 'قُلْ هُوَ اللَّهُ أَحَدَ'));
+    expect(controller.confirmed.length, 4);
+    expect(controller.tashkeelKeys, contains('112:1:4'));
+    expect(flags, contains('112:1:4'));
+    final review = (controller.journal.getSnapshot()!['reviewWords'] as List)
+        .cast<Map>();
+    final flag =
+        review.where((word) => word['key'] == '112:1:4').single;
+    expect(flag['reason'], 'tashkeel');
+    expect(flag['heardText'], 'أَحَدَ');
+    // The tashkeel flag never disturbs word following.
+    expect(controller.status, SessionStatus.listening);
+    expect(controller.issueKey, isNull);
+  });
+
+  test('agreeing and unmarked diacritics flag nothing', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قُلْ هُوَ اللَّهُ أَحَدٌ'));
+    expect(controller.tashkeelKeys, isEmpty);
+    controller.accept(_final('u2', 'ٱللَّهُ ٱلصَّمَدُ'));
+    controller.accept(_final('u3', 'لم يلد ولم يولد')); // unmarked: no evidence
+    expect(
+        (controller.journal.getSnapshot()!['reviewWords'] as List)
+            .where((word) => (word as Map)['reason'] == 'tashkeel'),
+        isEmpty);
+  });
+
+  test('detectTashkeel off leaves vowel mismatches unflagged', () {
+    final controller = SessionController(referenceText: reference)
+      ..detectTashkeel = false;
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قُلْ هُوَ اللَّهُ أَحَدَ'));
+    expect(controller.tashkeelKeys, isEmpty);
+    expect(
+        (controller.journal.getSnapshot()!['reviewWords'] as List),
+        isEmpty);
   });
 
   test('recordHint reveals the word but flags it in the journal', () {

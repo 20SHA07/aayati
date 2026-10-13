@@ -76,7 +76,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
         home: GoalsScreen(goals: goals, sessions: sessions)));
     await tester.pumpAndSettle();
-    expect(find.text('Goals'), findsOneWidget);
+    expect(find.text('Plan'), findsOneWidget);
     expect(find.text('Daily verse'), findsOneWidget);
     // The memorization session completed verse 1:1 → 1/1 verses this period.
     expect(find.textContaining('verses this period'), findsOneWidget);

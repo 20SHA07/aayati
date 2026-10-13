@@ -23,6 +23,7 @@ Color? textWordTint(RecitationWordState state) => switch (state) {
       RecitationWordState.confirmed => const Color(0x4416A34A),
       RecitationWordState.waiting => const Color(0x66F59E0B),
       RecitationWordState.issue => const Color(0x55DC2626),
+      RecitationWordState.tashkeel => const Color(0x557C3AED),
       RecitationWordState.tentative => const Color(0x3394A3B8),
       RecitationWordState.none => null,
     };
@@ -216,9 +217,14 @@ class MushafTextPage extends StatelessWidget {
         decoration: BoxDecoration(
           color: tint,
           borderRadius: BorderRadius.circular(4),
-          border: state == RecitationWordState.issue
-              ? const Border(
-                  bottom: BorderSide(color: Color(0xFFDC2626), width: 2))
+          border: state == RecitationWordState.issue ||
+                  state == RecitationWordState.tashkeel
+              ? Border(
+                  bottom: BorderSide(
+                      color: state == RecitationWordState.tashkeel
+                          ? const Color(0xFF7C3AED)
+                          : const Color(0xFFDC2626),
+                      width: 2))
               : null,
         ),
         child: RichText(

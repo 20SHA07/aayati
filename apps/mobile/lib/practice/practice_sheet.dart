@@ -9,15 +9,34 @@ import 'package:flutter/services.dart';
 import 'package:recitation_core/recitation_core.dart';
 
 import '../audio/word_audio.dart';
+import '../theme.dart';
 import 'spot_bag.dart';
 
 /// What the sheet asks the reader to do after it closes.
 class PracticeRequest {
-  const PracticeRequest(this.range, {this.test = false});
+  const PracticeRequest(this.range, {this.test = false})
+      : tajweedQuiz = false,
+        tajweedDrill = false;
+
+  /// Opens the tajweed knowledge quiz instead of a recitation practice; only
+  /// `range['chapterId']` is meaningful (it seeds the chapter scope).
+  const PracticeRequest.tajweedQuiz(this.range)
+      : test = false,
+        tajweedQuiz = true,
+        tajweedDrill = false;
+
+  /// Opens the guided tajweed drill instead of a recitation practice; only
+  /// `range['chapterId']` is meaningful (it seeds the chapter scope).
+  const PracticeRequest.tajweedDrill(this.range)
+      : test = false,
+        tajweedQuiz = false,
+        tajweedDrill = true;
 
   /// `{chapterId, firstVerse, lastVerse}` — for tests this is one verse.
   final Json range;
   final bool test;
+  final bool tajweedQuiz;
+  final bool tajweedDrill;
 }
 
 Future<PracticeRequest?> showPracticeSheet(
@@ -223,7 +242,7 @@ class _PracticeSheetState extends State<PracticeSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('Listen. Repeat. Remember.',
-                style: Theme.of(context).textTheme.titleLarge),
+                style: hifzDisplay(context, 22)),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _chapter,
@@ -369,6 +388,20 @@ class _PracticeSheetState extends State<PracticeSheet> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.menu_book_outlined),
+              label: const Text('Tajweed quiz'),
+              onPressed: () => Navigator.of(context)
+                  .pop(PracticeRequest.tajweedQuiz(_range)),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.graphic_eq),
+              label: const Text('Tajweed practice'),
+              onPressed: () => Navigator.of(context)
+                  .pop(PracticeRequest.tajweedDrill(_range)),
             ),
             const SizedBox(height: 8),
             Text(

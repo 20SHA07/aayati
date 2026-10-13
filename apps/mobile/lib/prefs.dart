@@ -20,9 +20,17 @@ class AppPrefs extends ChangeNotifier {
   // Recitation
   bool autoFindStart = true;
   bool detectMistakes = true;
+  bool detectTashkeel = true;
+  bool saveAudio = false;
   bool pauseOnMistake = false;
+  bool followPastMistakes = true;
   bool correctedHighlight = true;
   bool resumableSessions = false;
+
+  // Mic-start mode chooser: 'recitation' follows the words; 'tajweed' also
+  // shows the waiting word's tajweed rules and offers a practice drill.
+  String recitationMode = 'recitation';
+  bool askRecitationMode = true;
 
   // Feedback
   bool mistakeSound = true;
@@ -115,9 +123,17 @@ class AppPrefs extends ChangeNotifier {
         json[key] is bool ? json[key] as bool : fallback;
     autoFindStart = b('autoFindStart', autoFindStart);
     detectMistakes = b('detectMistakes', detectMistakes);
+    detectTashkeel = b('detectTashkeel', detectTashkeel);
+    saveAudio = b('saveAudio', saveAudio);
     pauseOnMistake = b('pauseOnMistake', pauseOnMistake);
+    followPastMistakes = b('followPastMistakes', followPastMistakes);
     correctedHighlight = b('correctedHighlight', correctedHighlight);
     resumableSessions = b('resumableSessions', resumableSessions);
+    if (json['recitationMode'] == 'recitation' ||
+        json['recitationMode'] == 'tajweed') {
+      recitationMode = json['recitationMode'] as String;
+    }
+    askRecitationMode = b('askRecitationMode', askRecitationMode);
     mistakeSound = b('mistakeSound', mistakeSound);
     mistakeVibrate = b('mistakeVibrate', mistakeVibrate);
     sessionSound = b('sessionSound', sessionSound);
@@ -170,9 +186,14 @@ class AppPrefs extends ChangeNotifier {
         'version': 1,
         'autoFindStart': autoFindStart,
         'detectMistakes': detectMistakes,
+        'detectTashkeel': detectTashkeel,
+        'saveAudio': saveAudio,
         'pauseOnMistake': pauseOnMistake,
+        'followPastMistakes': followPastMistakes,
         'correctedHighlight': correctedHighlight,
         'resumableSessions': resumableSessions,
+        'recitationMode': recitationMode,
+        'askRecitationMode': askRecitationMode,
         'mistakeSound': mistakeSound,
         'mistakeVibrate': mistakeVibrate,
         'sessionSound': sessionSound,

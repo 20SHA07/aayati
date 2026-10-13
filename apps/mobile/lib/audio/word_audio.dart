@@ -148,7 +148,7 @@ class WordAudioPlayer {
     }
   }
 
-  Future<void> stop() => _player.stop();
+  Future<void> stop() => _disposed ? Future.value() : _player.stop();
 
   /// Playback speed for listening practice (0.5–1.75).
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);

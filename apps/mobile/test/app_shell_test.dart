@@ -123,7 +123,7 @@ void main() {
     });
   });
 
-  testWidgets('navigation shell renders the five tabs', (tester) async {
+  testWidgets('navigation shell renders the four tabs', (tester) async {
     // path_provider is used by the singleton stores — point it at a temp dir.
     final dir = Directory.systemTemp.createTempSync();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -150,9 +150,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Goals'), findsWidgets);
+    expect(find.text('Plan'), findsWidgets);
     expect(find.text('Memorize'), findsOneWidget);
-    expect(find.text('Activity'), findsOneWidget);
-    expect(find.text('Sessions'), findsOneWidget);
+    expect(find.text('Activity'), findsWidgets);
   });
 }

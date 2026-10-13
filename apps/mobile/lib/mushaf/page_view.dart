@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 import 'mushaf_script.dart';
 import 'page_model.dart';
 
-enum RecitationWordState { none, tentative, confirmed, waiting, issue }
+enum RecitationWordState { none, tentative, confirmed, waiting, issue, tashkeel }
 
 /// Loads and caches the per-page (glyph) or shared (text) script fonts.
 class MushafFonts {
@@ -194,10 +194,13 @@ class MushafPageView extends StatelessWidget {
         RecitationWordState.waiting => const Color(0xFFFCD34D),
         _ => null,
       },
-      decoration: state == RecitationWordState.issue
+      decoration: state == RecitationWordState.issue ||
+              state == RecitationWordState.tashkeel
           ? TextDecoration.underline
           : TextDecoration.none,
-      decorationColor: const Color(0xFFDC2626),
+      decorationColor: state == RecitationWordState.tashkeel
+          ? const Color(0xFF7C3AED)
+          : const Color(0xFFDC2626),
       decorationThickness: 2,
       shadows: state == RecitationWordState.tentative
           ? const [Shadow(color: Color(0xFF94A3B8), blurRadius: 0)]

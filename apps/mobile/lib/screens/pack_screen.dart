@@ -208,9 +208,17 @@ class _RecitationScreenState extends State<RecitationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_status),
+            Text(_status,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color:
+                        Theme.of(context).colorScheme.onSurfaceVariant)),
             const SizedBox(height: 8),
-            if (_downloading) LinearProgressIndicator(value: _progress),
+            if (_downloading)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                    value: _progress, minHeight: 6),
+              ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -247,7 +255,11 @@ class _RecitationScreenState extends State<RecitationScreen> {
                         textAlign: TextAlign.right,
                         style: TextStyle(
                           fontSize: 24,
-                          color: line.isFinal ? Colors.black : Colors.grey,
+                          color: line.isFinal
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                         ),
                       ),
                   ],

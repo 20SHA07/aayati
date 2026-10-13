@@ -9,6 +9,8 @@ import '../memorization/memorization_store.dart';
 import '../mushaf/chapter_names.dart';
 import '../sessions/session_store.dart';
 import '../stores/manual_sessions.dart';
+import '../theme.dart';
+import '../ui/primitives.dart';
 
 class MemorizationScreen extends StatefulWidget {
   const MemorizationScreen({
@@ -49,40 +51,72 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
         final reviewQueue = (stats['reviewQueue'] as List?)?.length ?? 0;
         final isChapter = _group == memorizationGroups.first;
         final rowCount = isChapter ? 114 : (_group == 'Juz (30)' ? 30 : 60);
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Your memorization marks',
-                        style: Theme.of(context).textTheme.bodySmall),
-                    Text('${marks.toStringAsFixed(1)}%',
-                        style: Theme.of(context).textTheme.headlineMedium),
-                    const SizedBox(height: 6),
-                    LinearProgressIndicator(value: marks / 100),
-                  ],
-                ),
-              ),
+            // Page header.
+            Text('Memorize',
+                style: theme.textTheme.headlineMedium),
+            Text(
+              'Mark what you carry in memory, in your own words.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
             ),
-            Card(
+            const SizedBox(height: 8),
+            const Rule(),
+            const SizedBox(height: 12),
+            FramedCard(
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Recorded practice',
-                        style: Theme.of(context).textTheme.titleSmall),
-                    Text(
-                        '$memorizedVerses complete verses practiced in memorization mode'),
-                    Text(
-                      'This tracks practice coverage, separately from your own memory marks. It is not an assessment of mastery.',
-                      style: Theme.of(context).textTheme.bodySmall,
+                    const Overline('Your memorization marks'),
+                    const SizedBox(height: 4),
+                    Text('${marks.toStringAsFixed(1)}%',
+                        style: hifzDisplay(context, 44)),
+                    const SizedBox(height: 8),
+                    HifzProgressBar(marks / 100),
+                    const SizedBox(height: 10),
+                    const Rule(),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('$memorizedVerses',
+                                  style: hifzDisplay(context, 22)),
+                              Text('Practiced verses',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant)),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('$reviewQueue',
+                                  style: hifzDisplay(context, 22)),
+                              Text('Words to review',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Recorded practice is tracked separately from your own memory marks — it is not an assessment of mastery.',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
                     OutlinedButton(
                       onPressed: widget.onOpenReview,
                       child: Text(reviewQueue > 0
@@ -93,7 +127,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'Chapter (114)', label: Text('Chapters')),
@@ -107,7 +141,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
             const SizedBox(height: 4),
             Text(
               'Tap a portion to update your self-marked progress. Marks are saved on this device.',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 4),
             for (var id = 1; id <= rowCount; id++)

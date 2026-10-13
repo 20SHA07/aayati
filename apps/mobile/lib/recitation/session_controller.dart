@@ -73,6 +73,19 @@ class SessionController extends ChangeNotifier {
   /// Memorization mode for new sessions (hidden-verses practice).
   bool memorization = true;
 
+  /// Web `followPastMistakes`: report a missed/changed word for review but keep
+  /// crediting the recitation after it instead of holding at the word.
+  bool followPastMistakes = true;
+
+  /// Web `detectTashkeel`: compare engine diacritics with the canonical word
+  /// on each final and flag mismatches for review. Speech the engine leaves
+  /// unmarked carries no evidence and is never flagged.
+  bool detectTashkeel = true;
+
+  /// Web `voice.recording.noteFlag`: invoked with each word key at the moment
+  /// it is flagged so a session recording can mark that audio position.
+  void Function(String wordKey)? onFlag;
+
   /// Fixed practice range `{chapterId, firstVerse, lastVerse}` (web:
   /// practiceRange). When set the locator is off, the reference window ends
   /// at practiceEndWordKey(range), and confirming that word completes the
@@ -166,6 +179,10 @@ class SessionController extends ChangeNotifier {
   QuranTranscriptAligner? _aligner;
   RecitationReferenceWindow? _window;
 
+  /// Canonical text for every word the aligner has seen (web: wordTextRef) —
+  /// the grading input for the diacritic check.
+  final Map<String, String> _wordText = {};
+
   SessionStatus _status = SessionStatus.idle;
   Set<String> _confirmed = {};
   Set<String> _tentative = {};
@@ -189,6 +206,22 @@ class SessionController extends ChangeNotifier {
   String? get startWordKey => _startWordKey;
   AlignmentSnapshot? get snapshot => _snapshot;
   String? _startWordKey;
+
+  /// Word keys with an open tashkeel flag (web: tashkeelKeys) — the reader
+  /// underlines them until the word is heard again with agreeing marks.
+  Set<String> get tashkeelKeys {
+    if (!detectTashkeel) return const {};
+    final words =
+        (journal.getSnapshot()?['reviewWords'] as List? ?? const []);
+    return {
+      for (final word in words)
+        if (word is Map &&
+            word['reason'] == 'tashkeel' &&
+            word['resolvedAt'] == null &&
+            word['dismissedAt'] == null)
+          word['key'] as String,
+    };
+  }
 
   bool get isActive => _status != SessionStatus.idle;
 
@@ -252,6 +285,7 @@ class SessionController extends ChangeNotifier {
     _locator = null;
     _aligner = null;
     _window = null;
+    _wordText.clear();
     _kind = 'recitation';
     final resume = resumeSession != null;
     if (resume) journal.restore(resumeSession);
@@ -274,7 +308,8 @@ class SessionController extends ChangeNotifier {
     } else {
       _window = RecitationReferenceWindow(referenceText, effective!,
           _practiceEndKey);
-      _aligner = QuranTranscriptAligner(const []);
+      _aligner = QuranTranscriptAligner(
+          const [], AlignmentOptions(continuePastIssues: followPastMistakes));
       _status = SessionStatus.listening;
       // The web loads the start word's page before listening.
       _currentPage = wordPage(effective) ?? _currentPage;
@@ -338,7 +373,8 @@ class SessionController extends ChangeNotifier {
       journal.locateStart(match.wordKey, _sessionClock());
       _persistSession();
       _window = RecitationReferenceWindow(referenceText, match.wordKey);
-      _aligner = QuranTranscriptAligner(const []);
+      _aligner = QuranTranscriptAligner(
+          const [], AlignmentOptions(continuePastIssues: followPastMistakes));
       _startWordKey = match.wordKey;
       _status = SessionStatus.listening;
       _extendWindow();
@@ -363,7 +399,12 @@ class SessionController extends ChangeNotifier {
     final window = _window;
     if (aligner == null || window == null) return;
     final words = window.take(aligner.getSnapshot().nextWordKey);
-    if (words.isNotEmpty) aligner.addReferenceWords(words);
+    if (words.isNotEmpty) {
+      for (final word in words) {
+        _wordText[referenceWordKey(word)] = word.text;
+      }
+      aligner.addReferenceWords(words);
+    }
   }
 
   void _apply(TranscriptUpdate update, {required bool followPage}) {
@@ -376,12 +417,47 @@ class SessionController extends ChangeNotifier {
     if (update.isFinal) {
       journal.recordFinal(snapshot.toJson(), _sessionClock());
       _persistSession();
+      // Recording marks: every flagged word stamps its audio position.
+      for (final key in <String?>[
+        snapshot.blockedWordKey,
+        snapshot.issue?.wordKey,
+        ...snapshot.issues.map((item) => item.wordKey),
+      ]) {
+        if (key != null) onFlag?.call(key);
+      }
+      // Diacritic check (web: applyTranscript): only letters the engine
+      // actually vocalized count; unmarked text flags nothing.
+      if (detectTashkeel && snapshot.matchedWordKeys.isNotEmpty) {
+        final reports = gradeTashkeel([
+          for (final key in snapshot.matchedWordKeys)
+            if (_wordText[key] != null) {'key': key, 'text': _wordText[key]},
+        ], update.text)
+            .where((report) => report.gradedLetters > 0)
+            .toList();
+        if (reports.isNotEmpty) {
+          journal.recordTashkeel([
+            for (final report in reports)
+              {
+                'key': report.wordKey,
+                'heardText': report.heardText,
+                'correct': report.diffs.isEmpty,
+              },
+          ], _sessionClock());
+          for (final report in reports) {
+            if (report.diffs.isNotEmpty) onFlag?.call(report.wordKey);
+          }
+          _persistSession();
+        }
+      }
     }
     _confirmed = snapshot.confirmedWordKeys.toSet();
     _tentative = snapshot.tentativeWordKeys.toSet();
     _waitingKey = snapshot.blockedWordKey;
     _issueKey = snapshot.issue?.wordKey;
-    if (snapshot.blockedWordKey != null || snapshot.issue != null) {
+    // In continue mode an issue is review evidence, not a hold (web:
+    // waitingWordKey excludes alignment.issue when continuesPastIssues).
+    if (snapshot.blockedWordKey != null ||
+        (snapshot.issue != null && !snapshot.continuesPastIssues)) {
       _status = SessionStatus.holdingAtIssue;
     } else if (_status == SessionStatus.holdingAtIssue) {
       _status = SessionStatus.listening;

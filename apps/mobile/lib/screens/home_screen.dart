@@ -8,8 +8,11 @@ import 'package:recitation_core/recitation_core.dart';
 import '../goals/goals_store.dart';
 import '../memorization/memorization_store.dart';
 import '../mushaf/chapter_names.dart';
+import '../quran_meta.dart';
+import '../recitation/session_controller.dart' show wordPage;
 import '../sessions/session_store.dart';
 import '../stores/manual_sessions.dart';
+import '../ui/primitives.dart';
 
 String durationLabel(double seconds) {
   final total = seconds < 0 ? 0 : seconds.floor();
@@ -49,6 +52,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenSettings,
     required this.onResumeSession,
     required this.onReaderAt,
+    required this.onTabChange,
   });
 
   final SessionStore sessions;
@@ -61,6 +65,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSettings;
   final ValueChanged<Json> onResumeSession;
   final void Function(int chapter, int verse) onReaderAt;
+  final ValueChanged<int> onTabChange;
 
   String _passageLabel(Json session) {
     String ref(String? key) {
@@ -80,7 +85,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     return AnimatedBuilder(
-      animation: Listenable.merge([sessions, goals, manualSessions, memorization]),
+      animation:
+          Listenable.merge([sessions, goals, manualSessions, memorization]),
       builder: (context, _) {
         final stats = getProgressStats(
             sessions.sessions, manualSessions.sessions, now);
@@ -105,22 +111,28 @@ class HomeScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
+            // Greeting header.
             Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Salam!',
-                          style: Theme.of(context).textTheme.headlineSmall),
-                      Text(
-                        (stats['todayDurationSeconds'] as num? ?? 0) > 0
-                            ? '${durationLabel((stats['todayDurationSeconds'] as num).toDouble())} of Quran practice today. Keep returning to what matters.'
-                            : 'A little each day, a lasting connection with the Quran.',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
+                      Text('Salam',
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium),
+                      DateCaption(now),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: 'Account',
+                  icon: const Icon(Icons.person_outline),
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text(
+                              'Account is local on this device'))),
                 ),
                 IconButton(
                   tooltip: 'Settings',
@@ -129,37 +141,107 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            _StreakCard(stats: stats, now: now),
+            const SizedBox(height: 4),
+            const Rule(),
             const SizedBox(height: 12),
-            if (resumable.isNotEmpty || due > 0)
+            _ContinueCard(
+              resumable: resumable.isNotEmpty ? resumable.first : null,
+              ayahChapter: ayahParts[0],
+              ayahVerse: ayahParts[1],
+              ayahKey: ayahKey,
+              passageLabel:
+                  resumable.isNotEmpty ? _passageLabel(resumable.first) : null,
+              onResume: resumable.isNotEmpty
+                  ? () => onResumeSession(resumable.first)
+                  : null,
+              onRead: () => onReaderAt(ayahParts[0], ayahParts[1]),
+              onRecite: onRecite,
+            ),
+            const SizedBox(height: 16),
+            const Overline('Today'),
+            const SizedBox(height: 6),
+            Card(
+              child: Column(
+                children: [
+                  if (active.isEmpty)
+                    ListRow(
+                      icon: Icons.event_note_outlined,
+                      title: const Text('Set a daily plan'),
+                      subtitle:
+                          const Text('Create a small recurring goal'),
+                      onTap: () => onTabChange(1),
+                    ),
+                  for (final goal in active.take(3))
+                    _GoalRow(
+                        goal: goal,
+                        sessions: sessions.sessions,
+                        manuals: manualSessions.sessions,
+                        now: now),
+                  if (due > 0)
+                    ListRow(
+                      icon: Icons.rate_review_outlined,
+                      title: Text(
+                          '$due ${due == 1 ? 'word' : 'words'} to review'),
+                      subtitle:
+                          const Text('Review skipped or uncertain words'),
+                      onTap: onOpenReview,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Overline('Progress'),
+            const SizedBox(height: 6),
+            _ProgressGrid(stats: stats, now: now),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Expanded(child: Overline('Recent')),
+                TextButton(
+                    onPressed: () => onTabChange(3),
+                    child: const Text('Add session')),
+                TextButton(
+                    onPressed: () => onTabChange(3),
+                    child: const Text('All activity')),
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (sessionList.isNotEmpty)
               Card(
                 child: Column(
                   children: [
-                    if (resumable.isNotEmpty)
-                      ListTile(
-                        leading: const Icon(Icons.play_circle_outline),
-                        title: const Text('Continue where you paused'),
+                    for (final session in sessionList.take(3))
+                      ListRow(
+                        icon: session['kind'] == 'sample'
+                            ? Icons.science_outlined
+                            : Icons.mic_none,
+                        title: Text(_passageLabel(session)),
                         subtitle: Text(
-                            '${_passageLabel(resumable.first)} · '
-                            '${(resumable.first['confirmedWordKeys'] as List?)?.length ?? 0} confirmed words'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => onResumeSession(resumable.first),
-                      ),
-                    if (due > 0)
-                      ListTile(
-                        leading: const Icon(Icons.rate_review_outlined),
-                        title: Text(
-                            '$due ${due == 1 ? 'word' : 'words'} to review'),
-                        subtitle: const Text(
-                            'Review skipped or uncertain words'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: onOpenReview,
+                            '${session['status']} · ${(session['confirmedWordKeys'] as List?)?.length ?? 0} words'),
+                        onTap: () => onResumeSession(session),
                       ),
                   ],
                 ),
+              )
+            else
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Icon(Icons.menu_book_outlined, size: 30),
+                      SizedBox(height: 6),
+                      Text('Your practice starts here'),
+                      Text(
+                        'Saved recitations and manually added sessions will appear here.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 12),
+            // Quick actions.
             Row(
               children: [
                 Expanded(
@@ -171,95 +253,14 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(Icons.headphones),
-                    label: const Text('Listen & practice'),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.headphones_outlined),
+                    label: const Text('Listen'),
                     onPressed: onListen,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Card(
-              child: FutureBuilder<String?>(
-                future: verseText(ayahParts[0], ayahParts[1]),
-                builder: (context, snapshot) => ListTile(
-                  leading: const Icon(Icons.wb_sunny_outlined),
-                  title: Text(snapshot.data ?? '',
-                      textDirection: TextDirection.rtl,
-                      style: const TextStyle(
-                          fontFamily: 'Noto Naskh Arabic', fontSize: 20)),
-                  subtitle: FutureBuilder<String>(
-                    future: chapterSubtitle(ayahParts[0]),
-                    builder: (context, name) =>
-                        Text('${name.data ?? 'Quran'} $ayahKey'),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => onReaderAt(ayahParts[0], ayahParts[1]),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            _ProgressGrid(stats: stats, memorization: memorization),
-            const SizedBox(height: 12),
-            if (active.isNotEmpty)
-              Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text('Today’s goals'),
-                    ),
-                    for (final goal in active.take(2))
-                      _GoalTile(goal: goal, stats: stats,
-                          sessions: sessions.sessions,
-                          manuals: manualSessions.sessions, now: now),
-                  ],
-                ),
-              ),
-            if (active.isNotEmpty) const SizedBox(height: 12),
-            if (sessionList.isNotEmpty)
-              Card(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      child: Text('Recent'),
-                    ),
-                    for (final session in sessionList.take(3))
-                      ListTile(
-                        dense: true,
-                        leading: Icon(session['kind'] == 'sample'
-                            ? Icons.science_outlined
-                            : Icons.mic_none),
-                        title: Text(_passageLabel(session)),
-                        subtitle: Text(
-                            '${session['status']} · ${(session['confirmedWordKeys'] as List?)?.length ?? 0} words'),
-                        onTap: () => onResumeSession(session),
-                      ),
-                  ],
-                ),
-              ),
-            if (sessionList.isEmpty)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.menu_book_outlined, size: 30),
-                      const SizedBox(height: 6),
-                      const Text('Your practice starts here'),
-                      Text(
-                        'Saved recitations and manually added sessions will appear here.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
           ],
         );
       },
@@ -267,65 +268,112 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.stats, required this.now});
+/// Hero continue card — girih-ornamented framed card. Shows the resumable
+/// session when one exists, otherwise the ayah of the day.
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({
+    required this.resumable,
+    required this.ayahChapter,
+    required this.ayahVerse,
+    required this.ayahKey,
+    required this.passageLabel,
+    required this.onResume,
+    required this.onRead,
+    required this.onRecite,
+  });
 
-  final Json stats;
-  final DateTime now;
+  final Json? resumable;
+  final int ayahChapter;
+  final int ayahVerse;
+  final String ayahKey;
+  final String? passageLabel;
+  final VoidCallback? onResume;
+  final VoidCallback onRead;
+  final VoidCallback onRecite;
 
   @override
   Widget build(BuildContext context) {
-    final days = (stats['days'] as List?) ?? const [];
-    final activeKeys = {
-      for (final day in days)
-        if ((day['sessions'] as num? ?? 0) > 0) day['date'] as String,
-    };
-    final week = List.generate(7, (index) {
-      final day = now.subtract(Duration(days: 6 - index));
-      return localDayKey(day);
-    });
-    final streak = stats['currentStreak'] as num? ?? 0;
-    return Card(
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final resumeKey = resumable?['resumeWordKey'] as String?;
+    final resumeRef = resumeKey?.split(':').take(2).join(':');
+    final chapterId = resumeRef != null
+        ? int.tryParse(resumeRef.split(':').first) ?? ayahChapter
+        : ayahChapter;
+    final meta = verseMeta(resumeRef ?? ayahKey);
+    final page = resumeKey != null
+        ? wordPage(resumeKey)
+        : wordPage('$ayahChapter:$ayahVerse:1');
+    return FramedCard(
+      girih: true,
       child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.local_fire_department,
-                size: 36,
-                color: streak > 0
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).disabledColor),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$streak ${streak == 1 ? 'day' : 'days'} streak',
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      for (final key in week)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 5),
-                          child: Icon(
-                            activeKeys.contains(key)
-                                ? Icons.check_circle
-                                : Icons.circle_outlined,
-                            size: 16,
-                            color: activeKeys.contains(key)
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).disabledColor,
-                          ),
-                        ),
-                    ],
+            Overline(
+                resumable != null ? 'Resume recitation' : 'Begin reading'),
+            const SizedBox(height: 6),
+            FutureBuilder<String>(
+              future: chapterName(chapterId),
+              builder: (context, name) => Text(name.data ?? 'Quran',
+                  style: theme.textTheme.titleLarge),
+            ),
+            Text(
+              resumable != null
+                  ? '${passageLabel ?? resumeRef} · '
+                      '${(resumable!['confirmedWordKeys'] as List?)?.length ?? 0} confirmed words'
+                  : 'Ayah of the day · $ayahKey',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            Text(
+              'Page ${page ?? '—'} · Juz ${meta.juz} · Hizb ${meta.hizb}',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            FutureBuilder<String?>(
+              future: verseText(chapterId,
+                  resumeRef == null ? ayahVerse : int.tryParse(resumeRef.split(':').last) ?? ayahVerse),
+              builder: (context, snapshot) {
+                final text = snapshot.data;
+                if (text == null || text.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+                final words = text.split(' ').take(12).join(' ');
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(words,
+                      textDirection: TextDirection.rtl,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: 'Noto Naskh Arabic',
+                          fontSize: 24,
+                          height: 1.6)),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: resumable != null ? onResume : onRead,
+                    child: Text(resumable != null
+                        ? 'Resume'
+                        : 'Continue reading'),
                   ),
-                  Text(
-                    'Longest ${stats['longestStreak'] ?? 0} days',
-                    style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onRecite,
+                    icon: const Icon(Icons.mic_none, size: 18),
+                    label: const Text('Recite'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -335,63 +383,73 @@ class _StreakCard extends StatelessWidget {
 }
 
 class _ProgressGrid extends StatelessWidget {
-  const _ProgressGrid({required this.stats, required this.memorization});
+  const _ProgressGrid({required this.stats, required this.now});
 
   final Json stats;
-  final MemorizationStore memorization;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final percent =
         (stats['completionPercent'] as num? ?? 0).toStringAsFixed(1);
-    final verses = (stats['completedVerseKeys'] as List?)?.length ?? 0;
-    final marks = memorization.memorizationPercent.toStringAsFixed(1);
-    final tiles = [
-      ('Quran coverage', '$percent%'),
-      ('Memory marks', '$marks%'),
-      ('Practice time',
-          durationLabel((stats['durationSeconds'] as num? ?? 0).toDouble())),
-      ('Complete verses', '$verses'),
-    ];
+    final verses = (stats['memorizedVerseKeys'] as List?)?.length ?? 0;
+    final streak = stats['currentStreak'] as num? ?? 0;
+    final days = (stats['days'] as List?) ?? const [];
+    final activeKeys = {
+      for (final day in days)
+        if ((day['sessions'] as num? ?? 0) > 0) day['date'] as String,
+    };
+    final week = List.generate(
+        7, (index) => localDayKey(now.subtract(Duration(days: 6 - index))));
     return GridView.count(
       crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
-      childAspectRatio: 2.4,
+      childAspectRatio: 2.0,
       children: [
-        for (final tile in tiles)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(tile.$2,
-                      style: Theme.of(context).textTheme.titleLarge),
-                  Text(tile.$1,
-                      style: Theme.of(context).textTheme.bodySmall),
-                ],
-              ),
-            ),
+        StatTile(label: 'Quran covered', value: '$percent%'),
+        StatTile(label: 'Memorized verses', value: '$verses'),
+        StatTile(
+            label: 'Practice time',
+            value: durationLabel(
+                (stats['durationSeconds'] as num? ?? 0).toDouble())),
+        StatTile(
+          label: 'Streak',
+          value: '$streak days',
+          sub: Row(
+            children: [
+              for (final key in week)
+                Padding(
+                  padding: const EdgeInsets.only(right: 3, top: 4),
+                  child: Icon(
+                    activeKeys.contains(key)
+                        ? Icons.circle
+                        : Icons.circle_outlined,
+                    size: 9,
+                    color: activeKeys.contains(key)
+                        ? theme.colorScheme.secondary
+                        : theme.colorScheme.outlineVariant,
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
 }
 
-class _GoalTile extends StatelessWidget {
-  const _GoalTile(
+class _GoalRow extends StatelessWidget {
+  const _GoalRow(
       {required this.goal,
-      required this.stats,
       required this.sessions,
       required this.manuals,
       required this.now});
 
   final Json goal;
-  final Json stats;
   final List<Json> sessions;
   final List<Json> manuals;
   final DateTime now;
@@ -408,9 +466,12 @@ class _GoalTile extends StatelessWidget {
           ? 'Starts soon'
           : '${progress['value']} / ${progress['target']} $unit this period'),
       trailing: SizedBox(
-        width: 48,
-        child: LinearProgressIndicator(
-            value: ((progress['percent'] as num?) ?? 0) / 100),
+        width: 28,
+        height: 28,
+        child: CircularProgressIndicator(
+          value: ((progress['percent'] as num?) ?? 0) / 100,
+          strokeWidth: 2.5,
+        ),
       ),
     );
   }

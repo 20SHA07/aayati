@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoScrollBehavior;
 import 'package:flutter/material.dart';
 import 'package:recitation_core/recitation_core.dart';
 
@@ -14,6 +15,9 @@ import 'screens/settings_screen.dart';
 import 'review/review_screen.dart';
 import 'sessions/session_store.dart';
 import 'stores/manual_sessions.dart';
+import 'theme.dart';
+import 'ui/routes.dart';
+import 'widgets/tab_bar.dart';
 
 void main() => runApp(const HifzApp());
 
@@ -39,19 +43,19 @@ class _HifzAppState extends State<HifzApp> {
   Widget build(BuildContext context) {
     final prefs = _prefs;
     if (prefs == null) {
-      return const MaterialApp(
-          home: Scaffold(body: Center(child: CircularProgressIndicator())));
+      return MaterialApp(
+        theme: HifzTheme.light(),
+        darkTheme: HifzTheme.dark(),
+        home: const Scaffold(body: Center(child: _BrandMark())),
+      );
     }
     return ListenableBuilder(
       listenable: prefs,
       builder: (context, _) => MaterialApp(
         title: 'Hifz recitation',
-        theme:
-            ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-        darkTheme: ThemeData(
-            colorSchemeSeed: Colors.teal,
-            brightness: Brightness.dark,
-            useMaterial3: true),
+        theme: HifzTheme.light(),
+        darkTheme: HifzTheme.dark(),
+        scrollBehavior: const CupertinoScrollBehavior(),
         themeMode: switch (prefs.theme) {
           AppTheme.light => ThemeMode.light,
           AppTheme.dark => ThemeMode.dark,
@@ -63,10 +67,11 @@ class _HifzAppState extends State<HifzApp> {
   }
 }
 
-/// Bottom-tab shell — Home / Goals / Memorization / Activity / Sessions.
-/// (Community intentionally omitted: no backend.) The reader opens as a
-/// pushed full-screen route from any tab, so its session state is alive for
-/// exactly the lifetime of that route.
+/// Bottom-tab shell — Home / Plan / Memorize / Activity, plus a centred
+/// Quran action that opens the reader. Sessions stays reachable from
+/// Activity. (Community intentionally omitted: no backend.) The reader opens
+/// as a pushed full-screen route from any tab, so its session state is alive
+/// for exactly the lifetime of that route.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.prefs});
 
@@ -112,14 +117,15 @@ class HomeShellState extends State<HomeShell> {
       String? reviewWordKey,
       Json? practiceRange,
       bool practiceTest = false}) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => ReaderScreen(
+    pushRoute(
+      context,
+      (_) => ReaderScreen(
           prefs: widget.prefs,
           resume: resume,
           reviewWordKey: reviewWordKey,
           practiceRange: practiceRange,
           practiceTest: practiceTest),
-    ));
+    );
   }
 
   /// "Play from this word" / Listen quick actions — the reader's practice
@@ -137,7 +143,7 @@ class HomeShellState extends State<HomeShell> {
         goals == null ||
         manual == null ||
         memorization == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: _BrandMark()));
     }
     final pages = <Widget>[
       HomeScreen(
@@ -148,10 +154,11 @@ class HomeShellState extends State<HomeShell> {
         onRecite: openReader,
         onListen: () => openReaderAt(1, 1),
         onOpenReview: () => _openReview(context),
-        onOpenSettings: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => SettingsScreen(prefs: widget.prefs))),
+        onOpenSettings: () => pushRoute(
+            context, (_) => SettingsScreen(prefs: widget.prefs)),
         onResumeSession: (session) => openReader(resume: session),
         onReaderAt: openReaderAt,
+        onTabChange: (tab) => setState(() => _tab = tab),
       ),
       GoalsScreen(goals: goals, sessions: sessions),
       MemorizationScreen(
@@ -163,39 +170,21 @@ class HomeShellState extends State<HomeShell> {
           sessions: sessions,
           manualSessions: manual,
           onOpenSession: (session) => openReader(resume: session),
-          onReaderAt: openReaderAt),
-      SessionsScreen(
-          store: sessions,
-          onResume: (session) => openReader(resume: session),
-          onPracticeWord: (key) => openReader(reviewWordKey: key)),
+          onReaderAt: openReaderAt,
+          onOpenSessions: () => pushRoute(
+              context,
+              (_) => SessionsScreen(
+                  store: sessions,
+                  onResume: (session) => openReader(resume: session),
+                  onPracticeWord: (key) =>
+                      openReader(reviewWordKey: key)))),
     ];
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home'),
-          NavigationDestination(
-              icon: Icon(Icons.flag_outlined),
-              selectedIcon: Icon(Icons.flag),
-              label: 'Goals'),
-          NavigationDestination(
-              icon: Icon(Icons.school_outlined),
-              selectedIcon: Icon(Icons.school),
-              label: 'Memorize'),
-          NavigationDestination(
-              icon: Icon(Icons.calendar_month_outlined),
-              selectedIcon: Icon(Icons.calendar_month),
-              label: 'Activity'),
-          NavigationDestination(
-              icon: Icon(Icons.history_outlined),
-              selectedIcon: Icon(Icons.history),
-              label: 'Sessions'),
-        ],
+      bottomNavigationBar: HifzTabBar(
+        tab: _tab,
+        onTab: (tab) => setState(() => _tab = tab),
+        onOpenReader: openReader,
       ),
     );
   }
@@ -205,8 +194,27 @@ class HomeShellState extends State<HomeShell> {
   Future<void> _openReview(BuildContext context) async {
     final sessions = _sessions;
     if (sessions == null) return;
-    final request = await Navigator.of(context).push<ReviewPracticeRequest>(
-        MaterialPageRoute(builder: (_) => ReviewScreen(store: sessions)));
+    final request = await pushRoute<ReviewPracticeRequest>(
+        context, (_) => ReviewScreen(store: sessions));
     if (request != null) openReader(reviewWordKey: request.wordKey);
+  }
+}
+
+/// Brand mark shown while prefs/stores load: gold 8-point star over the
+/// wordmark, on the surface colour.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final hifz = Theme.of(context).extension<HifzColors>()!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.auto_awesome, color: hifz.gold, size: 40),
+        const SizedBox(height: 10),
+        Text('Hifz', style: hifzDisplay(context, 28)),
+      ],
+    );
   }
 }

@@ -11,6 +11,8 @@ import 'package:recitation_core/recitation_core.dart';
 import '../mushaf/chapter_names.dart';
 import '../sessions/session_store.dart';
 import '../stores/manual_sessions.dart';
+import '../theme.dart';
+import '../ui/primitives.dart';
 import 'home_screen.dart' show durationLabel;
 
 class ActivityScreen extends StatefulWidget {
@@ -20,12 +22,14 @@ class ActivityScreen extends StatefulWidget {
     required this.manualSessions,
     required this.onOpenSession,
     required this.onReaderAt,
+    required this.onOpenSessions,
   });
 
   final SessionStore sessions;
   final ManualSessionStore manualSessions;
   final ValueChanged<Json> onOpenSession;
   final void Function(int chapter, int verse) onReaderAt;
+  final VoidCallback onOpenSessions;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -45,9 +49,49 @@ class _ActivityScreenState extends State<ActivityScreen> {
             widget.sessions.sessions, widget.manualSessions.sessions, now);
         final days =
             (stats['days'] as List?)?.cast<Json>() ?? const <Json>[];
+        final theme = Theme.of(context);
+        final scheme = theme.colorScheme;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
+            // Page header.
+            Text('Activity', style: theme.textTheme.headlineMedium),
+            Text(
+              'Your practice, day by day.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 8),
+            const Rule(),
+            const SizedBox(height: 12),
+            Card(
+              child: ListRow(
+                icon: Icons.history_outlined,
+                title: const Text('Saved sessions'),
+                subtitle: const Text(
+                    'Recitations, recordings and review links'),
+                onTap: widget.onOpenSessions,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: StatTile(
+                    label: 'Current streak',
+                    value: '${stats['currentStreak'] as num? ?? 0} days',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatTile(
+                    label: 'Sessions saved',
+                    value: '${stats['sessionCount'] ?? widget.sessions.sessions.length}',
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             _HeatStrip(
                 days: days,
                 now: now,
@@ -109,26 +153,26 @@ class _ActivityScreenState extends State<ActivityScreen> {
           children: [
             Text('Statistics', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'DAY', label: Text('Day')),
-                ButtonSegment(value: 'WEEK', label: Text('Week')),
-                ButtonSegment(value: 'MONTH', label: Text('Month')),
-                ButtonSegment(value: 'YEAR', label: Text('Year')),
-                ButtonSegment(value: 'LIFETIME', label: Text('All')),
-              ],
-              selected: {_period},
-              onSelectionChanged: (v) => setState(() => _period = v.first),
+            ChipGroup<String>(
+              values: const ['DAY', 'WEEK', 'MONTH', 'YEAR', 'LIFETIME'],
+              selected: _period,
+              onChanged: (v) => setState(() => _period = v),
+              labelOf: (v) => switch (v) {
+                'DAY' => 'Day',
+                'WEEK' => 'Week',
+                'MONTH' => 'Month',
+                'YEAR' => 'Year',
+                _ => 'All',
+              },
             ),
             const SizedBox(height: 8),
             for (final row in rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
                     Expanded(child: Text(row.$1)),
-                    Text(row.$2,
-                        style: Theme.of(context).textTheme.titleSmall),
+                    Text(row.$2, style: hifzDisplay(context, 16)),
                   ],
                 ),
               ),
@@ -331,30 +375,37 @@ class _HeatStrip extends StatelessWidget {
     final intensity = day == null
         ? 0.0
         : max(0.15, (day['durationSeconds'] as num).toDouble() / maxSeconds);
+    final scheme = Theme.of(context).colorScheme;
+    final isToday = key == localDayKey(today);
     return Padding(
       padding: const EdgeInsets.all(1.5),
       child: InkWell(
         onTap: future ? null : () => onSelect(key),
+        borderRadius: BorderRadius.circular(3),
         child: Container(
           height: 14,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(3),
             color: future
                 ? Colors.transparent
-                : day == null
-                    ? Theme.of(context).colorScheme.surfaceContainerHighest
-                    : Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: intensity),
-            border: key == selected
-                ? Border.all(color: Theme.of(context).colorScheme.primary)
-                : key == localDayKey(today)
-                    ? Border.all(
-                        color: Theme.of(context).colorScheme.outline,
-                        width: 0.5)
-                    : null,
+                : key == selected
+                    ? scheme.primaryContainer
+                    : scheme.surfaceContainerHighest,
+            border: isToday ? Border.all(color: scheme.primary) : null,
           ),
+          child: day == null
+              ? null
+              : Center(
+                  child: Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: scheme.secondary
+                          .withValues(alpha: 0.4 + 0.6 * intensity),
+                    ),
+                  ),
+                ),
         ),
       ),
     );

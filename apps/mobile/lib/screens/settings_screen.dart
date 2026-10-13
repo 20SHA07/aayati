@@ -1,6 +1,6 @@
 // Settings hub + detail pages — mobile counterpart of the web
 // settings-pages.tsx sections, with the same copy where the capability
-// exists. Account/Premium/Community/Reminders are represented by a single
+// exists. Account/Community/Reminders are represented by a single
 // "not available in this build" note (the web shows demo UI there).
 import 'dart:io';
 
@@ -11,8 +11,10 @@ import 'package:share_plus/share_plus.dart';
 import '../diagnostics/diagnostics.dart';
 import '../mushaf/mushaf_script.dart';
 import '../prefs.dart';
+import '../recitation/session_recording.dart';
 import '../tajweed/tajweed.dart';
 import '../resources/quran_resources.dart';
+import '../ui/primitives.dart';
 import 'pack_screen.dart';
 
 /// The recorder the reader fills while diagnostics are on — in memory only.
@@ -34,10 +36,29 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(IconData icon, String title, Widget page) => ListTile(
-          leading: Icon(icon),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right),
+    Widget tile(IconData icon, String title, Widget page,
+            {bool danger = false}) =>
+        ListTile(
+          leading: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: danger
+                  ? Theme.of(context).colorScheme.errorContainer
+                  : Theme.of(context).colorScheme.primaryContainer,
+            ),
+            child: Icon(icon,
+                size: 17,
+                color: danger
+                    ? Theme.of(context).colorScheme.error
+                    : Theme.of(context).colorScheme.primary),
+          ),
+          title: Text(title,
+              style: danger
+                  ? TextStyle(color: Theme.of(context).colorScheme.error)
+                  : null),
+          trailing: const Icon(Icons.chevron_right, size: 18),
           onTap: () => _open(context, page),
         );
     return Scaffold(
@@ -85,14 +106,14 @@ class SettingsScreen extends StatelessWidget {
                 const _Unavailable('The two bundled segment reciters stream online in Listen & practice. Offline recitation downloads are not connected yet.')),
           ]),
           _section(context, 'Account', [
-            tile(Icons.person_outline, 'Account & Premium',
-                const _Unavailable('Accounts, subscriptions, groups and reminders are not connected in this build. Your practice stays on this device.')),
+            tile(Icons.person_outline, 'Account',
+                const _Unavailable('Accounts, groups and reminders are not connected in this build. Your practice stays on this device. Every feature is free.')),
           ]),
           _section(context, 'Privacy', [
             tile(Icons.lock_outline, 'Data Usage',
-                const _Unavailable('Your microphone audio is processed in memory on this device. It is not uploaded, saved as a recording, or used for training. Saved sessions keep matched words, practice time and review suggestions on this device only.')),
+                const _Unavailable('Your microphone audio is processed in memory on this device. It is never uploaded or used for training, and a recording is only saved when you turn on “Save recitation audio” — those clips stay on this device and are removed with their session. Saved sessions keep matched words, practice time and review suggestions on this device only.')),
             tile(Icons.delete_outline, 'Delete All Audio Data',
-                const _Unavailable('No microphone recordings are saved. Audio is used in memory while you recite; there are no saved recordings to play or delete.')),
+                const _DeleteAudioData(), danger: true),
           ]),
         ],
       ),
@@ -104,17 +125,73 @@ class SettingsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Text(title,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary)),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 6),
+          child: Overline(title),
         ),
         Card(
           margin: const EdgeInsets.symmetric(horizontal: 12),
           clipBehavior: Clip.antiAlias,
-          child: Column(children: children),
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) const Divider(indent: 56),
+                children[i],
+              ],
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// Deletes every saved session recording on the device. Diagnostics audio is
+/// in-memory only and needs no cleanup; session records are untouched.
+class _DeleteAudioData extends StatelessWidget {
+  const _DeleteAudioData();
+
+  Future<void> _delete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Delete all saved recordings?'),
+        content: const Text(
+            'Every saved recitation recording is removed from this device. Saved sessions and progress are kept.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await (await SessionRecordingStore.open()).deleteAll();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All saved recordings deleted.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Delete All Audio Data')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+              'Saved recitation recordings live on this device only, under Sessions. Session history, matched words and review suggestions are not audio and stay untouched.'),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Delete all saved recordings'),
+            onPressed: () => _delete(context),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -191,12 +268,32 @@ class RecitationSettings extends StatelessWidget {
         },
       ),
       _Toggle(
+        title: 'Check vowels and endings',
+        subtitle:
+            'When the recognizer reports Arabic diacritics, compare them with the page and flag words whose vowels differ. Speech without diacritics is never flagged.',
+        value: prefs.detectTashkeel,
+        onChanged: (v) {
+          prefs.detectTashkeel = v;
+          prefs.save();
+        },
+      ),
+      _Toggle(
         title: 'Pause the microphone at a mistake',
         subtitle:
             'Stop listening when a finished phrase provides enough evidence of a missed, different, or extra word. Tap the microphone to retry.',
         value: prefs.pauseOnMistake,
         onChanged: (v) {
           prefs.pauseOnMistake = v;
+          prefs.save();
+        },
+      ),
+      _Toggle(
+        title: 'Keep following after a mistake',
+        subtitle:
+            'Mark the word for review and keep following your recitation. Turn this off to wait at the word until you repeat it.',
+        value: prefs.followPastMistakes,
+        onChanged: (v) {
+          prefs.followPastMistakes = v;
           prefs.save();
         },
       ),
@@ -217,6 +314,16 @@ class RecitationSettings extends StatelessWidget {
         value: prefs.resumableSessions,
         onChanged: (v) {
           prefs.resumableSessions = v;
+          prefs.save();
+        },
+      ),
+      _Toggle(
+        title: 'Save recitation audio',
+        subtitle:
+            'Keep each session’s microphone recording on this device and play it back from Sessions. Flagged words get tap-to-hear marks. Off means audio is never kept.',
+        value: prefs.saveAudio,
+        onChanged: (v) {
+          prefs.saveAudio = v;
           prefs.save();
         },
       ),

@@ -8,6 +8,7 @@ import 'package:recitation_core/recitation_core.dart';
 
 import '../goals/goals_store.dart';
 import '../sessions/session_store.dart';
+import '../ui/primitives.dart';
 
 class GoalsScreen extends StatefulWidget {
   const GoalsScreen(
@@ -55,66 +56,97 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Goals')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _create,
-        icon: const Icon(Icons.add),
-        label: const Text('New goal'),
-      ),
-      body: ListenableBuilder(
-        listenable: widget.goals,
-        builder: (context, _) {
-          final goals = widget.goals.goals;
-          final active =
-              goals.where((goal) => goal['archived'] != true).toList();
-          final archived =
-              goals.where((goal) => goal['archived'] == true).toList();
-          if (goals.isEmpty) {
-            return const Center(
-                child: Text(
-                    'No goals yet.\nCreate one to track a daily or weekly portion.',
-                    textAlign: TextAlign.center));
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 80),
-            children: [
-              for (final goal in active)
-                _GoalTile(
-                  goal: goal,
-                  description: _describe(goal),
-                  progress: widget.goals.progress(
-                      goal, widget.sessions.sessions, DateTime.now()),
-                  onArchive: () {
-                    final updated = Json.of(goal)..['archived'] = true;
-                    widget.goals.update(updated);
-                  },
-                  onDelete: () =>
-                      widget.goals.remove(goal['id'] as String),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: widget.goals,
+          builder: (context, _) {
+            final goals = widget.goals.goals;
+            final active =
+                goals.where((goal) => goal['archived'] != true).toList();
+            final archived =
+                goals.where((goal) => goal['archived'] == true).toList();
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                // Page header.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Plan',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .headlineMedium),
+                          Text(
+                            'A steady intention, a page at a time.',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: scheme.secondary)),
+                      onPressed: _create,
+                      icon: const Icon(Icons.add, size: 18),
+                      label: const Text('New goal'),
+                    ),
+                  ],
                 ),
-              if (archived.isNotEmpty) ...[
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
-                  child: Text('Archived'),
-                ),
-                for (final goal in archived)
+                const SizedBox(height: 8),
+                const Rule(),
+                const SizedBox(height: 12),
+                if (goals.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Text(
+                        'No goals yet.\nCreate one to track a daily or weekly portion.',
+                        textAlign: TextAlign.center),
+                  ),
+                for (final goal in active)
                   _GoalTile(
                     goal: goal,
                     description: _describe(goal),
                     progress: widget.goals.progress(
                         goal, widget.sessions.sessions, DateTime.now()),
                     onArchive: () {
-                      final updated = Json.of(goal)
-                        ..remove('archived');
+                      final updated = Json.of(goal)..['archived'] = true;
                       widget.goals.update(updated);
                     },
                     onDelete: () =>
                         widget.goals.remove(goal['id'] as String),
                   ),
+                if (archived.isNotEmpty) ...[
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(0, 16, 0, 4),
+                    child: Overline('Archived'),
+                  ),
+                  for (final goal in archived)
+                    _GoalTile(
+                      goal: goal,
+                      description: _describe(goal),
+                      progress: widget.goals.progress(
+                          goal, widget.sessions.sessions, DateTime.now()),
+                      onArchive: () {
+                        final updated = Json.of(goal)
+                          ..remove('archived');
+                        widget.goals.update(updated);
+                      },
+                      onDelete: () =>
+                          widget.goals.remove(goal['id'] as String),
+                    ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -139,19 +171,18 @@ class _GoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final percent = ((progress['percent'] as num?) ?? 0) / 100;
     final archived = goal['archived'] == true;
+    final bucket =
+        (goal['action'] as String? ?? 'recite').toUpperCase();
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(goal['name'] as String? ?? 'Goal',
-                      style: Theme.of(context).textTheme.titleSmall),
-                ),
+                Expanded(child: Overline(bucket)),
                 PopupMenuButton<String>(
                   onSelected: (value) {
                     if (value == 'archive') onArchive();
@@ -168,17 +199,20 @@ class _GoalTile extends StatelessWidget {
                 ),
               ],
             ),
+            Text(goal['name'] as String? ?? 'Goal',
+                style: Theme.of(context).textTheme.titleLarge),
             Text(description,
                 style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             if (progress['upcoming'] == true)
               const Text('Starts soon')
             else ...[
-              Text(
-                  '${progress['value']} / ${progress['target']} ${progress['unit']} this period'),
+              HifzProgressBar(percent),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: LinearProgressIndicator(value: percent),
+                child: Text(
+                    '${progress['value']} / ${progress['target']} ${progress['unit']} this period',
+                    style: Theme.of(context).textTheme.bodySmall),
               ),
             ],
           ],

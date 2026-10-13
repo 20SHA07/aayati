@@ -3,6 +3,7 @@
 // state is owned by SessionController (packages/recitation-core Dart port).
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,12 +22,20 @@ import '../phrase_segmenter.dart';
 import '../prefs.dart';
 import '../recognizer.dart';
 import '../recitation/session_controller.dart';
+import '../recitation/session_recording.dart';
 import '../resources/quran_resources.dart';
 import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
 import '../silero_vad.dart';
 import '../tajweed/tajweed.dart';
+import '../tajweed/recitation_mode_sheet.dart';
+import '../tajweed/tajweed_drill_sheet.dart';
+import '../tajweed/tajweed_quiz_sheet.dart';
+import '../tajweed/tajweed_store.dart';
 import '../voice_pack.dart';
+import '../mushaf/chapter_names.dart';
+import '../quran_meta.dart';
+import '../theme.dart';
 import 'goals_screen.dart';
 import 'settings_screen.dart';
 import 'tafsir_sheet.dart';
@@ -79,8 +88,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
   TajweedData? _tajweed;
   WordAudioPlayer? _audio;
   SessionStore? _store;
+  SessionRecordingBuffer? _recording;
   GoalsStore? _goals;
   SpotBagStore? _bags;
+  TajweedStore? _tajweedStore;
   Timer? _checkpointTimer;
   Json? _pendingResume;
   String? _pendingReviewWordKey;
@@ -115,6 +126,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           'packages/quran_data/assets/quran-reference-v1.json');
       final words = await SessionController.loadReference(json);
       _session = SessionController(referenceText: words)
+        ..followPastMistakes = _prefs.followPastMistakes
         ..addListener(_onSessionChanged)
         ..onPracticeComplete = _onPracticeComplete;
       _session!.sessionStore = widget.sessions ?? await SessionStore.open();
@@ -182,9 +194,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (session == null || !mounted) return;
     // Mistake feedback, once per unresolved word (web dedupe rule): alert
     // sound + haptic fire only when the hold lands on a NEW word.
+    // Keep-following sessions still alert on a newly flagged word (web: the
+    // warning notify fires on the issue whether or not the position holds).
     final holdKey = session.status == SessionStatus.holdingAtIssue
         ? (session.waitingKey ?? session.issueKey)
-        : null;
+        : session.issueKey;
     if (holdKey != null && holdKey != _lastAlertedIssue) {
       _lastAlertedIssue = holdKey;
       if (_prefs.mistakeSound) {
@@ -210,6 +224,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       await _capture?.stop();
       diagnosticsRecorder.finish();
       _session?.stop();
+      await _finishRecording();
       setState(() {
         _listening = false;
         _status = 'Ready';
@@ -224,6 +239,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
       return;
     }
     if (session == null) return;
+    // Mic-start mode chooser (web: preferences.askRecitationMode); picking a
+    // mode or declining it decides whether this tap becomes a capture.
+    if (_prefs.askRecitationMode) {
+      final mode = await showRecitationModeSheet(context, _prefs);
+      if (mode == null || !mounted) return;
+    }
     // Default start: the page's first recitable word, or the tapped word.
     String? startKey = session.startWordKey;
     if (startKey == null) {
@@ -265,6 +286,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (recognizer == null || session == null) return;
     _capture = Capture(
         decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
+    // Live preferences are read at each capture start, like the web options.
+    session.detectTashkeel = _prefs.detectTashkeel;
     // Diagnostics recorder: opt-in, in-memory only. Mirrors the web recorder —
     // PCM chunks + structured events, exported only via explicit user share.
     final diagnostics = _prefs.voiceDiagnostics ? diagnosticsRecorder : null;
@@ -273,7 +296,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
         'script': _script.id,
         'rawMicrophone': _prefs.rawMicrophone,
       });
-      _capture!.onPcm = diagnostics.addPcm;
+    }
+    // Saved recording: opt-in, kept across the capture restarts that word
+    // audio causes, and written when the session's segment ends.
+    final recording = _recording ??
+        (_prefs.saveAudio ? (SessionRecordingBuffer()..begin()) : null);
+    _recording = recording;
+    session.onFlag = recording?.noteFlag;
+    if (diagnostics != null || recording != null) {
+      _capture!.onPcm = (pcm) {
+        diagnostics?.addPcm(pcm);
+        recording?.addPcm(pcm);
+      };
     }
     _sub = _capture!.results.listen((result) {
       diagnostics?.event(result.isFinal ? 'final' : 'partial',
@@ -297,6 +331,34 @@ class _ReaderScreenState extends State<ReaderScreen> {
     } catch (e) {
       session.stop();
       setState(() => _status = '$e');
+    }
+  }
+
+  /// Writes the buffered take for the segment that just ended (web: the
+  /// stopRecitation saveRecording call). Sample tests never save audio, and
+  /// storage failures surface as a status line instead of an error.
+  Future<void> _finishRecording() async {
+    final take = _recording?.take();
+    _recording = null;
+    _session?.onFlag = null;
+    final session = _session?.journal.getSnapshot();
+    final segments = session?['segments'] as List? ?? const [];
+    if (take == null ||
+        session == null ||
+        session['kind'] != 'recitation' ||
+        segments.isEmpty) {
+      return;
+    }
+    final segment = segments.last as Map;
+    final saved = await (await SessionRecordingStore.open()).save(
+      sessionId: session['id'] as String,
+      segmentId: segment['id'] as String,
+      startedAt: segment['startedAt'] as String? ?? '',
+      take: take,
+    );
+    if (!saved && mounted) {
+      setState(() =>
+          _status = 'The session recording could not be saved on this device.');
     }
   }
 
@@ -484,10 +546,43 @@ class _ReaderScreenState extends State<ReaderScreen> {
       onListeningWord: _onListeningWord,
     );
     if (request == null || !mounted) return;
+    if (request.tajweedQuiz) {
+      // The knowledge quiz is independent of recitation — it neither stops a
+      // live session nor touches session/goal state.
+      _tajweedStore ??= await TajweedStore.open();
+      if (!mounted) return;
+      await showTajweedQuizSheet(
+        context,
+        chapterId: (request.range['chapterId'] as num).toInt(),
+        store: _tajweedStore!,
+      );
+      return;
+    }
+    if (request.tajweedDrill) {
+      // The guided drill carries its own audio + mic; stop capture first so
+      // the microphone isn't held while the sheet is open.
+      if (_listening) {
+        _checkpointTimer?.cancel();
+        await _capture?.stop();
+        _session?.stop();
+        await _finishRecording();
+        setState(() => _listening = false);
+      }
+      _tajweedStore ??= await TajweedStore.open();
+      if (!mounted) return;
+      await showTajweedDrillSheet(
+        context,
+        chapterId: (request.range['chapterId'] as num).toInt(),
+        store: _tajweedStore!,
+        reciterSlug: _prefs.listeningReciter,
+      );
+      return;
+    }
     if (_listening) {
       _checkpointTimer?.cancel();
       await _capture?.stop();
       _session?.stop();
+      await _finishRecording();
       setState(() => _listening = false);
     }
     // Draw the test verse now — after the sheet closed and before start. A
@@ -530,6 +625,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     await _capture?.stop();
     diagnosticsRecorder.finish();
     _session?.stop(status: 'completed');
+    await _finishRecording();
     if (mounted) setState(() => _listening = false);
   }
 
@@ -541,6 +637,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _checkpointTimer?.cancel();
       await _capture?.stop();
       _session?.stop();
+      await _finishRecording();
       setState(() => _listening = false);
     }
     _session?.clearPractice();
@@ -564,6 +661,34 @@ class _ReaderScreenState extends State<ReaderScreen> {
     });
   }
 
+  String _tajweedRuleName(String rule) {
+    for (final entry in tajweedLegend) {
+      if (entry.rule == rule) return entry.name;
+    }
+    return rule;
+  }
+
+  /// "Practise rule" on the held-word card: stops capture (mirroring the
+  /// practice-sheet stop) and opens the drill seeded with just this word.
+  Future<void> _practiseTajweed(String key) async {
+    if (_listening) {
+      _checkpointTimer?.cancel();
+      await _capture?.stop();
+      _session?.stop();
+      await _finishRecording();
+      if (mounted) setState(() => _listening = false);
+    }
+    _tajweedStore ??= await TajweedStore.open();
+    if (!mounted) return;
+    await showTajweedDrillSheet(
+      context,
+      chapterId: int.tryParse(key.split(':').first) ?? _page,
+      store: _tajweedStore!,
+      reciterSlug: _prefs.listeningReciter,
+      seedWordKeys: [key],
+    );
+  }
+
   /// Hidden-verses mode: a word not yet confirmed/tentative/held/hinted shows
   /// as a placeholder bar.
   bool _isWordHidden(String key) {
@@ -577,6 +702,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (session == null || !_listening) return RecitationWordState.none;
     if (key == session.issueKey) return RecitationWordState.issue;
     if (key == session.waitingKey) return RecitationWordState.waiting;
+    if (session.tashkeelKeys.contains(key)) {
+      return RecitationWordState.tashkeel;
+    }
     if (session.confirmed.contains(key)) return RecitationWordState.confirmed;
     if (session.tentative.contains(key)) return RecitationWordState.tentative;
     return RecitationWordState.none;
@@ -601,6 +729,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _checkpointTimer?.cancel();
+    // Save whatever recording was in flight before the screen tears down.
+    unawaited(_finishRecording());
     _audio?.dispose();
     _sub?.cancel();
     _capture?.dispose();
@@ -614,8 +744,67 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_prefs.readingMode == ReadingMode.text && _prefs.tajweedColors) {
       _ensureTajweed();
     }
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: scheme.surface.withValues(alpha: 0.88),
+        surfaceTintColor: Colors.transparent,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: const SizedBox.expand(),
+          ),
+        ),
+        centerTitle: true,
+        title: FutureBuilder<MushafPage>(
+          future: _loadPage(_page),
+          builder: (context, snapshot) {
+            final first = snapshot.data?.firstVerse ?? '1:1';
+            final chapterId =
+                int.tryParse(first.split(':').first) ?? 1;
+            final meta = verseMeta(first);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FutureBuilder<String>(
+                  future: chapterName(chapterId),
+                  builder: (context, name) => Text(
+                    name.data ?? 'Quran',
+                    style: hifzDisplay(context, 17),
+                  ),
+                ),
+                Text(
+                  'Page $_page · Juz ${meta.juz} · Hizb ${meta.hizb}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Practice & listening',
+            iconSize: 22,
+            icon: const Icon(Icons.headphones_outlined),
+            onPressed: _openPractice,
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            iconSize: 22,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => SettingsScreen(prefs: _prefs))),
+          ),
+        ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
+        ),
+      ),
       body: SafeArea(
+        top: false,
         child: PageView.builder(
           controller: _pageController,
           // RTL mushaf: swipe right → next page.
@@ -754,6 +943,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _ensureTajweed();
     final ref = key.split(':').take(2).join(':');
     final parts = key.split(':').map(int.tryParse).toList();
+    // Recitation + Tajweed mode (web: word-hold-tajweed): name the rules on
+    // the waiting word and offer a one-word drill seeded with it.
+    final tajweedRules = _prefs.recitationMode == 'tajweed'
+        ? tajweedRulesIn(_tajweed?.markupFor(key) ?? '')
+        : const <String>[];
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -780,6 +974,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         loadPage: _loadPage),
                     Text(ref,
                         style: Theme.of(context).textTheme.bodySmall),
+                    if (tajweedRules.isNotEmpty)
+                      Text(
+                        'Tajweed: ${tajweedRules.map(_tajweedRuleName).join(' · ')}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                   ],
                 ),
               ),
@@ -817,6 +1016,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     : () => _playAudio(
                         chapterId: parts[0] ?? 1, verseId: parts[1] ?? 1),
               ),
+              if (tajweedRules.isNotEmpty)
+                TextButton.icon(
+                  icon: const Icon(Icons.graphic_eq, size: 18),
+                  label: const Text('Practise rule'),
+                  onPressed: () => _practiseTajweed(key),
+                ),
               TextButton.icon(
                 icon: const Icon(Icons.visibility, size: 18),
                 label: const Text('Show word'),
@@ -855,8 +1060,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: Theme.of(context).colorScheme.secondaryContainer,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: Theme.of(context)
+                .colorScheme
+                .secondary
+                .withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -879,6 +1089,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 _checkpointTimer?.cancel();
                 await _capture?.stop();
                 _session?.stop();
+                await _finishRecording();
                 setState(() => _listening = false);
               }
               _session?.clearPractice();
@@ -975,48 +1186,116 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    Widget action({required String tooltip, required IconData icon,
+        required VoidCallback? onPressed, bool pressed = false}) {
+      return IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        iconSize: 20,
+        style: IconButton.styleFrom(
+          minimumSize: const Size(40, 40),
+          backgroundColor: pressed ? scheme.primaryContainer : null,
+          foregroundColor: pressed ? scheme.primary : null,
+        ),
+        icon: Icon(icon),
+      );
+    }
+
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Row(
+      child: Container(
+        decoration: BoxDecoration(
+          color: scheme.surface.withValues(alpha: 0.88),
+          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Page $page'),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(status,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center),
-            ),
-            IconButton(
-              tooltip: 'Find my starting place',
-              icon: Icon(
-                  findStart ? Icons.my_location : Icons.location_disabled),
-              onPressed: listening ? null : () => onFindStartChanged(!findStart),
-            ),
-            IconButton(
-              tooltip: 'Practice & listening',
-              icon: const Icon(Icons.headphones_outlined),
-              onPressed: onOpenPractice,
-            ),
-            IconButton(
-              tooltip: listening ? 'Stop recitation' : 'Start recitation',
-              iconSize: 34,
-              color: listening ? Colors.red : null,
-              icon: Icon(listening ? Icons.stop_circle : Icons.mic),
-              onPressed: onMic,
-            ),
-            PopupMenuButton<String>(
-              onSelected: (value) {
-                if (value == 'pack') onOpenPack();
-                if (value == 'sessions') onOpenSessions();
-                if (value == 'goals') onOpenGoals();
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                    value: 'sessions', child: Text('Sessions & progress')),
-                PopupMenuItem(value: 'goals', child: Text('Goals')),
-                PopupMenuItem(value: 'pack', child: Text('Settings')),
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLowest,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: scheme.outline),
+                  ),
+                  child: Text('Page $page',
+                      style: theme.textTheme.bodySmall),
+                ),
+                const Spacer(),
+                action(
+                  tooltip: 'Find my starting place',
+                  icon: findStart
+                      ? Icons.my_location
+                      : Icons.location_disabled,
+                  onPressed:
+                      listening ? null : () => onFindStartChanged(!findStart),
+                  pressed: findStart,
+                ),
+                action(
+                  tooltip: 'Practice & listening',
+                  icon: Icons.headphones_outlined,
+                  onPressed: onOpenPractice,
+                ),
+                PopupMenuButton<String>(
+                  iconSize: 20,
+                  onSelected: (value) {
+                    if (value == 'pack') onOpenPack();
+                    if (value == 'sessions') onOpenSessions();
+                    if (value == 'goals') onOpenGoals();
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                        value: 'sessions',
+                        child: Text('Sessions & progress')),
+                    PopupMenuItem(value: 'goals', child: Text('Goals')),
+                    PopupMenuItem(
+                        value: 'pack', child: Text('Settings')),
+                  ],
+                ),
               ],
+            ),
+            const SizedBox(height: 6),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color:
+                    listening ? scheme.error : scheme.primary,
+                border: Border.all(
+                  color: listening
+                      ? scheme.errorContainer
+                      : scheme.primaryContainer,
+                  width: 6,
+                ),
+              ),
+              child: IconButton(
+                tooltip:
+                    listening ? 'Stop recitation' : 'Start recitation',
+                iconSize: 28,
+                color: listening ? scheme.onError : scheme.onPrimary,
+                icon:
+                    Icon(listening ? Icons.stop : Icons.mic),
+                onPressed: onMic,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              status,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 13,
+                color: status.contains('failed') ||
+                        status.contains('could not') ||
+                        status.contains('Download the voice pack')
+                    ? scheme.error
+                    : scheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
