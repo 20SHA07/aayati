@@ -118,7 +118,11 @@ async function main() {
   await first.send({ type: 'load' });
   assert.ok(first.messages.some(message => message.type === 'ready'), JSON.stringify(first.messages.filter(message => message.type === 'error')));
   assert.equal(first.requests.length, pack.files.length + 1);
+  const firstDownload = first.messages.filter(message => message.type === 'progress' && message.phase === 'downloading');
+  assert.equal(firstDownload.at(-1).source, 'network', 'fresh load reports a network source');
+  assert.equal(first.messages.find(message => message.type === 'ready').saved, true, 'ready reports the pack was saved');
   checks.push('Real model and verified runtime load through the unmodified worker');
+  checks.push('Fresh load progress reports source "network" and ready reports saved');
 
   await first.send({ type: 'start', sessionId: 'fixture' });
   const beforeStale = first.messages.length;
@@ -150,7 +154,11 @@ async function main() {
   await second.send({ type: 'load' });
   assert.ok(second.messages.some(message => message.type === 'ready'), JSON.stringify(second.messages.filter(message => message.type === 'error')));
   assert.deepEqual(second.requests, [base + 'model-manifest.json']);
+  const secondDownload = second.messages.filter(message => message.type === 'progress' && message.phase === 'downloading');
+  assert.ok(secondDownload.length > 0 && secondDownload.every(message => message.source === 'cache'), 'offline reload progress reports source "cache"');
+  assert.equal(second.messages.find(message => message.type === 'ready').saved, true, 'offline ready reports the saved pack');
   checks.push('Fresh worker initializes entirely from Cache Storage when every network fetch throws');
+  checks.push('Offline reload progress reports source "cache" and ready reports saved');
   await second.send({ type: 'start', sessionId: 'silence' });
   await second.send({ type: 'audio', sessionId: 'silence', sampleRate: 16000, sequence: 1, samples: new Float32Array(16000 * 8) });
   await second.send({ type: 'stop', sessionId: 'silence' });

@@ -8,5 +8,14 @@
     "download": "python scripts/offline-recitation-download.py",
     "sample": "python scripts/offline-recitation-sample.py",
     "smoke": "python scripts/offline-recitation-smoke.py"
+  },
+  "description": "",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "puppeteer-core": "^25.12.0"
   }
 }

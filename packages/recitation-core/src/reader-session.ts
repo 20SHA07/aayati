@@ -93,14 +93,19 @@ export class ReaderSessionJournal {
   }
 
   /** Call only for a final transcript. Never pass tentative UI matches. */
-  recordFinal(snapshot: AlignmentSnapshot, clock: SessionClock) {
+  recordFinal(snapshot: AlignmentSnapshot, clock: SessionClock, detectMistakes = true) {
     if (this.listeningSince !== null) this.checkpoint('active', clock);
     const current = this.session;
     const segment = current?.segments.at(-1);
     if (!current || !segment) return this.getSnapshot();
     // A blocker is not evidence for the words recognized beyond it. The aligner
     // already enforces this; retain the same boundary at the durable save layer.
-    const blocked = [snapshot.blockedWordKey, snapshot.issue?.wordKey].filter((key): key is string => Boolean(key)).sort(order)[0] ?? null;
+    // In continue-past-issues mode the words past an issue were genuinely heard,
+    // so the issue is informational and bounds nothing.
+    const continues = snapshot.continuesPastIssues === true;
+    const issueList = snapshot.issues ?? (snapshot.issue ? [snapshot.issue] : []);
+    const blocked = continues ? null
+      : [snapshot.blockedWordKey, snapshot.issue?.wordKey].filter((key): key is string => Boolean(key)).sort(order)[0] ?? null;
     const matched = snapshot.matchedWordKeys.filter((key) => !blocked || order(key, blocked) < 0);
     current.confirmedWordKeys = union(current.confirmedWordKeys, matched);
     segment.confirmedWordKeys = union(segment.confirmedWordKeys, matched);
@@ -110,7 +115,7 @@ export class ReaderSessionJournal {
       if (previous && !previous.resolvedAt) review.set(key, { ...previous, resolvedAt: clock.iso });
     }
     const flag = (key: string, reason: 'skipped' | 'uncertain', issue?: RecitationIssue | null) => {
-      if (matched.includes(key)) return;
+      if (!detectMistakes || matched.includes(key)) return;
       const previous = review.get(key);
       const detail = issue ? { issueKind: issue.kind, heardText: issue.heardText.slice(0, 500) } : {};
       if (previous && !previous.resolvedAt && !previous.dismissedAt) {
@@ -122,9 +127,10 @@ export class ReaderSessionJournal {
     // Older snapshots expose only a generic skipped blocker. New snapshots
     // carry a precise transcript difference; do not relabel an added or
     // different word as skipped because of that compatibility field.
-    for (const key of snapshot.skippedWordKeys) if (key !== snapshot.issue?.wordKey) flag(key, 'skipped');
-    if (snapshot.blockedWordKey && snapshot.blockedWordKey !== snapshot.issue?.wordKey) flag(snapshot.blockedWordKey, 'skipped');
-    if (snapshot.issue) flag(snapshot.issue.wordKey, snapshot.issue.kind === 'skipped' ? 'skipped' : 'uncertain', snapshot.issue);
+    const issueKeys = new Set(issueList.map((item) => item.wordKey));
+    for (const key of snapshot.skippedWordKeys) if (!issueKeys.has(key)) flag(key, 'skipped');
+    if (snapshot.blockedWordKey && !issueKeys.has(snapshot.blockedWordKey)) flag(snapshot.blockedWordKey, 'skipped');
+    for (const item of issueList) flag(item.wordKey, item.kind === 'skipped' ? 'skipped' : 'uncertain', item);
     // A final that matched a phrase but could not identify its next word leaves
     // that exact forward position for review. Unrelated speech flags nothing.
     if (snapshot.ignoredTokenCount > 0 && matched.length > 0 && snapshot.nextWordKey) flag(snapshot.nextWordKey, 'uncertain');
@@ -135,7 +141,36 @@ export class ReaderSessionJournal {
       const lastForward = snapshot.confirmedWordKeys.at(-1);
       current.resumeWordKey = snapshot.nextWordKey ?? (lastForward ? getNextWordKey(lastForward) : current.resumeWordKey);
     }
-    current.resumeWordKey = getRecitationResumeWordKey(current);
+    // Continue mode already resumed at the next expected word; flagging a
+    // skipped word for review must not pull the reader back to it.
+    if (!continues) current.resumeWordKey = getRecitationResumeWordKey(current);
+    return this.checkpoint(current.status, clock);
+  }
+
+  /** Diacritic suggestions attach to words the transcript already confirmed:
+   * the skeleton was heard correctly but the reported vowels disagreed. These
+   * flags never block progression, never silence memory credit, and resolve
+   * when the same word is heard again with agreeing or absent marks. An open
+   * transcript flag (skipped/uncertain) keeps its stronger reason. */
+  recordTashkeel(reports: readonly { key: string; heardText: string; correct: boolean }[], clock: SessionClock) {
+    const current = this.session;
+    if (!current || !current.segments.length) return this.getSnapshot();
+    const review = new Map(current.reviewWords.map((word) => [word.key, { ...word }]));
+    for (const report of reports) {
+      if (!parseWordKey(report.key)) continue;
+      const previous = review.get(report.key);
+      const open = previous && !previous.resolvedAt && !previous.dismissedAt;
+      if (report.correct) {
+        if (open && previous.reason === 'tashkeel') review.set(report.key, { ...previous, resolvedAt: clock.iso });
+        continue;
+      }
+      if (open && previous.reason !== 'tashkeel') continue;
+      const heardText = report.heardText.slice(0, 500);
+      review.set(report.key, open
+        ? { ...previous, heardText }
+        : { key: report.key, reason: 'tashkeel', flaggedAt: clock.iso, heardText });
+    }
+    current.reviewWords = [...review.values()].sort((a, b) => order(a.key, b.key));
     return this.checkpoint(current.status, clock);
   }
 

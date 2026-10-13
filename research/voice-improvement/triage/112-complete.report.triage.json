@@ -1,0 +1,57 @@
+{
+  "createdAt": "2026-10-12T15:32:57.565Z",
+  "reportPath": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\triage\\112-complete.report.json",
+  "reportLabel": "worker",
+  "model": "gpt-4o-transcribe",
+  "language": "ar",
+  "method": "OpenAI transcription as a second reader aligned word-by-word against canonical expected words; no canonical prompt sent; GPT transcription is a second reader with a known bias toward canonical Quran text, not ground truth.",
+  "totals": {
+    "agree-correct": 0,
+    "model-miss": 0,
+    "ref-miss": 0,
+    "both-miss-same": 0,
+    "both-miss": 0,
+    "scenarios": 2,
+    "skipped": 2
+  },
+  "scenarios": [
+    {
+      "name": "Alafasy_128kbps-112-complete",
+      "wavPath": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Alafasy_128kbps-112-complete.wav",
+      "wavSha256": "47e387400852a95b2aad3a36ec479fd0c9f8ac479e288446bf6ddd0aa9590d2d",
+      "oursText": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "referenceText": null,
+      "cached": false,
+      "counts": {
+        "agree-correct": 0,
+        "model-miss": 0,
+        "ref-miss": 0,
+        "both-miss-same": 0,
+        "both-miss": 0
+      },
+      "oursInserted": [],
+      "refInserted": [],
+      "modelMisses": [],
+      "words": []
+    },
+    {
+      "name": "Husary_128kbps-112-complete",
+      "wavPath": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Husary_128kbps-112-complete.wav",
+      "wavSha256": "c359af2068ec3ebcf90d30f734ddacbffa48d084a5b4127e4d1f5443540a4d7d",
+      "oursText": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "referenceText": null,
+      "cached": false,
+      "counts": {
+        "agree-correct": 0,
+        "model-miss": 0,
+        "ref-miss": 0,
+        "both-miss-same": 0,
+        "both-miss": 0
+      },
+      "oursInserted": [],
+      "refInserted": [],
+      "modelMisses": [],
+      "words": []
+    }
+  ]
+}

@@ -13,4 +13,6 @@ export 'src/sessions.dart';
 export 'src/goals.dart';
 export 'src/practice.dart';
 export 'src/review.dart';
+export 'src/tajweed.dart';
+export 'src/tashkeel.dart';
 export 'quran_word_index.dart';

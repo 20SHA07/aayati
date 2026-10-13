@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.8, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 10, commitWindowSeconds: 0.2, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 6, forcedCommitHardSeconds: 10, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
 let manifest;
 let runtime;
 let recognizer;
@@ -37,6 +37,11 @@ let candidateSpeech = 0;
 // a stale VAD segment can otherwise onset on the silence after a reset.
 let energySeen = false;
 let phrasePeakRms = 0;
+// Samples at the head of the phrase retained from the last forced commit.
+// They already produced a final, so they must not count toward the commit
+// bound or be cut again — only provide left context for a split word.
+let overlapCarried = 0;
+let commitDeferred = false;
 // Loudest voice level observed this session; survives phrase resets so a
 // noise-only phrase can be measured against real speech, not the recalibrated
 // floor of its own quiet tail.
@@ -52,6 +57,7 @@ let voiceLevel = 0;
 let energyFrames = 0;
 let diagnostics = false;
 let lastGain = 1;
+let lastDcOffset = 0;
 
 function cancelPartial() {
   if (partialTimer !== null) clearTimeout(partialTimer);
@@ -70,6 +76,8 @@ function resetPhrase() {
   candidateSpeech = 0;
   energySeen = false;
   phrasePeakRms = 0;
+  overlapCarried = 0;
+  commitDeferred = false;
   // Prior voiced frames must never become the next phrase's noise baseline.
   energyHistory.length = 0;
   voiceLevel = 0;
@@ -133,25 +141,45 @@ function frameHasSpeech(block) {
   // A recording can have a nonzero room/reverb bed throughout every pause.
   // Detect its valleys relative to recent voice level instead of requiring
   // near-digital silence. The 90th percentile ignores isolated loud clicks.
+  return blockIsSpeech(rms);
+}
+
+// The same level predicate that decides speech for the pause clock also gates
+// forced-commit cut windows, so the two can never disagree about a pause.
+function blockIsSpeech(rms) {
   return rms >= Math.max(0.0002, noiseFloor * (hasSpeech ? 2.2 : 3.2), hasSpeech ? voiceLevel * 0.18 : 0);
 }
 
-// The forced commit is a backstop for unbroken recitation: it cuts at the
-// center of the quietest 200 ms window of 20 ms blocks, bounded away from the
-// phrase edges so the tail keeps right context. Quieter-but-voiced sounds like
-// fricatives cannot be separated from pauses by level, so nothing commits
-// before forcedCommitSeconds — real pauses end the phrase instead.
-function findCommitCut() {
-  const window = Math.round(SAMPLE_RATE * TUNING.commitWindowSeconds / 320);
-  const firstStart = Math.ceil(SAMPLE_RATE * TUNING.commitMinLeadSeconds / 320);
+// The forced commit is a backstop for unbroken recitation, in two tiers:
+// past forcedCommitSeconds only a genuinely quiet window may be cut — every
+// 20 ms block in it must fail the speech predicate — while past
+// forcedCommitHardSeconds the quietest 200 ms window is cut regardless, the
+// previous single-tier behaviour. The gated window is shorter
+// (commitGatedWindowSeconds) because any real pause wider than
+// longPhraseSilenceEndpointSeconds already ended the phrase, so in-phrase
+// gaps are too narrow to host a full 200 ms of non-speech. Windows are
+// bounded away from the phrase edges so the tail keeps right context.
+// Quieter-but-voiced sounds like fricatives cannot be separated from pauses
+// by level, so nothing commits before the soft bound and a still-voiced
+// stretch defers instead of splitting a word.
+function findCommitCut(gated) {
+  const window = Math.round(SAMPLE_RATE * (gated ? TUNING.commitGatedWindowSeconds : TUNING.commitWindowSeconds) / 320);
+  // A cut inside the carried overlap would re-commit already-finalized audio.
+  const firstStart = Math.max(
+    Math.ceil(SAMPLE_RATE * TUNING.commitMinLeadSeconds / 320),
+    Math.ceil((overlapCarried + SAMPLE_RATE * TUNING.commitMinLeadSeconds - SAMPLE_RATE * TUNING.commitWindowSeconds / 2) / 320));
   const lastEnd = Math.floor((phraseLength - SAMPLE_RATE * TUNING.commitTailSeconds) / 320);
   if (lastEnd - firstStart < window) return -1;
   let cut = -1;
   let bestMean = Infinity;
   for (let s = firstStart; s + window <= lastEnd; s++) {
     let sum = 0;
-    for (let b = s; b < s + window; b++) sum += blockRms[b];
-    if (sum < bestMean) { bestMean = sum; cut = s; }
+    let voiced = false;
+    for (let b = s; b < s + window; b++) {
+      sum += blockRms[b];
+      if (gated && blockIsSpeech(blockRms[b])) voiced = true;
+    }
+    if (!voiced && sum < bestMean) { bestMean = sum; cut = s; }
   }
   return cut < 0 ? -1 : Math.round((cut + window / 2) * 320);
 }
@@ -213,6 +241,7 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
       try { await cache.delete(url); } catch { storage.complete = false; }
     }
   }
+  storage.fetched = true;
   const data = await readVerified(await fetch(url, { signal, cache: 'no-cache' }));
   if (cache) {
     try { await cache.put(url, new Response(data, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(data.length) } })); }
@@ -259,15 +288,17 @@ async function load() {
     async function loadAssets() {
       let cache;
       try { cache = await caches.open(CACHE_PREFIX + manifest.packVersion); } catch { /* Online loading still works. */ }
-      storage = { complete: Boolean(cache) };
+      storage = { complete: Boolean(cache), fetched: false };
+      const update = Boolean(previous && !samePack(previous, manifest));
+      const source = () => (storage.fetched ? 'network' : 'cache');
       const total = manifest.files.reduce((sum, file) => sum + file.size, 0);
       let loaded = 0, lastProgress = 0;
-      send({ type: 'progress', phase: 'downloading', loaded, total });
+      send({ type: 'progress', phase: 'downloading', loaded, total, source: source(), update });
       for (const file of manifest.files) {
         assets.set(file.path, await readAsset(file, cache, amount => {
           loaded += amount;
           if (amount < 0 || performance.now() - lastProgress >= 100 || loaded === total) {
-            lastProgress = performance.now(); send({ type: 'progress', phase: 'downloading', loaded, total });
+            lastProgress = performance.now(); send({ type: 'progress', phase: 'downloading', loaded, total, source: source(), update });
           }
         }, signal, storage));
       }
@@ -361,7 +392,7 @@ async function load() {
       }
     } else send({ type: 'cache-warning', message: 'The voice pack is ready for this session, but this browser could not save the complete pack for offline use.' });
     send({ type: 'progress', phase: 'loading', loaded: 1, total: 1 });
-    send({ type: 'ready', packVersion: manifest.packVersion });
+    send({ type: 'ready', packVersion: manifest.packVersion, saved: Boolean(bootstrap && storage.complete) });
   }).catch(error => {
     if (error.name !== 'AbortError' && generation === currentGeneration) {
       send({ type: 'error', message: error.message || 'The voice pack could not load. Please retry.' });
@@ -382,14 +413,23 @@ function emitResult(text, isFinal) {
 
 function recognitionPcm(start, end) {
   const samples = phrase.subarray(start, end);
+  // The energy detector already ignores DC. Apply that same correction to
+  // inference before choosing gain: a microphone bias must not consume the
+  // quiet voice's normalization headroom. Never change the captured buffer.
+  let mean = 0;
+  for (const sample of samples) mean += sample;
+  mean /= samples.length;
+  // Avoid a new allocation and round-off changes for already centered PCM.
+  if (Math.abs(mean) < 1e-7) mean = 0;
+  lastDcOffset = mean;
   let peak = 0;
-  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample - mean));
   // The model is not fully gain-invariant at low microphone levels. Normalize
   // only a phrase already classified as voiced, and bound amplification. Keep
   // the captured PCM unchanged so repeated decodes never compound the gain.
   lastGain = peak > 0 ? Math.min(32, Math.max(1, 0.5 / peak)) : 1;
-  if (lastGain === 1) return samples;
-  return Float32Array.from(samples, sample => sample * lastGain);
+  if (lastGain === 1 && mean === 0) return samples;
+  return Float32Array.from(samples, sample => (sample - mean) * lastGain);
 }
 
 function decodePhrase(isFinal) {
@@ -414,31 +454,53 @@ function decodePhrase(isFinal) {
       return;
     }
   }
-  // The forced commit runs before every decode — partial and final alike —
-  // so no decode window exceeds forcedCommitSeconds by more than a chunk. The
-  // quietest-window prefix becomes its own final; the retained tail is then
-  // decoded as the next utterance by the ordinary path below.
-  if (phraseLength >= SAMPLE_RATE * TUNING.forcedCommitSeconds) {
-    const cut = findCommitCut();
-    if (cut > 0) {
-      stream = recognizer.createStream();
-      if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
-      let committed = '';
-      try {
-        stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, cut));
-        recognizer.decode(stream);
-        committed = ((recognizer.getResult(stream).text) || '').trim();
-      } finally { stream.free(); stream = null; }
-      if (committed) { emitResult(committed, true); utteranceId += 1; }
-      const cutBlocks = Math.floor(cut / 320);
-      phrase.copyWithin(0, cut, phraseLength);
-      phraseLength -= cut;
-      blockRms.copyWithin(0, cutBlocks);
-      speechSamples = Math.max(0, speechSamples - cut);
-      lastDecodeLength = 0;
-      lastText = '';
-      diag('commit', { cutSeconds: cut / SAMPLE_RATE, forced: true, committedText: committed, remainingSeconds: phraseLength / SAMPLE_RATE });
-    }
+  // Stop can arrive immediately after a partial, with no new captured PCM.
+  // Its already computed transcript is the result for this exact waveform;
+  // promoting it avoids another full CPU decode without reusing older audio.
+  if (isFinal && lastDecodeLength === phraseLength && hasSpeech) {
+    emitResult(lastText, true);
+    utteranceId += 1;
+    resetPhrase();
+    return;
+  }
+  // The forced commit runs before every decode — partial and final alike.
+  // Between the soft and hard bounds only an all-quiet window may be cut, so
+  // a voiced stretch keeps growing instead of being split mid-word; past the
+  // hard bound the quietest window is cut as before, so no decode window
+  // exceeds forcedCommitHardSeconds by more than a chunk. The prefix becomes
+  // its own final; the retained tail is decoded by the ordinary path below.
+  const uncommittedSeconds = (phraseLength - overlapCarried) / SAMPLE_RATE;
+  let cut = -1;
+  if (uncommittedSeconds >= TUNING.forcedCommitHardSeconds) cut = findCommitCut(false);
+  else if (uncommittedSeconds >= TUNING.forcedCommitSeconds) {
+    cut = findCommitCut(true);
+    if (cut < 0 && !commitDeferred) { commitDeferred = true; diag('commit-deferred', { phraseSeconds: uncommittedSeconds }); }
+  }
+  if (cut > 0) {
+    stream = recognizer.createStream();
+    if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
+    let committed = '';
+    try {
+      stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, cut));
+      recognizer.decode(stream);
+      committed = ((recognizer.getResult(stream).text) || '').trim();
+    } finally { stream.free(); stream = null; }
+    if (committed) { emitResult(committed, true); utteranceId += 1; }
+    // The quietest window can still land inside a word — a sukun or held
+    // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
+    // the split word whole; the aligner treats the repeat like a re-read.
+    const overlap = Math.min(cut, Math.round(SAMPLE_RATE * TUNING.commitOverlapSeconds));
+    const tailStart = cut - overlap;
+    const tailBlocks = Math.floor(tailStart / 320);
+    phrase.copyWithin(0, tailStart, phraseLength);
+    phraseLength -= tailStart;
+    blockRms.copyWithin(0, tailBlocks);
+    speechSamples = Math.max(0, speechSamples - tailStart);
+    overlapCarried = overlap;
+    lastDecodeLength = 0;
+    lastText = '';
+    diag('commit', { cutSeconds: cut / SAMPLE_RATE, forced: true, gated: uncommittedSeconds < TUNING.forcedCommitHardSeconds, committedText: committed, remainingSeconds: phraseLength / SAMPLE_RATE });
+    commitDeferred = false;
   }
   let text = '';
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
@@ -452,10 +514,10 @@ function decodePhrase(isFinal) {
       text = ((recognizer.getResult(stream).text) || '').trim();
     } finally { stream.free(); stream = null; }
     lastInferenceMs = performance.now() - began;
-    diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, text });
+    diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, dcOffset: Math.round(lastDcOffset * 1000000) / 1000000, text });
     // Leave headroom for capture and final decoding on slower devices. Never
     // repeatedly decode obsolete prefixes faster than this CPU can consume them.
-    decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 2.5)));
+    decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 1.5)));
   }
   emitResult(text, isFinal);
   lastDecodeLength = phraseLength;
@@ -464,10 +526,11 @@ function decodePhrase(isFinal) {
 
 function schedulePartial() {
   if (partialTimer !== null || !hasSpeech) return;
-  // A phrase past forcedCommitSeconds cannot wait out the adaptive interval:
-  // the commit must run promptly, and after the buffer is shifted below the
-  // threshold the normal cadence resumes — this fires once per crossing.
-  if (phraseLength - lastDecodeLength < decodeInterval && phraseLength < SAMPLE_RATE * TUNING.forcedCommitSeconds) return;
+  // A phrase past the hard commit bound cannot wait out the adaptive interval:
+  // the ungated commit must run promptly. Between the soft and hard bounds the
+  // gated check simply rides the normal decode cadence — one attempt per
+  // decodeInterval of new audio, so a deferred cut cannot spin.
+  if (phraseLength - lastDecodeLength < decodeInterval && phraseLength < SAMPLE_RATE * TUNING.forcedCommitHardSeconds) return;
   const expectedSession = sessionId;
   const expectedUtterance = utteranceId;
   // Yield to already queued PCM messages. One current prefix is more useful

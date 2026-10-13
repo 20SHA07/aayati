@@ -7,6 +7,13 @@
 /// again after a correction; omitted words are never crossed or filled in.
 /// A long word anchored by a neighbouring exact match may be accepted with a
 /// bounded spelling difference; everything else still requires exact forms.
+/// One clipped or spurious token at the very start of an utterance may be
+/// stepped over when the following words re-anchor exactly.
+/// A repeated phrase may re-anchor farther back than a single repeated word
+/// when several consecutive exact words prove the restart. Partial matches
+/// remain replaceable, but a word heard in a partial of this or the previous
+/// utterance is never reported skipped or different by a final that the
+/// recognizer's forced commit truncated.
 ///
 /// Ported line-by-line from `src/recitation-alignment.ts`.
 library;
@@ -96,6 +103,24 @@ class AlignmentOptions {
   /// Nearby previously read words available for repetition/correction. Default: 8.
   final int? maxBacktrackWords;
 
+  /// How many clipped or spurious tokens an utterance may open with before the
+  /// re-anchoring words, still never a search past unknown leading text.
+  /// Skips beyond the first require every skipped token to be a non-reference
+  /// word and a stronger anchor of minSkipEvidenceWords + 1 exact words.
+  /// Default: 3.
+  final int? maxLeadingSkipTokens;
+
+  /// Farther-back previously read words available for a repeat that is anchored
+  /// by at least minSkipEvidenceWords consecutive exact words. Default: 40.
+  final int? maxPhraseBacktrackWords;
+
+  /// In continuePastIssues mode only, how far ahead of the cursor an utterance
+  /// may re-anchor when the recognizer skipped past unrecited words entirely.
+  /// The jump needs minSkipEvidenceWords + 1 consecutive exact words at the
+  /// landing position and reports every crossed word as skipped on a final.
+  /// Default: 24. Zero disables.
+  final int? maxFollowJumpWords;
+
   /// At least this many exact later words are needed to identify an omission. Default: 2.
   final int? minSkipEvidenceWords;
 
@@ -106,12 +131,21 @@ class AlignmentOptions {
   /// edits when anchored by a neighbouring exact match. 0 disables. Default: 2.
   final int? maxNearMatchEdits;
 
+  /// When false (default) a likely omission or substitution holds the position
+  /// until the word is heard; when true the word is reported as an issue and
+  /// alignment continues with the later exact words.
+  final bool? continuePastIssues;
+
   const AlignmentOptions({
     this.maxSkipWords,
     this.maxBacktrackWords,
+    this.maxLeadingSkipTokens,
+    this.maxPhraseBacktrackWords,
+    this.maxFollowJumpWords,
     this.minSkipEvidenceWords,
     this.maxTranscriptTokens,
     this.maxNearMatchEdits,
+    this.continuePastIssues,
   });
 }
 
@@ -148,6 +182,12 @@ class AlignmentSnapshot {
   /// creates an issue. A final issue remains until its held word is heard.
   final RecitationIssue? issue;
 
+  /// All final issues of the current or last utterance in reference order.
+  final List<RecitationIssue> issues;
+
+  /// True when this aligner continues past issues instead of holding.
+  final bool continuesPastIssues;
+
   const AlignmentSnapshot({
     required this.utteranceId,
     required this.confirmedWordKeys,
@@ -161,6 +201,8 @@ class AlignmentSnapshot {
     required this.ignoredTokenCount,
     required this.uncertain,
     required this.issue,
+    required this.issues,
+    required this.continuesPastIssues,
   });
 
   Map<String, dynamic> toJson() => {
@@ -176,6 +218,8 @@ class AlignmentSnapshot {
         'ignoredTokenCount': ignoredTokenCount,
         'uncertain': uncertain,
         'issue': issue?.toJson(),
+        'issues': issues.map((item) => item.toJson()).toList(),
+        'continuesPastIssues': continuesPastIssues,
       };
 }
 
@@ -200,6 +244,7 @@ class _AlignmentAttempt {
   int nextCursor;
   int ignoredTokens;
   RecitationIssue? issue;
+  List<RecitationIssue> issues;
   _AlignmentAttempt({
     required this.matches,
     required this.blockedIndex,
@@ -208,6 +253,7 @@ class _AlignmentAttempt {
     required this.nextCursor,
     required this.ignoredTokens,
     required this.issue,
+    required this.issues,
   });
 }
 
@@ -226,7 +272,10 @@ final List<List<String>> _recitationPreambles = [
 /// Removes vocalization and presentation differences without deleting lexical
 /// consonants. In particular, ta marbuta and ha remain distinct.
 String normalizeArabic(String text) {
-  return unorm.nfkc(text)
+  // These miniature Quran letters are lexical, unlike ordinary vowel/stop
+  // signs: dropping the high yeh turns إبراهيم into إبراهم. Keep their
+  // consonants before removing the remaining recitation annotations.
+  return unorm.nfkc(text.replaceAll('ۧ', 'ي').replaceAll('ۨ', 'ن'))
       .replaceAll(_arabicMarks, '')
       .replaceAll('ـ', '')
       .replaceAll(RegExp('[\\u0623\\u0625\\u0622\\u0671]'), 'ا')
@@ -249,16 +298,29 @@ Set<String> orthographicForms(String text) {
   // Uthmani spelling sometimes omits a written alif (العٰلمين), but other
   // dagger alifs retain the modern spelling without expansion (الرحمٰن).
   // Keep both narrowly derived forms instead of deleting all alifs globally.
-  final modernWaw =
-      text.replaceAll(RegExp('و[\\u064b-\\u065f]*\\u0670'), 'ا');
-  final forms = <String>{
-    ...[
-      text,
+  // Small waw/yeh after pronoun heh are elongation signs (لهۥ / بهۦ),
+  // not extra consonants. Elsewhere their full spelling may be lexical,
+  // e.g. داوۥد / يستحيۦ. Derive only forms justified by the actual glyphs;
+  // never use edit distance or erase arbitrary waw/yeh from heard text.
+  final expanded = text
+      .replaceAllMapped(
+          RegExp('(ه[\\u0640\\u064b-\\u065f]*)([\\u06e5\\u06e6])'),
+          (match) => match[1]!)
+      .replaceAll('ۥ', 'و')
+      .replaceAll('ۦ', 'ي');
+  final forms = <String>{};
+  for (final source in [text, expanded]) {
+    final modernWaw =
+        source.replaceAll(RegExp('و[\\u064b-\\u065f]*\\u0670'), 'ا');
+    for (final variant in [
+      source,
       modernWaw,
-      text.replaceAll('ٰ', 'ا'),
+      source.replaceAll('ٰ', 'ا'),
       modernWaw.replaceAll('ٰ', 'ا'),
-    ].map(normalizeArabic)
-  };
+    ]) {
+      forms.add(normalizeArabic(variant));
+    }
+  }
   forms.remove('');
   return forms;
 }
@@ -344,20 +406,33 @@ class QuranTranscriptAligner {
   int? _committedActiveIndex;
   _Current? _current;
   _AlignmentAttempt? _attempt;
+  Set<int> _partialMatches = {};
+  Set<int> _previousPartialMatches = {};
   final int _maxSkip;
   final int _maxBacktrack;
+  final int _maxLeadingSkip;
+  final int _maxPhraseBacktrack;
+  final int _maxFollowJump;
   final int _minSkipEvidence;
   final int _maxTokens;
   final int _maxNearEdits;
+  final bool _continuePast;
 
   QuranTranscriptAligner(List<RecitationReferenceWord> referenceWords,
       [AlignmentOptions options = const AlignmentOptions()])
       : _maxSkip = _boundedOption(options.maxSkipWords, 3, 0, 8),
         _maxBacktrack = _boundedOption(options.maxBacktrackWords, 8, 0, 24),
+        _maxLeadingSkip =
+            _boundedOption(options.maxLeadingSkipTokens, 3, 0, 8),
+        _maxPhraseBacktrack =
+            _boundedOption(options.maxPhraseBacktrackWords, 40, 0, 120),
+        _maxFollowJump =
+            _boundedOption(options.maxFollowJumpWords, 24, 0, 60),
         _minSkipEvidence =
             _boundedOption(options.minSkipEvidenceWords, 2, 2, 6),
         _maxTokens = _boundedOption(options.maxTranscriptTokens, 240, 8, 1000),
-        _maxNearEdits = _boundedOption(options.maxNearMatchEdits, 2, 0, 2) {
+        _maxNearEdits = _boundedOption(options.maxNearMatchEdits, 2, 0, 2),
+        _continuePast = options.continuePastIssues == true {
     addReferenceWords(referenceWords);
   }
 
@@ -417,8 +492,9 @@ class QuranTranscriptAligner {
     if (_retiredIds.contains(update.utteranceId)) return getSnapshot();
     if (_current?.id != update.utteranceId) {
       if (_current != null) _retiredIds.add(_current!.id);
-      final issueIndex =
-          _committedIssue != null ? _keys[_committedIssue!.wordKey] : null;
+      final issueIndex = _committedIssue != null && !_continuePast
+          ? _keys[_committedIssue!.wordKey]
+          : null;
       final baseCursor = <int>[
         _cursor,
         _blockedIndex ?? _cursor,
@@ -427,6 +503,8 @@ class QuranTranscriptAligner {
       _current =
           _Current(update.utteranceId, baseCursor, '', false);
       _attempt = null;
+      _previousPartialMatches = _partialMatches;
+      _partialMatches = {};
     }
     final tokens = transcriptTokens(update.text);
     final signature = jsonEncode([tokens, update.isFinal]);
@@ -444,9 +522,79 @@ class QuranTranscriptAligner {
             nextCursor: _cursor,
             ignoredTokens: tokens.length,
             issue: _committedIssue,
+            issues: [],
           )
         : _align(tokens, _current!.baseCursor, update.isFinal);
     if (update.isFinal) {
+      if (_continuePast) {
+        // A forced-commit final can drop words its own partials already heard.
+        // Rescued words were heard, so they confirm instead of reporting.
+        final heard = {..._partialMatches, ..._previousPartialMatches};
+        final remaining = _attempt!.issues.where((item) {
+          if (item.kind == 'extra') return true;
+          final index = _keys[item.wordKey];
+          return index == null || !heard.contains(index);
+        }).toList();
+        if (remaining.length != _attempt!.issues.length) {
+          for (final item in _attempt!.issues) {
+            if (item.kind == 'extra') continue;
+            final index = _keys[item.wordKey];
+            if (index != null && heard.contains(index)) {
+              _attempt!.matches.add(index);
+            }
+          }
+          _attempt!.issues = remaining;
+        }
+        // A junk prefix can make the final match nothing at all while this
+        // utterance's own partials already anchored cleanly. Retry the final
+        // from the earliest token that exact-matches the lowest partial-matched
+        // word so ordinary rules handle what follows — a near-match inside the
+        // phrase can still confirm and a genuine issue is still reported. If
+        // no such token exists or the retry still matches nothing, adopt the
+        // partial matches — never a word the final itself flagged — as
+        // confirmed evidence, the same rescue as a truncated final above.
+        if (_attempt!.matches.isEmpty) {
+          final partialIndices = _partialMatches
+              .where((index) => index >= _current!.baseCursor)
+              .toList();
+          if (partialIndices.length >= _minSkipEvidence) {
+            final lowest =
+                partialIndices.reduce((a, b) => a < b ? a : b);
+            _AlignmentAttempt? retried;
+            var dropped = 0;
+            for (var s = 1;
+                s <= tokens.length - _minSkipEvidence && retried == null;
+                s += 1) {
+              if (_exactMatch(lowest, s, tokens) != null) {
+                retried = _align(tokens.sublist(s), _current!.baseCursor, true);
+                dropped = s;
+              }
+            }
+            if (retried != null && retried.matches.isNotEmpty) {
+              retried.ignoredTokens += dropped;
+              _attempt = retried;
+            } else {
+              final flagged = _attempt!.issues
+                  .map((item) => _keys[item.wordKey])
+                  .whereType<int>()
+                  .toSet();
+              final adopted = partialIndices
+                  .where((index) => !flagged.contains(index))
+                  .toList();
+              if (adopted.length >= _minSkipEvidence) {
+                _attempt!.matches.addAll(adopted);
+                final furthest =
+                    adopted.reduce((a, b) => a > b ? a : b) + 1;
+                if (furthest > _attempt!.nextCursor) {
+                  _attempt!.nextCursor = furthest;
+                }
+              }
+            }
+          }
+        }
+        _attempt!.issue =
+            _attempt!.issues.isEmpty ? null : _attempt!.issues.first;
+      }
       for (final index in _attempt!.matches) {
         _confirmed.add(index);
       }
@@ -458,6 +606,8 @@ class QuranTranscriptAligner {
         _committedActiveIndex = _attempt!.activeIndex;
       }
       _retiredIds.add(update.utteranceId);
+    } else {
+      _partialMatches.addAll(_attempt!.matches);
     }
     return getSnapshot();
   }
@@ -476,7 +626,12 @@ class QuranTranscriptAligner {
       return sorted.map((index) => _words[index].key).toList();
     }
 
-    final issueIndex = issue != null ? _keys[issue.wordKey] : null;
+    final issues =
+        _continuePast ? (attempt?.issues ?? const <RecitationIssue>[]) : (issue != null ? [issue] : const <RecitationIssue>[]);
+    // In continue-past-issues mode a reported word is informational only: it
+    // never rewinds the active position or the next expected word.
+    final issueIndex =
+        issue != null && !_continuePast ? _keys[issue.wordKey] : null;
     final int? activeIndex = blockedIndex ??
         issueIndex ??
         attempt?.partialIndex ??
@@ -505,19 +660,30 @@ class QuranTranscriptAligner {
               : null),
       nextWordKey: nextCursor < _words.length ? _words[nextCursor].key : null,
       blockedWordKey: blockedIndex == null ? null : _words[blockedIndex].key,
-      skippedWordKeys:
-          blockedIndex == null ? const [] : keysOf([blockedIndex]),
+      skippedWordKeys: _continuePast
+          ? issues
+              .where((item) => item.kind == 'skipped')
+              .map((item) => item.wordKey)
+              .toList()
+          : (blockedIndex == null ? const <String>[] : keysOf([blockedIndex])),
       ignoredTokenCount: attempt?.ignoredTokens ?? 0,
       uncertain: issue != null ||
           blockedIndex != null ||
           (attempt?.ignoredTokens ?? 0) > 0 ||
           attempt?.partialIndex != null,
-      issue: issue == null
+      issue: issues.isEmpty
           ? null
           : RecitationIssue(
-              kind: issue.kind,
-              wordKey: issue.wordKey,
-              heardText: issue.heardText),
+              kind: issues.first.kind,
+              wordKey: issues.first.wordKey,
+              heardText: issues.first.heardText),
+      issues: issues
+          .map((item) => RecitationIssue(
+              kind: item.kind,
+              wordKey: item.wordKey,
+              heardText: item.heardText))
+          .toList(),
+      continuesPastIssues: _continuePast,
     );
   }
 
@@ -617,7 +783,8 @@ class QuranTranscriptAligner {
     return null;
   }
 
-  int? _omissionEvidence(int referenceIndex, int tokenIndex, List<String> tokens,
+  ({int offset, int evidencePosition})? _omissionGap(
+      int referenceIndex, int tokenIndex, List<String> tokens,
       [int? beforeIndex]) {
     final before = beforeIndex ?? _words.length;
     final evidencePositions = [tokenIndex];
@@ -631,11 +798,17 @@ class QuranTranscriptAligner {
           offset += 1) {
         if (_anchorLength(referenceIndex + offset, evidencePosition, tokens) >=
             _minSkipEvidence) {
-          return evidencePosition;
+          return (offset: offset, evidencePosition: evidencePosition);
         }
       }
     }
     return null;
+  }
+
+  int? _omissionEvidence(int referenceIndex, int tokenIndex, List<String> tokens,
+      [int? beforeIndex]) {
+    return _omissionGap(referenceIndex, tokenIndex, tokens, beforeIndex)
+        ?.evidencePosition;
   }
 
   _AlignmentAttempt _align(
@@ -649,7 +822,8 @@ class QuranTranscriptAligner {
       partialIndex: null,
       nextCursor: _cursor,
       ignoredTokens: 0,
-      issue: _committedIssue,
+      issue: _continuePast ? null : _committedIssue,
+      issues: [],
     );
     var r = baseCursor;
     var t = 0;
@@ -706,8 +880,9 @@ class QuranTranscriptAligner {
         var best = _consecutiveMatch(r, t, tokens);
         var bestIndex = r;
         if (best.tokenCount < tokens.length - t) {
+          final backtrackFloor = max(_maxBacktrack, _maxPhraseBacktrack);
           for (var previous = r - 1;
-              previous >= (r - _maxBacktrack > 0 ? r - _maxBacktrack : 0);
+              previous >= (r - backtrackFloor > 0 ? r - backtrackFloor : 0);
               previous -= 1) {
             final known = _confirmed.contains(previous) ||
                 result.matches.contains(previous);
@@ -728,13 +903,25 @@ class QuranTranscriptAligner {
       if (match == null) {
         // Repeated/corrected nearby phrases take priority over jumping ahead.
         // A single already-seen word can repeat without consuming a new word.
+        final repeatFloor = max(_maxBacktrack, _maxPhraseBacktrack);
         for (var previous = r - 1;
-            previous >= (r - _maxBacktrack > 0 ? r - _maxBacktrack : 0);
+            previous >= (r - repeatFloor > 0 ? r - repeatFloor : 0);
             previous -= 1) {
           final repeated = _exactMatch(previous, t, tokens);
           if (repeated == null) continue;
           final known = _confirmed.contains(previous) ||
               result.matches.contains(previous);
+          // Past the near range a repeat needs a known phrase anchored by
+          // consecutive exact words; a lone far word is not trusted.
+          if (previous < r - _maxBacktrack) {
+            if (known &&
+                _anchorLength(previous, t, tokens) >= _minSkipEvidence) {
+              r = previous;
+              match = repeated;
+              break;
+            }
+            continue;
+          }
           if (known ||
               _anchorLength(previous, t, tokens) >= _minSkipEvidence) {
             r = previous;
@@ -761,7 +948,145 @@ class QuranTranscriptAligner {
         }
       }
       if (match == null) match = _nearMatch(r, t, tokens, result);
-      if (match == null) {
+      if (match == null &&
+          t == 0 &&
+          tokens.length > 1 &&
+          result.matches.isEmpty &&
+          _maxLeadingSkip > 0) {
+        // A phrase the recognizer cut mid-speech (forced commit plus its carried
+        // overlap) can open with clipped or spurious tokens. Step over up to
+        // maxLeadingSkip of them — smallest k first — only when the words after
+        // clearly re-anchor. For k = 1: at least minSkipEvidence exact words
+        // re-reading recently confirmed text, or — for a token that is not
+        // itself any reference word — the expected position, possibly as a
+        // near match whose follower is exact. Farther back than maxBacktrack
+        // the re-read needs one more exact word of evidence, matching the
+        // phrase-backtrack rule above. For k >= 2 every skipped token must be
+        // non-reference and the anchor needs minSkipEvidence + 1 exact words,
+        // at the cursor or at a confirmed position behind. This stays a bounded
+        // prefix skip, never a search past unknown leading text.
+        var skip = 0;
+        final limit =
+            _maxLeadingSkip < tokens.length - 1 ? _maxLeadingSkip : tokens.length - 1;
+        bool anchoredAt(int index, int k, int needed) =>
+            _consecutiveMatch(index, k, tokens).referenceCount >= needed;
+        for (var k = 1; k <= limit && skip == 0; k += 1) {
+          if (k > 1) {
+            var clean = true;
+            for (var i = 0; i < k && clean; i += 1) {
+              if (_formOwners.containsKey(tokens[i])) clean = false;
+            }
+            if (!clean) break;
+          }
+          final needed = k == 1 ? _minSkipEvidence : _minSkipEvidence + 1;
+          var behind = false;
+          final floor = max(_maxBacktrack, _maxPhraseBacktrack);
+          for (var previous = r - 1;
+              previous >= (r - floor > 0 ? r - floor : 0) && !behind;
+              previous -= 1) {
+            final threshold = previous >= r - _maxBacktrack
+                ? needed
+                : (needed > _minSkipEvidence + 1 ? needed : _minSkipEvidence + 1);
+            if (_confirmed.contains(previous) &&
+                anchoredAt(previous, k, threshold)) {
+              behind = true;
+            }
+          }
+          if (behind) {
+            skip = k;
+            break;
+          }
+          if (k == 1) {
+            // A clipped expected word may also re-anchor as a near match, but
+            // only when the token after it is the next word exactly — a
+            // confirmed predecessor alone must not let leading text slide in.
+            final nearAnchored = _nearMatch(r, 1, tokens, result) != null &&
+                _exactMatch(r + 1, 2, tokens) != null;
+            if (!_formOwners.containsKey(tokens[0]) &&
+                (anchoredAt(r, 1, _minSkipEvidence) || nearAnchored)) {
+              skip = 1;
+            }
+          } else if (anchoredAt(r, k, needed)) {
+            skip = k;
+          }
+        }
+        if (skip > 0) {
+          t = skip;
+          continue;
+        }
+      }
+      if (match == null && _continuePast) {
+        // The same omission evidence that would hold the position instead
+        // reports the word and resumes at the anchor: a wrongly flagged or
+        // genuinely missed word stays reviewable while the reciter continues.
+        final gap = _omissionGap(r, t, tokens);
+        if (gap != null) {
+          if (isFinal) {
+            result.issues.add(RecitationIssue(
+              kind: gap.evidencePosition == t ? 'skipped' : 'different',
+              wordKey: _words[r].key,
+              heardText: tokens[t],
+            ));
+            for (var crossed = r + 1; crossed < r + gap.offset; crossed += 1) {
+              result.issues.add(RecitationIssue(
+                  kind: 'skipped',
+                  wordKey: _words[crossed].key,
+                  heardText: tokens[t]));
+            }
+            result.issue = result.issues.isEmpty ? null : result.issues.first;
+          }
+          r += gap.offset;
+          t = gap.evidencePosition;
+          continue;
+        }
+        // One unexpected token before two exact expected words is an added
+        // word; in this mode it costs the token, not the following words.
+        if (_anchorLength(r, t + 1, tokens) >= _minSkipEvidence) {
+          if (isFinal) {
+            result.issues.add(RecitationIssue(
+                kind: 'extra',
+                wordKey: _words[r].key,
+                heardText: tokens[t]));
+            result.issue = result.issues.isEmpty ? null : result.issues.first;
+          }
+          t += 1;
+          continue;
+        }
+        // The recognizer can jump past unrecited words entirely — farther than
+        // the omission lookahead reaches — leaving the cursor permanently
+        // behind in keep-following mode. Re-anchor at the nearest position
+        // ahead proven by minSkipEvidence + 1 consecutive exact words, and on
+        // a final report every crossed word as skipped so it stays reviewable.
+        if (_maxFollowJump > 0) {
+          var jumped = false;
+          final limit = _words.length < r + _maxFollowJump + 1
+              ? _words.length
+              : r + _maxFollowJump + 1;
+          for (var position = r + _maxSkip + 1;
+              position < limit;
+              position += 1) {
+            if (_consecutiveMatch(position, t, tokens).referenceCount <
+                _minSkipEvidence + 1) {
+              continue;
+            }
+            if (isFinal) {
+              for (var crossed = r; crossed < position; crossed += 1) {
+                result.issues.add(RecitationIssue(
+                    kind: 'skipped',
+                    wordKey: _words[crossed].key,
+                    heardText: tokens[t]));
+              }
+              result.issue =
+                  result.issues.isEmpty ? null : result.issues.first;
+            }
+            r = position;
+            jumped = true;
+            break;
+          }
+          if (jumped) continue;
+        }
+      }
+      if (match == null && !_continuePast) {
         // Exact later context can establish a likely omission, but cannot
         // advance over it. End this hypothesis at the first unresolved word.
         final evidencePosition = _omissionEvidence(r, t, tokens);
@@ -803,7 +1128,19 @@ class QuranTranscriptAligner {
             result.matches.contains(result.blockedIndex)) {
           result.blockedIndex = null;
         }
-        if (result.issue != null &&
+        if (_continuePast) {
+          // Hearing the flagged word repairs a skipped or substituted report;
+          // an extra word is not retracted by the expected word still matching.
+          final open = result.issues
+              .where((item) =>
+                  item.kind == 'extra' ||
+                  !result.matches.contains(_keys[item.wordKey]))
+              .toList();
+          if (open.length != result.issues.length) {
+            result.issues = open;
+            result.issue = open.isEmpty ? null : open.first;
+          }
+        } else if (result.issue != null &&
             result.matches.contains(_keys[result.issue!.wordKey])) {
           result.issue = null;
         }
@@ -842,11 +1179,17 @@ class QuranTranscriptAligner {
             tokens.length - t == 1 &&
             result.matches.length >= _minSkipEvidence &&
             !couldBeLaterWord) {
-          result.issue = RecitationIssue(
+          final newIssue = RecitationIssue(
             kind: 'different',
             wordKey: _words[r].key,
             heardText: tokens[t],
           );
+          if (_continuePast) {
+            result.issues.add(newIssue);
+            result.issue = result.issues.isEmpty ? null : result.issues.first;
+          } else {
+            result.issue = newIssue;
+          }
         }
       }
       break;

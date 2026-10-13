@@ -7,6 +7,13 @@
  * again after a correction; omitted words are never crossed or filled in.
  * A long word anchored by a neighbouring exact match may be accepted with a
  * bounded spelling difference; everything else still requires exact forms.
+ * One clipped or spurious token at the very start of an utterance may be
+ * stepped over when the following words re-anchor exactly.
+ * A repeated phrase may re-anchor farther back than a single repeated word
+ * when several consecutive exact words prove the restart. Partial matches
+ * remain replaceable, but a word heard in a partial of this or the previous
+ * utterance is never reported skipped or different by a final that the
+ * recognizer's forced commit truncated.
  */
 export type RecitationReferenceWord = {
   id: number;
@@ -29,6 +36,21 @@ export type AlignmentOptions = {
   maxSkipWords?: number;
   /** Nearby previously read words available for repetition/correction. Default: 8. */
   maxBacktrackWords?: number;
+  /** How many clipped or spurious tokens an utterance may open with before the
+   * re-anchoring words, still never a search past unknown leading text.
+   * Skips beyond the first require every skipped token to be a non-reference
+   * word and a stronger anchor of minSkipEvidenceWords + 1 exact words.
+   * Default: 3. */
+  maxLeadingSkipTokens?: number;
+  /** Farther-back previously read words available for a repeat that is anchored
+   * by at least minSkipEvidenceWords consecutive exact words. Default: 40. */
+  maxPhraseBacktrackWords?: number;
+  /** In continuePastIssues mode only, how far ahead of the cursor an utterance
+   * may re-anchor when the recognizer skipped past unrecited words entirely.
+   * The jump needs minSkipEvidenceWords + 1 consecutive exact words at the
+   * landing position and reports every crossed word as skipped on a final.
+   * Default: 24. Zero disables. */
+  maxFollowJumpWords?: number;
   /** At least this many exact later words are needed to identify an omission. Default: 2. */
   minSkipEvidenceWords?: number;
   /** Reject unusually large utterances rather than silently truncate them. Default: 240. */
@@ -36,6 +58,10 @@ export type AlignmentOptions = {
   /** Accept a token that differs from the expected word by at most this many
    * edits when anchored by a neighbouring exact match. 0 disables. Default: 2. */
   maxNearMatchEdits?: number;
+  /** When false (default) a likely omission or substitution holds the position
+   * until the word is heard; when true the word is reported as an issue and
+   * alignment continues with the later exact words. */
+  continuePastIssues?: boolean;
 };
 
 export type AlignmentSnapshot = {
@@ -62,6 +88,10 @@ export type AlignmentSnapshot = {
   /** Actionable evidence from a final transcript. New partial uncertainty never
    * creates an issue. A final issue remains until its held word is heard. */
   issue?: RecitationIssue | null;
+  /** All final issues of the current or last utterance in reference order. */
+  issues: RecitationIssue[];
+  /** True when this aligner continues past issues instead of holding. */
+  continuesPastIssues: boolean;
 };
 
 type PreparedWord = { word: RecitationReferenceWord; key: string; forms: Set<string> };
@@ -74,6 +104,7 @@ type AlignmentAttempt = {
   nextCursor: number;
   ignoredTokens: number;
   issue: RecitationIssue | null;
+  issues: RecitationIssue[];
 };
 
 const ARABIC_MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g;
@@ -85,7 +116,10 @@ const RECITATION_PREAMBLES = [ISTIATHA, [...ISTIATHA, ...BASMALA], BASMALA];
 /** Removes vocalization and presentation differences without deleting lexical
  * consonants. In particular, ta marbuta and ha remain distinct. */
 export function normalizeArabic(text: string): string {
-  return text.normalize('NFKC')
+  // These miniature Quran letters are lexical, unlike ordinary vowel/stop
+  // signs: dropping the high yeh turns إبراهيم into إبراهم. Keep their
+  // consonants before removing the remaining recitation annotations.
+  return text.replace(/\u06e7/g, 'ي').replace(/\u06e8/g, 'ن').normalize('NFKC')
     .replace(ARABIC_MARKS, '')
     .replace(/ـ/g, '')
     .replace(/[أإآٱ]/g, 'ا')
@@ -105,8 +139,17 @@ export function orthographicForms(text: string): Set<string> {
   // Uthmani spelling sometimes omits a written alif (العٰلمين), but other
   // dagger alifs retain the modern spelling without expansion (الرحمٰن).
   // Keep both narrowly derived forms instead of deleting all alifs globally.
-  const modernWaw = text.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
-  const forms = new Set([text, modernWaw, text.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا')].map(normalizeArabic));
+  // Small waw/yeh after pronoun heh are elongation signs (لهۥ / بهۦ),
+  // not extra consonants. Elsewhere their full spelling may be lexical,
+  // e.g. داوۥد / يستحيۦ. Derive only forms justified by the actual glyphs;
+  // never use edit distance or erase arbitrary waw/yeh from heard text.
+  const expanded = text.replace(/(ه[\u0640\u064b-\u065f]*)([\u06e5\u06e6])/g, '$1')
+    .replace(/\u06e5/g, 'و').replace(/\u06e6/g, 'ي');
+  const forms = new Set<string>();
+  for (const source of [text, expanded]) {
+    const modernWaw = source.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
+    for (const variant of [source, modernWaw, source.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا')]) forms.add(normalizeArabic(variant));
+  }
   forms.delete('');
   return forms;
 }
@@ -162,11 +205,17 @@ export class QuranTranscriptAligner {
   private committedActiveIndex: number | null = null;
   private current: { id: string; baseCursor: number; signature: string; final: boolean } | null = null;
   private attempt: AlignmentAttempt | null = null;
+  private partialMatches = new Set<number>();
+  private previousPartialMatches = new Set<number>();
   private readonly maxSkip: number;
   private readonly maxBacktrack: number;
+  private readonly maxLeadingSkip: number;
+  private readonly maxPhraseBacktrack: number;
+  private readonly maxFollowJump: number;
   private readonly minSkipEvidence: number;
   private readonly maxTokens: number;
   private readonly maxNearEdits: number;
+  private readonly continuePast: boolean;
 
   /** Non-production instrumentation: populated only while the conformance
    * recorder flag is set, letting the Dart port replay identical inputs. */
@@ -176,9 +225,13 @@ export class QuranTranscriptAligner {
     if ((globalThis as { __RECORD_CONFORMANCE__?: boolean }).__RECORD_CONFORMANCE__) this.__ctorArgs = [referenceWords, options];
     this.maxSkip = boundedOption(options.maxSkipWords, 3, 0, 8);
     this.maxBacktrack = boundedOption(options.maxBacktrackWords, 8, 0, 24);
+    this.maxLeadingSkip = boundedOption(options.maxLeadingSkipTokens, 3, 0, 8);
+    this.maxPhraseBacktrack = boundedOption(options.maxPhraseBacktrackWords, 40, 0, 120);
+    this.maxFollowJump = boundedOption(options.maxFollowJumpWords, 24, 0, 60);
     this.minSkipEvidence = boundedOption(options.minSkipEvidenceWords, 2, 2, 6);
     this.maxTokens = boundedOption(options.maxTranscriptTokens, 240, 8, 1000);
     this.maxNearEdits = boundedOption(options.maxNearMatchEdits, 2, 0, 2);
+    this.continuePast = options.continuePastIssues === true;
     this.addReferenceWords(referenceWords);
   }
 
@@ -229,10 +282,12 @@ export class QuranTranscriptAligner {
     if (this.retiredIds.has(update.utteranceId)) return this.getSnapshot();
     if (this.current?.id !== update.utteranceId) {
       if (this.current) this.retiredIds.add(this.current.id);
-      const issueIndex = this.committedIssue ? this.keys.get(this.committedIssue.wordKey) : undefined;
+      const issueIndex = this.committedIssue && !this.continuePast ? this.keys.get(this.committedIssue.wordKey) : undefined;
       const baseCursor = Math.min(this.cursor, this.blockedIndex ?? this.cursor, issueIndex ?? this.cursor);
       this.current = { id: update.utteranceId, baseCursor, signature: '', final: false };
       this.attempt = null;
+      this.previousPartialMatches = this.partialMatches;
+      this.partialMatches = new Set();
     }
     const tokens = transcriptTokens(update.text);
     const signature = JSON.stringify([tokens, update.isFinal]);
@@ -242,15 +297,66 @@ export class QuranTranscriptAligner {
     // Refuse excessive input as uncertain; truncation could hide a correction
     // at the end and falsely confirm the beginning of a revised transcript.
     this.attempt = tokens.length > this.maxTokens
-      ? { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: tokens.length, issue: this.committedIssue }
+      ? { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: tokens.length, issue: this.committedIssue, issues: [] }
       : this.align(tokens, this.current.baseCursor, update.isFinal);
     if (update.isFinal) {
+      if (this.continuePast) {
+        // A forced-commit final can drop words its own partials already heard.
+        // Rescued words were heard, so they confirm instead of reporting.
+        const heard = new Set([...this.partialMatches, ...this.previousPartialMatches]);
+        const remaining = this.attempt.issues.filter((item) => {
+          if (item.kind === 'extra') return true;
+          const index = this.keys.get(item.wordKey);
+          return index === undefined || !heard.has(index);
+        });
+        if (remaining.length !== this.attempt.issues.length) {
+          for (const item of this.attempt.issues) {
+            if (item.kind === 'extra') continue;
+            const index = this.keys.get(item.wordKey);
+            if (index !== undefined && heard.has(index)) this.attempt.matches.add(index);
+          }
+          this.attempt.issues = remaining;
+        }
+        // A junk prefix can make the final match nothing at all while this
+        // utterance's own partials already anchored cleanly. Retry the final
+        // from the earliest token that exact-matches the lowest partial-matched
+        // word so ordinary rules handle what follows — a near-match inside the
+        // phrase can still confirm and a genuine issue is still reported. If
+        // no such token exists or the retry still matches nothing, adopt the
+        // partial matches — never a word the final itself flagged — as
+        // confirmed evidence, the same rescue as a truncated final above.
+        if (this.attempt.matches.size === 0) {
+          const partialIndices = [...this.partialMatches].filter((index) => index >= this.current!.baseCursor);
+          if (partialIndices.length >= this.minSkipEvidence) {
+            const lowest = Math.min(...partialIndices);
+            let retried: AlignmentAttempt | null = null;
+            let dropped = 0;
+            for (let s = 1; s <= tokens.length - this.minSkipEvidence && !retried; s += 1) {
+              if (this.exactMatch(lowest, s, tokens)) { retried = this.align(tokens.slice(s), this.current!.baseCursor, true); dropped = s; }
+            }
+            if (retried && retried.matches.size > 0) {
+              retried.ignoredTokens += dropped;
+              this.attempt = retried;
+            } else {
+              const flagged = new Set(this.attempt.issues.map((item) => this.keys.get(item.wordKey)).filter((index) => index !== undefined));
+              const adopted = partialIndices.filter((index) => !flagged.has(index));
+              if (adopted.length >= this.minSkipEvidence) {
+                for (const index of adopted) this.attempt.matches.add(index);
+                this.attempt.nextCursor = Math.max(this.attempt.nextCursor, Math.max(...adopted) + 1);
+              }
+            }
+          }
+        }
+        this.attempt.issue = this.attempt.issues[0] ?? null;
+      }
       for (const index of this.attempt.matches) this.confirmed.add(index);
       this.blockedIndex = this.attempt.blockedIndex;
       this.committedIssue = this.attempt.issue;
       this.cursor = Math.max(this.cursor, this.attempt.nextCursor);
       if (this.attempt.activeIndex !== null && this.attempt.partialIndex === null) this.committedActiveIndex = this.attempt.activeIndex;
       this.retiredIds.add(update.utteranceId);
+    } else {
+      for (const index of this.attempt.matches) this.partialMatches.add(index);
     }
     return this.getSnapshot();
   }
@@ -261,9 +367,12 @@ export class QuranTranscriptAligner {
     const blockedIndex = attempt ? attempt.blockedIndex : this.blockedIndex;
     const issue = attempt ? attempt.issue : this.committedIssue;
     const keys = (indices: Iterable<number>) => [...indices].sort((a, b) => a - b).map((index) => this.words[index].key);
-    const activeIndex = blockedIndex ?? (issue ? this.keys.get(issue.wordKey) : null) ?? attempt?.partialIndex ?? attempt?.activeIndex ?? this.committedActiveIndex;
+    const issues = this.continuePast ? (attempt?.issues ?? []) : (issue ? [issue] : []);
+    // In continue-past-issues mode a reported word is informational only: it
+    // never rewinds the active position or the next expected word.
+    const issueIndex = issue && !this.continuePast ? this.keys.get(issue.wordKey) : undefined;
+    const activeIndex = blockedIndex ?? issueIndex ?? attempt?.partialIndex ?? attempt?.activeIndex ?? this.committedActiveIndex;
     const forwardCursor = Math.max(this.cursor, attempt?.nextCursor ?? this.cursor);
-    const issueIndex = issue ? this.keys.get(issue.wordKey) : undefined;
     const nextCursor = Math.min(forwardCursor, blockedIndex ?? forwardCursor, issueIndex ?? forwardCursor);
     return {
       utteranceId: this.current?.id ?? null,
@@ -274,10 +383,14 @@ export class QuranTranscriptAligner {
       partialWordKey: attempt?.partialIndex == null ? null : this.words[attempt.partialIndex]?.key ?? null,
       nextWordKey: this.words[nextCursor]?.key ?? null,
       blockedWordKey: blockedIndex === null ? null : this.words[blockedIndex]?.key ?? null,
-      skippedWordKeys: blockedIndex === null ? [] : keys([blockedIndex]),
+      skippedWordKeys: this.continuePast
+        ? issues.filter((item) => item.kind === 'skipped').map((item) => item.wordKey)
+        : blockedIndex === null ? [] : keys([blockedIndex]),
       ignoredTokenCount: attempt?.ignoredTokens ?? 0,
       uncertain: issue !== null || blockedIndex !== null || (attempt?.ignoredTokens ?? 0) > 0 || attempt?.partialIndex != null,
-      issue: issue ? { ...issue } : null,
+      issue: issues[0] ? { ...issues[0] } : null,
+      issues: issues.map((item) => ({ ...item })),
+      continuesPastIssues: this.continuePast,
     };
   }
 
@@ -354,21 +467,25 @@ export class QuranTranscriptAligner {
     return null;
   }
 
-  private omissionEvidence(referenceIndex: number, tokenIndex: number, tokens: readonly string[], beforeIndex = this.words.length): number | null {
+  private omissionGap(referenceIndex: number, tokenIndex: number, tokens: readonly string[], beforeIndex = this.words.length): { offset: number; evidencePosition: number } | null {
     const evidencePositions = [tokenIndex];
     if (tokenIndex + 1 < tokens.length && !this.exactMatch(referenceIndex, tokenIndex + 1, tokens)) evidencePositions.push(tokenIndex + 1);
     for (const evidencePosition of evidencePositions) {
       for (let offset = 1; offset <= this.maxSkip && referenceIndex + offset < beforeIndex; offset += 1) {
-        if (this.anchorLength(referenceIndex + offset, evidencePosition, tokens) >= this.minSkipEvidence) return evidencePosition;
+        if (this.anchorLength(referenceIndex + offset, evidencePosition, tokens) >= this.minSkipEvidence) return { offset, evidencePosition };
       }
     }
     return null;
   }
 
+  private omissionEvidence(referenceIndex: number, tokenIndex: number, tokens: readonly string[], beforeIndex = this.words.length): number | null {
+    return this.omissionGap(referenceIndex, tokenIndex, tokens, beforeIndex)?.evidencePosition ?? null;
+  }
+
   private align(tokens: readonly string[], baseCursor: number, isFinal: boolean): AlignmentAttempt {
     // The forward frontier never loses existing credit. A repair may begin
     // behind it, but cannot consume new words before the held word is heard.
-    const result: AlignmentAttempt = { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: 0, issue: this.committedIssue };
+    const result: AlignmentAttempt = { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: 0, issue: this.continuePast ? null : this.committedIssue, issues: [] };
     let r = baseCursor;
     let t = 0;
     while (t < tokens.length) {
@@ -407,7 +524,7 @@ export class QuranTranscriptAligner {
         let best = this.consecutiveMatch(r, t, tokens);
         let bestIndex = r;
         if (best.tokenCount < tokens.length - t) {
-          for (let previous = r - 1; previous >= Math.max(0, r - this.maxBacktrack); previous -= 1) {
+          for (let previous = r - 1; previous >= Math.max(0, r - Math.max(this.maxBacktrack, this.maxPhraseBacktrack)); previous -= 1) {
             const known = this.confirmed.has(previous) || result.matches.has(previous);
             if (!known) continue;
             const backward = this.consecutiveMatch(previous, t, tokens);
@@ -419,10 +536,16 @@ export class QuranTranscriptAligner {
       if (!match) {
         // Repeated/corrected nearby phrases take priority over jumping ahead.
         // A single already-seen word can repeat without consuming a new word.
-        for (let previous = r - 1; previous >= Math.max(0, r - this.maxBacktrack); previous -= 1) {
+        for (let previous = r - 1; previous >= Math.max(0, r - Math.max(this.maxBacktrack, this.maxPhraseBacktrack)); previous -= 1) {
           const repeated = this.exactMatch(previous, t, tokens);
           if (!repeated) continue;
           const known = this.confirmed.has(previous) || result.matches.has(previous);
+          // Past the near range a repeat needs a known phrase anchored by
+          // consecutive exact words; a lone far word is not trusted.
+          if (previous < r - this.maxBacktrack) {
+            if (known && this.anchorLength(previous, t, tokens) >= this.minSkipEvidence) { r = previous; match = repeated; break; }
+            continue;
+          }
           if (known || this.anchorLength(previous, t, tokens) >= this.minSkipEvidence) { r = previous; match = repeated; break; }
         }
       }
@@ -441,7 +564,102 @@ export class QuranTranscriptAligner {
         }
       }
       if (!match) match = this.nearMatch(r, t, tokens, result);
-      if (!match) {
+      if (!match && t === 0 && tokens.length > 1 && result.matches.size === 0 && this.maxLeadingSkip > 0) {
+        // A phrase the recognizer cut mid-speech (forced commit plus its carried
+        // overlap) can open with clipped or spurious tokens. Step over up to
+        // maxLeadingSkip of them — smallest k first — only when the words after
+        // clearly re-anchor. For k = 1: at least minSkipEvidence exact words
+        // re-reading recently confirmed text, or — for a token that is not
+        // itself any reference word — the expected position, possibly as a
+        // near match whose follower is exact. Farther back than maxBacktrack
+        // the re-read needs one more exact word of evidence, matching the
+        // phrase-backtrack rule above. For k >= 2 every skipped token must be
+        // non-reference and the anchor needs minSkipEvidence + 1 exact words,
+        // at the cursor or at a confirmed position behind. This stays a bounded
+        // prefix skip, never a search past unknown leading text.
+        let skip = 0;
+        const limit = Math.min(this.maxLeadingSkip, tokens.length - 1);
+        const anchoredAt = (index: number, k: number, needed: number) => this.consecutiveMatch(index, k, tokens).referenceCount >= needed;
+        for (let k = 1; k <= limit && skip === 0; k += 1) {
+          if (k > 1) {
+            let clean = true;
+            for (let i = 0; i < k && clean; i += 1) if (this.formOwners.has(tokens[i])) clean = false;
+            if (!clean) break;
+          }
+          const needed = k === 1 ? this.minSkipEvidence : this.minSkipEvidence + 1;
+          let behind = false;
+          for (let previous = r - 1; previous >= Math.max(0, r - Math.max(this.maxBacktrack, this.maxPhraseBacktrack)) && !behind; previous -= 1) {
+            const threshold = previous >= r - this.maxBacktrack ? needed : Math.max(needed, this.minSkipEvidence + 1);
+            if (this.confirmed.has(previous) && anchoredAt(previous, k, threshold)) behind = true;
+          }
+          if (behind) { skip = k; break; }
+          if (k === 1) {
+            // A clipped expected word may also re-anchor as a near match, but
+            // only when the token after it is the next word exactly — a
+            // confirmed predecessor alone must not let leading text slide in.
+            const nearAnchored = this.nearMatch(r, 1, tokens, result) !== null && this.exactMatch(r + 1, 2, tokens) !== null;
+            if (!this.formOwners.has(tokens[0]) && (anchoredAt(r, 1, this.minSkipEvidence) || nearAnchored)) skip = 1;
+          } else if (anchoredAt(r, k, needed)) {
+            skip = k;
+          }
+        }
+        if (skip > 0) { t = skip; continue; }
+      }
+      if (!match && this.continuePast) {
+        // The same omission evidence that would hold the position instead
+        // reports the word and resumes at the anchor: a wrongly flagged or
+        // genuinely missed word stays reviewable while the reciter continues.
+        const gap = this.omissionGap(r, t, tokens);
+        if (gap) {
+          if (isFinal) {
+            result.issues.push({
+              kind: gap.evidencePosition === t ? 'skipped' : 'different',
+              wordKey: this.words[r].key,
+              heardText: tokens[t],
+            });
+            for (let crossed = r + 1; crossed < r + gap.offset; crossed += 1) {
+              result.issues.push({ kind: 'skipped', wordKey: this.words[crossed].key, heardText: tokens[t] });
+            }
+            result.issue = result.issues[0] ?? null;
+          }
+          r += gap.offset;
+          t = gap.evidencePosition;
+          continue;
+        }
+        // One unexpected token before two exact expected words is an added
+        // word; in this mode it costs the token, not the following words.
+        if (this.anchorLength(r, t + 1, tokens) >= this.minSkipEvidence) {
+          if (isFinal) {
+            result.issues.push({ kind: 'extra', wordKey: this.words[r].key, heardText: tokens[t] });
+            result.issue = result.issues[0] ?? null;
+          }
+          t += 1;
+          continue;
+        }
+        // The recognizer can jump past unrecited words entirely — farther than
+        // the omission lookahead reaches — leaving the cursor permanently
+        // behind in keep-following mode. Re-anchor at the nearest position
+        // ahead proven by minSkipEvidence + 1 consecutive exact words, and on
+        // a final report every crossed word as skipped so it stays reviewable.
+        if (this.maxFollowJump > 0) {
+          let jumped = false;
+          const limit = Math.min(this.words.length, r + this.maxFollowJump + 1);
+          for (let position = r + this.maxSkip + 1; position < limit; position += 1) {
+            if (this.consecutiveMatch(position, t, tokens).referenceCount < this.minSkipEvidence + 1) continue;
+            if (isFinal) {
+              for (let crossed = r; crossed < position; crossed += 1) {
+                result.issues.push({ kind: 'skipped', wordKey: this.words[crossed].key, heardText: tokens[t] });
+              }
+              result.issue = result.issues[0] ?? null;
+            }
+            r = position;
+            jumped = true;
+            break;
+          }
+          if (jumped) continue;
+        }
+      }
+      if (!match && !this.continuePast) {
         // Exact later context can establish a likely omission, but cannot
         // advance over it. End this hypothesis at the first unresolved word:
         // a later occurrence of the same word must not masquerade as a repair.
@@ -480,7 +698,12 @@ export class QuranTranscriptAligner {
         if (result.blockedIndex !== null && result.matches.has(result.blockedIndex)) {
           result.blockedIndex = null;
         }
-        if (result.issue && result.matches.has(this.keys.get(result.issue.wordKey)!)) result.issue = null;
+        if (this.continuePast) {
+          // Hearing the flagged word repairs a skipped or substituted report;
+          // an extra word is not retracted by the expected word still matching.
+          const open = result.issues.filter((item) => item.kind === 'extra' || !result.matches.has(this.keys.get(item.wordKey)!));
+          if (open.length !== result.issues.length) { result.issues = open; result.issue = open[0] ?? null; }
+        } else if (result.issue && result.matches.has(this.keys.get(result.issue.wordKey)!)) result.issue = null;
         continue;
       }
       // The unfinished final word may itself be split into several ASR tokens
@@ -499,9 +722,11 @@ export class QuranTranscriptAligner {
         const couldBeLaterWord = Array.from({ length: this.maxSkip }, (_, index) => r + index + 1)
           .some((index) => this.exactMatch(index, t, tokens));
         if (isFinal && !result.issue && !unfinished && this.words[r]
-          && tokens.length - t === 1 && result.matches.size >= this.minSkipEvidence && !couldBeLaterWord) result.issue = {
-          kind: 'different', wordKey: this.words[r].key, heardText: tokens[t],
-        };
+          && tokens.length - t === 1 && result.matches.size >= this.minSkipEvidence && !couldBeLaterWord) {
+          const issue: RecitationIssue = { kind: 'different', wordKey: this.words[r].key, heardText: tokens[t] };
+          if (this.continuePast) { result.issues.push(issue); result.issue = result.issues[0] ?? null; }
+          else result.issue = issue;
+        }
       }
       break;
     }

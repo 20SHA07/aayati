@@ -1,0 +1,731 @@
+{
+ "startWordKey": "14:19:1",
+ "results": [
+  {
+   "t": 2800,
+   "text": "ألم تر أن",
+   "isFinal": false,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 4400,
+   "text": "ألم ترى أَنَّ اللَّهَ خَلَقَ السَّماءَ",
+   "isFinal": false,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 6000,
+   "text": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ",
+   "isFinal": false,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 7200,
+   "text": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ",
+   "isFinal": true,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 7200,
+   "text": "وَالسَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 8800,
+   "text": "السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ إِنْ يَشَأْ يُذْهِبْكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 10200,
+   "text": "السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ إِنْ يَشَأْ يُذْهِبْكُمْ وَيَأْتِ بِخَلْقٍ",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 10800,
+   "text": "السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ إِنْ يَشَأْ يُذْهِبْكُمْ وَيَأْتِ بِخَلْقٍ جَدِيدٍ",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 11000,
+   "text": "السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ إِنْ يَشَأْ يُذْهِبْكُمْ",
+   "isFinal": true,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 11000,
+   "text": "ويأتي بخلقنا الجديد",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 12800,
+   "text": "ويأتي بخلق جديد",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 14400,
+   "text": "ويأتي بخلق جديد وما ذلك على الله",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 14800,
+   "text": "ويأتي بخلق جديد وما ذلك على اللَّهِ بِعَزْمِ",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 15000,
+   "text": "ويأتي بخلق جديد وما ذلك على الله بعزيز",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 15200,
+   "text": "ويأتي بخلق جديد",
+   "isFinal": true,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 15200,
+   "text": "وَمَا بِعَزِيزٍ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 17400,
+   "text": "وَمَا ذَلِكَ عَلَى اللَّهِ بِعَزِيزٍ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18200,
+   "text": "وَمَا بِعَزِيزٍ",
+   "isFinal": true,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18200,
+   "text": "ودرزوا لله",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 19600,
+   "text": "وَدَرَزُوا لِلَّهِ جَمِيعًا",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 21800,
+   "text": "وَدَرَزُوا لِلَّهِ جَمِيعًا وَبَرَزُوا لِلَّهِ جَزَا",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22000,
+   "text": "وَدَرَزُوا لِلَّهِ جَمِيعًا وَبَرَزُوا لِلَّهِ جَمِيعًا",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22600,
+   "text": "وَدَرَزُوا لِلَّهِ جَمِيعًا",
+   "isFinal": true,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22600,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 24400,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا فَقَالَ الضُّعَفَاء",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 24800,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا فَقَالَ الضُّعَفَاءُ",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 25600,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا فَقَالَ",
+   "isFinal": true,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 25600,
+   "text": "فَقَالَ الضُّعَفَاءُ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 26600,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 28000,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 28800,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 29000,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 29600,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا",
+   "isFinal": true,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 29600,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا لَكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 31800,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعَةٌ",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 32200.000000000004,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعَةٌ",
+   "isFinal": true,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 32800,
+   "text": "وبرز",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 33400,
+   "text": "وَبَرَزُوا لِلْ",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 34400,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 37200,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا فَقَالَ الضُّعَفَاء",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 38200,
+   "text": "وَبَرَزُوا لِلَّهِ جَمِيعًا فَقَالُوا",
+   "isFinal": true,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 38200,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 39800,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 41400,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّا",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 41600,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 42000,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 42200,
+   "text": "فَقَالَ الضُّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا",
+   "isFinal": true,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 42200,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعُونَ",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 44200,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنتُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 44400,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 45000,
+   "text": "الَّذِينَ اسْتَكْبَرُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ",
+   "isFinal": true,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 45000,
+   "text": "توم",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 46600,
+   "text": "توم فهل انتم",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 48600,
+   "text": "توم فهل انتم مغنون عنا من",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 49200,
+   "text": "توم فهل انتم مغنون عنا من عذاب",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 49600,
+   "text": "توم فهل انتم مغنون عنا من عذاب الله",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 50000,
+   "text": "توم فهل انتم مغرور",
+   "isFinal": true,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 50000,
+   "text": "هُمْ مُغْنُونَ عَنَّا مِنْ عَذَابِ اللَّهِ",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 51800,
+   "text": "هُمْ مُغْنُونَ عَنَّا مِنْ عَذَابِ اللَّهِ مِنْ شَيْءٍ",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 52400,
+   "text": "هُمْ مُغْنُونَ عَنَّا مِنْ عَذَابِ اللَّهِ مِنْ شَيْءٍ",
+   "isFinal": true,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 55200,
+   "text": "قَالُوا لَوْ هَدَانَا اللَّهُ",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 56400,
+   "text": "قَالُوا لَوْ هَدَانَا اللَّهُ لَهَدَيْنَا",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 58000,
+   "text": "قَالُوا لَوْ هَدَانَا اللَّهُ لَهَدَيْنَاكُمْ سَوَاء",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 59200,
+   "text": "قَالُوا لَوْ هَدَانَا اللَّهُ لَهَدَيْنَا",
+   "isFinal": true,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 59200,
+   "text": "هَدَيْنَاكُمْ سَوَاءٌ عَلَيْكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 60800,
+   "text": "هَدَيْنَاكُمْ سَوَاءٌ عَلَيْنَا أَجَزِعْنَا",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 62000,
+   "text": "هَدَيْنَاكُمْ سَوَاءٌ عَلَيْنَا أَجَزِعْنَا أَمْ صَبَرْنَا",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 62800,
+   "text": "فَدَيْنَاكُمْ سَوَاءٌ عَلَيْنَا أَجَزِعْنَا أَمْ صَبَرْتُ",
+   "isFinal": true,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 62800,
+   "text": "أَمْ صَبَرْنَا مَا لَنَا",
+   "isFinal": false,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 65000,
+   "text": "أَمْ صَبَرْنَا مَا لَنَا مِنْ مَحِيصٍ",
+   "isFinal": false,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 65600,
+   "text": "أَمْ صَبَرْنَا مَا لَنَا مِنْ مَحِيصٍ",
+   "isFinal": true,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 67600,
+   "text": "وَقُوا عَلَى الشَيْء",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 68800,
+   "text": "وَقُولَ الشَّيْطَانُ لَهُ",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 70400,
+   "text": "وقال الشيطان لما قُضِيَ الْأَمْرُ",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 71600,
+   "text": "وَقَالَ الشَّيْطَانُ لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 72000,
+   "text": "وَقَالَ الشَّيْطَانُ لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَد",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 72200,
+   "text": "وَقَالَ الشَّيْطَانُ لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَهُ",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 72400,
+   "text": "وَقَالَ الشَّيْطَانُ لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 72800,
+   "text": "وَقَعَلَ الشَّيْطَانُ لَمَّا قُرْبَ",
+   "isFinal": true,
+   "utteranceId": "bench:16"
+  },
+  {
+   "t": 72800,
+   "text": "لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:17"
+  },
+  {
+   "t": 74400,
+   "text": "لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ وَعْدَ الْحَقِّ",
+   "isFinal": false,
+   "utteranceId": "bench:17"
+  },
+  {
+   "t": 74600,
+   "text": "لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ وَعْدَ الْحَقِّ وَوَعَدْتُ",
+   "isFinal": false,
+   "utteranceId": "bench:17"
+  },
+  {
+   "t": 74800,
+   "text": "لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ وَعْدَ الْحَقِّ وَوَعَدْتُكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:17"
+  },
+  {
+   "t": 75200,
+   "text": "لَمَّا قُضِيَ الْأَمْرُ إِنَّ اللَّهَ وَعَدَكُمْ وَعْدَ الْحَقِّ",
+   "isFinal": true,
+   "utteranceId": "bench:17"
+  },
+  {
+   "t": 75200,
+   "text": "قِي وَوَعَدْتُكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:18"
+  },
+  {
+   "t": 76400,
+   "text": "قِيلَ وَعَدْتُكُمْ فَأَخْلَفْتُكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:18"
+  },
+  {
+   "t": 78000,
+   "text": "وَوَعَدْتُكُمْ فَأَخْلَفْتُكُمْ وَمَا كَانَ لِي عَلَيكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:18"
+  },
+  {
+   "t": 79600,
+   "text": "قِيلَ وَعَدْتُكُمْ فَأَخْلَفْتُكُمْ وَمَا كَانَ لِي عَلَيْكُمْ مِنْ سُلْطَانٍ",
+   "isFinal": false,
+   "utteranceId": "bench:18"
+  },
+  {
+   "t": 80400,
+   "text": "قِي وَعَدْتُكُمْ فَأَخْلَفَ",
+   "isFinal": true,
+   "utteranceId": "bench:18"
+  },
+  {
+   "t": 80400,
+   "text": "فَأَخْلَفْتُكُمْ وَمَا كَانَ لِي عَلَيْكُمْ مِنْ سُلْطَانٍ",
+   "isFinal": false,
+   "utteranceId": "bench:19"
+  },
+  {
+   "t": 81800,
+   "text": "فَأَخْلَفْتُكُمْ وَمَا كَانَ لِي عَلَيْكُمْ مِنْ سُلْطَانٍ",
+   "isFinal": true,
+   "utteranceId": "bench:19"
+  },
+  {
+   "t": 83000,
+   "text": "وَمَا كَانَ لِي",
+   "isFinal": false,
+   "utteranceId": "bench:20"
+  },
+  {
+   "t": 84600,
+   "text": "وَمَا كَانَ لِي عَلَيْكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:20"
+  },
+  {
+   "t": 86000,
+   "text": "وَمَا كَانَ لِي عَلَيْكُمْ مِنْ سُلْطَانٍ إِلَّا",
+   "isFinal": false,
+   "utteranceId": "bench:20"
+  },
+  {
+   "t": 86800,
+   "text": "وَمَا كَانَ لِي عَلَيْكُمْ مِنْ سُلْطَانٍ",
+   "isFinal": true,
+   "utteranceId": "bench:20"
+  },
+  {
+   "t": 86800,
+   "text": "سلْطَانِي إِلَّا أَهْلَهْ",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 88000,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 89800,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 90400,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي فَلَا",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 90600,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي فَلَا تَلُومُونِي",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 90800,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي فَلَا تَلُومُونِ",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 91000,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي فَلَا تَلُومُون",
+   "isFinal": false,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 91200,
+   "text": "سُلْطَانِي إِلَّا أَنْ دَعَوْتُكُمْ فَاسْتَجَبْتُمْ لِي فَقَدُوا",
+   "isFinal": true,
+   "utteranceId": "bench:21"
+  },
+  {
+   "t": 91200,
+   "text": "فَلَا تَلُومُونِي",
+   "isFinal": false,
+   "utteranceId": "bench:22"
+  },
+  {
+   "t": 92800,
+   "text": "وَلُومُ أَنْفُسِهِ",
+   "isFinal": false,
+   "utteranceId": "bench:22"
+  },
+  {
+   "t": 94000,
+   "text": "وَلُومُوا أَنفُسَكُمْ",
+   "isFinal": true,
+   "utteranceId": "bench:22"
+  },
+  {
+   "t": 95400,
+   "text": "ما أنا من",
+   "isFinal": false,
+   "utteranceId": "bench:23"
+  },
+  {
+   "t": 96600,
+   "text": "ما أنا بمصرخيكم",
+   "isFinal": false,
+   "utteranceId": "bench:23"
+  },
+  {
+   "t": 98200,
+   "text": "مَا أَنَا بِمُصْرِخِكُمْ وَمَا أَنْتُمْ بِمُحَيِّنٍ",
+   "isFinal": false,
+   "utteranceId": "bench:23"
+  },
+  {
+   "t": 99400,
+   "text": "مَا أَنَا بِمُصْرِخِكُمْ وَمَا أَنْتُمْ بِمُصْرِخِي",
+   "isFinal": true,
+   "utteranceId": "bench:23"
+  },
+  {
+   "t": 100600,
+   "text": "إِنَّ",
+   "isFinal": false,
+   "utteranceId": "bench:24"
+  },
+  {
+   "t": 101600,
+   "text": "إِنِّي كَفَرْتُ بِمَا",
+   "isFinal": false,
+   "utteranceId": "bench:24"
+  },
+  {
+   "t": 103200,
+   "text": "إِنِّي كَفَرْتُ بِمَا أَشْرَكْتُمُونِ",
+   "isFinal": false,
+   "utteranceId": "bench:24"
+  },
+  {
+   "t": 104600,
+   "text": "إِنِّي كَفَرْتُ بِمَا أَشْرَكْتُمُونِ مِن قَبْلُ",
+   "isFinal": true,
+   "utteranceId": "bench:24"
+  },
+  {
+   "t": 106000,
+   "text": "إِنَّ الظُّرَّ",
+   "isFinal": false,
+   "utteranceId": "bench:25"
+  },
+  {
+   "t": 107000,
+   "text": "إِنَّ الظَّالِمِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:25"
+  },
+  {
+   "t": 108600,
+   "text": "إِنَّ الظَّالِمِينَ لَهُمْ عَذَابٌ أَلِيمٌ",
+   "isFinal": false,
+   "utteranceId": "bench:25"
+  },
+  {
+   "t": 109600,
+   "text": "إِنَّ الظَّالِمِينَ لَهُمْ عَذَابٌ أَلِيمٌ",
+   "isFinal": true,
+   "utteranceId": "bench:25"
+  },
+  {
+   "t": 111200,
+   "text": "",
+   "isFinal": true,
+   "utteranceId": "bench:26"
+  },
+  {
+   "t": 111800,
+   "text": "نهاية الدرس",
+   "isFinal": false,
+   "utteranceId": "bench:27"
+  },
+  {
+   "t": 113248,
+   "text": "نهاية الدرس",
+   "isFinal": true,
+   "utteranceId": "bench:27"
+  }
+ ]
+}

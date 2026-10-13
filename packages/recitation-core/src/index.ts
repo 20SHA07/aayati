@@ -7,3 +7,5 @@ export * from './reader-session.ts';
 export * from './review.ts';
 export * from './practice.ts';
 export * from './goals.ts';
+export * from './tajweed.ts';
+export * from './tashkeel.ts';

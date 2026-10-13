@@ -120,10 +120,13 @@ def main():
     for obsolete in ('partialIntervalSeconds', 'maxPhraseSeconds', 'silenceEndpointSeconds'):
         manifest.pop(obsolete, None)
     manifest['recognitionTuning'] = {
-        'partialMinSeconds': 0.8, 'partialMaxSeconds': 8, 'maxPhraseSeconds': 30,
+        'partialMinSeconds': 0.6, 'partialMaxSeconds': 8, 'maxPhraseSeconds': 30,
         'silenceEndpointSeconds': 0.64, 'longPhraseSeconds': 4,
         'longPhraseSilenceEndpointSeconds': 0.28, 'speechDetector': 'silero',
-        'commitAfterSeconds': 6,
+        'forcedCommitSeconds': 6, 'forcedCommitHardSeconds': 10,
+        'commitWindowSeconds': 0.2, 'commitGatedWindowSeconds': 0.12,
+        'commitMinLeadSeconds': 1.0, 'commitTailSeconds': 0.8,
+        'commitOverlapSeconds': 0.8,
     }
     manifest['adaptation'] = {'metadata': metadata, 'graphConstants': changes,
                               'portableOps': 'Boolean Trilu replaced by equivalent coordinate comparison and And',

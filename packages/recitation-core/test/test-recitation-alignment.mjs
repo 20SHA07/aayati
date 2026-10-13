@@ -338,13 +338,17 @@ test('a preamble cannot hide an omitted first word or arbitrary leading speech',
   for (const text of [
     'أعوذ بالله من الشيطان الرجيم هو الله أحد',
     'بسم الله الرحمن الرحيم هو الله أحد',
-    'شكرا لكم قل هو الله أحد',
     'خطأ أعوذ بالله من الشيطان الرجيم قل هو الله أحد',
   ]) {
     const result = update(new QuranTranscriptAligner(words), text, true);
     assert.deepEqual(result.confirmedWordKeys, []);
     assert.equal(result.nextWordKey, '112:1:1');
   }
+  // Two non-reference tokens followed by the complete verse are the bounded
+  // leading-skip case: both are stepped over on the strength of the exact
+  // four-word anchor at the expected position.
+  const stepped = update(new QuranTranscriptAligner(words), 'شكرا لكم قل هو الله أحد', true);
+  assert.deepEqual(stepped.confirmedWordKeys, keys(words));
 });
 
 test('a preamble after a committed word or existing omission cannot bypass the hold', () => {
@@ -401,6 +405,27 @@ test('normalization tolerates wasla, hamza/alif spelling and compatible Persian 
   assert.notEqual(normalizeArabic('رحمة'), normalizeArabic('رحمه'));
   assert.notEqual(normalizeArabic('عالم'), normalizeArabic('علم'));
   assert.notEqual(normalizeArabic('شيء'), normalizeArabic('شي'));
+});
+
+test('lexical miniature Quran letters survive normalization, without pronoun elongation becoming consonants', () => {
+  const ibrahim = verse(2, 124).filter(word => word.text.includes('\u06e7'));
+  assert.equal(ibrahim.length, 1);
+  for (const heard of ['إبراهيم', ibrahim[0].text]) {
+    assert.deepEqual(update(new QuranTranscriptAligner(ibrahim), heard, true).confirmedWordKeys, keys(ibrahim));
+  }
+  assert.deepEqual(update(new QuranTranscriptAligner(ibrahim), 'إبراهم', true).confirmedWordKeys, [], 'Do not erase the lexical yeh');
+  const corpus = JSON.parse(readFileSync(join(root, '..', 'quran-data', 'assets', 'quran-reference-v1.json'), 'utf8')).words;
+  for (const [fragment, heard] of [['دَاوُۥد', 'داوود'], ['يَسۡتَحۡيِۦ', 'يستحيي'], ['ٱلنَّبِيِّـۧنَ', 'النبيين'], ['نُـۨجِي', 'ننجي']]) {
+    const canonical = corpus.find(word => word.includes(fragment));
+    assert.ok(canonical, fragment);
+    const reference = [{ id: 1, chapterId: 1, verseId: 1, position: 1, text: canonical }];
+    assert.equal(update(new QuranTranscriptAligner(reference), heard, true).confirmedWordKeys.length, 1, heard);
+  }
+  for (const [canonical, right, wrong] of [['بِهِۦ', 'به', 'بهي'], ['لَهُۥ', 'له', 'لهو']]) {
+    const reference = [{ id: 1, chapterId: 1, verseId: 1, position: 1, text: canonical }];
+    assert.equal(update(new QuranTranscriptAligner(reference), right, true).confirmedWordKeys.length, 1);
+    assert.equal(update(new QuranTranscriptAligner(reference), wrong, true).confirmedWordKeys.length, 0);
+  }
 });
 
 test('split clitics and merged ASR tokens preserve canonical word keys', () => {
@@ -890,4 +915,298 @@ test('the retry of a held word accepts an anchored near-miss', () => {
   const retried = update(aligner, 'اللاه', true, 'retry');
   assert.deepEqual(retried.confirmedWordKeys, ['1:1:1', '1:1:2']);
   assert.equal(retried.issue, null);
+});
+
+const flow = (words) => new QuranTranscriptAligner(words, { continuePastIssues: true });
+const firstTwoVerses = () => [...verse(1, 1), ...verse(1, 2)];
+
+test('continue mode credits the words after a likely omission and reports it', () => {
+  const result = update(flow(firstTwoVerses()), 'بسم الله الرحيم الحمد لله', true);
+  assert.deepEqual(result.confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:4', '1:2:1', '1:2:2']);
+  assert.equal(result.blockedWordKey, null);
+  assert.deepEqual(result.skippedWordKeys, ['1:1:3']);
+  assert.equal(result.issues.length, 1);
+  assert.deepEqual(result.issue, { kind: 'skipped', wordKey: '1:1:3', heardText: 'الرحيم' });
+  assert.equal(result.nextWordKey, '1:2:3');
+  assert.equal(result.continuesPastIssues, true);
+});
+
+test('continue mode reports a substituted word without stopping', () => {
+  const result = update(flow(firstTwoVerses()), 'بسم الله كتاب الرحيم الحمد لله', true);
+  assert.deepEqual(result.confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:4', '1:2:1', '1:2:2']);
+  assert.deepEqual(result.issue, { kind: 'different', wordKey: '1:1:3', heardText: 'كتاب' });
+  assert.equal(result.blockedWordKey, null);
+});
+
+test('continue mode reports an added word without stopping', () => {
+  const result = update(flow(firstTwoVerses()), 'بسم الله كتاب الرحمن الرحيم', true);
+  assert.deepEqual(result.confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:3', '1:1:4']);
+  assert.deepEqual(result.issue, { kind: 'extra', wordKey: '1:1:3', heardText: 'كتاب' });
+  assert.equal(result.nextWordKey, '1:2:1');
+});
+
+test('continue mode resumes at the forward cursor on the next utterance', () => {
+  const aligner = flow(firstTwoVerses());
+  update(aligner, 'بسم الله الرحيم الحمد لله', true);
+  const result = update(aligner, 'رب العالمين', true, 'u2');
+  assert.ok(result.confirmedWordKeys.includes('1:2:3'));
+  assert.ok(result.confirmedWordKeys.includes('1:2:4'));
+  assert.equal(result.issue, null);
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.blockedWordKey, null);
+});
+
+test('continue mode still clears the flagged word when it is heard later', () => {
+  const aligner = flow(firstTwoVerses());
+  update(aligner, 'بسم الله الرحيم الحمد لله', true);
+  const result = update(aligner, 'الرحمن الرحيم الحمد لله رب', true, 'u2');
+  assert.ok(result.confirmedWordKeys.includes('1:1:3'));
+  assert.equal(result.issue, null);
+  assert.deepEqual(result.issues, []);
+});
+
+test('partials in continue mode advance past a gap without reporting issues', () => {
+  const result = update(flow(firstTwoVerses()), 'بسم الله الرحيم الحمد');
+  assert.ok(result.tentativeWordKeys.includes('1:1:4'));
+  assert.ok(result.tentativeWordKeys.includes('1:2:1'));
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.issue, null);
+  assert.equal(result.blockedWordKey, null);
+});
+
+test('hold mode still holds at a likely omission', () => {
+  const result = update(new QuranTranscriptAligner(firstTwoVerses()), 'بسم الله الرحيم الحمد لله', true);
+  assert.deepEqual(result.confirmedWordKeys, ['1:1:1', '1:1:2']);
+  assert.equal(result.blockedWordKey, '1:1:3');
+  assert.equal(result.issues.length, 1);
+  assert.deepEqual(result.issue, { kind: 'skipped', wordKey: '1:1:3', heardText: 'الرحيم' });
+  assert.equal(result.continuesPastIssues, false);
+});
+
+test('a clipped leading token before an overlap re-read still tracks the new words', () => {
+  const words = verse(14, 21);
+  const aligner = new QuranTranscriptAligner(words);
+  const first = update(aligner, 'وبرزوا لله جميعا فقال الضعفاء للذين استكبروا', true);
+  assert.deepEqual(first.confirmedWordKeys, keys(words.slice(0, 7)));
+  const partial = update(aligner, 'الذين استكبروا إنا كنا لكم تبعا', false, 'u2');
+  assert.deepEqual(partial.tentativeWordKeys, keys(words.slice(7, 11)));
+  assert.equal(partial.ignoredTokenCount, 0);
+  assert.equal(partial.nextWordKey, '14:21:12');
+  assert.equal(partial.issue, null);
+  const final = update(aligner, 'الذين استكبروا إنا كنا لكم تبعا', true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 11)));
+});
+
+test('a non-Quranic leading fragment before the expected words is stepped over', () => {
+  const aligner = new QuranTranscriptAligner(opening());
+  update(aligner, 'بسم الله', true);
+  const partial = update(aligner, 'خخ الرحمن الرحيم', false, 'u2');
+  assert.deepEqual(partial.tentativeWordKeys, keys(opening().slice(2)));
+  assert.equal(partial.ignoredTokenCount, 0);
+  const final = update(aligner, 'خخ الرحمن الرحيم', true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(opening()));
+});
+
+test('a genuine extra Quranic word at an utterance start is still reported', () => {
+  const aligner = new QuranTranscriptAligner(allFatihah());
+  update(aligner, 'بسم الله', true);
+  const held = update(aligner, 'الحمد الرحمن الرحيم', true, 'u2');
+  assert.deepEqual(held.issue, { kind: 'extra', wordKey: '1:1:3', heardText: 'الحمد' });
+  assert.deepEqual(held.confirmedWordKeys, keys(allFatihah().slice(0, 2)));
+});
+
+test('a leading token without a two-word anchor is still ignored', () => {
+  const words = verse(14, 21);
+  const aligner = new QuranTranscriptAligner(words);
+  update(aligner, 'وبرزوا لله جميعا فقال الضعفاء للذين استكبروا', true);
+  const single = update(aligner, 'تبعه', false, 'u2');
+  assert.deepEqual(single.tentativeWordKeys, []);
+  assert.equal(single.ignoredTokenCount, 1);
+  const pair = update(aligner, 'تبعه فقال', false, 'u2');
+  assert.deepEqual(pair.tentativeWordKeys, []);
+  assert.equal(pair.ignoredTokenCount, 2);
+});
+
+test('two junk leading tokens step over before exact expected words', () => {
+  const aligner = flow(opening());
+  const result = update(aligner, 'عشان فاضي بسم الله الرحمن الرحيم', true, 'u2');
+  assert.deepEqual(result.confirmedWordKeys, keys(opening()));
+  assert.equal(result.ignoredTokenCount, 0);
+  assert.deepEqual(result.issues, []);
+});
+
+test('two junk leading tokens step over before a far confirmed re-read', () => {
+  const words = verse(2, 255);
+  assert.ok(words.length >= 40, 'fixture needs at least 40 words');
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 30).map((w) => w.text).join(' '), true);
+  // Two non-reference tokens, then an exact re-read starting twelve words
+  // behind the cursor that continues into new words.
+  const phrase = [...words.slice(18, 30), ...words.slice(30, 35)].map((w) => w.text).join(' ');
+  const result = update(aligner, `عشان فاضي ${phrase}`, true, 'u2');
+  assert.equal(result.ignoredTokenCount, 0);
+  assert.deepEqual(result.issues, []);
+  assert.deepEqual(result.confirmedWordKeys, keys(words.slice(0, 35)));
+});
+
+test('a leading reference word keeps following tokens from stepping over', () => {
+  const aligner = flow(opening());
+  update(aligner, 'بسم الله', true);
+  // الله is itself a reference word, so the pair is not stepped over: الله
+  // still matches as a repeat of the confirmed word and the middle token is
+  // reported as an added word instead of being silently skipped.
+  const result = update(aligner, 'الله خخ الرحمن الرحيم', true, 'u2');
+  assert.deepEqual(result.confirmedWordKeys, keys(opening()));
+  assert.deepEqual(result.issues, [{ kind: 'extra', wordKey: '1:1:3', heardText: 'خخ' }]);
+});
+
+test('two junk leading tokens without a three-word anchor are not stepped over', () => {
+  const aligner = flow(opening());
+  update(aligner, 'بسم الله', true);
+  // Only two exact words follow the junk pair — below the k >= 2 threshold —
+  // so nothing is stepped over and the whole utterance stays unmatched.
+  const result = update(aligner, 'عشان فاضي الرحمن الرحيم', false, 'u2');
+  assert.deepEqual(result.tentativeWordKeys, []);
+  assert.equal(result.ignoredTokenCount, 4);
+});
+
+test('a repeated phrase re-anchors farther back when consecutive exact words prove it', () => {
+  const words = verse(2, 255);
+  assert.ok(words.length >= 40, 'fixture needs at least 40 words');
+  const aligner = new QuranTranscriptAligner(words);
+  const first = update(aligner, words.slice(0, 30).map((w) => w.text).join(' '), true);
+  assert.deepEqual(first.confirmedWordKeys, keys(words.slice(0, 30)));
+  // Words 19-21 sit 10-12 words behind the cursor: beyond maxBacktrack (8) but
+  // within maxPhraseBacktrack, and three consecutive exact words anchor it.
+  const phrase = update(aligner, words.slice(18, 21).map((w) => w.text).join(' '), false, 'u2');
+  assert.deepEqual(phrase.tentativeWordKeys, []);
+  assert.deepEqual(phrase.matchedWordKeys, keys(words.slice(18, 21)));
+  assert.equal(phrase.ignoredTokenCount, 0);
+  // A lone word that far back still cannot establish a repeat.
+  const single = update(aligner, words[18].text, false, 'u3');
+  assert.equal(single.ignoredTokenCount, 1);
+  assert.deepEqual(single.matchedWordKeys, []);
+  // Inside the near range a single repeated word still works as before.
+  const near = update(aligner, words[24].text, false, 'u4');
+  assert.deepEqual(near.matchedWordKeys, keys(words.slice(24, 25)));
+});
+
+test('a clipped leading token steps over when the following word only near-matches', () => {
+  const words = verse(14, 21);
+  const aligner = new QuranTranscriptAligner(words);
+  update(aligner, words.slice(0, 6).map((w) => w.text).join(' '), true);
+  // "قي" is not a reference form; "استكبرو" is word 7 minus one letter and the
+  // next token is word 8 exactly, so the clipped opener is stepped over.
+  const partial = update(aligner, 'قي استكبرو انا', false, 'u2');
+  assert.deepEqual(partial.matchedWordKeys, keys(words.slice(6, 8)));
+  const final = update(aligner, 'قي استكبرو انا', true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 8)));
+});
+
+test('a clipped leading token without a matching follower is not stepped over', () => {
+  // Same setup, but the token after the clipped word is not word 8 exactly, so
+  // the near-match has no anchor and nothing is stepped over or matched.
+  const words = verse(14, 21);
+  const aligner = new QuranTranscriptAligner(words);
+  update(aligner, words.slice(0, 6).map((w) => w.text).join(' '), true);
+  const result = update(aligner, 'قي استكبرو مغنون', false, 'u2');
+  assert.deepEqual(result.matchedWordKeys, []);
+  assert.equal(result.ignoredTokenCount, 3);
+});
+
+test('words heard in partials are confirmed rather than skipped by a truncated final', () => {
+  const words = allFatihah();
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 6).map((w) => w.text).join(' '), false, 'uA');
+  const aFinal = update(aligner, words.slice(0, 4).map((w) => w.text).join(' '), true, 'uA');
+  assert.deepEqual(aFinal.confirmedWordKeys, keys(words.slice(0, 4)));
+  update(aligner, words.slice(4, 7).map((w) => w.text).join(' '), false, 'uB');
+  const bFinal = update(aligner, words.slice(6, 8).map((w) => w.text).join(' '), true, 'uB');
+  assert.ok(keys(words.slice(4, 8)).every((key) => bFinal.confirmedWordKeys.includes(key)));
+  assert.deepEqual(bFinal.issues, []);
+});
+
+test('words absent from every partial are still reported skipped', () => {
+  const words = allFatihah();
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 4).map((w) => w.text).join(' '), false, 'uA');
+  update(aligner, words.slice(0, 4).map((w) => w.text).join(' '), true, 'uA');
+  update(aligner, words.slice(6, 8).map((w) => w.text).join(' '), false, 'uB');
+  const result = update(aligner, words.slice(6, 8).map((w) => w.text).join(' '), true, 'uB');
+  assert.deepEqual(result.issues.map((item) => `${item.kind}:${item.wordKey}`), ['skipped:1:2:1', 'skipped:1:2:2']);
+});
+
+test('hold mode still blocks when a final skips words its partials heard', () => {
+  const words = allFatihah();
+  const aligner = new QuranTranscriptAligner(words);
+  update(aligner, words.slice(0, 6).map((w) => w.text).join(' '), false, 'uA');
+  update(aligner, words.slice(0, 4).map((w) => w.text).join(' '), true, 'uA');
+  update(aligner, words.slice(4, 7).map((w) => w.text).join(' '), false, 'uB');
+  const result = update(aligner, words.slice(6, 8).map((w) => w.text).join(' '), true, 'uB');
+  assert.equal(result.blockedWordKey, '1:2:1');
+  assert.deepEqual(result.confirmedWordKeys, keys(words.slice(0, 4)));
+  assert.deepEqual(result.issue, { kind: 'skipped', wordKey: '1:2:1', heardText: 'رب' });
+});
+
+test('a final that matched nothing re-aligns from its partial anchor', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 5).map((w) => w.text).join(' '), true);
+  // Two junk tokens before six exact words: the partials step over them and
+  // tentatively match words 6-11.
+  const heard = words.slice(5, 11).map((w) => w.text).join(' ');
+  const partial = update(aligner, `عشان فاضي ${heard}`, false, 'u2');
+  assert.deepEqual(partial.tentativeWordKeys, keys(words.slice(5, 11)));
+  // The final carries the same junk prefix plus an anchored near-miss
+  // (استكبرو vs استكبروا) and continues two words beyond what the partials saw.
+  // Re-aligning from the partial anchor confirms the near-miss and the new
+  // words through the ordinary rules, with no step-over evidence needed.
+  const nearMiss = `عشان فاضي ${words[5].text} استكبرو ${words.slice(7, 13).map((w) => w.text).join(' ')}`;
+  const final = update(aligner, nearMiss, true, 'u2');
+  assert.ok(keys(words.slice(5, 13)).every((key) => final.confirmedWordKeys.includes(key)));
+  assert.deepEqual(final.issues, []);
+  assert.equal(final.ignoredTokenCount, 2);
+});
+
+test('a final that matched nothing cannot adopt a single partial word', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 5).map((w) => w.text).join(' '), true);
+  const partial = update(aligner, words[5].text, false, 'u2');
+  assert.deepEqual(partial.tentativeWordKeys, keys(words.slice(5, 6)));
+  const final = update(aligner, 'عشان فاضي مغنون', true, 'u2');
+  assert.deepEqual(final.matchedWordKeys, []);
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 5)));
+  assert.equal(final.nextWordKey, '14:21:6');
+});
+
+test('follow mode jumps the cursor forward over unrecited words proven by an exact anchor', () => {
+  const words = verse(2, 255);
+  assert.ok(words.length >= 40, 'fixture needs at least 40 words');
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 3).map((w) => w.text).join(' '), true);
+  const jumped = update(aligner, words.slice(10, 14).map((w) => w.text).join(' '), true, 'u2');
+  assert.ok(keys(words.slice(10, 14)).every((key) => jumped.confirmedWordKeys.includes(key)));
+  assert.equal(jumped.issues.length, 7);
+  assert.deepEqual(jumped.issues.map((item) => item.wordKey), keys(words.slice(3, 10)));
+  assert.ok(jumped.issues.every((item) => item.kind === 'skipped'));
+  assert.equal(jumped.nextWordKey, keys(words.slice(14, 15))[0]);
+  // The same input in hold mode changes nothing: no jump, no new words.
+  const hold = new QuranTranscriptAligner(words);
+  update(hold, words.slice(0, 3).map((w) => w.text).join(' '), true);
+  const held = update(hold, words.slice(10, 14).map((w) => w.text).join(' '), true, 'u2');
+  assert.deepEqual(held.confirmedWordKeys, keys(words.slice(0, 3)));
+  assert.equal(held.nextWordKey, keys(words.slice(3, 4))[0]);
+});
+
+test('follow mode does not jump on fewer than three exact words or beyond the bound', () => {
+  const words = verse(2, 255);
+  const aligner = flow(words);
+  update(aligner, words.slice(0, 3).map((w) => w.text).join(' '), true);
+  const two = update(aligner, words.slice(10, 12).map((w) => w.text).join(' '), true, 'u2');
+  assert.deepEqual(two.confirmedWordKeys, keys(words.slice(0, 3)));
+  assert.equal(two.ignoredTokenCount, 2);
+  const far = update(aligner, words.slice(34, 38).map((w) => w.text).join(' '), true, 'u3');
+  assert.deepEqual(far.confirmedWordKeys, keys(words.slice(0, 3)));
+  assert.equal(far.ignoredTokenCount, 4);
 });

@@ -112,4 +112,4 @@ wrap(alignment.QuranTranscriptAligner, 'QuranTranscriptAligner', ['update', 'add
 wrap(reference.RecitationReferenceWindow, 'RecitationReferenceWindow', ['take']);
 wrap(locator.QuranRecitationLocator, 'QuranRecitationLocator', ['accept', 'getSnapshot']);
 wrap(journal.ReaderSessionJournal, 'ReaderSessionJournal',
-  ['restore', 'getSnapshot', 'prepare', 'begin', 'locateStart', 'recordHints', 'recordFinal', 'checkpoint']);
+  ['restore', 'getSnapshot', 'prepare', 'begin', 'locateStart', 'recordHints', 'recordFinal', 'recordTashkeel', 'checkpoint']);

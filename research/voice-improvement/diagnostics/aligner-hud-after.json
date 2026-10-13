@@ -1,0 +1,509 @@
+{
+ "startWordKey": "11:42:1",
+ "results": [
+  {
+   "t": 5000,
+   "text": "اركبوا فيها بِسْمِ اللَّهِ مَجْرِيهَا",
+   "isFinal": false,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 6000,
+   "text": "اركبوا فيها بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا",
+   "isFinal": false,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 7600,
+   "text": "اركبوا فيها بِسْمِ اللَّهِ مَجْرِيهَا وَ مُرْسَلًا",
+   "isFinal": true,
+   "utteranceId": "bench:0"
+  },
+  {
+   "t": 7600,
+   "text": "وَمُرْسَاهَا إِنَّ رَبِّهَا",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 9200,
+   "text": "وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+   "isFinal": false,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 11600,
+   "text": "وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+   "isFinal": true,
+   "utteranceId": "bench:1"
+  },
+  {
+   "t": 11600,
+   "text": "وهي تجرب",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 13000,
+   "text": "وهي تجري بهم فيه",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 15200,
+   "text": "وهي تجري بهم فِي مَوْجٍ كَالْجَبَالِ",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 16000,
+   "text": "وهي تجري بهم فِي مَوْجٍ كَالْجِبَالِ",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 16200,
+   "text": "وهي تجري بهم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 16400,
+   "text": "وهي تجري بهم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ",
+   "isFinal": false,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 16800,
+   "text": "وهي تجري بهم",
+   "isFinal": true,
+   "utteranceId": "bench:2"
+  },
+  {
+   "t": 16800,
+   "text": "تَهْدِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوطٌ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 17800,
+   "text": "تَهْدِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18200,
+   "text": "تَهْدِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18400,
+   "text": "تَهْدِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ اللَّهُ",
+   "isFinal": false,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18600,
+   "text": "تَهْدِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٍ",
+   "isFinal": true,
+   "utteranceId": "bench:3"
+  },
+  {
+   "t": 18600,
+   "text": "وَدَأَ لُوطٌ ابْنَهُ وَكَانَ فِيهِ",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 20000,
+   "text": "وَدَأَ ابْنَهُ وَكَانَ فِي مَعْزِلٍ",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 21600,
+   "text": "وَدَأَ لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22000,
+   "text": "وَدَأَ لُوطٌ ابْنَهُ وَكَانَ فِي مَعَازِمٍ",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22200,
+   "text": "وَدَأَ نُوحٌ ابْنَهُ وَكَانَ فِي مَعَازِمٍ",
+   "isFinal": false,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 22600,
+   "text": "وَدَأَ لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ",
+   "isFinal": true,
+   "utteranceId": "bench:4"
+  },
+  {
+   "t": 27400,
+   "text": "عشان فاضي",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 28400,
+   "text": "و هي تجري بهم",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 29800,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجَبَالِ",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 31600,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَلِمَةٍ",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 31800,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَقَالَ فِيهَا",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 32000,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَكْرُوحٍ",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 32200.000000000004,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَقَالَ فِي مَعْزِلٍ",
+   "isFinal": false,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 32400,
+   "text": "وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ",
+   "isFinal": true,
+   "utteranceId": "bench:5"
+  },
+  {
+   "t": 32400,
+   "text": "ونادى لوط كان في مزاج",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 33600,
+   "text": "وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبُ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 35400,
+   "text": "وَنَادَى لُوطٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 36000,
+   "text": "وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 36800,
+   "text": "وَنَادَى لُوطٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ يَا بُنَيَّ رَبَّنَا",
+   "isFinal": true,
+   "utteranceId": "bench:6"
+  },
+  {
+   "t": 36800,
+   "text": "يابني اركب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 38600,
+   "text": "يا بُني ارْكَب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ يَابُنَ ارْكَبْ مَعَنَا",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 38800,
+   "text": "يا بُني ارْكَب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 39200,
+   "text": "يا بُني ارْكَب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَبْتَغَى",
+   "isFinal": false,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 39400,
+   "text": "يابني اركب مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": true,
+   "utteranceId": "bench:7"
+  },
+  {
+   "t": 39400,
+   "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُونُوا",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 41000,
+   "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": false,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 43000,
+   "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+   "isFinal": true,
+   "utteranceId": "bench:8"
+  },
+  {
+   "t": 44000,
+   "text": "قَالَ سَأَوِي إِلَى جَنّ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 45400,
+   "text": "قَالَ سَأَوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنْ الْغَابِرِ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 47200,
+   "text": "قَالَ سَأَوِي إِلَى جَبَلِ يَعْصِمُنِي مِنَ الْمَاءِ",
+   "isFinal": false,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 48200,
+   "text": "قَالَ سَأَوِي إِلَى جَبَلِ يَعْصِمُنِي مِنَ الْمَاءِ",
+   "isFinal": true,
+   "utteranceId": "bench:9"
+  },
+  {
+   "t": 48200,
+   "text": "شفت يا صاحب",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 49400,
+   "text": "وقال لا عاصم",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 51000,
+   "text": "وقال لا عاصم اليوم من أمر الله",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 51800,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 52200,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَفَعَ",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 52400,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رحم",
+   "isFinal": false,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 52600,
+   "text": "شفت يا حصحص",
+   "isFinal": true,
+   "utteranceId": "bench:10"
+  },
+  {
+   "t": 52600,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا من رحم",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 53400,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ وحاله",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 53600,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا من رحم وحال بينه",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 53800,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا من رحم وحال بينهما",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 54000,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا من رحم وحال بينهما المعصي",
+   "isFinal": false,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 54200,
+   "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ",
+   "isFinal": true,
+   "utteranceId": "bench:11"
+  },
+  {
+   "t": 54200,
+   "text": "وحال بينهما الموت",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 55800,
+   "text": "وحال بينهما الموت فكان من المغرقين",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 58400,
+   "text": "وحال بينهما الموت فكان من المغرقين وقيل يا رب",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 58600,
+   "text": "وحال بينهما الموت فكان من المغرقين وقيل يا أرض",
+   "isFinal": false,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 58800,
+   "text": "وحال بينهما الموت فكان من المغرقين",
+   "isFinal": true,
+   "utteranceId": "bench:12"
+  },
+  {
+   "t": 58800,
+   "text": "وقيل يَا أَرْضُ بَيْنَكُمْ",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 60600,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاء",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 62400,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 62600,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاءِ",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 62800,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَاغْضَبْ",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 63000,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَذِي وَغِيضَ الْمَاء وَابْضِيَكِ",
+   "isFinal": false,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 63200,
+   "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاء",
+   "isFinal": true,
+   "utteranceId": "bench:13"
+  },
+  {
+   "t": 63200,
+   "text": "وغيظ الماء ومضي الماء",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 65200,
+   "text": "سمى ورعي وغيظ الماء ومضي الأمر واستوت على الجودي",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 65800,
+   "text": "وغيظ الماء ومضي الأمر واستوت على الجود",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 66000,
+   "text": "وغيض الماء ومضي الأمر واستوت على الجود",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 66400,
+   "text": "وغيض الماء ومضي الأمر واستوت على الجود وقيم",
+   "isFinal": false,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 66600,
+   "text": "وغيض الماء ومضي الأمر واستوت على الجود",
+   "isFinal": true,
+   "utteranceId": "bench:14"
+  },
+  {
+   "t": 66600,
+   "text": "وقيمته",
+   "isFinal": false,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 68800,
+   "text": "وقيل الظالمين",
+   "isFinal": false,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 70400,
+   "text": "وقيل بين القوم الظالمين",
+   "isFinal": false,
+   "utteranceId": "bench:15"
+  },
+  {
+   "t": 70800,
+   "text": "وقيل بين القوم الظالمين",
+   "isFinal": true,
+   "utteranceId": "bench:15"
+  }
+ ]
+}

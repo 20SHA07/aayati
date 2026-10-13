@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { webcrypto } from 'node:crypto';
 import { PcmResampler } from '../public/audio/pcm-resampler.js';
+import { prepareRecitationAudio } from '../app/recitation-audio-start.js';
 
 const captureSource = readFileSync(new URL('../public/audio/recitation-capture.js', import.meta.url), 'utf8').replace(/^import .+;\r?$/m, '');
 const hookSource = ts.transpileModule(readFileSync(new URL('../app/use-offline-recitation.ts', import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
@@ -60,7 +61,7 @@ function hookHost(environment, results) {
     },
   };
   const exports = {};
-  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { if (name === './recitation-diagnostics.ts') return diagnosticsExports; assert.equal(name, 'react'); return react; } });
+  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { if (name === './recitation-diagnostics.ts') return diagnosticsExports; if (name === './bug-reports.ts') return { saveBugReport: async () => false, bugReportSummary: () => '' }; if (name === './recitation-audio-start.js') return { prepareRecitationAudio }; assert.equal(name, 'react'); return react; } });
   let active = true;
   return {
     render(nextActive = active) {

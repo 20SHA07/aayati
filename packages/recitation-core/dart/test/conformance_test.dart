@@ -16,6 +16,11 @@ late final List<String> _referenceWords =
     loadRecitationReference(File('$_assetsDir/quran-reference-v1.json')
         .readAsStringSync());
 
+late final Map<String, String> _tajweedWords =
+    ((jsonDecode(File('$_assetsDir/tajweed-v1.json').readAsStringSync())
+            as Map<String, dynamic>)['words'] as Map<String, dynamic>)
+        .cast<String, String>();
+
 // ordinal -> (chapterId, verseId, position), built once from the generated index
 late final List<List<int>> _spans = () {
   final spans = <List<int>>[];
@@ -58,6 +63,7 @@ Map<String, dynamic> _pageWord(int id) {
 Object? _inflate(Object? value) {
   if (value is Map<String, dynamic>) {
     if (value.containsKey('@wordsAsset')) return _referenceWords;
+    if (value.containsKey('@tajweedAsset')) return _tajweedWords;
     if (value.containsKey('@refWords')) {
       final startId = (value['startId'] as num).toInt();
       final count = (value['count'] as num).toInt();
@@ -103,6 +109,7 @@ List<RecitationReferenceWord> _wordList(Object? value) =>
 Object? _inflateExpected(Object? value) {
   if (value is Map<String, dynamic>) {
     if (value.containsKey('@wordsAsset')) return _referenceWords;
+    if (value.containsKey('@tajweedAsset')) return _tajweedWords;
     if (value.containsKey('@refWords')) {
       final startId = (value['startId'] as num).toInt();
       final count = (value['count'] as num).toInt();
@@ -141,6 +148,7 @@ AlignmentOptions _options(Object? value) {
     minSkipEvidenceWords: (map['minSkipEvidenceWords'] as num?)?.toInt(),
     maxTranscriptTokens: (map['maxTranscriptTokens'] as num?)?.toInt(),
     maxNearMatchEdits: (map['maxNearMatchEdits'] as num?)?.toInt(),
+    continuePastIssues: map['continuePastIssues'] as bool?,
   );
 }
 
@@ -292,6 +300,60 @@ Object? _invokeFunction(String name, List<dynamic> args) {
       return goalScheduleValid(args[0] as Json);
     case 'rangeName':
       return rangeName(args[0] as String?);
+    case 'quizRule':
+      return quizRule(args[0] as String?);
+    case 'tajweedRulesIn':
+      return tajweedRulesIn(args[0] as String);
+    case 'tajweedQuestionCandidates':
+      return tajweedQuestionCandidates(
+          _inflate(args[0]) as Map<String, String>, args[1] as Json);
+    case 'tajweedDrillCandidates':
+      return tajweedDrillCandidates(
+          _inflate(args[0]) as Map<String, String>, args[1] as Json);
+    case 'createTajweedQuestionBag':
+      // args[2] is the recorded draw stream from the injected RNG.
+      final bagDraws = (args[2] as List).cast<num>().iterator;
+      return createTajweedQuestionBag(
+          (args[0] as List).cast<String>(), (args[1] as num).toInt(), () {
+        if (!bagDraws.moveNext()) {
+          throw StateError('conformance draws exhausted');
+        }
+        return bagDraws.current.toDouble();
+      });
+    case 'buildTajweedQuestion':
+      final questionDraws = (args[2] as List).cast<num>().iterator;
+      return buildTajweedQuestion(
+          args[0] as String, (args[1] as List).cast<Json>(), () {
+        if (!questionDraws.moveNext()) {
+          throw StateError('conformance draws exhausted');
+        }
+        return questionDraws.current.toDouble();
+      });
+    case 'checkTajweedAnswer':
+      return checkTajweedAnswer(args[0] as Json, args[1]);
+    case 'recordTajweedResult':
+      return recordTajweedResult(args[0] as Json, args[1] as String,
+          args[2] as bool, args[3] as String);
+    case 'tajweedAccuracy':
+      return tajweedAccuracy(args[0] as Json, args[1] as String);
+    case 'validTajweedScores':
+      return validTajweedScores(args[0]);
+    case 'tajweedScopeKey':
+      return tajweedScopeKey(args[0] as Json);
+    case 'validTajweedScope':
+      return validTajweedScope(args[0]);
+    case 'validTajweedBag':
+      return validTajweedBag(
+          args[0], (args[1] as List?)?.cast<String>().toSet());
+    case 'decomposeWord':
+      return decomposeWord(args[0] as String);
+    case 'gradeTashkeel':
+      return gradeTashkeel(
+          (args[0] as List).map((w) => (w as Map).cast<String, dynamic>()).toList(),
+          args[1] as String);
+    case 'describeTashkeelDiffs':
+      return describeTashkeelDiffs(
+          TashkeelWordReport.fromJson(args[0] as Json));
   }
   fail('unknown function $name');
 }
@@ -337,7 +399,11 @@ Object? _invoke(Object instance, String method, List<dynamic> args) {
       case 'recordHints':
         return instance.recordHints((args[0] as List).cast<String>());
       case 'recordFinal':
-        return instance.recordFinal(args[0] as Json, _clock(args[1]));
+        return instance.recordFinal(args[0] as Json, _clock(args[1]),
+            detectMistakes: args.length > 2 ? args[2] as bool : true);
+      case 'recordTashkeel':
+        return instance.recordTashkeel(
+            (args[0] as List).cast<Json>(), _clock(args[1]));
       case 'checkpoint':
         return instance.checkpoint(args[0] as String, _clock(args[1]));
     }
@@ -468,5 +534,6 @@ void main() {
         () => _replayFixture('review-management'));
     test('practice-tools functions', () => _replayFixture('practice-tools'));
     test('reader-practice functions', () => _replayFixture('reader-practice'));
+    test('tashkeel', () => _replayFixture('tashkeel'));
   });
 }

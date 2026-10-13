@@ -350,7 +350,8 @@ Json? validateRecitationSession(Object? value) {
     if (!_object(word) ||
         word['key'] is! String ||
         parseWordKey(word['key'] as String?) == null ||
-        !const ['skipped', 'uncertain'].contains('${word['reason']}') ||
+        !const ['skipped', 'uncertain', 'tashkeel']
+            .contains('${word['reason']}') ||
         (word.containsKey('resolvedAt') && !_validDate(word['resolvedAt'])) ||
         (word.containsKey('flaggedAt') && !_validDate(word['flaggedAt']))) {
       return null;

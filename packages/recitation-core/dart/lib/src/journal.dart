@@ -200,7 +200,8 @@ class ReaderSessionJournal {
 
   /// Call only for a final transcript. Never pass tentative UI matches.
   /// [snapshot] is the aligner's AlignmentSnapshot.toJson().
-  Json? recordFinal(Json snapshot, SessionClock clock) {
+  Json? recordFinal(Json snapshot, SessionClock clock,
+      {bool detectMistakes = true}) {
     if (_listeningSince != null) checkpoint('active', clock);
     final current = _session;
     final segments = current?['segments'] as List?;
@@ -211,13 +212,18 @@ class ReaderSessionJournal {
     // A blocker is not evidence for the words recognized beyond it. The
     // aligner already enforces this; retain the same boundary at the durable
     // save layer.
+    // In continue-past-issues mode the words past an issue were genuinely
+    // heard, so the issue is informational and bounds nothing.
+    final continues = snapshot['continuesPastIssues'] == true;
     final issue = snapshot['issue'] as Json?;
+    final issues = (snapshot['issues'] as List?)?.cast<Json>() ??
+        (issue != null ? [issue] : const <Json>[]);
     final blockers = <String>[
       if (snapshot['blockedWordKey'] is String)
         snapshot['blockedWordKey'] as String,
       if (issue?['wordKey'] is String) issue!['wordKey'] as String,
     ]..sort(_order);
-    final blocked = blockers.isEmpty ? null : blockers.first;
+    final blocked = continues ? null : (blockers.isEmpty ? null : blockers.first);
     final matched = (snapshot['matchedWordKeys'] as List)
         .cast<String>()
         .where((key) => blocked == null || _order(key, blocked) < 0)
@@ -237,7 +243,7 @@ class ReaderSessionJournal {
       }
     }
     void flag(String key, String reason, [Json? issue]) {
-      if (matched.contains(key)) return;
+      if (!detectMistakes || matched.contains(key)) return;
       final previous = review[key];
       final detail = issue != null
           ? {
@@ -267,16 +273,17 @@ class ReaderSessionJournal {
     // Older snapshots expose only a generic skipped blocker. New snapshots
     // carry a precise transcript difference; do not relabel an added or
     // different word as skipped because of that compatibility field.
+    final issueKeys = issues.map((item) => item['wordKey']).toSet();
     for (final key in (snapshot['skippedWordKeys'] as List).cast<String>()) {
-      if (key != issue?['wordKey']) flag(key, 'skipped');
+      if (!issueKeys.contains(key)) flag(key, 'skipped');
     }
     if (snapshot['blockedWordKey'] is String &&
-        snapshot['blockedWordKey'] != issue?['wordKey']) {
+        !issueKeys.contains(snapshot['blockedWordKey'])) {
       flag(snapshot['blockedWordKey'] as String, 'skipped');
     }
-    if (issue != null) {
-      flag(issue['wordKey'] as String,
-          issue['kind'] == 'skipped' ? 'skipped' : 'uncertain', issue);
+    for (final item in issues) {
+      flag(item['wordKey'] as String,
+          item['kind'] == 'skipped' ? 'skipped' : 'uncertain', item);
     }
     // A final that matched a phrase but could not identify its next word
     // leaves that exact forward position for review. Unrelated speech flags
@@ -298,7 +305,57 @@ class ReaderSessionJournal {
               ? getNextWordKey(lastForward)
               : current['resumeWordKey']);
     }
-    current['resumeWordKey'] = getRecitationResumeWordKey(current);
+    // Continue mode already resumed at the next expected word; flagging a
+    // skipped word for review must not pull the reader back to it.
+    if (!continues) {
+      current['resumeWordKey'] = getRecitationResumeWordKey(current);
+    }
+    return checkpoint(current['status'] as String, clock);
+  }
+
+  /// Diacritic suggestions attach to words the transcript already confirmed:
+  /// the skeleton was heard correctly but the reported vowels disagreed.
+  /// These flags never block progression, never silence memory credit, and
+  /// resolve when the same word is heard again with agreeing or absent
+  /// marks. An open transcript flag (skipped/uncertain) keeps its stronger
+  /// reason.
+  Json? recordTashkeel(List<Json> reports, SessionClock clock) {
+    final current = _session;
+    if (current == null || (current['segments'] as List).isEmpty) {
+      return getSnapshot();
+    }
+    final review = <String, Json>{
+      for (final word in (current['reviewWords'] as List).cast<Json>())
+        word['key'] as String: {...word},
+    };
+    for (final report in reports) {
+      final key = report['key'];
+      if (key is! String || parseWordKey(key) == null) continue;
+      final previous = review[key];
+      final open = previous != null &&
+          previous['resolvedAt'] == null &&
+          previous['dismissedAt'] == null;
+      if (report['correct'] == true) {
+        if (open && previous['reason'] == 'tashkeel') {
+          review[key] = {...previous, 'resolvedAt': clock.iso};
+        }
+        continue;
+      }
+      if (open && previous['reason'] != 'tashkeel') continue;
+      final heardText = (report['heardText'] as String? ?? '');
+      final sliced =
+          heardText.substring(0, min(500, heardText.length));
+      review[key] = open
+          ? {...previous, 'heardText': sliced}
+          : {
+              'key': key,
+              'reason': 'tashkeel',
+              'flaggedAt': clock.iso,
+              'heardText': sliced,
+            };
+    }
+    current['reviewWords'] = review.values.toList()
+      ..sort((a, b) => _order(a['key'] as String, b['key'] as String));
     return checkpoint(current['status'] as String, clock);
   }
 

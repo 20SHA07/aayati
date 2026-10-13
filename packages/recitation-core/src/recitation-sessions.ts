@@ -30,7 +30,7 @@ export interface SavedGoal {
 }
 
 export type RecitationReviewWord = {
-  key: string; reason: 'skipped' | 'uncertain'; flaggedAt?: string; resolvedAt?: string;
+  key: string; reason: 'skipped' | 'uncertain' | 'tashkeel'; flaggedAt?: string; resolvedAt?: string;
   dismissedAt?: string; reviewAfter?: string; reviewUpdatedAt?: string;
   issueKind?: 'skipped' | 'different' | 'extra'; heardText?: string;
 };
@@ -81,7 +81,7 @@ export type ProgressStats = {
   activeDays: string[];
   days: ProgressDay[];
   sessionCount: number;
-  reviewQueue: Array<{ key: string; reason: 'skipped' | 'uncertain'; sessionId: string; updatedAt: string }>;
+  reviewQueue: Array<{ key: string; reason: 'skipped' | 'uncertain' | 'tashkeel'; sessionId: string; updatedAt: string }>;
 };
 export type GoalProgress = { value: number; target: number; percent: number; complete: boolean; periodStart: string; periodEnd: string; upcoming: boolean; unit: 'pages' | 'verses'; totalValue: number };
 
@@ -211,7 +211,7 @@ export function validateRecitationSession(value: unknown): RecitationSession | n
   }
   const reviewWords = new Map<string, RecitationReviewWord>();
   for (const word of value.reviewWords) {
-    if (!object(word) || typeof word.key !== 'string' || !parseWordKey(word.key) || !['skipped', 'uncertain'].includes(String(word.reason)) || word.resolvedAt !== undefined && !validDate(word.resolvedAt) || word.flaggedAt !== undefined && !validDate(word.flaggedAt)) return null;
+    if (!object(word) || typeof word.key !== 'string' || !parseWordKey(word.key) || !['skipped', 'uncertain', 'tashkeel'].includes(String(word.reason)) || word.resolvedAt !== undefined && !validDate(word.resolvedAt) || word.flaggedAt !== undefined && !validDate(word.flaggedAt)) return null;
     if (['dismissedAt', 'reviewAfter', 'reviewUpdatedAt'].some((field) => word[field] !== undefined && !validDate(word[field]))) return null;
     if (word.issueKind !== undefined && !['skipped', 'different', 'extra'].includes(String(word.issueKind))) return null;
     if (word.heardText !== undefined && (typeof word.heardText !== 'string' || word.heardText.length > 500)) return null;

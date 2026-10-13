@@ -66,9 +66,12 @@ test('a normal pause settles within 640 ms and preserves the complete voiced phr
 test('a 200 ms word gap does not split a phrase; a long phrase can end at a natural pause', async () => {
   const f = fixture(); await f.start('test');
   await f.audio(tone(4)); await f.audio(new Float32Array(3200)); await f.audio(tone(4.2));
-  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
+  // The gap may host a soft-tier commit, which is not an endpoint — the phrase
+  // still continues and only the later real pause produces an endpoint final.
   await f.audio(new Float32Array(5760));
-  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
+  assert.ok(f.messages.filter(m => m.type === 'result' && m.isFinal).length >= 1);
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.ok(commits.length <= 1);
 });
 
 test('a nonzero room-sound bed can end a phrase without requiring digital silence', async () => {
@@ -175,12 +178,15 @@ test('without diagnostics the worker never emits a diagnostic message', async ()
   assert.equal(f.messages.filter(m => m.type === 'diagnostic').length, 0);
 });
 
-test('continuous input remains bounded and every forced-boundary sample is retained exactly once', async () => {
+test('continuous input remains bounded and forced-boundary duplication stays under the commit overlap', async () => {
   const f = fixture(); await f.start('test');
   const audio = tone(10);
   for (let i = 0; i < 4; i++) await f.audio(audio);
   await f.stop();
-  assert.equal(f.decodes.reduce((sum, pcm) => sum + pcm.length, 0), 640000);
+  // A commit retains up to commitOverlapSeconds before the cut so a word split
+  // at the boundary decodes whole; each decode can carry at most one overlap.
+  const overlap = Math.round(16000 * 0.8);
+  assert.ok(f.decodes.reduce((sum, pcm) => sum + pcm.length, 0) <= 640000 + f.decodes.length * overlap);
   assert.ok(f.decodes.every(pcm => pcm.length <= 480000));
   assert.equal(f.messages.filter(m => m.type === 'consumed').length, 4);
 });
@@ -202,21 +208,25 @@ test('a 300 ms pause containing a single loud 20 ms blip still ends a long phras
   assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
 });
 
-test('a long phrase does not commit before the forced-commit bound', async () => {
+test('a long phrase past the soft bound commits only inside a real silence gap', async () => {
   const f = fixture();
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
-  // 8 s of voiced bursts with 250 ms gaps: no pause reaches the endpoint and
-  // the phrase stays under ten seconds, so nothing may commit.
+  // 8 s of voiced bursts with 250 ms gaps: under the two-tier bound the gated
+  // commit may fire, but only inside one of the all-quiet gaps.
   for (let i = 0; i < 10; i++) {
     await f.audio(tone(0.55));
     await f.audio(new Float32Array(16000 * 0.25));
   }
   f.flush();
-  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
-  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0].forced, true);
+  assert.equal(commits[0].gated, true);
+  const gap = (i) => commits[0].cutSeconds >= i * 0.8 + 0.55 && commits[0].cutSeconds <= i * 0.8 + 0.8;
+  assert.ok(Array.from({ length: 10 }, (_, i) => i).some(gap), `cut ${commits[0].cutSeconds} outside every gap`);
 });
 
-test('a seven-second phrase with 250 ms gaps does not commit; its final comes from an endpoint', async () => {
+test('a seven-second phrase with 250 ms gaps commits in a gap; the phrase still ends at the endpoint', async () => {
   const f = fixture();
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
   for (let i = 0; i < 9; i++) {
@@ -224,11 +234,46 @@ test('a seven-second phrase with 250 ms gaps does not commit; its final comes fr
     await f.audio(new Float32Array(4000));
   }
   f.flush();
-  assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
-  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0].gated, true);
+  const gap = (i) => commits[0].cutSeconds >= i * 0.75 + 0.5 && commits[0].cutSeconds <= i * 0.75 + 0.75;
+  assert.ok(Array.from({ length: 9 }, (_, i) => i).some(gap), `cut ${commits[0].cutSeconds} outside every gap`);
   await f.audio(new Float32Array(16000));
-  assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
+  assert.ok(f.messages.filter(m => m.type === 'result' && m.isFinal).length >= 1);
+});
+
+test('the gated commit defers across voiced speech and the hard bound still cuts ungated', async () => {
+  const f = fixture(0, { results: count => count === 1 ? { text: 'prefix' } : { text: 'tail' } });
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  // 8 s of unbroken voice: every gated attempt defers, so the phrase keeps
+  // growing and exactly one commit-deferred diagnostic is recorded.
+  await f.audio(tone(4)); f.flush();
+  await f.audio(tone(4)); f.flush();
   assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
+  const deferred = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit-deferred');
+  assert.equal(deferred.length, 1);
+  assert.ok(deferred[0].phraseSeconds >= 6);
+  // Past the hard bound the quietest window is cut even though it is voiced.
+  await f.audio(tone(2.5)); f.flush();
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0].forced, true);
+  assert.equal(commits[0].gated, false);
+});
+
+test('a single pause inside a voiced stretch hosts the gated commit', async () => {
+  const f = fixture(0, { results: count => count === 1 ? { text: 'prefix' } : { text: 'tail' } });
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  // 250 ms is under the long-phrase endpoint yet wide enough for the 200 ms
+  // window: the only qualifying cut lands inside this gap.
+  const audio = tone(8);
+  audio.fill(0, 16000 * 7.0, 16000 * 7.25);
+  await f.audio(audio); f.flush();
+  const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits.length, 1);
+  assert.equal(commits[0].gated, true);
+  assert.ok(commits[0].cutSeconds >= 7.0 && commits[0].cutSeconds <= 7.25, `cut ${commits[0].cutSeconds} outside the gap`);
 });
 
 test('a phrase past forcedCommitSeconds commits at its quietest window', async () => {
@@ -265,7 +310,8 @@ test('a prefix that decodes to empty text is dropped without a final', async () 
   assert.equal(results.filter(m => m.isFinal).length, 0);
   assert.equal(results.at(-1).isFinal, false);
   assert.equal(results.at(-1).utteranceId, 0);
-  assert.ok(f.decodes[0].length + f.decodes[1].length <= 16000 * 10.5);
+  // The tail keeps commitOverlapSeconds of already-committed audio for context.
+  assert.ok(f.decodes[0].length + f.decodes[1].length <= 16000 * 10.5 + Math.round(16000 * 0.8));
   assert.ok(f.decodes[1].length < 16000 * 10.5);
 });
 
