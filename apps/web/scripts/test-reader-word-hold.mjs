@@ -124,6 +124,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['@hifz/recitation-core'] = { ...alignment, ...wordIndex,
     ...dependencies['./recitation-reference'], ...dependencies['./recitation-locator'], ...load(coreSource('tashkeel.ts')) };
   dependencies['./session-recordings'] = { saveRecording: async () => true, listSessionRecordings: async () => [], deleteSessionRecordings: async () => {} };
+  dependencies['./goto-query'] = load(source('../app/goto-query.ts'));
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
   dependencies['./mistake-heat'] = load(source('../app/mistake-heat.ts'));
   dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
@@ -864,4 +865,78 @@ test('developer mode shows a save-bug-report button while listening and it trigg
   const off = readerHost({ preferences: { developerMode: false } });
   await off.ready(); await off.click('Start recitation');
   assert.equal(off.devReport().length, 0, 'hidden without developer mode');
+});
+
+test('startup locks on a long unique partial; its own final still confirms the words', async () => {
+  const words = phraseWords(2, 255);
+  const heard = words.slice(2, 8); // 'اله الا هو الحي القيوم لا' — unique to 2:255 (3:2 ends at القيوم)
+  const host = readerHost({ initialChapterId: 112, preferences: { autoFindStart: true } });
+  await host.ready(); await host.click('Start recitation');
+  // Six exact words plus a clipped seventh token: the partial locks
+  // provisionally so the highlight moves before any final arrives.
+  await host.emit(`${phraseText(heard)} تاخ`, false, 'early-lock');
+  assert.match(host.text(host.tree()), /Page 42 of 604/);
+  assert.equal(host.count(), '0 words');
+  assert.deepEqual(host.currentWords().filter((node) => node.props['data-recitation-evidence'] === 'tentative').map((node) => node.props['data-word-key']), heard.map(key));
+  // The same utterance is not consumed by the provisional lock, so its final
+  // confirms the phrase normally — no duplicates, no invented skips.
+  await host.emit(`${phraseText(heard)} تاخذه`, true, 'early-lock');
+  assert.equal(host.current().startWordKey, '2:255:3');
+  assert.deepEqual(host.current().confirmedWordKeys, [...heard, words[8]].map(key));
+  assert.deepEqual(host.current().reviewWords, []);
+});
+
+// The drawer is a component node in the stub tree — invoke it to render its
+// contents. Each invocation consumes hook slots, so the result is cached per
+// rendered tree and only recomputed after the host re-renders.
+const makeDrawer = (host) => {
+  let lastTree; let lastDrawer;
+  return () => {
+    const tree = host.tree();
+    if (tree !== lastTree) {
+      lastTree = tree;
+      const node = host.nodes((item) => typeof item.type === 'function' && item.props && 'onPage' in item.props && 'navTab' in item.props)[0];
+      lastDrawer = node ? node.type(node.props) : null;
+    }
+    return lastDrawer;
+  };
+};
+const gotoInput = (host, drawer) => host.nodes((node) => node.type === 'input' && node.props['aria-label'] === 'Go to', drawer())[0];
+const gotoType = async (host, drawer, value) => { gotoInput(host, drawer).props.onChange({ target: { value } }); await host.settle(); };
+const gotoEnter = async (host, drawer) => { gotoInput(host, drawer).props.onKeyDown({ key: 'Enter', preventDefault() {}, stopPropagation() {} }); await host.settle(); };
+
+test('the Go-to field navigates by verse reference, page, and juz', async () => {
+  const host = readerHost(); await host.ready();
+  const drawer = makeDrawer(host);
+
+  await host.click('Open Quran navigation');
+  await gotoType(host, drawer, '2:255'); await gotoEnter(host, drawer);
+  assert.match(host.text(host.tree()), /Page 42 of 604/);
+
+  await host.click('Open Quran navigation');
+  await gotoType(host, drawer, 'page 50'); await gotoEnter(host, drawer);
+  assert.match(host.text(host.tree()), /Page 50 of 604/);
+
+  await host.click('Open Quran navigation');
+  await gotoType(host, drawer, 'juz 30'); await gotoEnter(host, drawer);
+  assert.match(host.text(host.tree()), /Page 582 of 604/);
+});
+
+test('the Go-to field lists matching surahs and rejects bad references', async () => {
+  const host = readerHost(); await host.ready();
+  const drawer = makeDrawer(host);
+  await host.click('Open Quran navigation');
+
+  await gotoType(host, drawer, 'kahf');
+  const results = host.nodes((node) => node.props?.role === 'option', drawer());
+  assert.equal(results[0].props['aria-selected'], true);
+  assert.match(host.text(results[0]), /Al-Kahf/);
+  results[0].props.onClick(); await host.settle();
+  assert.match(host.text(host.tree()), /Page 293 of 604/);
+
+  await host.click('Open Quran navigation');
+  await gotoType(host, drawer, '2:300');
+  assert.match(host.text(drawer()), /No such verse/);
+  await gotoEnter(host, drawer);
+  assert.match(host.text(drawer()), /No such verse/); // still in the drawer — no navigation happened
 });

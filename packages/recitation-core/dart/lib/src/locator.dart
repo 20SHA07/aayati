@@ -20,12 +20,17 @@ class RecitationLocation {
   /// locking.
   final List<String> consumedUtteranceIds;
 
+  /// True when the lock came from a partial transcript: its utterance is not
+  /// consumed, so its own final still reaches the aligner afterward.
+  final bool? provisional;
+
   const RecitationLocation({
     required this.wordKey,
     required this.endWordKey,
     required this.wordCount,
     required this.replay,
     required this.consumedUtteranceIds,
+    this.provisional,
   });
 
   Map<String, dynamic> toJson() => {
@@ -34,6 +39,7 @@ class RecitationLocation {
         'wordCount': wordCount,
         'replay': replay.map((item) => item.toJson()).toList(),
         'consumedUtteranceIds': consumedUtteranceIds,
+        if (provisional != null) 'provisional': provisional,
       };
 }
 
@@ -74,6 +80,9 @@ class _Candidate {
 
 final Expando<_PreparedCorpus> _prepared = Expando('_prepared');
 const int _minWords = 3;
+// A partial may lock the position only on this many exactly matched words —
+// far above any ambiguous common phrase.
+const int _partialMinWords = 5;
 const int _maxTokens = 240;
 // Retain all accepted IDs rather than evicting old ones and allowing a replay.
 // An extraordinary four-thousand-final search requires a new microphone start.
@@ -352,6 +361,7 @@ class QuranRecitationLocator {
                       isFinal: item.isFinal))
                   .toList(),
               consumedUtteranceIds: [...match.consumedUtteranceIds],
+              provisional: match.provisional,
             ),
     );
   }
@@ -362,8 +372,49 @@ class QuranRecitationLocator {
           'A stable utterance ID, text, and final status are required');
     }
     if (_snapshot.status == 'located' ||
-        !update.isFinal ||
         _accepted.contains(update.utteranceId)) {
+      return getSnapshot();
+    }
+    if (!update.isFinal) {
+      // A partial may lock early so the highlight does not wait for a phrase
+      // final. It only looks at complete tokens — the last one is often
+      // clipped mid-word — and only a strong unique match locks; anything
+      // weaker simply leaves the listening snapshot untouched.
+      if (_snapshot.status != 'listening' &&
+          _snapshot.status != 'ambiguous') {
+        return getSnapshot();
+      }
+      if (update.text.length > _maxTokens * 200 ||
+          _anyLetter.hasMatch(
+              unorm.nfkc(update.text).replaceAll(_nonArabicStrip, ''))) {
+        return getSnapshot();
+      }
+      final tokens = _tokenize(update.text);
+      if (tokens.length > _maxTokens) return getSnapshot();
+      if (tokens.isNotEmpty) tokens.removeLast();
+      if (tokens.isEmpty) return getSnapshot();
+      final attempt = _locate([..._buffer, ...tokens], update.utteranceId);
+      final attemptMatch = attempt.match;
+      if (attempt.status == 'located' &&
+          attemptMatch != null &&
+          attemptMatch.wordCount >= _partialMinWords) {
+        _snapshot = RecitationLocatorSnapshot(
+          status: 'located',
+          match: RecitationLocation(
+            wordKey: attemptMatch.wordKey,
+            endWordKey: attemptMatch.endWordKey,
+            wordCount: attemptMatch.wordCount,
+            replay: [
+              TranscriptUpdate(
+                  utteranceId: update.utteranceId,
+                  text: attemptMatch.replay[0].text,
+                  isFinal: false)
+            ],
+            consumedUtteranceIds: [..._accepted],
+            provisional: true,
+          ),
+        );
+      }
       return getSnapshot();
     }
     if (_accepted.length >= _maxFinals) {

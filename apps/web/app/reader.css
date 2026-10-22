@@ -273,6 +273,24 @@ to { opacity: 1; }
 .drawer-action { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 14px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--accent); cursor: pointer; }
 .drawer-action > svg { color: var(--gold); flex-shrink: 0; }
 .drawer-action:hover { background: var(--accent-soft); }
+.drawer-goto { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-bottom: 14px; border-radius: 999px; color: var(--text-2); }
+.drawer-goto > svg { flex-shrink: 0; color: var(--gold); }
+.drawer-goto input { flex: 1; min-width: 0; height: 42px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; outline: none; }
+.drawer-goto input::placeholder { color: var(--muted); }
+.drawer-goto input::-webkit-search-cancel-button { display: none; }
+.drawer-goto button { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; color: var(--muted); }
+.drawer-goto button:hover { background: var(--accent-soft); color: var(--accent); }
+.goto-results { display: grid; gap: 6px; margin-bottom: 14px; }
+.goto-results button { display: grid; grid-template-columns: 44px minmax(0,1fr) 40px 16px; align-items: center; height: 52px; padding: 0; border: 1px solid var(--surface-3); border-radius: 9px; background: var(--surface); text-align: left; overflow: hidden; }
+.goto-results button:hover { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.goto-results button > span:first-child { width: 36px; height: 27px; margin-left: 9px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 3px; color: var(--text-2); font-size: 13px; overflow: hidden; }
+.goto-results button > span:nth-child(2) { padding-left: 12px; min-width: 0; }
+.goto-results b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 500; }
+.goto-results small { display: block; margin-top: 1px; color: var(--text-2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goto-results .surah-glyph { justify-self: center; font-size: 15px; color: var(--gold); }
+.goto-results button > svg { color: var(--muted); }
+.goto-error, .goto-empty { margin: 4px 2px 8px; color: var(--text-2); font-size: 13px; }
+.goto-error { color: var(--danger, #b3261e); }
 .flow-reading::-webkit-scrollbar, .drawer-scroll::-webkit-scrollbar, .recent-reads::-webkit-scrollbar { display: none; }
 /* Size against the available reader stage, including the desktop sidebar width. */
 .reader-page { container-name: reader; container-type: size; }

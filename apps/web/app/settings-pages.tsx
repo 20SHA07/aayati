@@ -13,7 +13,6 @@ import {
 import type { ManualSession, Preferences, SettingKey } from './app-model';
 import { settingTitles } from './app-model';
 import { chapters } from './data';
-import previewPage from '../public/quran-pages-v1/597.json';
 import previewTranslation from 'quran-json/dist/chapters/en/95.json';
 import { RadioRow, SettingRow, Sheet, SubpageHeader, Toggle } from './ui';
 import { getProgressStats, localDayKey } from './recitation-sessions';
@@ -175,13 +174,24 @@ function PreviewOrnament() {
   return <svg className="preview-ornament" viewBox="0 0 60 27" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M2 2h56v23H2zM4 4c10 0 3 10 13 10S22 4 31 4s8 10 17 10 4-10 8-10M4 23c10 0 3-10 13-10s5 10 14 10 8-10 17-10 4 10 8 10" /><path d="M7 7c12 0 2 13 12 13S22 7 31 7s9 13 17 13 0-13 7-13M6 20c13-4 4-10 13-10s4 10 12 10 6-10 16-10 3 10 8 10M16 3c-7 5-7 16 0 21M45 3c7 5 7 16 0 21" /><path d="m30 3 5 10-5 11-5-11z" /></svg>;
 }
 
+type MushafPageFile = { specialLines: Array<{ lineNumber: number; kind: string; chapterId?: number }>; words: Array<{ id: number; lineNumber: number; text: string; code: string }> };
+
 function MushafPreview({ layout }: { layout: Preferences['readingLayout'] }) {
+  const [bookPage, setBookPage] = useState<MushafPageFile | null>(null);
+  useEffect(() => {
+    if (layout !== 'Book' || bookPage) return;
+    let active = true;
+    void fetch('/quran-pages-v1/597.json').then((response) => (response.ok ? (response.json() as Promise<MushafPageFile>) : null))
+      .then((page) => { if (active && page) setBookPage(page); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [layout, bookPage]);
   if (layout !== 'Book') return <div className={`mushaf-preview adaptive-preview ${layout === 'Quran Text' ? 'text-preview' : ''}`} dir="rtl"><h3>سُورَةُ التِّينِ</h3>{previewTranslation.verses.slice(0, 4).map((verse) => <div key={verse.id}><p>{verse.text} <span>﴿{verse.id}﴾</span></p>{layout === 'Translation / Transliteration' ? <p className="translation-preview-copy" dir="ltr">{verse.translation}</p> : null}</div>)}</div>;
+  if (!bookPage) return <div className="mushaf-preview book-preview" dir="rtl" aria-label="Madani Mushaf preview, page 597" />;
   return <div className="mushaf-preview book-preview" dir="rtl" aria-label="Madani Mushaf preview, page 597">{Array.from({ length: 15 }, (_, index) => index + 1).map((line) => {
-    const special = previewPage.specialLines.find((entry) => entry.lineNumber === line);
-    if (special?.kind === 'surah-header') return <div className="preview-surah" key={line}><PreviewOrnament /><b>سُورَةُ {chapters[special.chapterId - 1].name}</b><PreviewOrnament /></div>;
+    const special = bookPage.specialLines.find((entry) => entry.lineNumber === line);
+    if (special?.kind === 'surah-header') return <div className="preview-surah" key={line}><PreviewOrnament /><b>سُورَةُ {chapters[(special.chapterId ?? 1) - 1].name}</b><PreviewOrnament /></div>;
     if (special?.kind === 'basmala') return <div className="preview-basmala" key={line} role="img" aria-label="بسم الله الرحمن الرحيم" />;
-    return <div className="preview-qcf-line" key={line}>{previewPage.words.filter((word) => word.lineNumber === line).map((word) => <span key={word.id} aria-label={word.text}>{word.code}</span>)}</div>;
+    return <div className="preview-qcf-line" key={line}>{bookPage.words.filter((word) => word.lineNumber === line).map((word) => <span key={word.id} aria-label={word.text}>{word.code}</span>)}</div>;
   })}</div>;
 }
 

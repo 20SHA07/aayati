@@ -34,6 +34,7 @@ import { chapters } from './data';
 import type { Chapter } from './data';
 import { Sheet, Toast } from './ui';
 import { QuranSearchPanel, SimilarPhrasesPanel } from './quran-search-panel';
+import { parseGotoQuery, type GotoResult } from './goto-query';
 import { ReaderPracticeSheet } from './reader-practice';
 import { TajweedQuizSheet } from './reader-tajweed';
 import { TajweedDrillSheet } from './reader-tajweed-drill';
@@ -1295,7 +1296,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {toast ? <Toast>{toast}</Toast> : null}
       {contextVerse ? <div className="verse-context" role="dialog" aria-label={`Verse ${contextVerse.chapterId}:${contextVerse.verseId} actions`}><span>{contextVerse.chapterId}:{contextVerse.verseId}</span>{contextVerse.position != null && contextGloss ? <span className="verse-context-gloss" dir="auto">{contextGloss}</span> : null}<button className="chip" type="button" onClick={() => toggleBookmark(contextVerse)}><Bookmark size={16} aria-hidden="true" />{bookmarks.some((item) => item.chapterId === contextVerse.chapterId && item.verseId === contextVerse.verseId) ? 'Remove bookmark' : 'Bookmark verse'}</button><button className="chip" type="button" onClick={() => { void selectRecitationVerse(contextVerse); }}><Mic size={16} aria-hidden="true" />Recite from here</button>{contextVerse.position != null && wordAudio.hasSegments ? <button className="chip" type="button" onClick={() => { playWordAudio(`${contextVerse.chapterId}:${contextVerse.verseId}:${contextVerse.position}`, true); setContextVerse(null); }}><Play size={16} aria-hidden="true" />Play from this word</button> : null}<button className="chip" type="button" onClick={() => { setTafsirVerse({ chapterId: contextVerse.chapterId, verseId: contextVerse.verseId }); setContextVerse(null); }}><BookOpen size={16} aria-hidden="true" />Tafsir</button><button className="icon-btn" type="button" onClick={() => setContextVerse(null)} aria-label="Close verse actions"><X aria-hidden="true" size={16} /></button></div> : null}
       {tafsirVerse ? <TafsirSheet reference={tafsirVerse} preferences={preferences} updatePreferences={updatePreferences} onClose={() => setTafsirVerse(null)} /> : null}
-      {overlay === 'navigation' ? <NavigationDrawer chapterId={chapterId} recentReads={recentReads} navTab={navTab} setNavTab={setNavTab} sortOrder={sortOrder} setSortOrder={setSortOrder} sortOpen={sortOpen} setSortOpen={setSortOpen} expandedJuz={expandedJuz} setExpandedJuz={setExpandedJuz} bookmarks={bookmarks} onSelect={changeReference} onHome={() => { stopRecitation(); onBack(); }} onSettings={() => { stopRecitation(); onSettings(); }} onClose={() => { setDrawerOffset(0); setSortOpen(false); setOverlay(null); }} offset={drawerOffset} setOffset={setDrawerOffset} startYRef={drawerStartY} /> : null}
+      {overlay === 'navigation' ? <NavigationDrawer chapterId={chapterId} recentReads={recentReads} navTab={navTab} setNavTab={setNavTab} sortOrder={sortOrder} setSortOrder={setSortOrder} sortOpen={sortOpen} setSortOpen={setSortOpen} expandedJuz={expandedJuz} setExpandedJuz={setExpandedJuz} bookmarks={bookmarks} onSelect={changeReference} onPage={(target) => { setDrawerOffset(0); setSortOpen(false); setOverlay(null); setView('reader'); void loadPage(target); }} onHome={() => { stopRecitation(); onBack(); }} onSettings={() => { stopRecitation(); onSettings(); }} onClose={() => { setDrawerOffset(0); setSortOpen(false); setOverlay(null); }} offset={drawerOffset} setOffset={setDrawerOffset} startYRef={drawerStartY} /> : null}
       {overlay === 'layout' ? <LayoutSheet preferences={preferences} updatePreferences={updatePreferences} manifest={mushafManifest} script={mushafScript} translationName={activeTranslationName} onClose={() => setOverlay(null)} /> : null}
     </main>
   );
@@ -1305,10 +1306,17 @@ function SurahOrnament() {
   return <svg className="surah-ornament" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M2 2h116v36H2zM7 5c13 0 17 8 10 14S8 33 20 35c8 0 14-7 9-12S12 21 12 29M7 35c14-2 23-12 16-22S9 9 13 13s17-7 22 0-5 10-8 8M4 20c10-10 22-10 32 0S23 39 15 30M29 3c12 2 11 11 4 13s-6-9 1-8 3 16 15 18c7 0 9-9 3-11s-8 7-3 7M29 37c14-1 16-11 9-13s-5 8 1 7 6-15 18-17M43 3c6 11 23 1 23 10s-9 5-8 1 9-5 11 5M43 37c7-11 23-1 23-10s-9-5-8-1 9 5 11-5M3 6c10 2 8 11 0 14M3 34c10-2 8-11 0-14M77 5c-12 4-12 26 0 30M77 5h19c13 0 22 8 22 15s-9 15-22 15H77"/><ellipse cx="89" cy="20" rx="17" ry="14"/><path d="M70 4 66 1M70 36l-4 3M7 3l5 3M7 37l5-3"/></g></svg>;
 }
 
-function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder, setSortOrder, sortOpen, setSortOpen, expandedJuz, setExpandedJuz, bookmarks, onSelect, onHome, onSettings, onClose, offset, setOffset, startYRef }: { chapterId: number; recentReads: VerseReference[]; navTab: NavTab; setNavTab: (tab: NavTab) => void; sortOrder: 'Ascending' | 'Descending'; setSortOrder: (value: 'Ascending' | 'Descending') => void; sortOpen: boolean; setSortOpen: (value: boolean) => void; expandedJuz: number | null; setExpandedJuz: (value: number | null) => void; bookmarks: VerseReference[]; onSelect: (id: number, verse?: number) => void; onHome: () => void; onSettings: () => void; onClose: () => void; offset: number; setOffset: (value: number) => void; startYRef: React.MutableRefObject<number | null> }) {
+function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder, setSortOrder, sortOpen, setSortOpen, expandedJuz, setExpandedJuz, bookmarks, onSelect, onPage, onHome, onSettings, onClose, offset, setOffset, startYRef }: { chapterId: number; recentReads: VerseReference[]; navTab: NavTab; setNavTab: (tab: NavTab) => void; sortOrder: 'Ascending' | 'Descending'; setSortOrder: (value: 'Ascending' | 'Descending') => void; sortOpen: boolean; setSortOpen: (value: boolean) => void; expandedJuz: number | null; setExpandedJuz: (value: number | null) => void; bookmarks: VerseReference[]; onSelect: (id: number, verse?: number) => void; onPage: (page: number) => void; onHome: () => void; onSettings: () => void; onClose: () => void; offset: number; setOffset: (value: number) => void; startYRef: React.MutableRefObject<number | null> }) {
   const [shownProgress, setShownProgress] = useState('Memorization');
   const [progressOpen, setProgressOpen] = useState(false);
   const [snippets, setSnippets] = useState<Record<string, string>>({});
+  const [gotoQuery, setGotoQuery] = useState('');
+  const gotoResults = useMemo(() => parseGotoQuery(gotoQuery, chapters), [gotoQuery]);
+  function commitGoto(result: GotoResult | undefined) {
+    if (!result || result.kind === 'error') return;
+    if (result.kind === 'page') onPage(result.page);
+    else onSelect(result.chapter.id, result.kind === 'verse' ? result.verse : undefined);
+  }
 
   const dialogRef = useRef<HTMLElement | null>(null);
   useReaderDialogFocus(dialogRef, onClose);
@@ -1338,8 +1346,14 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
   function drawerEnd(event: React.PointerEvent) { const finalOffset = startYRef.current == null ? offset : Math.max(0, event.clientY - startYRef.current); startYRef.current = null; setDragging(false); if (finalOffset > 100) onClose(); setOffset(0); }
   function jumpToJuz(juzNumber: number) {
     const scroll = listRef.current;
-    const target = scroll?.querySelector<HTMLElement>(`#${navTab === 'Parts' ? 'part' : 'juz'}-${juzNumber}`);
-    if (scroll && target) scroll.scrollTo({ top: target.offsetTop - scroll.offsetTop, behavior: 'smooth' });
+    if (!scroll) return;
+    const prefix = navTab === 'Parts' ? 'part' : 'juz';
+    // Juz that contain no chapter start have no section on the Chapters tab —
+    // fall back to the nearest following one (Descending order keeps ids ascending in the DOM).
+    const target = Array.from({ length: 30 }, (_, index) => index + 1)
+      .map((offset) => scroll.querySelector<HTMLElement>(`#${prefix}-${Math.min(30, juzNumber + offset)}`))
+      .find(Boolean) ?? scroll.querySelector<HTMLElement>(`[id^="${prefix}-"]`);
+    if (target) scroll.scrollTo({ top: target.offsetTop - scroll.offsetTop, behavior: 'smooth' });
   }
 
   return <div className="drawer-backdrop navigation-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
@@ -1350,8 +1364,24 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
           <button className="drawer-action framed-card" type="button" onClick={onHome}><Home aria-hidden="true" size={19} />Home</button>
           <button className="drawer-action framed-card" type="button" onClick={onSettings}><Settings aria-hidden="true" size={19} />Settings</button>
         </div>
-        <h2 className="overline">Recently read</h2>
-        <div className="recent-reads">{recentReads.map((item) => <button className={chapterId === item.chapterId ? 'active' : ''} type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><span>{referenceKey(item)}</span><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>PG. {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight aria-hidden="true" size={26} /></button>)}</div>
+        <div className="drawer-goto framed-card">
+          <Search aria-hidden="true" size={18} />
+          <input type="search" dir="auto" aria-label="Go to" autoComplete="off" placeholder="Surah name, 2:255, page 50, juz 3" value={gotoQuery} onChange={(event) => setGotoQuery(event.target.value)} onKeyDown={(event) => {
+            if (event.key === 'Escape' && gotoQuery) { event.stopPropagation(); setGotoQuery(''); }
+            else if (event.key === 'Enter') { event.preventDefault(); commitGoto(gotoResults[0]); }
+          }} />
+          {gotoQuery ? <button type="button" aria-label="Clear" onClick={() => setGotoQuery('')}><X aria-hidden="true" size={15} /></button> : null}
+        </div>
+        {gotoQuery ? <div className="goto-results" role="listbox" aria-label="Go to results">{gotoResults.length ? gotoResults.map((result, index) => {
+          if (result.kind === 'error') return <p className="goto-error" role="alert" key="error">{result.message}</p>;
+          const first = result.kind === 'page' ? getPageMeta(quranPage(result.page)).first : null;
+          const chapter = result.kind === 'page' ? chapters[first![0] - 1] : result.chapter;
+          const label = result.kind === 'page' ? `Page ${result.page}` : result.kind === 'verse' ? `${result.chapter.id}:${result.verse}` : String(result.chapter.id);
+          const detail = result.kind === 'page' ? `Opens at ${chapter.transliteration} ${first!.join(':')}` : result.kind === 'verse' ? `Verse ${result.chapter.id}:${result.verse} · Page ${findPage(surah(result.chapter.id), ayah(result.verse))}` : `${result.chapter.translation} · ${result.chapter.total_verses} verses`;
+          return <button type="button" role="option" aria-selected={index === 0} key={result.kind === 'page' ? `page-${result.page}` : `${chapter.id}-${result.kind === 'verse' ? result.verse : ''}`} onClick={() => commitGoto(result)}><span>{label}</span><span><b>{result.kind === 'page' ? `Page ${result.page}` : chapter.transliteration}</b><small>{detail}</small></span><strong className="surah-glyph" role="img" aria-label={chapter.name}>{`surah${String(chapter.id).padStart(3, '0')}`}</strong><ChevronRight aria-hidden="true" size={16} /></button>;
+        }) : <p className="goto-empty">No matches</p>}</div>
+          : <><h2 className="overline">Recently read</h2>
+        <div className="recent-reads">{recentReads.map((item) => <button className={chapterId === item.chapterId ? 'active' : ''} type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><span>{referenceKey(item)}</span><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>PG. {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight aria-hidden="true" size={26} /></button>)}</div></>}
         <h2 className="overline">Browse</h2>
         <div className="drawer-tabs" role="tablist" aria-label="Quran navigation sections">{(['Chapters', 'Parts', 'Bookmarks'] as NavTab[]).map((tab) => <button className={navTab === tab ? 'active' : ''} type="button" role="tab" aria-selected={navTab === tab} key={tab} onClick={() => { setNavTab(tab); setSortOpen(false); setProgressOpen(false); listRef.current?.scrollTo(0, 0); }}>{tab === 'Bookmarks' ? <Bookmark aria-hidden="true" size={18} fill="currentColor" /> : null}{tab}</button>)}</div>
         <div className={`drawer-filters ${navTab === 'Bookmarks' ? 'bookmarks-filters' : ''}`}>
@@ -1361,7 +1391,7 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
       </div>
       <div className={`drawer-list-area ${navTab === 'Bookmarks' ? 'bookmarks-area' : ''}`}>
         <div className="drawer-scroll" ref={listRef}>
-          {navTab === 'Chapters' ? <div className="drawer-chapters" role="tabpanel">{orderedJuz.map((juzNumber) => { const items = chapters.filter((item) => chapterJuz.get(item.id) === juzNumber); if (sortOrder === 'Descending') items.reverse(); return <section key={juzNumber} id={`juz-${juzNumber}`}><h3>Juz {juzNumber}</h3>{items.map((item) => <button className={item.id === chapterId ? 'current' : ''} type="button" key={item.id} onClick={() => onSelect(item.id)}><span>{item.id}</span><span><b>{item.transliteration}</b><small>{item.total_verses} verses · {item.type === 'meccan' ? 'Meccan' : 'Medinan'}</small></span><strong className="surah-glyph" aria-label={item.name} role="img">{`surah${String(item.id).padStart(3, '0')}`}</strong></button>)}</section>; })}</div> : null}
+          {navTab === 'Chapters' ? <div className="drawer-chapters" role="tabpanel">{orderedJuz.map((juzNumber) => { const items = chapters.filter((item) => chapterJuz.get(item.id) === juzNumber); if (!items.length) return null; if (sortOrder === 'Descending') items.reverse(); return <section key={juzNumber} id={`juz-${juzNumber}`}><h3>Juz {juzNumber}</h3>{items.map((item) => <button className={item.id === chapterId ? 'current' : ''} type="button" key={item.id} onClick={() => onSelect(item.id)}><span>{item.id}</span><span><b>{item.transliteration}</b><small>{item.total_verses} verses · {item.type === 'meccan' ? 'Meccan' : 'Medinan'}</small></span><strong className="surah-glyph" aria-label={item.name} role="img">{`surah${String(item.id).padStart(3, '0')}`}</strong></button>)}</section>; })}</div> : null}
           {navTab === 'Parts' ? <div className="parts-list" role="tabpanel">{orderedJuz.map((juzNumber) => { const meta = getJuzMeta(juz(juzNumber)); return <section key={juzNumber} id={`part-${juzNumber}`}><button type="button" aria-expanded={expandedJuz === juzNumber} onClick={() => setExpandedJuz(expandedJuz === juzNumber ? null : juzNumber)}><span><b>Juz {juzNumber}</b><small>{chapters[meta.first[0] - 1].transliteration} - {meta.first[0]}:{meta.first[1]}</small></span><strong dir="rtl">{snippets[`${meta.first[0]}:${meta.first[1]}`]}</strong><ChevronDown aria-hidden="true" className={expandedJuz === juzNumber ? 'rotated' : ''} size={21} /></button>{expandedJuz === juzNumber ? <div className="part-subdivisions">{Array.from({ length: 8 }, (_, quarter) => { const quarterMeta = getRubAlHizbMeta(rub((juzNumber - 1) * 8 + quarter + 1)); return <button type="button" key={quarter} onClick={() => onSelect(quarterMeta.first[0], quarterMeta.first[1])}><i>{quarter % 4 === 0 ? (juzNumber - 1) * 2 + quarter / 4 + 1 : ''}</i><span>{chapters[quarterMeta.first[0] - 1].transliteration} - {quarterMeta.first[0]}:{quarterMeta.first[1]}</span><strong dir="rtl">{snippets[`${quarterMeta.first[0]}:${quarterMeta.first[1]}`]}</strong></button>; })}</div> : null}</section>; })}</div> : null}
           {navTab === 'Bookmarks' ? sortedBookmarks.length ? <div className="bookmark-list" role="tabpanel">{sortedBookmarks.map((item) => <button type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><Bookmark aria-hidden="true" size={22} /><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>{referenceKey(item)} · Page {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight aria-hidden="true" size={22} /></button>)}</div> : <div className="bookmarks-empty" role="tabpanel"><p>You have no bookmarks. To create one, long press on an ayah and then tap the bookmark button.</p></div> : null}
         </div>

@@ -11,6 +11,9 @@ export type RecitationLocation = {
   replay: TranscriptUpdate[];
   /** Includes rejected attempts, so late packets cannot reopen them after locking. */
   consumedUtteranceIds: string[];
+  /** True when the lock came from a partial transcript: its utterance is not
+   * consumed, so its own final still reaches the aligner afterward. */
+  provisional?: boolean;
 };
 export type RecitationLocatorSnapshot = {
   status: 'listening' | 'ambiguous' | 'not-found' | 'located';
@@ -20,6 +23,9 @@ type PreparedCorpus = { forms: ReadonlySet<string>[]; keys: string[]; firstForms
 type Candidate = { start: number; end: number; tokens: string[] };
 const prepared = new WeakMap<readonly string[], PreparedCorpus>();
 const MIN_WORDS = 3;
+// A partial may lock the position only on this many exactly matched words —
+// far above any ambiguous common phrase.
+const PARTIAL_MIN_WORDS = 5;
 const MAX_TOKENS = 240;
 // Retain all accepted IDs rather than evicting old ones and allowing a replay.
 // An extraordinary four-thousand-final search requires a new microphone start.
@@ -195,7 +201,24 @@ export class QuranRecitationLocator {
 
   accept(update: TranscriptUpdate): RecitationLocatorSnapshot {
     if (!update.utteranceId || typeof update.utteranceId !== 'string' || typeof update.text !== 'string' || typeof update.isFinal !== 'boolean') throw new TypeError('A stable utterance ID, text, and final status are required');
-    if (this.snapshot.status === 'located' || !update.isFinal || this.accepted.has(update.utteranceId)) return this.getSnapshot();
+    if (this.snapshot.status === 'located' || this.accepted.has(update.utteranceId)) return this.getSnapshot();
+    if (!update.isFinal) {
+      // A partial may lock early so the highlight does not wait for a phrase
+      // final. It only looks at complete tokens — the last one is often
+      // clipped mid-word — and only a strong unique match locks; anything
+      // weaker simply leaves the listening snapshot untouched.
+      if (this.snapshot.status !== 'listening' && this.snapshot.status !== 'ambiguous') return this.getSnapshot();
+      if (update.text.length > MAX_TOKENS * 200 || /\p{L}/u.test(update.text.normalize('NFKC').replace(/\p{Script=Arabic}|\u0640/gu, ''))) return this.getSnapshot();
+      const tokens = tokenize(update.text);
+      if (tokens.length > MAX_TOKENS) return this.getSnapshot();
+      tokens.pop();
+      if (!tokens.length) return this.getSnapshot();
+      const attempt = this.locate([...this.buffer, ...tokens], update.utteranceId);
+      if (attempt.status === 'located' && attempt.match && attempt.match.wordCount >= PARTIAL_MIN_WORDS) {
+        this.snapshot = { status: 'located', match: { ...attempt.match, replay: [{ utteranceId: update.utteranceId, text: attempt.match.replay[0].text, isFinal: false }], consumedUtteranceIds: [...this.accepted], provisional: true } };
+      }
+      return this.getSnapshot();
+    }
     if (this.accepted.size >= MAX_FINALS) { this.snapshot = { status: 'not-found' }; return this.getSnapshot(); }
     this.accepted.add(update.utteranceId);
     if (update.text.length > MAX_TOKENS * 200 || /\p{L}/u.test(update.text.normalize('NFKC').replace(/\p{Script=Arabic}|\u0640/gu, ''))) {
