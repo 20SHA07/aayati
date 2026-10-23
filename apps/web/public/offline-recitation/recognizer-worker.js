@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 6, forcedCommitHardSeconds: 10, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.5, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 5, forcedCommitHardSeconds: 7, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
 let manifest;
 let runtime;
 let recognizer;
