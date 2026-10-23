@@ -45,7 +45,7 @@ import { useMushafLineFit } from './use-mushaf-fit';
 import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation';
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
-import { loadRecitationReference, RecitationReferenceWindow } from '@hifz/recitation-core';
+import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
 import { getRecitationResumeWordKey, ReaderSessionJournal } from './reader-session';
 import { getWordPage, parseWordKey, type RecitationSession } from './recitation-sessions';
@@ -271,6 +271,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const [pausedForWord, setPausedForWord] = useState<string | null>(null);
   const [unclearWordKey, setUnclearWordKey] = useState<string | null>(null);
   const referenceWindowRef = useRef<RecitationReferenceWindow | null>(null);
+  const referenceTextRef = useRef<readonly string[] | null>(null);
   const startLocatorRef = useRef<{ locator: QuranRecitationLocator; text: readonly string[]; intent: number } | null>(null);
   const locatedFinalIdsRef = useRef(new Set<string>());
   const locationJumpRef = useRef<AbortController | null>(null);
@@ -699,6 +700,16 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     }
     carriedKeysRef.current = held;
     setCarried(held.length ? { tentative: held, active: previous?.activeWordKey ?? null } : null);
+    // Per-stream expected-word biasing: nudge each decode toward the next 40
+    // reference words (score 0.8 — measured neutral on clean audio, +3-9 words
+    // on real mics). Tracking mode only; an empty list keeps decode unbiased.
+    if (result.isFinal) {
+      const ref = referenceTextRef.current;
+      try {
+        const idx = ref && snapshot.nextWordKey ? referenceOrdinal(snapshot.nextWordKey) : -1;
+        voice.sendBias(idx >= 0 ? [...new Set(ref!.slice(idx, idx + 40))] : []);
+      } catch { voice.sendBias([]); }
+    }
     setAlignment(snapshot);
     voice.diagnostics.note('aligner', { isFinal: result.isFinal, utteranceId: result.utteranceId, confirmed: snapshot.confirmedWordKeys.length, tentative: snapshot.tentativeWordKeys.length, matched: snapshot.matchedWordKeys.length, blocked: snapshot.blockedWordKey, issue: snapshot.issue ? { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey } : null, ignoredTokens: snapshot.ignoredTokenCount, next: snapshot.nextWordKey });
     // A revised partial can clear a visual hold. Only a settled correction
@@ -818,6 +829,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     startLocatorRef.current = findStart ? { locator: new QuranRecitationLocator(referenceText), text: referenceText, intent } : null;
     setFindingStart(findStart ? 'listening' : null);
     referenceWindowRef.current = findStart ? null : new RecitationReferenceWindow(referenceText, wordKey, practiceRangeRef.current ? practiceEndWordKey(practiceRangeRef.current) : undefined);
+    referenceTextRef.current = referenceText;
     alignerRef.current = findStart ? null : new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes, knownWords: knownQuranWords(referenceText) });
     lastSnapshotRef.current = null; clearCarriedAlignment();
     wordPagesRef.current.clear(); wordTextRef.current.clear(); extendTrackingReference();
@@ -956,6 +968,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (!persistSession(draft)) { journalRef.current.restore(previous); setCurrentSession(previous); flash('The sample session could not be saved.'); return; }
     pendingDraftRef.current = { id: draft.id, previous };
     referenceWindowRef.current = null;
+    referenceTextRef.current = referenceText;
     startLocatorRef.current = null; locatedFinalIdsRef.current.clear(); setFindingStart(null);
     alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes, knownWords: referenceText ? knownQuranWords(referenceText) : undefined });
     wordPagesRef.current = new Map(words.map((word) => [referenceWordKey(word), 1]));

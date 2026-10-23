@@ -38,6 +38,11 @@
       "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb"
     },
     {
+      "path": "models/bpe.vocab",
+      "size": 29200,
+      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495"
+    },
+    {
       "path": "runtime/sherpa-onnx-asr.js",
       "size": 49192,
       "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968"
@@ -74,7 +79,9 @@
     "commitGatedWindowSeconds": 0.12,
     "commitMinLeadSeconds": 1,
     "commitTailSeconds": 0.8,
-    "commitOverlapSeconds": 0.8
+    "commitOverlapSeconds": 0.8,
+    "hotwordsScore": 0.8,
+    "maxActivePaths": 2
   },
   "adaptation": {
     "metadata": {

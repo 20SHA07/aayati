@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.5, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 5, forcedCommitHardSeconds: 7, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.5, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 5, forcedCommitHardSeconds: 7, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8, hotwordsScore: 0.8, maxActivePaths: 2 });
 let manifest;
 let runtime;
 let recognizer;
@@ -49,6 +49,9 @@ let sessionVoiceLevel = 0;
 let partialTimer = null;
 let decodeInterval = SAMPLE_RATE * TUNING.partialMinSeconds;
 let lastInferenceMs = 0;
+// '/'-separated expected words for per-stream hotword biasing (type:'bias').
+// Empty means decode unbiased; each new decode stream picks up the latest set.
+let biasText = '';
 // Track the quietest recent frames rather than assuming every microphone has
 // the same gain. Energy is measured after removing DC; PCM itself is unchanged.
 const energyHistory = [];
@@ -87,6 +90,19 @@ function resetPhrase() {
 }
 
 function send(message) { self.postMessage(message); }
+// Per-stream expected-word biasing: the plain path is unchanged; when the
+// reader has supplied upcoming reference words, the raw export creates a
+// hotword-biased stream (this wrapper build exposes no per-stream method).
+function newStream() {
+  if (!biasText) return recognizer.createStream();
+  const len = runtime.lengthBytesUTF8(biasText) + 1;
+  const buf = runtime._malloc(len);
+  runtime.stringToUTF8(biasText, buf, len);
+  const handle = runtime._SherpaOnnxCreateOfflineStreamWithHotwords(recognizer.handle, buf);
+  runtime._free(buf);
+  return new OfflineStream(handle, runtime);
+}
+
 function freeStream() {
   if (stream) stream.free();
   stream = null;
@@ -350,9 +366,11 @@ async function load() {
       modelConfig: {
         transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
         tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0,
-        modelType: 'nemo_transducer', modelingUnit: '', bpeVocab: '',
+        modelType: 'nemo_transducer', modelingUnit: 'bpe', bpeVocab: '/bpe.vocab',
       },
-      decodingMethod: 'greedy_search',
+      // modified_beam_search is measured neutral vs greedy (beam2-control);
+      // hotwordsScore only applies when the app sends expected words to bias.
+      decodingMethod: 'modified_beam_search', maxActivePaths: TUNING.maxActivePaths, hotwordsScore: TUNING.hotwordsScore,
     }, runtime);
     if (!recognizer.handle) { recognizer = null; throw new Error('The voice engine could not load this model. Please retry.'); }
     // Silero VAD supplies segment boundaries; a load failure keeps the
@@ -483,7 +501,7 @@ function decodePhrase(isFinal) {
     if (cut < 0 && !commitDeferred) { commitDeferred = true; diag('commit-deferred', { phraseSeconds: uncommittedSeconds }); }
   }
   if (cut > 0) {
-    stream = recognizer.createStream();
+    stream = newStream();
     if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
     let committed = '';
     try {
@@ -511,7 +529,7 @@ function decodePhrase(isFinal) {
   let text = '';
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
   if (hasSpeech && phraseLength >= SAMPLE_RATE * 0.35) {
-    stream = recognizer.createStream();
+    stream = newStream();
     if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
     const began = performance.now();
     try {
@@ -622,8 +640,15 @@ self.onmessage = async ({ data }) => {
         sessionVoiceLevel = 0;
         decodeInterval = SAMPLE_RATE * TUNING.partialMinSeconds;
         lastInferenceMs = 0;
+        biasText = '';
         if (vad) vad.reset();
         if (!vad) diag('vad-fallback', {});
+        break;
+      case 'bias':
+        // Expected-word biasing: the reader sends the upcoming reference words
+        // after each final; every new decode stream is created biased toward them.
+        biasText = (data.words || []).join('/');
+        diag('bias', { words: (data.words || []).length });
         break;
       case 'audio':
         if (data.sessionId !== sessionId || !recognizer) return;

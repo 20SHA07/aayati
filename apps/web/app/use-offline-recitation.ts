@@ -572,5 +572,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     return recording && wav ? { wav, seconds: recording.recorder.seconds, flags: recording.flags } : null;
   }, []);
   const recording: VoiceRecording = { active: recordingActive, noteFlag: noteRecordingFlag, takeWav: takeRecording };
-  return { status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate };
+  const sendBias = useCallback((words: readonly string[]) => {
+    workerRef.current?.postMessage({ type: 'bias', words: [...words] });
+  }, []);
+  return { status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias };
 }
