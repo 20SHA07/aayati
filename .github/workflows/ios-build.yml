@@ -1,0 +1,80 @@
+# iOS build for the Flutter hifz app.
+#
+# Produces an unsigned .ipa artifact (Payload/Runner.app zipped) that can be:
+#   - installed on a personal device via AltStore / Sideloadly (free Apple ID re-signing), or
+#   - re-signed later for TestFlight once an Apple Developer account exists.
+#
+# For real TestFlight distribution, add repo secrets and swap the no-codesign
+# build for a signed archive + export:
+#   APPLE_CERTIFICATE_BASE64, APPLE_CERTIFICATE_PASSWORD,
+#   PROVISIONING_PROFILE_BASE64, APP_STORE_CONNECT_KEY_ID,
+#   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_BASE64
+#
+# The app fetches its voice pack + Quran resources over HTTP at runtime, so
+# both URLs must be reachable from the phone. For device testing on your LAN
+# use http://<your-pc-lan-ip>:3000/... with `npm run dev` running; for
+# TestFlight users they must point at the hosted resources bucket.
+
+name: iOS Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice_pack_url:
+        description: 'Base URL the app downloads the offline voice pack from'
+        required: false
+        default: 'http://10.0.2.2:3000/offline-recitation/'
+      quran_resources_url:
+        description: 'Base URL for translations/tafsir/word-by-word resources'
+        required: false
+        default: 'http://10.0.2.2:3000/'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/recitation-core/**'
+      - '.github/workflows/ios-build.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+        # Voice-pack models and corpus are runtime downloads — skip LFS.
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build iOS (unsigned release)
+        run: >-
+          flutter build ios --release --no-codesign
+          --dart-define=VOICE_PACK_URL="${{ github.event.inputs.voice_pack_url || 'http://10.0.2.2:3000/offline-recitation/' }}"
+          --dart-define=QURAN_RESOURCES_URL="${{ github.event.inputs.quran_resources_url || 'http://10.0.2.2:3000/' }}"
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr hifz-unsigned.ipa Payload
+          ls -lh hifz-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hifz-unsigned-ipa
+          path: apps/mobile/hifz-unsigned.ipa
+          retention-days: 14

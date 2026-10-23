@@ -16,6 +16,7 @@
     "import:qul:wbw": "node scripts/import-qul-word-translation.mjs",
     "import:qul:mutashabihat": "node scripts/import-qul-mutashabihat.mjs",
     "generate:segments-catalog": "node scripts/generate-segments-catalog.mjs",
+    "stage:resources": "node scripts/publish-resources.mjs",
     "fetch:tarteel": "node scripts/fetch-tarteel-assets.mjs",
     "build:fonts:ttx": "node scripts/build-fonts-ttx.mjs",
     "export:qul-shape": "node scripts/export-qul-shape.mjs"

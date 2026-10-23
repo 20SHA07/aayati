@@ -114,12 +114,23 @@ export async function clearBugReports(): Promise<void> {
   try { (await openStore()).clear(); } catch { /* Bug capture must never break the app. */ }
 }
 
-export function downloadBugReport(report: BugReport): void {
+export function downloadBugReport(report: BugReport, testerNote?: string): void {
   try {
     if (typeof document === 'undefined') return;
     const stamp = report.startedAt.replace(/[:.]/g, '-');
     const base = `hifz-bug-report-${stamp}`;
-    const files: [string, Blob][] = [[`${base}.json`, new Blob([report.json], { type: 'application/json' })]];
+    let json = report.json;
+    if (testerNote) {
+      try {
+        const parsed = JSON.parse(report.json);
+        // Same shape the live recorder emits for voice.diagnostics.note().
+        const event = { t: parsed.meta?.recordedMs ?? 0, kind: 'tester-note', text: testerNote };
+        if (Array.isArray(parsed.events)) parsed.events.push(event);
+        else parsed.meta = { ...parsed.meta, testerNote };
+        json = JSON.stringify(parsed);
+      } catch { /* Keep the original JSON if it cannot be annotated. */ }
+    }
+    const files: [string, Blob][] = [[`${base}.json`, new Blob([json], { type: 'application/json' })]];
     if (report.wav) files.push([`${base}.wav`, new Blob([report.wav.buffer as ArrayBuffer], { type: 'audio/wav' })]);
     for (const [name, blob] of files) {
       const url = URL.createObjectURL(blob);

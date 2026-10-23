@@ -1,0 +1,23 @@
+[
+  {
+    "file": "phone-desk-ikhlas.wav",
+    "id": "example-phone-desk-112",
+    "speaker": "name-device-room",
+    "verses": "112:1-4",
+    "notes": "Desk recording, quiet room, careful recitation"
+  },
+  {
+    "file": "phone-noisy-ikhlas.wav",
+    "id": "example-phone-noisy-112",
+    "speaker": "name-device-noisy",
+    "verses": "112:1-4",
+    "notes": "Fan on, arm's length; same verses"
+  },
+  {
+    "file": "phone-mistake-ikhlas.wav",
+    "id": "example-phone-mistake-112",
+    "speaker": "name-device-room",
+    "verses": "112:1-4",
+    "notes": "Deliberately skipped verse 2 word 2 — aligner should show it"
+  }
+]

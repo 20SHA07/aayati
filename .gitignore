@@ -41,3 +41,4 @@ research/voice-improvement/model-experiments/beam/*.onnx
 research/voice-improvement/model-experiments/beam/**/*.onnx
 research/voice-improvement/model-experiments/wavs/
 research/voice-improvement/model-experiments/wasm-build/pack/
+research/voice-improvement/real-mic/recordings/

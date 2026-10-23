@@ -366,13 +366,41 @@ class RecitationSettings extends StatelessWidget {
 
 /// Shares the diagnostic JSON + WAV via the platform share sheet. The files
 /// are written to a temp directory only at the moment the user taps Save —
-/// the recorder never persists anything itself.
+/// the recorder never persists anything itself. An optional tester note is
+/// embedded in the JSON meta so the receiver knows what was being attempted.
 Future<void> shareDiagnostics(BuildContext context) async {
   if (!diagnosticsRecorder.hasData) {
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('No diagnostic recording yet. Turn on diagnostics '
             'and recite first.')));
     return;
+  }
+  final noteController = TextEditingController();
+  final note = await showDialog<String>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      title: const Text('Add a note to the report?'),
+      content: TextField(
+        controller: noteController,
+        autofocus: true,
+        maxLines: 3,
+        decoration: const InputDecoration(
+            hintText: 'What went wrong? What were you doing? (optional)'),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(dialog).pop(),
+            child: const Text('Cancel')),
+        FilledButton(
+            onPressed: () =>
+                Navigator.of(dialog).pop(noteController.text.trim()),
+            child: const Text('Share')),
+      ],
+    ),
+  );
+  if (note == null || !context.mounted) return;
+  if (note.isNotEmpty) {
+    diagnosticsRecorder.event('tester-note', {'text': note});
   }
   final directory = await Directory.systemTemp.createTemp('hifz-diag');
   final jsonFile = File('${directory.path}/diagnostic.json')

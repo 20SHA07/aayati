@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:recitation_core/recitation_core.dart';
@@ -80,6 +81,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   SessionController? _session;
   QuranRecognizer? _recognizer;
   SpeechDetector? _detector;
+  String? _packVersion;
   Map<String, String> _paths = const {};
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
@@ -159,6 +161,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     try {
       final manifest = await _pack.fetchManifest();
       if (await _pack.isReady(manifest)) {
+        _packVersion = manifest.packVersion;
         await _loadRecognizer();
       } else {
         setState(() => _status = 'Voice pack needs download — open the menu');
@@ -295,6 +298,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
       diagnostics.begin({
         'script': _script.id,
         'rawMicrophone': _prefs.rawMicrophone,
+        'packVersion': _packVersion,
+        'platform': defaultTargetPlatform.name,
       });
     }
     // Saved recording: opt-in, kept across the capture restarts that word

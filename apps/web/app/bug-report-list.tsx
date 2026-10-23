@@ -12,7 +12,9 @@ export function BugReportList() {
 
   const download = async (id: string) => {
     const report = await getBugReport(id);
-    if (report) downloadBugReport(report);
+    if (!report) return;
+    const note = window.prompt('What went wrong? (optional note saved inside the report)');
+    downloadBugReport(report, note?.trim() || undefined);
   };
   const remove = async (id: string) => { await deleteBugReport(id); reload(); };
   const clear = async () => { await clearBugReports(); reload(); };

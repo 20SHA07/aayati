@@ -161,6 +161,12 @@ upstream renumbered its codepoints (glyph inserted at U+FB90). Afterwards run
   `NEXT_PUBLIC_QURAN_RESOURCES_BASE` to a bucket/CDN holding
   `assets/translations` + `assets/tafsir` or build with
   `HIFZ_SYNC_LARGE_ASSETS=1` to bundle them.
+  `npm run stage:resources -w @hifz/quran-data` hard-links
+  `assets/{translations,tafsir,word-translations}` into
+  `packages/quran-data/build/resources-site/` (fails on unpulled LFS
+  pointers) for upload to any static host. The mobile app reads the same
+  base via `--dart-define=QURAN_RESOURCES_URL=<url>/` — one bucket serves
+  both targets.
   The `indopak` mushaf script (`kind: "text"`) ships the QUL IndoPak Nastaliq
   TTF (font 242) at `assets/quran-fonts/indopak/indopak.ttf`
   (`fontFile: "indopak.ttf"`, family `indopak-text`); its page text comes from
