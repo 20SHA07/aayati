@@ -1,0 +1,44 @@
+diff --git a/wasm/vad-asr/CMakeLists.txt b/wasm/vad-asr/CMakeLists.txt
+index 0735465..0000000 100644
+--- a/wasm/vad-asr/CMakeLists.txt
++++ b/wasm/vad-asr/CMakeLists.txt
+@@ -2,9 +2,7 @@ if(NOT $ENV{SHERPA_ONNX_IS_USING_BUILD_WASM_SH})
+   message(FATAL_ERROR "Please use ./build-wasm-simd-vad.sh to build for wasm VAD")
+ endif()
+ 
+-if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/silero_vad.onnx" OR NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/tokens.txt")
+-  message(FATAL_ERROR "Please read ${CMAKE_CURRENT_SOURCE_DIR}/assets/README.md before you continue")
+-endif()
++# Assets are written into MEMFS by the worker at runtime; no embedding.
+ 
+ set(exported_functions
+   # VAD
+@@ -40,6 +38,8 @@ set(exported_functions
+   SherpaOnnxDestroyOfflineStreamResultJson
+   SherpaOnnxGetOfflineStreamResult
+   SherpaOnnxGetOfflineStreamResultAsJson
++  SherpaOnnxCreateOfflineStreamWithHotwords
++  SherpaOnnxOfflineRecognizerSetConfig
+   #
+   SherpaOnnxFileExists
+ )
+@@ -50,10 +50,10 @@ endforeach()
+ list(JOIN mangled_exported_functions "," all_exported_functions)
+ 
+ include_directories(${CMAKE_SOURCE_DIR})
+ set(MY_FLAGS " -s FORCE_FILESYSTEM=1 -s INITIAL_MEMORY=512MB -s ALLOW_MEMORY_GROWTH=1")
+ string(APPEND MY_FLAGS " -sSTACK_SIZE=10485760 ") # 10MB
+ string(APPEND MY_FLAGS " -sEXPORTED_FUNCTIONS=[_CopyHeap,_malloc,_free,${all_exported_functions}] ")
+-string(APPEND MY_FLAGS "--preload-file ${CMAKE_CURRENT_SOURCE_DIR}/assets@. ")
++# no --preload-file: model files are written into MEMFS by the worker
+ string(APPEND MY_FLAGS " -sEXPORTED_RUNTIME_METHODS=['ccall','stringToUTF8','setValue','getValue','lengthBytesUTF8','UTF8ToString','HEAPU8','HEAP16','HEAP32','HEAPF32','HEAPF64'] ")
+ 
+ message(STATUS "MY_FLAGS: ${MY_FLAGS}")
+@@ -77,7 +77,6 @@ install(
+     "index.html"
+     "app-vad-asr.js"
+     "$<TARGET_FILE_DIR:sherpa-onnx-wasm-main-vad-asr>/sherpa-onnx-wasm-main-vad-asr.wasm"
+-    "$<TARGET_FILE_DIR:sherpa-onnx-wasm-main-vad-asr>/sherpa-onnx-wasm-main-vad-asr.data"
+   DESTINATION
+     bin/wasm/vad-asr
+ )

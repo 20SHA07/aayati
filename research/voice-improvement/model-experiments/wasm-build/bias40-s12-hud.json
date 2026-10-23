@@ -1,0 +1,1429 @@
+{
+  "label": "bias40-s12-hud",
+  "createdAt": "2026-10-23T17:00:54.080Z",
+  "workerPath": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\model-experiments\\beam\\worker-beam2-bias.js",
+  "workerSha256": "71fcdcc51a3cfa6b10b5d58e0ca3a565e9edfbee8fd3d5ec8f2c261f07f175de",
+  "sampleSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+  "model": "dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-sherpa",
+  "revision": "2efcdd746b5470480de0787ba781e5622c080fc1",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U"
+  },
+  "method": "Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.",
+  "load": {
+    "wallMs": 5011.943,
+    "cpuMs": 6516
+  },
+  "scenarios": [
+    {
+      "name": "bias40-s12-hud",
+      "description": "Exported diagnostic WAV replay; 11:42-44.",
+      "source": {
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\model-experiments\\wavs\\hud-1515.wav",
+        "sha256": "90b54b4af092ec0102996dd4c9af2d40f5739d763c0f57672886574e41a2f559"
+      },
+      "audioSeconds": 70.432,
+      "maxSimulatedBacklogMs": 99687.879,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 0,
+          "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ",
+          "isFinal": false,
+          "audioSeconds": 3.8,
+          "processingElapsedMs": 3833.909,
+          "simulatedAvailableMs": 5487.519
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 0,
+          "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرِيهَا وَمُرْسَاهَا",
+          "isFinal": false,
+          "audioSeconds": 6.4,
+          "processingElapsedMs": 6123.691,
+          "simulatedAvailableMs": 8531.614
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 0,
+          "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرِيهَا وَ مُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+          "isFinal": false,
+          "audioSeconds": 9.6,
+          "processingElapsedMs": 9588.906,
+          "simulatedAvailableMs": 12918.135
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 0,
+          "text": "و قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+          "isFinal": false,
+          "audioSeconds": 10,
+          "processingElapsedMs": 12627.767,
+          "simulatedAvailableMs": 15956.852
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 0,
+          "text": "و قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+          "isFinal": true,
+          "audioSeconds": 11.6,
+          "processingElapsedMs": 28717.19,
+          "simulatedAvailableMs": 32045.72
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجرب",
+          "isFinal": false,
+          "audioSeconds": 11.6,
+          "processingElapsedMs": 29192.036,
+          "simulatedAvailableMs": 32520.566
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بهم",
+          "isFinal": false,
+          "audioSeconds": 12.4,
+          "processingElapsedMs": 30006.934,
+          "simulatedAvailableMs": 33335.254
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بهم في نمو جهد",
+          "isFinal": false,
+          "audioSeconds": 13.6,
+          "processingElapsedMs": 31181.158,
+          "simulatedAvailableMs": 34508.943
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بِهِم فِي مَوْجٍ كَالْجِبَالِ",
+          "isFinal": false,
+          "audioSeconds": 15.4,
+          "processingElapsedMs": 32408.709,
+          "simulatedAvailableMs": 35735.593
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بِهِم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ",
+          "isFinal": false,
+          "audioSeconds": 17.2,
+          "processingElapsedMs": 34078.978,
+          "simulatedAvailableMs": 37405.46
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بِهِم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ",
+          "isFinal": false,
+          "audioSeconds": 19.8,
+          "processingElapsedMs": 36260.103,
+          "simulatedAvailableMs": 39585.988
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 1,
+          "text": "وهي تجري بِهِم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ نُوحٌ",
+          "isFinal": true,
+          "audioSeconds": 20.8,
+          "processingElapsedMs": 48836.557,
+          "simulatedAvailableMs": 52162.052
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 2,
+          "text": "وَكَانَ فِي مَعزلٍ وَنَحْيَ",
+          "isFinal": false,
+          "audioSeconds": 20.8,
+          "processingElapsedMs": 49672.241,
+          "simulatedAvailableMs": 52997.736
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 2,
+          "text": "وَكَانَ فِي مَعزلٍ بَي",
+          "isFinal": false,
+          "audioSeconds": 22.2,
+          "processingElapsedMs": 50783.571,
+          "simulatedAvailableMs": 54108.507
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 2,
+          "text": "وَكَانَ فِي مَعزِ",
+          "isFinal": false,
+          "audioSeconds": 23.8,
+          "processingElapsedMs": 52093.272,
+          "simulatedAvailableMs": 55417.74
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 2,
+          "text": "وَكَانَ فِي مَعزلِه",
+          "isFinal": false,
+          "audioSeconds": 25.8,
+          "processingElapsedMs": 53886.848,
+          "simulatedAvailableMs": 57210.758
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 2,
+          "text": "وَكَانَ فِي مَعزِم",
+          "isFinal": true,
+          "audioSeconds": 27.6,
+          "processingElapsedMs": 55738.135,
+          "simulatedAvailableMs": 59061.255
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "بشكل فاضي وهي تجري",
+          "isFinal": false,
+          "audioSeconds": 27.6,
+          "processingElapsedMs": 56296.033,
+          "simulatedAvailableMs": 59619.154
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "علشان فاضي و هي تجري بهم في مَن",
+          "isFinal": false,
+          "audioSeconds": 28.6,
+          "processingElapsedMs": 57392.254,
+          "simulatedAvailableMs": 60714.785
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "علشان فاضل وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَالْمَاءِ",
+          "isFinal": false,
+          "audioSeconds": 30.2,
+          "processingElapsedMs": 58897.468,
+          "simulatedAvailableMs": 62219.502
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ",
+          "isFinal": false,
+          "audioSeconds": 32.6,
+          "processingElapsedMs": 60737.69,
+          "simulatedAvailableMs": 64059.154
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "عشان فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبْ مَّعَنَا وَلَا تَكُن مَّعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 35.4,
+          "processingElapsedMs": 63770.726,
+          "simulatedAvailableMs": 67090.318
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "عشان فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَّعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 35.6,
+          "processingElapsedMs": 66883.116,
+          "simulatedAvailableMs": 70202.664
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "عشان فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبْ مَّعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 35.8,
+          "processingElapsedMs": 69401.904,
+          "simulatedAvailableMs": 72721.338
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "عشان فاضي وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبْ مَّعَنَا وَلَا تَكُن مَّعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 36,
+          "processingElapsedMs": 72545.781,
+          "simulatedAvailableMs": 75865.169
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "علشان فاضي وهي تجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ ارْكَبْ مَّعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 36.2,
+          "processingElapsedMs": 75000.92,
+          "simulatedAvailableMs": 78320.24
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 3,
+          "text": "علشان فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ",
+          "isFinal": true,
+          "audioSeconds": 36.4,
+          "processingElapsedMs": 76944.433,
+          "simulatedAvailableMs": 80263.709
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يابني اركب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 36.4,
+          "processingElapsedMs": 78015.07,
+          "simulatedAvailableMs": 81334.346
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَب",
+          "isFinal": false,
+          "audioSeconds": 38.2,
+          "processingElapsedMs": 79485.629,
+          "simulatedAvailableMs": 82804.008
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يا بُني ارْكَم مَعنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَابُنَ ارْكَبْ مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 40.4,
+          "processingElapsedMs": 81339.919,
+          "simulatedAvailableMs": 84658.071
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَع الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 42.6,
+          "processingElapsedMs": 83957.653,
+          "simulatedAvailableMs": 87275.299
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَابُنَ ارْكَبْ مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 42.8,
+          "processingElapsedMs": 86676.107,
+          "simulatedAvailableMs": 89993.73
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يا بُني ارْكَب مَعنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 43,
+          "processingElapsedMs": 89066.232,
+          "simulatedAvailableMs": 92383.822
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَع الْكَافِرِينَ",
+          "isFinal": false,
+          "audioSeconds": 43.2,
+          "processingElapsedMs": 91403.466,
+          "simulatedAvailableMs": 94721.036
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 4,
+          "text": "يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ",
+          "isFinal": true,
+          "audioSeconds": 43.4,
+          "processingElapsedMs": 94145.744,
+          "simulatedAvailableMs": 97463.296
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَأَوْضُ",
+          "isFinal": false,
+          "audioSeconds": 43.4,
+          "processingElapsedMs": 95045.327,
+          "simulatedAvailableMs": 98362.879
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَأَوِي إِلَى جَبَلِهِ عَصِيَّةً",
+          "isFinal": false,
+          "audioSeconds": 44.8,
+          "processingElapsedMs": 96455.983,
+          "simulatedAvailableMs": 99773.176
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَآوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ",
+          "isFinal": false,
+          "audioSeconds": 47,
+          "processingElapsedMs": 98752.064,
+          "simulatedAvailableMs": 102068.616
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَآوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِي",
+          "isFinal": false,
+          "audioSeconds": 50.4,
+          "processingElapsedMs": 101623.302,
+          "simulatedAvailableMs": 104939.024
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَآوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا",
+          "isFinal": false,
+          "audioSeconds": 51.4,
+          "processingElapsedMs": 104137.233,
+          "simulatedAvailableMs": 107452.564
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَآوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَا",
+          "isFinal": false,
+          "audioSeconds": 51.8,
+          "processingElapsedMs": 110126.657,
+          "simulatedAvailableMs": 113441.901
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 5,
+          "text": "قَالَ سَأَوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ",
+          "isFinal": true,
+          "audioSeconds": 52.2,
+          "processingElapsedMs": 114967.384,
+          "simulatedAvailableMs": 118282.536
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 6,
+          "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ",
+          "isFinal": false,
+          "audioSeconds": 52.2,
+          "processingElapsedMs": 116703.553,
+          "simulatedAvailableMs": 120018.701
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 6,
+          "text": "وقال لا عاصم اليوم من أمر الله إِلَّا مَنْ رَحِمَ وَحَالَ بَيْنَهُمَا الْمَوْتُ فَكَانَ",
+          "isFinal": false,
+          "audioSeconds": 54.8,
+          "processingElapsedMs": 119524.495,
+          "simulatedAvailableMs": 122838.816
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 6,
+          "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ وَحَالَ بَيْنَهُمَا الْمَوْت فَكَانَ مِنَ الْمُغْرَقِينَ",
+          "isFinal": false,
+          "audioSeconds": 55.8,
+          "processingElapsedMs": 123578.323,
+          "simulatedAvailableMs": 126892.372
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 6,
+          "text": "وقال لا عاصم اليوم من أمر الله إِلَّا مَنْ رَحِمَ وَحَالَ بَيْنَهُمَا الْمَوْت فَكَانَ مِنَ الْمُغْرَقِينَ",
+          "isFinal": false,
+          "audioSeconds": 56,
+          "processingElapsedMs": 126006.765,
+          "simulatedAvailableMs": 129320.765
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 6,
+          "text": "وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ",
+          "isFinal": true,
+          "audioSeconds": 56.6,
+          "processingElapsedMs": 133120.206,
+          "simulatedAvailableMs": 136434.093
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان من المغرقين",
+          "isFinal": false,
+          "audioSeconds": 56.6,
+          "processingElapsedMs": 134396.984,
+          "simulatedAvailableMs": 137710.87
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرقين وَقِيلَ يَا أَيُّهَا الَّذِينَ آمَنُوا",
+          "isFinal": false,
+          "audioSeconds": 58.6,
+          "processingElapsedMs": 136358.259,
+          "simulatedAvailableMs": 139671.55
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرقين وَقِيلَ يَا أَرضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءِي وَغِي",
+          "isFinal": false,
+          "audioSeconds": 61.6,
+          "processingElapsedMs": 138718.554,
+          "simulatedAvailableMs": 142031.113
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرقين وقيل يَا أَرْضُ ابْرَعِي مَاءَكِ وَيَا سَمَاءُ أَخْرِعِي وَغِيضَ الْمَاءِ",
+          "isFinal": false,
+          "audioSeconds": 62,
+          "processingElapsedMs": 141382.084,
+          "simulatedAvailableMs": 144694.536
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرقين وَقِيلَ يَا أَرضُ ابْرَعِي مَاءَكِ وَيَا سَمَاء وَأَخْرِعِي وَغِيضَ الْمَاءِ",
+          "isFinal": false,
+          "audioSeconds": 62.2,
+          "processingElapsedMs": 144087.565,
+          "simulatedAvailableMs": 147399.948
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وَحَالَ بَيْنَهُمَا الْمَوْجُ فَكَانَ مِنَ الْمُغْرَقِينَ وَقِيلَ يَا أَرضُ ابْلَعِي مَاءَكِ وَيَا سَمَاء وَأَخَرِي وَغِيضَ الْمَاء",
+          "isFinal": false,
+          "audioSeconds": 62.4,
+          "processingElapsedMs": 146673.411,
+          "simulatedAvailableMs": 149985.77
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرقين وَقِيلَ يَا أَرضُ ابْرَعِي مَاءَكِ وَيَا سَمَاء وَأَخْرِعِي وَغِيضَ الْمَاء",
+          "isFinal": false,
+          "audioSeconds": 62.6,
+          "processingElapsedMs": 149632.218,
+          "simulatedAvailableMs": 152944.54
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 7,
+          "text": "وحال بينهما الموت فكان مِنَ المغرين",
+          "isFinal": true,
+          "audioSeconds": 62.8,
+          "processingElapsedMs": 150959.163,
+          "simulatedAvailableMs": 154271.461
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 8,
+          "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَاغْضَبْ",
+          "isFinal": false,
+          "audioSeconds": 62.8,
+          "processingElapsedMs": 152524.795,
+          "simulatedAvailableMs": 155837.092
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 8,
+          "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُغَيِّضٌ أَمْرُهُ وَاسْتَبْتَ عَلَى الْجُودِ",
+          "isFinal": false,
+          "audioSeconds": 65.2,
+          "processingElapsedMs": 155249.634,
+          "simulatedAvailableMs": 158561.613
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 8,
+          "text": "وَقِيلَ يَا أَرضُ ابْلَعِي مَاءَكِ وَيا سَمَاءُ أَقِعِي وَغِيضَ الماء وَمُغَيَّضٌ أَمْرُهُ وَاسْتَبْتَ عَلَى الهود وَقِيلَ",
+          "isFinal": false,
+          "audioSeconds": 66.4,
+          "processingElapsedMs": 157575.8,
+          "simulatedAvailableMs": 160887.636
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 8,
+          "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُغَيِّضٌ الْأَمْرُ وَاسْتَبَ عَلَى الْجُودِ وَقِيلَ لَكُمْ",
+          "isFinal": false,
+          "audioSeconds": 66.6,
+          "processingElapsedMs": 160254.97,
+          "simulatedAvailableMs": 163566.762
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 8,
+          "text": "وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُغَيِّضٌ أَمْرُهُ وَاسْتَبَتَّ عَلَى الْجُودِ",
+          "isFinal": true,
+          "audioSeconds": 66.8,
+          "processingElapsedMs": 162536.316,
+          "simulatedAvailableMs": 165848.087
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 9,
+          "text": "وقيل لكم",
+          "isFinal": false,
+          "audioSeconds": 66.8,
+          "processingElapsedMs": 163175.781,
+          "simulatedAvailableMs": 166487.552
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 9,
+          "text": "وقيل",
+          "isFinal": false,
+          "audioSeconds": 67.8,
+          "processingElapsedMs": 164121.08,
+          "simulatedAvailableMs": 167432.716
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 9,
+          "text": "وَقِيلَ لَكَ بُعْدًا مِنَ الْقَوْمِ الظَّالِمِينَ",
+          "isFinal": false,
+          "audioSeconds": 69.2,
+          "processingElapsedMs": 165308.7,
+          "simulatedAvailableMs": 168620.192
+        },
+        {
+          "type": "result",
+          "sessionId": "bias40-s12-hud",
+          "utteranceId": 9,
+          "text": "وَقِيلَ لَكَ مِنَ الْقَوْمِ الظَّالِمِينَ",
+          "isFinal": true,
+          "audioSeconds": 70.8,
+          "processingElapsedMs": 166917.187,
+          "simulatedAvailableMs": 170228.451
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.6,
+          "windowSeconds": 0,
+          "wallMs": 410.565,
+          "cpuMs": 1031
+        },
+        {
+          "audioSeconds": 1.4,
+          "windowSeconds": 0,
+          "wallMs": 606.731,
+          "cpuMs": 1125
+        },
+        {
+          "audioSeconds": 2.4,
+          "windowSeconds": 0,
+          "wallMs": 838.65,
+          "cpuMs": 922
+        },
+        {
+          "audioSeconds": 3.8,
+          "windowSeconds": 0,
+          "wallMs": 1610.716,
+          "cpuMs": 1609
+        },
+        {
+          "audioSeconds": 6.4,
+          "windowSeconds": 0,
+          "wallMs": 1920.948,
+          "cpuMs": 1938
+        },
+        {
+          "audioSeconds": 9.6,
+          "windowSeconds": 0,
+          "wallMs": 3137.555,
+          "cpuMs": 3094
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 0,
+          "wallMs": 593.506,
+          "cpuMs": 578
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 0,
+          "wallMs": 2259.532,
+          "cpuMs": 2266
+        },
+        {
+          "audioSeconds": 10.8,
+          "windowSeconds": 0,
+          "wallMs": 2252.001,
+          "cpuMs": 2265
+        },
+        {
+          "audioSeconds": 11,
+          "windowSeconds": 0,
+          "wallMs": 2949.853,
+          "cpuMs": 2954
+        },
+        {
+          "audioSeconds": 11.2,
+          "windowSeconds": 0,
+          "wallMs": 3839.315,
+          "cpuMs": 3718
+        },
+        {
+          "audioSeconds": 11.4,
+          "windowSeconds": 0,
+          "wallMs": 3013.964,
+          "cpuMs": 3001
+        },
+        {
+          "audioSeconds": 11.6,
+          "windowSeconds": 0,
+          "wallMs": 3251.467,
+          "cpuMs": 3109
+        },
+        {
+          "audioSeconds": 11.6,
+          "windowSeconds": 0,
+          "wallMs": 457.645,
+          "cpuMs": 469
+        },
+        {
+          "audioSeconds": 12.4,
+          "windowSeconds": 0,
+          "wallMs": 762.871,
+          "cpuMs": 750
+        },
+        {
+          "audioSeconds": 13.6,
+          "windowSeconds": 0,
+          "wallMs": 1099.362,
+          "cpuMs": 1078
+        },
+        {
+          "audioSeconds": 15.4,
+          "windowSeconds": 0,
+          "wallMs": 1106.628,
+          "cpuMs": 1109
+        },
+        {
+          "audioSeconds": 17.2,
+          "windowSeconds": 0,
+          "wallMs": 1575.289,
+          "cpuMs": 1562
+        },
+        {
+          "audioSeconds": 19.8,
+          "windowSeconds": 0,
+          "wallMs": 2040.237,
+          "cpuMs": 2000
+        },
+        {
+          "audioSeconds": 20,
+          "windowSeconds": 0,
+          "wallMs": 2388.406,
+          "cpuMs": 2375
+        },
+        {
+          "audioSeconds": 20.2,
+          "windowSeconds": 0,
+          "wallMs": 2505.471,
+          "cpuMs": 2437
+        },
+        {
+          "audioSeconds": 20.4,
+          "windowSeconds": 0,
+          "wallMs": 2181.789,
+          "cpuMs": 2188
+        },
+        {
+          "audioSeconds": 20.6,
+          "windowSeconds": 0,
+          "wallMs": 2812.752,
+          "cpuMs": 2688
+        },
+        {
+          "audioSeconds": 20.8,
+          "windowSeconds": 0,
+          "wallMs": 2090.056,
+          "cpuMs": 2062
+        },
+        {
+          "audioSeconds": 20.8,
+          "windowSeconds": 0,
+          "wallMs": 775.099,
+          "cpuMs": 781
+        },
+        {
+          "audioSeconds": 22.2,
+          "windowSeconds": 0,
+          "wallMs": 1012.692,
+          "cpuMs": 1000
+        },
+        {
+          "audioSeconds": 23.8,
+          "windowSeconds": 0,
+          "wallMs": 1225.246,
+          "cpuMs": 1203
+        },
+        {
+          "audioSeconds": 25.8,
+          "windowSeconds": 0,
+          "wallMs": 1675.024,
+          "cpuMs": 1656
+        },
+        {
+          "audioSeconds": 27.6,
+          "windowSeconds": 0,
+          "wallMs": 1705.988,
+          "cpuMs": 1703
+        },
+        {
+          "audioSeconds": 27.6,
+          "windowSeconds": 0,
+          "wallMs": 539.754,
+          "cpuMs": 532
+        },
+        {
+          "audioSeconds": 28.6,
+          "windowSeconds": 0,
+          "wallMs": 971.814,
+          "cpuMs": 984
+        },
+        {
+          "audioSeconds": 30.2,
+          "windowSeconds": 0,
+          "wallMs": 1409.427,
+          "cpuMs": 1390
+        },
+        {
+          "audioSeconds": 32.6,
+          "windowSeconds": 0,
+          "wallMs": 1738.998,
+          "cpuMs": 1719
+        },
+        {
+          "audioSeconds": 35.4,
+          "windowSeconds": 0,
+          "wallMs": 2709.415,
+          "cpuMs": 2641
+        },
+        {
+          "audioSeconds": 35.6,
+          "windowSeconds": 0,
+          "wallMs": 2951.317,
+          "cpuMs": 2906
+        },
+        {
+          "audioSeconds": 35.8,
+          "windowSeconds": 0,
+          "wallMs": 2378.114,
+          "cpuMs": 2281
+        },
+        {
+          "audioSeconds": 36,
+          "windowSeconds": 0,
+          "wallMs": 3035.724,
+          "cpuMs": 3000
+        },
+        {
+          "audioSeconds": 36.2,
+          "windowSeconds": 0,
+          "wallMs": 2350.268,
+          "cpuMs": 2344
+        },
+        {
+          "audioSeconds": 36.4,
+          "windowSeconds": 0,
+          "wallMs": 1873.771,
+          "cpuMs": 1844
+        },
+        {
+          "audioSeconds": 36.4,
+          "windowSeconds": 0,
+          "wallMs": 996.376,
+          "cpuMs": 985
+        },
+        {
+          "audioSeconds": 38.2,
+          "windowSeconds": 0,
+          "wallMs": 1322.86,
+          "cpuMs": 1312
+        },
+        {
+          "audioSeconds": 40.4,
+          "windowSeconds": 0,
+          "wallMs": 1735.968,
+          "cpuMs": 1718
+        },
+        {
+          "audioSeconds": 42.6,
+          "windowSeconds": 0,
+          "wallMs": 2378.714,
+          "cpuMs": 2329
+        },
+        {
+          "audioSeconds": 42.8,
+          "windowSeconds": 0,
+          "wallMs": 2602.417,
+          "cpuMs": 2547
+        },
+        {
+          "audioSeconds": 43,
+          "windowSeconds": 0,
+          "wallMs": 2276.544,
+          "cpuMs": 2297
+        },
+        {
+          "audioSeconds": 43.2,
+          "windowSeconds": 0,
+          "wallMs": 2217.451,
+          "cpuMs": 2171
+        },
+        {
+          "audioSeconds": 43.4,
+          "windowSeconds": 0,
+          "wallMs": 2645.4,
+          "cpuMs": 2595
+        },
+        {
+          "audioSeconds": 43.4,
+          "windowSeconds": 0,
+          "wallMs": 853.035,
+          "cpuMs": 843
+        },
+        {
+          "audioSeconds": 44.8,
+          "windowSeconds": 0,
+          "wallMs": 1318.173,
+          "cpuMs": 1281
+        },
+        {
+          "audioSeconds": 47,
+          "windowSeconds": 0,
+          "wallMs": 2036.871,
+          "cpuMs": 1968
+        },
+        {
+          "audioSeconds": 50.4,
+          "windowSeconds": 0,
+          "wallMs": 2580.356,
+          "cpuMs": 2563
+        },
+        {
+          "audioSeconds": 51.4,
+          "windowSeconds": 0,
+          "wallMs": 2368.06,
+          "cpuMs": 2344
+        },
+        {
+          "audioSeconds": 51.6,
+          "windowSeconds": 0,
+          "wallMs": 2681.382,
+          "cpuMs": 2639
+        },
+        {
+          "audioSeconds": 51.8,
+          "windowSeconds": 0,
+          "wallMs": 3071.887,
+          "cpuMs": 3032
+        },
+        {
+          "audioSeconds": 52,
+          "windowSeconds": 0,
+          "wallMs": 2975.409,
+          "cpuMs": 2985
+        },
+        {
+          "audioSeconds": 52.2,
+          "windowSeconds": 0,
+          "wallMs": 1534.903,
+          "cpuMs": 1515
+        },
+        {
+          "audioSeconds": 52.2,
+          "windowSeconds": 0,
+          "wallMs": 1673.093,
+          "cpuMs": 1625
+        },
+        {
+          "audioSeconds": 54.8,
+          "windowSeconds": 0,
+          "wallMs": 2611.137,
+          "cpuMs": 2562
+        },
+        {
+          "audioSeconds": 55.8,
+          "windowSeconds": 0,
+          "wallMs": 3908.193,
+          "cpuMs": 3844
+        },
+        {
+          "audioSeconds": 56,
+          "windowSeconds": 0,
+          "wallMs": 2289.898,
+          "cpuMs": 2156
+        },
+        {
+          "audioSeconds": 56.2,
+          "windowSeconds": 0,
+          "wallMs": 2355.447,
+          "cpuMs": 2343
+        },
+        {
+          "audioSeconds": 56.4,
+          "windowSeconds": 0,
+          "wallMs": 2742.642,
+          "cpuMs": 2687
+        },
+        {
+          "audioSeconds": 56.6,
+          "windowSeconds": 0,
+          "wallMs": 1711.091,
+          "cpuMs": 1657
+        },
+        {
+          "audioSeconds": 56.6,
+          "windowSeconds": 0,
+          "wallMs": 1223.539,
+          "cpuMs": 1203
+        },
+        {
+          "audioSeconds": 58.6,
+          "windowSeconds": 0,
+          "wallMs": 1830.785,
+          "cpuMs": 1735
+        },
+        {
+          "audioSeconds": 61.6,
+          "windowSeconds": 0,
+          "wallMs": 2166.928,
+          "cpuMs": 2172
+        },
+        {
+          "audioSeconds": 62,
+          "windowSeconds": 0,
+          "wallMs": 2559.405,
+          "cpuMs": 2531
+        },
+        {
+          "audioSeconds": 62.2,
+          "windowSeconds": 0,
+          "wallMs": 2563.967,
+          "cpuMs": 2515
+        },
+        {
+          "audioSeconds": 62.4,
+          "windowSeconds": 0,
+          "wallMs": 2464.236,
+          "cpuMs": 2453
+        },
+        {
+          "audioSeconds": 62.6,
+          "windowSeconds": 0,
+          "wallMs": 2818.285,
+          "cpuMs": 2734
+        },
+        {
+          "audioSeconds": 62.8,
+          "windowSeconds": 0,
+          "wallMs": 1246.253,
+          "cpuMs": 1235
+        },
+        {
+          "audioSeconds": 62.8,
+          "windowSeconds": 0,
+          "wallMs": 1491.172,
+          "cpuMs": 1438
+        },
+        {
+          "audioSeconds": 65.2,
+          "windowSeconds": 0,
+          "wallMs": 2581.998,
+          "cpuMs": 2563
+        },
+        {
+          "audioSeconds": 66.4,
+          "windowSeconds": 0,
+          "wallMs": 2203.875,
+          "cpuMs": 2171
+        },
+        {
+          "audioSeconds": 66.6,
+          "windowSeconds": 0,
+          "wallMs": 2519.616,
+          "cpuMs": 2500
+        },
+        {
+          "audioSeconds": 66.8,
+          "windowSeconds": 0,
+          "wallMs": 2192.682,
+          "cpuMs": 2187
+        },
+        {
+          "audioSeconds": 66.8,
+          "windowSeconds": 0,
+          "wallMs": 608.612,
+          "cpuMs": 610
+        },
+        {
+          "audioSeconds": 67.8,
+          "windowSeconds": 0,
+          "wallMs": 885.805,
+          "cpuMs": 828
+        },
+        {
+          "audioSeconds": 69.2,
+          "windowSeconds": 0,
+          "wallMs": 1123.59,
+          "cpuMs": 1109
+        },
+        {
+          "audioSeconds": 70.8,
+          "windowSeconds": 0,
+          "wallMs": 1528.587,
+          "cpuMs": 1281
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 363,
+      "processingWallMs": 166941.341,
+      "processingCpuMs": 165953,
+      "simulatedFinishMs": 170252.387,
+      "firstTextAudioSeconds": 3.8,
+      "firstTextSimulatedAvailableMs": 5487.519,
+      "firstFinalAudioSeconds": 11.6,
+      "finalText": "و قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ وهي تجري بِهِم فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ نُوحٌ وَكَانَ فِي مَعزِم علشان فاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلِهِ يَا بُنَيَّ يَا بُنَيَّ ارْكَب مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُن مَعَ الْكَافِرِينَ قَالَ سَأَوِي إِلَى جَبَلِهِ يَعْصِمُنِي مِنَ الْمَاءِ وقال لا عاصم اليوم من أمر الله إلا مَنْ رَحِمَ وحال بينهما الموت فكان مِنَ المغرين وَقِيلَ يَا أَرْضُ ابْلَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُغَيِّضٌ أَمْرُهُ وَاسْتَبَتَّ عَلَى الْجُودِ وَقِيلَ لَكَ مِنَ الْقَوْمِ الظَّالِمِينَ",
+      "coverage": {
+        "expectedWords": 59,
+        "predictedWords": 101,
+        "matchedWordOccurrences": 44,
+        "canonicalWordCoverage": 44,
+        "canonicalWordTotal": 59,
+        "sequenceRecall": 0.746,
+        "sequencePrecision": 0.436,
+        "wordErrorRate": 0.966
+      },
+      "decodeCount": 80,
+      "decodeWallMs": 156954.602,
+      "maxDecodeWallMs": 3908.193,
+      "computeRealTimeFactor": 2.305,
+      "biasStats": {
+        "updates": 8,
+        "lastBias": "وَقُضِيَ/ٱلۡأَمۡرُ/وَٱسۡتَوَتۡ/عَلَى/ٱلۡجُودِيِّۖ/وَقِيلَ/بُعۡدٗا/لِّلۡقَوۡمِ/ٱلظَّٰلِمِينَ/وَنَادَىٰ/نُوحٞ/رَّبَّهُۥ/فَقَالَ/رَبِّ/إِنَّ/ٱبۡنِي/مِنۡ/أَهۡلِي/وَإِنَّ/وَعۡدَكَ/ٱلۡحَقُّ/وَأَنتَ/أَحۡكَمُ/ٱلۡحَٰكِمِينَ/قَالَ/يَٰنُوحُ/إِنَّهُۥ/لَيۡسَ/أَهۡلِكَۖ/عَمَلٌ/غَيۡرُ/صَٰلِحٖۖ/فَلَا/تَسۡـَٔلۡنِ/مَا/لَكَ/بِهِۦ"
+      }
+    }
+  ],
+  "rawResultExamples": [
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ",
+        "timestamps": [
+          1.6,
+          2.08,
+          2.24,
+          2.32,
+          2.4,
+          2.56,
+          2.64,
+          2.72,
+          2.88,
+          3.04,
+          3.2,
+          3.36,
+          3.44
+        ],
+        "durations": [],
+        "tokens": [
+          " قَالَ",
+          " ا",
+          "ر",
+          "ْ",
+          "كَ",
+          "ب",
+          "ُوا",
+          " فِي",
+          "هَا",
+          " بِ",
+          "س",
+          "ْمِ",
+          " اللَّهِ"
+        ],
+        "ys_log_probs": [
+          -1.277869,
+          -0.078575,
+          -0.000694,
+          -0.016151,
+          -0.019485,
+          -0.000008,
+          -0.000145,
+          0.927718,
+          -0.038383,
+          -0.340862,
+          -0.283714,
+          -0.003574,
+          -0.010914
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرِيهَا وَمُرْسَاهَا",
+        "timestamps": [
+          1.6,
+          2.08,
+          2.24,
+          2.32,
+          2.4,
+          2.56,
+          2.64,
+          2.8,
+          3.04,
+          3.28,
+          3.44,
+          3.6,
+          3.84,
+          4.24,
+          4.32,
+          4.56,
+          4.64,
+          4.8,
+          4.88,
+          5.12
+        ],
+        "durations": [],
+        "tokens": [
+          " قَالَ",
+          " ا",
+          "ر",
+          "ْ",
+          "كَ",
+          "ب",
+          "ُوا",
+          " فِي",
+          "هَا",
+          " بِ",
+          "س",
+          "ْمِ",
+          " اللَّهِ",
+          " م",
+          "َ",
+          "ج",
+          "ْرِ",
+          "ي",
+          "هَا",
+          " وَ"
+        ],
+        "ys_log_probs": [
+          -0.502736,
+          -0.208466,
+          -0.007595,
+          -0.065239,
+          -0.046379,
+          -0.000008,
+          -0.009056,
+          0.783366,
+          -0.053574,
+          -0.049103,
+          -0.016994,
+          -0.013172,
+          -0.007183,
+          0.877536,
+          1.173778,
+          -0.000893,
+          -0.405384,
+          -0.002502,
+          -0.192047,
+          1.126918
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرِيهَا وَ مُرْسَاهَا إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+        "timestamps": [
+          1.6,
+          2.08,
+          2.24,
+          2.32,
+          2.4,
+          2.56,
+          2.64,
+          2.8,
+          3.04,
+          3.28,
+          3.44,
+          3.6,
+          3.84,
+          4.24,
+          4.32,
+          4.56,
+          4.64,
+          4.8,
+          4.96,
+          5.12
+        ],
+        "durations": [],
+        "tokens": [
+          " قَالَ",
+          " ا",
+          "ر",
+          "ْ",
+          "كَ",
+          "ب",
+          "ُوا",
+          " فِي",
+          "هَا",
+          " بِ",
+          "س",
+          "ْمِ",
+          " اللَّهِ",
+          " م",
+          "َ",
+          "ج",
+          "ْرِ",
+          "ي",
+          "هَا",
+          " وَ"
+        ],
+        "ys_log_probs": [
+          -0.120339,
+          -0.294743,
+          -0.008106,
+          -0.077393,
+          -0.035904,
+          -0.000008,
+          -0.009682,
+          0.849235,
+          -0.043098,
+          -0.048759,
+          -0.010662,
+          -0.009083,
+          -0.008404,
+          0.870105,
+          1.161418,
+          -0.000694,
+          -0.477432,
+          -0.012238,
+          -0.000008,
+          -0.797082
+        ],
+        "words": []
+      }
+    }
+  ],
+  "bias": {
+    "window": 40,
+    "score": 1.2
+  }
+}

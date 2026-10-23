@@ -33,12 +33,17 @@ own origin. Cache Storage keeps verified copies when the browser permits it.
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), by the
   sherpa-onnx contributors; **Apache License 2.0**. Full license in
   `licenses/SHERPA-ONNX-LICENSE.txt`.
-- Runtime: the official [k2-fsa offline WASM demonstration](https://huggingface.co/spaces/k2-fsa/web-assembly-vad-asr-sherpa-onnx-zh-zipformer-ctc)
-  pinned at `9d5fc71d88ab1222ed1af2274fb194592af48455` (2026-03-12), including
-  ONNX Runtime 1.17.1. The generic single-thread SIMD WASM and matching JavaScript
-  wrappers (ASR and VAD) are used; its Chinese model is not included.
-- Modification: removed the generated `.data` package preloader. The
-  inference WASM is unchanged. The local worker supplies the Arabic model files.
+- Runtime: built locally from sherpa-onnx source tag **v1.12.28**
+  (commit `86d3d00`) with emsdk **3.1.53** by
+  `packages/voice-pack/scripts/wasm-runtime/build.sh` (reproducible: pinned
+  toolchain plus `patches/`). Variant: generic single-thread SIMD VAD+ASR WASM
+  with the C API, no bundled model and no `.data` package — the local worker
+  writes model files into MEMFS itself. It statically incorporates
+  ONNX Runtime 1.17.1 (Microsoft, MIT — `licenses/ONNX-RUNTIME-LICENSE.txt`),
+  kaldi-native-fbank (Apache 2.0) and simple-sentencepiece v0.7
+  (pkufool, Apache 2.0 — `licenses/SIMPLE-SENTENCEPIECE-LICENSE.txt`,
+  used for the optional contextual-hotword BPE encoder; the app decodes with
+  greedy search and does not pass hotwords).
 
 ## Voice activity detector
 
@@ -47,7 +52,7 @@ own origin. Cache Storage keeps verified copies when the browser permits it.
   the recognizer. It supplies per-block speech decisions and segment
   boundaries; the worker keeps its energy detector as a fallback.
 - The VAD JavaScript wrapper (`runtime/sherpa-onnx-vad.js`) ships unmodified
-  from the pinned sherpa-onnx space revision above, Apache License 2.0.
+  from the sherpa-onnx v1.12.28 source tree (same local build), Apache License 2.0.
 - The runtime lacks a Boolean `Trilu` kernel. The conversion expresses the same
   triangular attention masks using coordinate comparisons and Boolean `And`;
   model attention bounds are preserved exactly.

@@ -21,8 +21,18 @@ node scripts/offline-recitation-wasm-smoke.cjs
 node --expose-gc scripts/offline-recitation-worker-smoke.cjs
 ```
 
-The downloader pins the model commit and official WASM space commit, verifies
-known hashes, retains licenses, then runs `offline-recitation-prepare.py`.
+The WASM runtime is built locally, not downloaded:
+
+```sh
+npm run build:wasm-runtime   # Git Bash; sherpa-onnx v1.12.28 + emsdk 3.1.53
+# then copy build/wasm-build/pack/runtime/* into offline-recitation/runtime/
+```
+
+See `scripts/wasm-runtime/README.md` for the pinned toolchain, patches and
+Windows workarounds. `offline-recitation-download.py` refuses to run until
+`offline-recitation/runtime/` holds the locally-built files; it pins the model
+commit, verifies known model hashes, retains licenses, then runs
+`offline-recitation-prepare.py`.
 Preparation stores an upstream encoder backup under `build/` (gitignored),
 converts only the inference graph interface, then applies a deterministic
 dynamic int8 quantization (`QUInt8`, MatMul ops only) to the converted encoder

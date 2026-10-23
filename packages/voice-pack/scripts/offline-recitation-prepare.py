@@ -126,7 +126,7 @@ def main():
         text = text[:start] + text[end:]
         runtime.write_text(text, encoding='utf-8')
     manifest = json.loads((OUT / 'model-manifest.json').read_text(encoding='utf-8'))
-    manifest['packVersion'] = 'arabic-fastconformer-v1.1-offline-phrase-3'
+    manifest['packVersion'] = 'arabic-fastconformer-v1.1-offline-phrase-4'
     manifest['quantization'] = {'encoder': 'dynamic-quint8-matmul',
                                 'source': converted_sha}
     manifest['mode'] = 'offline-phrase-cumulative'

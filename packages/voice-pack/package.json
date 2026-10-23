@@ -7,7 +7,8 @@
     "prepare:pack": "python scripts/offline-recitation-prepare.py",
     "download": "python scripts/offline-recitation-download.py",
     "sample": "python scripts/offline-recitation-sample.py",
-    "smoke": "python scripts/offline-recitation-smoke.py"
+    "smoke": "python scripts/offline-recitation-smoke.py",
+    "build:wasm-runtime": "bash scripts/wasm-runtime/build.sh"
   },
   "description": "",
   "main": "index.js",

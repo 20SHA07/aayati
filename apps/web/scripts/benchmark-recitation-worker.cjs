@@ -7,6 +7,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { webcrypto, createHash } = require('node:crypto');
 const { performance } = require('node:perf_hooks');
+const { pathToFileURL } = require('node:url');
 
 const app = path.resolve(__dirname, '..');
 const assets = path.join(app, 'public/offline-recitation');
@@ -22,6 +23,12 @@ let cases = option('--cases', wavPath ? '' : fixtureManifestPath ? '' : 'normal,
 const workerSource = fs.readFileSync(workerPath, 'utf8');
 const packDir = option('--pack', null) ? path.resolve(option('--pack')) : null;
 const pack = JSON.parse(fs.readFileSync(path.join(packDir || assets, 'model-manifest.json'), 'utf8'));
+// --bias <N>: emulate the reader — after each final, feed the worker the next N
+// canonical reference words past the aligner cursor as per-stream hotwords
+// (needs a worker that handles {type:'bias'} and a hotwords-capable wasm).
+const biasWindow = parseInt(option('--bias', '0'), 10) || 0;
+const biasScore = parseFloat(option('--bias-score', '1.2'));
+const biasPathologicalMs = parseInt(option('--bias-pathological-ms', '60000'), 10);
 const round = value => Math.round(value * 1000) / 1000;
 const cpuMs = usage => (usage.user + usage.system) / 1000;
 
@@ -62,6 +69,7 @@ function createHarness() {
   }
   const sandbox = {
     console, performance, WebAssembly, crypto: webcrypto, caches: new MemoryCacheStorage(),
+    BIAS_HOTWORD_SCORE: biasScore,
     URL: WorkerURL, Blob: ScriptBlob, Response, Request, Headers, AbortController, DOMException,
     TextEncoder, TextDecoder, ArrayBuffer, Uint8Array, Uint8ClampedArray, Int8Array, Int16Array,
     Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array,
@@ -72,7 +80,21 @@ function createHarness() {
       if (!run) return;
       if (message.type === 'error') run.errors.push(message.message);
       if (message.type === 'consumed') run.acknowledgements++;
-      if (message.type === 'result') run.results.push({ ...message, audioSeconds: round(audioSeconds), processingElapsedMs: round(performance.now() - runStart), simulatedAvailableMs: round(virtualStart + performance.now() - messageStarted) });
+      if (message.type === 'result') {
+        run.results.push({ ...message, audioSeconds: round(audioSeconds), processingElapsedMs: round(performance.now() - runStart), simulatedAvailableMs: round(virtualStart + performance.now() - messageStarted) });
+        if (run.bias) {
+          const b = run.bias;
+          const snap = b.aligner.update({ utteranceId: `${run.name}:${message.utteranceId}`, text: message.text || '', isFinal: message.isFinal === true });
+          const lastKey = snap.confirmedWordKeys.at(-1);
+          if (message.isFinal && lastKey && lastKey !== b.cursorKey) {
+            b.cursorKey = lastKey;
+            const idx = b.referenceOrdinal(lastKey);
+            const words = [...new Set(b.words.slice(idx + 1, idx + 1 + biasWindow))];
+            const joined = words.join('/');
+            if (joined !== b.sent) { b.sent = joined; b.pending = words; b.updates = (b.updates || 0) + 1; }
+          }
+        }
+      }
     },
     fetch: async (input, options = {}) => {
       const url = String(input);
@@ -258,19 +280,44 @@ async function main() {
   }
   const worker = createHarness();
   const report = { label: option('--label', 'worker'), createdAt: new Date().toISOString(), workerPath, workerSha256: createHash('sha256').update(workerSource).digest('hex'), sampleSha256: createHash('sha256').update(fs.readFileSync(samplePath)).digest('hex'), model: pack.model, revision: pack.revision, environment: { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0]?.model }, method: 'Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.', load: await worker.load(), scenarios: [], rawResultExamples: worker.rawExamples };
+  // Per-stream expected-word biasing (--bias): replay results through the real
+  // aligner so each decode gets the next N reference words past the cursor.
+  let biasLib = null;
+  if (biasWindow > 0) {
+    const { QuranTranscriptAligner, orthographicForms } = await import(pathToFileURL(path.join(app, '../../packages/recitation-core/src/recitation-alignment.ts')).href);
+    const { RecitationReferenceWindow, referenceOrdinal } = await import(pathToFileURL(path.join(app, '../../packages/recitation-core/src/recitation-reference.ts')).href);
+    const words = JSON.parse(fs.readFileSync(path.join(app, '../../packages/quran-data/assets/quran-reference-v1.json'), 'utf8')).words;
+    const knownWords = new Set(words.flatMap(word => [...orthographicForms(word)]));
+    biasLib = { QuranTranscriptAligner, RecitationReferenceWindow, referenceOrdinal, words, knownWords };
+    report.bias = { window: biasWindow, score: biasScore };
+  }
+  const dedupe = values => [...new Set(values)];
   for (const name of cases) {
     const fixture = fixtures[name]; assert.ok(fixture, `Unknown case ${name}`);
     const run = { name, description: fixture.description, ...(fixture.source ? { source: fixture.source } : {}), audioSeconds: round(fixture.samples.length / 16000), maxSimulatedBacklogMs: 0, results: [], decodes: [], errors: [], acknowledgements: 0 };
+    if (biasLib) {
+      const startKey = fixture.expected[0].key;
+      const win = new biasLib.RecitationReferenceWindow(biasLib.words, startKey);
+      run.bias = { aligner: new biasLib.QuranTranscriptAligner(win.take(null), { continuePastIssues: true, knownWords: biasLib.knownWords }), words: biasLib.words, referenceOrdinal: biasLib.referenceOrdinal, cursorKey: null, sent: '', pending: null };
+      const startIdx = biasLib.referenceOrdinal(startKey);
+      run.initialBias = dedupe(biasLib.words.slice(startIdx, startIdx + biasWindow));
+    }
     worker.startRun(run); const start = performance.now(); const cpu = process.cpuUsage();
     await worker.send({ type: 'start', sessionId: name, diagnostics: args.includes('--diagnostics') });
+    if (run.initialBias) await worker.send({ type: 'bias', sessionId: name, words: run.initialBias });
     let sequence = 0;
     const samples = new Float32Array(fixture.samples.length + 32000); samples.set(fixture.samples);
-    for (let offset = 0; offset < samples.length; offset += 3200) await worker.send({ type: 'audio', sessionId: name, sequence: ++sequence, sampleRate: 16000, samples: samples.slice(offset, offset + 3200) }, Math.min(offset + 3200, samples.length) / 16000);
+    for (let offset = 0; offset < samples.length; offset += 3200) {
+      await worker.send({ type: 'audio', sessionId: name, sequence: ++sequence, sampleRate: 16000, samples: samples.slice(offset, offset + 3200) }, Math.min(offset + 3200, samples.length) / 16000);
+      if (run.bias?.pending) { const pending = run.bias.pending; run.bias.pending = null; await worker.send({ type: 'bias', sessionId: name, words: pending }); }
+    }
     await worker.send({ type: 'stop', sessionId: name }, samples.length / 16000);
+    if (run.bias?.pending) { const pending = run.bias.pending; run.bias.pending = null; await worker.send({ type: 'bias', sessionId: name, words: pending }); }
     run.processingWallMs = round(performance.now() - start); run.processingCpuMs = round(cpuMs(process.cpuUsage(cpu))); worker.endRun();
+    if (run.decodes.some(decode => decode.wallMs > biasPathologicalMs)) run.pathological = true;
     if (args.includes('--diagnostics')) for (const message of worker.messages.filter(m => m.type === 'diagnostic' && m.sessionId === name)) console.log('  diag', JSON.stringify(message));
-    assert.equal(run.acknowledgements, sequence, `Missing PCM acknowledgement in ${name}`);
     assert.equal(run.errors.length, 0, JSON.stringify(run.errors));
+    assert.equal(run.acknowledgements, sequence, `Missing PCM acknowledgement in ${name}`);
     const first = run.results.find(message => message.text.trim());
     const finals = run.results.filter(message => message.isFinal && message.text.trim());
     run.firstTextAudioSeconds = first?.audioSeconds ?? null; run.firstTextSimulatedAvailableMs = first?.simulatedAvailableMs ?? null;
@@ -278,6 +325,7 @@ async function main() {
     run.finalText = finals.map(message => message.text).join(' ');
     run.coverage = score(fixture.expected, run.finalText);
     run.decodeCount = run.decodes.length; run.decodeWallMs = round(run.decodes.reduce((sum, value) => sum + value.wallMs, 0)); run.maxDecodeWallMs = round(Math.max(0, ...run.decodes.map(value => value.wallMs))); run.computeRealTimeFactor = round(run.processingWallMs / (samples.length / 16));
+    if (run.bias) { run.biasStats = { updates: run.bias.updates || 0, lastBias: run.bias.sent }; delete run.bias; delete run.initialBias; }
     report.scenarios.push(run);
     fs.mkdirSync(path.dirname(outputPath), { recursive: true }); fs.writeFileSync(outputPath, JSON.stringify(report, null, 2));
     console.log(JSON.stringify({ name, audioSeconds: run.audioSeconds, firstTextAudioSeconds: run.firstTextAudioSeconds, firstFinalAudioSeconds: run.firstFinalAudioSeconds, decodeCount: run.decodeCount, processingWallMs: run.processingWallMs, maxDecodeWallMs: run.maxDecodeWallMs, maxSimulatedBacklogMs: run.maxSimulatedBacklogMs, coverage: run.coverage }));

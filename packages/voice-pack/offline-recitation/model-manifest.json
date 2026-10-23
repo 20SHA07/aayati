@@ -3,8 +3,11 @@
   "revision": "2efcdd746b5470480de0787ba781e5622c080fc1",
   "runtime": "sherpa-onnx-offline-wasm",
   "runtimeSource": {
-    "space": "k2-fsa/web-assembly-vad-asr-sherpa-onnx-zh-zipformer-ctc",
-    "revision": "9d5fc71d88ab1222ed1af2274fb194592af48455",
+    "repo": "k2-fsa/sherpa-onnx",
+    "tag": "v1.12.28",
+    "commit": "86d3d00",
+    "emsdk": "3.1.53",
+    "build": "packages/voice-pack/scripts/wasm-runtime/build.sh",
     "onnxRuntime": "1.17.1"
   },
   "license": "CC-BY-4.0",
@@ -36,26 +39,26 @@
     },
     {
       "path": "runtime/sherpa-onnx-asr.js",
-      "size": 47391,
-      "sha256": "6297ed7520e0b4569486cd89be89045146728605418254fec4172194abc36c8d"
+      "size": 49192,
+      "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968"
     },
     {
       "path": "runtime/sherpa-onnx-vad.js",
-      "size": 7764,
-      "sha256": "ca2b0844d1cfd375cbb7faba206e456c5140561578b67f5fc6e7510d09e75510"
+      "size": 8095,
+      "sha256": "26040d18210c92c76010c176a2bbff676d4897814642764d9485b6343df7f04b"
     },
     {
       "path": "runtime/sherpa-onnx-wasm-main-asr.js",
-      "size": 90404,
-      "sha256": "1b412c0b7d3db9f72827ffc870093357dacaed788ae1b654d8e4706f6f3f9009"
+      "size": 90847,
+      "sha256": "e8b49e8118740b68fe0edfe234183f4a9e7d6f164ef099af6b43e1a16f687252"
     },
     {
       "path": "runtime/sherpa-onnx-wasm-main-asr.wasm",
-      "size": 11722172,
-      "sha256": "e4dead1d159c531282e635069fa9e028175dee71f3f90908186994655425b3ce"
+      "size": 11723387,
+      "sha256": "2d4102e302abadeb6ad4ddc05742fac62dbfb4d96c9be5c85b3647e8d1bb0424"
     }
   ],
-  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-3",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-4",
   "mode": "offline-phrase-cumulative",
   "recognitionTuning": {
     "partialMinSeconds": 0.6,
@@ -69,7 +72,7 @@
     "forcedCommitHardSeconds": 10,
     "commitWindowSeconds": 0.2,
     "commitGatedWindowSeconds": 0.12,
-    "commitMinLeadSeconds": 1.0,
+    "commitMinLeadSeconds": 1,
     "commitTailSeconds": 0.8,
     "commitOverlapSeconds": 0.8
   },

@@ -1,0 +1,27 @@
+--- a/ssentencepiece/csrc/ssentencepiece.h
++++ b/ssentencepiece/csrc/ssentencepiece.h
+@@ -38,18 +38,24 @@
+ public:
+   Ssentencepiece(std::istream &is,
+                  int32_t num_threads = std::thread::hardware_concurrency()) {
++#if !defined(__EMSCRIPTEN__)
+     pool_ = std::make_unique<ThreadPool>(num_threads);
++#endif
+     Build(is);
+   }
+ 
+   Ssentencepiece(const std::string &vocab_path,
+                  int32_t num_threads = std::thread::hardware_concurrency()) {
++#if !defined(__EMSCRIPTEN__)
+     pool_ = std::make_unique<ThreadPool>(num_threads);
++#endif
+     Build(vocab_path);
+   }
+ 
+   Ssentencepiece(int32_t num_threads = std::thread::hardware_concurrency()) {
++#if !defined(__EMSCRIPTEN__)
+     pool_ = std::make_unique<ThreadPool>(num_threads);
++#endif
+   }
+   ~Ssentencepiece() {}
+ 
