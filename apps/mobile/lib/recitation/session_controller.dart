@@ -194,6 +194,9 @@ class SessionController extends ChangeNotifier {
   SessionStatus _status = SessionStatus.idle;
   Set<String> _confirmed = {};
   Set<String> _tentative = {};
+  // Pending words a newer snapshot stopped reporting but no final has judged
+  // yet (web: carriedKeysRef) — merged into _tentative so displays keep them.
+  Set<String> _held = {};
   String? _waitingKey; // blockedWordKey
   String? _issueKey;
   int _currentPage = 1;
@@ -287,6 +290,7 @@ class SessionController extends ChangeNotifier {
     _consumedIds = {};
     _confirmed = {};
     _tentative = {};
+    _held = {};
     _waitingKey = null;
     _issueKey = null;
     _snapshot = null;
@@ -334,6 +338,7 @@ class SessionController extends ChangeNotifier {
     if (journal.isListening) checkpoint(status);
     _status = SessionStatus.idle;
     _tentative = {};
+    _held = {};
     _waitingKey = null;
     _issueKey = null;
     notifyListeners();
@@ -423,6 +428,7 @@ class SessionController extends ChangeNotifier {
     final aligner = _aligner;
     if (aligner == null) return;
     _extendWindow();
+    final previous = _snapshot;
     final snapshot = aligner.update(update);
     _snapshot = snapshot;
     // Only durable finals become evidence; partials never reach the journal.
@@ -462,8 +468,36 @@ class SessionController extends ChangeNotifier {
         }
       }
     }
-    _confirmed = snapshot.confirmedWordKeys.toSet();
-    _tentative = snapshot.tentativeWordKeys.toSet();
+    final confirmedNow = snapshot.confirmedWordKeys.toSet();
+    final tentativeNow = snapshot.tentativeWordKeys.toSet();
+    // Pending-word hold (web: carried tentative in applyTranscript): tentative
+    // words a newer snapshot stops reporting keep their pending mark until the
+    // next final decides them — a revised or truncated decode is not proof
+    // they were never spoken. A held word leaves by being confirmed, by
+    // matching tentatively again, or by reaching a second final unconfirmed.
+    // Holds never cross an issue: its waiting marking explains the change.
+    final suppressHold = !followPage ||
+        snapshot.issue != null ||
+        snapshot.blockedWordKey != null;
+    final dropped = suppressHold || previous == null
+        ? const <String>{}
+        : previous.tentativeWordKeys
+            .where(
+                (key) => !confirmedNow.contains(key) && !tentativeNow.contains(key))
+            .toSet();
+    final held =
+        suppressHold ? <String>{} : (Set<String>.of(_held)..addAll(dropped));
+    if (update.isFinal) {
+      held.removeWhere((key) =>
+          !dropped.contains(key) &&
+          !confirmedNow.contains(key) &&
+          !tentativeNow.contains(key));
+    }
+    held.removeWhere(
+        (key) => confirmedNow.contains(key) || tentativeNow.contains(key));
+    _held = held;
+    _confirmed = confirmedNow;
+    _tentative = tentativeNow..addAll(held);
     _waitingKey = snapshot.blockedWordKey;
     _issueKey = snapshot.issue?.wordKey;
     // In continue mode an issue is review evidence, not a hold (web:
