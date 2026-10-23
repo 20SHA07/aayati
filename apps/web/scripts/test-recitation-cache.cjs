@@ -82,10 +82,12 @@ test('corrupt network responses do not loop or become cached, and cancellation d
   Object.assign(f.sandbox, { file: { path: 'models/tokens.txt', size: bytes.length, sha256: sha(bytes) }, signal: abort.signal,
     cache: { match: async () => new Response('bad'), delete: async () => { deletions++; }, put: async () => { puts++; } } });
   await assert.rejects(vm.runInContext('readAsset(file, cache, () => {}, signal)', f.context), /interrupted/);
-  assert.equal(deletions, 1); assert.equal(f.requests.length, 1); assert.equal(puts, 0);
+  // A corrupt network response is retried exactly once — bounded, never a loop —
+  // and the bad bytes are never written to cache.
+  assert.equal(deletions, 1); assert.equal(f.requests.length, 2); assert.equal(puts, 0);
   abort.abort();
   await assert.rejects(vm.runInContext('readAsset(file, cache, () => {}, signal)', f.context), { name: 'AbortError' });
-  assert.equal(deletions, 1); assert.equal(f.requests.length, 1);
+  assert.equal(deletions, 1); assert.equal(f.requests.length, 2);
 });
 
 test('failed upgrade falls back to complete old pack and a fresh offline worker still loads it', async () => {

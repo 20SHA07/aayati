@@ -6,7 +6,7 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 8, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 6, forcedCommitHardSeconds: 10, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.64, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 6, forcedCommitHardSeconds: 10, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8 });
 let manifest;
 let runtime;
 let recognizer;
@@ -242,7 +242,13 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
     }
   }
   storage.fetched = true;
-  const data = await readVerified(await fetch(url, { signal, cache: 'no-cache' }));
+  // One retry per file: a single dropped connection on a 170 MB model should
+  // not fail the whole first-run download on a flaky connection.
+  let data;
+  for (let attempt = 0; ; attempt++) {
+    try { data = await readVerified(await fetch(url, { signal, cache: 'no-cache' })); break; }
+    catch (error) { if (attempt || signal.aborted) throw error; }
+  }
   if (cache) {
     try { await cache.put(url, new Response(data, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(data.length) } })); }
     catch { storage.complete = false; }
@@ -517,7 +523,7 @@ function decodePhrase(isFinal) {
     diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, dcOffset: Math.round(lastDcOffset * 1000000) / 1000000, text });
     // Leave headroom for capture and final decoding on slower devices. Never
     // repeatedly decode obsolete prefixes faster than this CPU can consume them.
-    decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 1.5)));
+    decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 1.2)));
   }
   emitResult(text, isFinal);
   lastDecodeLength = phraseLength;

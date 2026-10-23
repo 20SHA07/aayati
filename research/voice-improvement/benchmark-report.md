@@ -49,3 +49,39 @@ npx eslint scripts/benchmark-recitation-worker.cjs
 ```
 
 Use `--cases normal,quiet04,quiet02` for a shorter run; `--fixtures` accepts a local manifest and defaults to all its entries when no cases are supplied. Worker snapshots and JSON include SHA-256 identities. The scorer self-test covers spelling normalization, repeated occurrences, empty output, insertions, and fixture bounds. Independent read-only audit checked the measurement/scoring interpretation.
+
+## Runtime verification — self-built sherpa-onnx v1.12.28 (2026-10-23)
+
+Same harness and scorer, `manifest-all.json` (15 files: the eight per-verse
+and two complete Ikhlas reciter clips, two nopause variants, three real
+diagnostic recordings) plus a 144.7 s `stress-112x12-nopause` case. Report:
+`after-new-runtime.json`; stress: `stress-145s.json`.
+
+| Fixture | Recall | Precision | WER | Max virtual chunk delay s | Max single decode s |
+|---|---:|---:|---:|---:|---:|
+| Alafasy/Husary per-verse + complete (10 files) | 1.0 | 1.0 | 0 | 1.0–5.1 | ≤3.1 |
+| Alafasy_112_nopause | 0.8 | 1.0 | 0.2 | 2.1 | 1.1 |
+| Alafasy_112x3_nopause | 0.8 | 1.0 | 0.2 | 3.0 | 1.7 |
+| stress-112x12-nopause (144.7 s) | 0.8 | 1.0 | 0.2 | 5.1 | 2.0 |
+| diag-ibrahim-0930 (111 s real mic) | 0.938 | 0.734 | 0.361 | 45.2 | 2.8 |
+| diag-hud-1515 (70 s real mic) | 0.78 | 0.46 | 0.932 | 101.0 | 2.9 |
+| diag-ibrahim-1905 (79 s real mic) | 0.825 | 0.86 | 0.278 | 41.2 | 3.0 |
+
+### Interpretation
+
+- Studio reciter fixtures stay perfect (15/15, WER 0) on the new runtime.
+- Nopause repetition loses the same ~20% of transcript occurrences seen in
+  earlier tracks; aligner-replay confirmed counts remain identical to the
+  shipped runtime (97/50/86 on the diags, 0 issues — see
+  `model-experiments/README.md` matrix). These coverage numbers are the
+  stricter raw-transcript metric, not app-visible confirmation.
+- Real microphone recordings are the honest weak point: recall 78–94% and
+  precision as low as 0.46 on hud-1515 (repetition hallucination). This is a
+  pre-existing model property, not a new-runtime regression — but it is the
+  case the `real-mic/` fixture pipeline exists to measure on tester voices.
+- Virtual chunk delay (45–101 s on long real audio) measures cumulative
+  result lag, not the live fail-stop: `consumed` acks are sent on receipt,
+  so the in-app 12-second unacknowledged-PCM limit only grows while a single
+  synchronous decode blocks the worker loop. Max single decode here is 3.0 s
+  — a large safety margin on this hardware, but only ~4× slower devices
+  would approach the limit.

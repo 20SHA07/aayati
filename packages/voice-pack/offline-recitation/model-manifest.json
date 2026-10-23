@@ -62,7 +62,7 @@
   "mode": "offline-phrase-cumulative",
   "recognitionTuning": {
     "partialMinSeconds": 0.6,
-    "partialMaxSeconds": 8,
+    "partialMaxSeconds": 5,
     "maxPhraseSeconds": 30,
     "silenceEndpointSeconds": 0.64,
     "longPhraseSeconds": 4,

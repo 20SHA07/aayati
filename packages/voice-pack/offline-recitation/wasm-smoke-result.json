@@ -1,48 +1,48 @@
 {
-  "runtime": "sherpa-onnx offline WASM HF revision 9d5fc71d88ab1222ed1af2274fb194592af48455 in Node",
-  "loadSeconds": 1.3909576,
-  "inferenceSeconds": 8.5507638,
+  "runtime": "sherpa-onnx offline WASM local build k2-fsa/sherpa-onnx@v1.12.28 (emsdk 3.1.53) in Node",
+  "loadSeconds": 1.8430148999999998,
+  "inferenceSeconds": 18.998199999999997,
   "audioSeconds": 16.137375,
   "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم",
   "partials": [
     {
       "atSeconds": 2,
-      "inferenceSeconds": 0.2923834999999999,
+      "inferenceSeconds": 0.2631070000000002,
       "text": "بسم الله الرحمن الرحيم"
     },
     {
       "atSeconds": 4,
-      "inferenceSeconds": 0.47119989999999984,
-      "text": "بسم الله الرحمن الرحيم"
+      "inferenceSeconds": 0.3595184000000004,
+      "text": "بِسْمِ اللَّهِ الرَّحْمَنِ"
     },
     {
       "atSeconds": 6,
-      "inferenceSeconds": 0.6792959999999998,
-      "text": "بسم الله الرحمن الرحيم"
+      "inferenceSeconds": 0.7072743,
+      "text": "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم"
     },
     {
       "atSeconds": 8,
-      "inferenceSeconds": 0.8739049,
+      "inferenceSeconds": 1.9256651000000002,
       "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
     },
     {
       "atSeconds": 10,
-      "inferenceSeconds": 1.1375071999999995,
+      "inferenceSeconds": 2.6483119999999998,
       "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
     },
     {
       "atSeconds": 12,
-      "inferenceSeconds": 1.1840636999999996,
+      "inferenceSeconds": 2.7848162000000003,
       "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين"
     },
     {
       "atSeconds": 14,
-      "inferenceSeconds": 1.3421103999999995,
+      "inferenceSeconds": 3.4990612999999993,
       "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم"
     },
     {
       "atSeconds": 16.137375,
-      "inferenceSeconds": 1.539383899999999,
+      "inferenceSeconds": 3.8660059,
       "text": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم"
     }
   ],

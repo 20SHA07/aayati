@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "description": "Backlog stress: ~2.4 min continuous nopause recitation.",
+  "fixtures": [
+    {
+      "id": "stress-112x12-nopause",
+      "path": "model-experiments/wavs/stress-112x12-nopause.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "repeat": 12,
+      "sha256": "b931ce018dd6f3637c94b9226728b928d75111ae5c8d748289599764d0c43a0e"
+    }
+  ]
+}
