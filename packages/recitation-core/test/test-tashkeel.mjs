@@ -69,12 +69,39 @@ test('orthographic variants grade the same way the aligner accepts them', () => 
   }
 });
 
-test('marks compare as sets: order is free, extra heard marks are a real diff', () => {
+test('marks compare as sets: order is free, added heard marks are notation', () => {
   // لَّ (fatha then shaddah) vs the canonical لَّ (shaddah then fatha): same set.
   const [clean] = gradeTashkeel([{ key: '44:34:4', text: 'كَلَّا' }], 'كَلَّا');
   assert.deepEqual(clean.diffs, []);
-  // A heard tanween where the text has a plain fatha is a real difference.
-  const [flagged] = gradeTashkeel([{ key: '112:4:4', text: 'كُفُوًا' }], 'كُفُواً');
+  // A heard tanween on a letter the canonical leaves unmarked is ASR
+  // orthography (اً/ًا spell the same "an"), not a pronunciation claim.
+  const [unflagged] = gradeTashkeel([{ key: '112:4:4', text: 'كُفُوًا' }], 'كُفُواً');
+  assert.deepEqual(unflagged.diffs, []);
+});
+
+test('added sukun on an unmarked canonical letter does not flag', () => {
+  // The recognizer writes sukun on letters the mushaf leaves bare (إِنْ,
+  // هَدَيْنَا, مِنْ) — same pronunciation, extra notation.
+  const [report] = gradeTashkeel([{ key: '14:19:9', text: 'إِن' }], 'إِنْ');
+  assert.deepEqual(report.diffs, []);
+});
+
+test('Uthmani cue marks grade against the vowel they denote', () => {
+  // ٖ (U+0656 implied kasra-tanween) and ٗ (U+0657 implied fatha-tanween):
+  // the canonical cue is unwritten orthography for a pronounced vowel.
+  const words = [{ key: '14:19:14', text: 'جَدِيدٖ' }, { key: '14:21:3', text: 'جَمِيعٗا' }];
+  const [clean1, clean2] = gradeTashkeel(words, 'جَدِيدٍ جَمِيعًا');
+  assert.deepEqual(clean1.diffs, []);
+  assert.deepEqual(clean2.diffs, []);
+  // A genuinely different vowel still flags against the folded expectation.
+  const [flagged] = gradeTashkeel([{ key: '14:19:14', text: 'جَدِيدٖ' }], 'جَدِيدً');
+  assert.equal(flagged.diffs.length, 1);
+});
+
+test('a dropped shaddah still flags when other marks were heard', () => {
+  // مُّغۡنُونَ heard مُغْنُونَ: the engine vocalized the word but dropped the
+  // shaddah — contradictory evidence, so it stays a diff.
+  const [flagged] = gradeTashkeel([{ key: '14:21:14', text: 'مُّغۡنُونَ' }], 'مُغْنُونَ');
   assert.equal(flagged.diffs.length, 1);
 });
 

@@ -18,9 +18,12 @@ final RegExp _arabicLetter = RegExp(
 // small-letter annotations (ٖ-ٟ) and pause signs (ۖ+) are orthographic or
 // recitation-cue marks, not vowel choices, and are never compared.
 final RegExp _gradedMark = RegExp('[\\u064b-\\u0655]');
-// The Uthmani script writes sukun as ۡ (U+06DF small high rounded zero),
-// outside the graded range — fold it onto the plain sukun before comparing.
-const Map<String, String> _markEquivalents = {'ۡ': 'ْ'};
+// The Uthmani script writes sukun as ۡ (U+06DF small high rounded zero) and
+// tanween as small cues — ٖ (U+0656 implied kasra) and ٗ (U+0657 implied
+// fatha) — all outside the graded range. They denote pronounced vowels the
+// recognizer reports as ordinary harakat, so fold them onto the plain marks
+// before comparing; otherwise canonical "no mark" wrongly flags correct ASR.
+const Map<String, String> _markEquivalents = {'ۡ': 'ْ', 'ٖ': 'ٍ', 'ٗ': 'ً'};
 
 class TashkeelLetter {
   TashkeelLetter(this.letter, this.marks, this.raw);
@@ -196,7 +199,13 @@ List<TashkeelWordReport> gradeTashkeel(
       final heardMarks = _gradedMarks(heardLetter.marks);
       if (heardMarks.isNotEmpty) graded += 1;
       final expectedMarks = _gradedMarks(best.letters[index].marks);
-      if (heardMarks.isNotEmpty && !_sameMarks(expectedMarks, heardMarks)) {
+      // Flag only contradictory evidence: a written mark the engine heard
+      // differently or partially dropped. A mark the engine adds where the
+      // canonical letter carries none is ASR notation (it emits sukun and
+      // tanween liberally on unwritten letters) — not a pronunciation claim.
+      if (expectedMarks.isNotEmpty &&
+          heardMarks.isNotEmpty &&
+          !_sameMarks(expectedMarks, heardMarks)) {
         diffs.add(TashkeelMarkDiff(
           letterIndex: index,
           letter: best.letters[index].letter,
