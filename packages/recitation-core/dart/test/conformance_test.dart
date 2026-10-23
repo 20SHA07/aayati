@@ -140,15 +140,37 @@ Object? _inflateExpected(Object? value) {
 TranscriptUpdate _update(Object? value) =>
     TranscriptUpdate.fromJson(value as Map<String, dynamic>);
 
+Set<String>? _stringSet(Object? value) {
+  if (value is! Map) return null;
+  if (value['@set'] is List) {
+    return {for (final item in value['@set'] as List) item as String};
+  }
+  if (value['@knownWordsAsset'] is String) {
+    return _knownWords;
+  }
+  return null;
+}
+
+// The recorded whole-Quran vocabulary is the orthographic forms of the
+// canonical asset — see the '@knownWordsAsset' marker in conformance-hook.mjs.
+late final Set<String> _knownWords = {
+  for (final word in _referenceWords) ...orthographicForms(word),
+};
+
 AlignmentOptions _options(Object? value) {
   final map = (value ?? const <String, dynamic>{}) as Map<String, dynamic>;
   return AlignmentOptions(
     maxSkipWords: (map['maxSkipWords'] as num?)?.toInt(),
     maxBacktrackWords: (map['maxBacktrackWords'] as num?)?.toInt(),
+    maxLeadingSkipTokens: (map['maxLeadingSkipTokens'] as num?)?.toInt(),
+    maxPhraseBacktrackWords:
+        (map['maxPhraseBacktrackWords'] as num?)?.toInt(),
+    maxFollowJumpWords: (map['maxFollowJumpWords'] as num?)?.toInt(),
     minSkipEvidenceWords: (map['minSkipEvidenceWords'] as num?)?.toInt(),
     maxTranscriptTokens: (map['maxTranscriptTokens'] as num?)?.toInt(),
     maxNearMatchEdits: (map['maxNearMatchEdits'] as num?)?.toInt(),
     continuePastIssues: map['continuePastIssues'] as bool?,
+    knownWords: _stringSet(map['knownWords']),
   );
 }
 

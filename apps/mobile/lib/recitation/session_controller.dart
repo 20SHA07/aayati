@@ -64,6 +64,14 @@ class SessionController extends ChangeNotifier {
   /// The validated 77,429-word canonical reference (loadRecitationReference).
   final List<String> referenceText;
 
+  /// Normalized forms of every canonical word — the near-match confusion
+  /// discount applies only to tokens that are not themselves real words.
+  /// Built once; the same set is shared by every aligner instance.
+  Set<String>? _knownWords;
+  Set<String> get knownWords => _knownWords ??= {
+        for (final word in referenceText) ...orthographicForms(word),
+      };
+
   /// Durable session evidence — same journal the web reader drives.
   final ReaderSessionJournal journal = ReaderSessionJournal();
 
@@ -309,7 +317,9 @@ class SessionController extends ChangeNotifier {
       _window = RecitationReferenceWindow(referenceText, effective!,
           _practiceEndKey);
       _aligner = QuranTranscriptAligner(
-          const [], AlignmentOptions(continuePastIssues: followPastMistakes));
+          const [],
+          AlignmentOptions(
+              continuePastIssues: followPastMistakes, knownWords: knownWords));
       _status = SessionStatus.listening;
       // The web loads the start word's page before listening.
       _currentPage = wordPage(effective) ?? _currentPage;
@@ -374,7 +384,9 @@ class SessionController extends ChangeNotifier {
       _persistSession();
       _window = RecitationReferenceWindow(referenceText, match.wordKey);
       _aligner = QuranTranscriptAligner(
-          const [], AlignmentOptions(continuePastIssues: followPastMistakes));
+          const [],
+          AlignmentOptions(
+              continuePastIssues: followPastMistakes, knownWords: knownWords));
       _startWordKey = match.wordKey;
       _status = SessionStatus.listening;
       _extendWindow();

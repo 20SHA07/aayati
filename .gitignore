@@ -34,3 +34,9 @@ desktop.ini
 
 # Local screenshot/audit scratch
 /tmp-shots/
+
+# Model experiments: keep reports/scripts, not model copies or raw audio
+research/voice-improvement/model-experiments/int8/
+research/voice-improvement/model-experiments/beam/*.onnx
+research/voice-improvement/model-experiments/beam/**/*.onnx
+research/voice-improvement/model-experiments/wavs/

@@ -54,6 +54,25 @@ globalThis.__recordConformance = (name, args, result) => {
 };
 
 function compress(value) {
+  if (value instanceof Set) {
+    // Options such as AlignmentOptions.knownWords; the Dart side rebuilds a
+    // Set. A whole-Quran vocabulary is always derived from the canonical
+    // asset, so store the marker instead of tens of thousands of strings.
+    if (value.size > 5000) return { '@knownWordsAsset': 'quran-reference-v1.json', length: value.size };
+    return { '@set': [...value] };
+  }
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)
+      && (value.constructor === Object || value.constructor === undefined)) {
+    let touched = false;
+    const mapped = {};
+    for (const [key, entry] of Object.entries(value)) {
+      const compressed = compress(entry);
+      if (compressed !== entry) touched = true;
+      mapped[key] = compressed;
+    }
+    if (touched) return mapped;
+    return value;
+  }
   if (Array.isArray(value) && value.length > 5000 && value.every((v) => typeof v === 'string')) {
     // The whole-Quran word reference — the Dart test loads the same asset.
     return { '@wordsAsset': 'quran-reference-v1.json', length: value.length };

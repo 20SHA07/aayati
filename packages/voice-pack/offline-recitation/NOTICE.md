@@ -19,6 +19,9 @@ own origin. Cache Storage keeps verified copies when the browser permits it.
   token. The app adds those, freezes empty cache inputs for a complete utterance,
   exposes all encoder frames and removes the cache-history trim from the beginning.
   The original regular attention and trained parameter tensors are unchanged.
+  The shipped encoder is dynamically quantized to int8 for its MatMul weights
+  only (deterministic, decoder and joiner stay fp32); the fp32 source hash is
+  recorded under `quantization` in `model-manifest.json`.
   The offline runtime applies the required NeMo input feature normalization.
   Exact changes and source/output hashes
   are recorded in `model-manifest.json`; `offline-recitation-prepare.py` reproduces

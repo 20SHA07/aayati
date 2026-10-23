@@ -7,18 +7,19 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
-import { QuranTranscriptAligner } from '../src/recitation-alignment.ts';
+import { QuranTranscriptAligner, orthographicForms } from '../src/recitation-alignment.ts';
 import { RecitationReferenceWindow } from '../src/recitation-reference.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const diagnostic = JSON.parse(readFileSync(join(root, 'research', 'voice-improvement', 'diagnostics', '2026-09-30-ibrahim-19-22.json'), 'utf8'));
 const hudDiagnostic = JSON.parse(readFileSync(join(root, 'research', 'voice-improvement', 'diagnostics', '2026-10-12-hud-42-44.json'), 'utf8'));
 const referenceText = JSON.parse(readFileSync(join(root, 'packages', 'quran-data', 'assets', 'quran-reference-v1.json'), 'utf8')).words;
+const knownWords = new Set(referenceText.flatMap((word) => [...orthographicForms(word)]));
 
 function replay(diagnosticFile) {
   const window = new RecitationReferenceWindow(referenceText, diagnosticFile.startWordKey);
   const words = window.take(null);
-  const aligner = new QuranTranscriptAligner(words, { continuePastIssues: true });
+  const aligner = new QuranTranscriptAligner(words, { continuePastIssues: true, knownWords });
   const snapshots = [];
   for (const event of diagnosticFile.results) {
     const ordinal = Number(event.utteranceId.split(':').pop());
@@ -82,13 +83,12 @@ test('diagnostic 11:42-44: two hallucinated leading tokens step over at a far re
     assert.ok(u2Final.snapshot.confirmedWordKeys.includes(`11:42:${position}`), `unconfirmed 11:42:${position}`);
   }
 
-  // The whole session ends with at most the one legitimate substitution at
-  // 11:44:6 (أقلعي heard as أخرعي).
+  // The recognizer's أقلعي→أخرعي substitution at 11:44:6 is two edits inside
+  // acoustic confusion classes on a non-word, so the vocabulary-aware near
+  // match now confirms it and the session ends with no issues at all.
   const end = snapshots.at(-1).snapshot;
-  assert.ok(end.issues.length <= 1, `unexpected issues: ${JSON.stringify(end.issues)}`);
-  if (end.issues.length === 1) {
-    assert.deepEqual(end.issues[0], { kind: 'different', wordKey: '11:44:6', heardText: 'اخرعي' });
-  }
+  assert.deepEqual(end.issues, []);
+  assert.ok(end.confirmedWordKeys.includes('11:44:6'), '11:44:6 unconfirmed');
 });
 
 const liveDiagnostic = JSON.parse(readFileSync(join(root, 'research', 'voice-improvement', 'diagnostics', '2026-10-12-ibrahim-19-22-live.json'), 'utf8'));

@@ -136,6 +136,13 @@ class AlignmentOptions {
   /// alignment continues with the later exact words.
   final bool? continuePastIssues;
 
+  /// Normalized forms of every canonical word. When provided, a near-match may
+  /// also be accepted when the token's distance from the reference form is
+  /// made entirely of substitutions between acoustically confused letter
+  /// classes and the token is not itself a canonical word. Absent, behaviour
+  /// is unchanged.
+  final Set<String>? knownWords;
+
   const AlignmentOptions({
     this.maxSkipWords,
     this.maxBacktrackWords,
@@ -146,6 +153,7 @@ class AlignmentOptions {
     this.maxTranscriptTokens,
     this.maxNearMatchEdits,
     this.continuePastIssues,
+    this.knownWords,
   });
 }
 
@@ -378,6 +386,54 @@ int _editDistance(String a, String b, int budget) {
   return current[b.length];
 }
 
+/// Letter classes the acoustic model confuses; a substitution inside a class
+/// costs half an edit. Alef/hamza and yeh variants are already folded by
+/// normalizeArabic, so they need no class.
+const _confusionGroups = ['قكغخ', 'تط', 'دض', 'ذزظ', 'ثسص', 'حه', 'عء', 'رل'];
+final Map<String, int> _confusionClass = () {
+  final map = <String, int>{};
+  for (var index = 0; index < _confusionGroups.length; index += 1) {
+    for (final letter in _confusionGroups[index].split('')) {
+      final existing = map[letter];
+      if (existing != null && existing != index) {
+        throw StateError('Overlapping confusion class: $letter');
+      }
+      map[letter] = index;
+    }
+  }
+  return map;
+}();
+
+/// Levenshtein in half-units: insertion/deletion cost 2, substitution costs 1
+/// when both letters share a confusion class and 2 otherwise. Budgets and the
+/// early-exit bound are in the same half-units.
+int _confusionDistance(String a, String b, int budget) {
+  if ((a.length - b.length).abs() * 2 > budget) return budget + 1;
+  var previous = List<int>.generate(b.length + 1, (j) => j * 2);
+  for (var i = 1; i <= a.length; i += 1) {
+    final row = <int>[i * 2];
+    var rowMin = i * 2;
+    for (var j = 1; j <= b.length; j += 1) {
+      final ca = a.substring(i - 1, i);
+      final same = ca == b.substring(j - 1, j);
+      final sub = same
+          ? 0
+          : _confusionClass.containsKey(ca) &&
+                  _confusionClass[ca] ==
+                      _confusionClass[b.substring(j - 1, j)]
+              ? 1
+              : 2;
+      final cost =
+          min(previous[j - 1] + sub, min(previous[j] + 2, row[j - 1] + 2));
+      row.add(cost);
+      rowMin = min(rowMin, cost);
+    }
+    if (rowMin > budget) return budget + 1;
+    previous = row;
+  }
+  return previous[b.length];
+}
+
 int _compareWords(RecitationReferenceWord a, RecitationReferenceWord b) {
   return a.chapterId - b.chapterId != 0
       ? a.chapterId - b.chapterId
@@ -417,6 +473,7 @@ class QuranTranscriptAligner {
   final int _maxTokens;
   final int _maxNearEdits;
   final bool _continuePast;
+  final Set<String>? _knownWords;
 
   QuranTranscriptAligner(List<RecitationReferenceWord> referenceWords,
       [AlignmentOptions options = const AlignmentOptions()])
@@ -432,7 +489,8 @@ class QuranTranscriptAligner {
             _boundedOption(options.minSkipEvidenceWords, 2, 2, 6),
         _maxTokens = _boundedOption(options.maxTranscriptTokens, 240, 8, 1000),
         _maxNearEdits = _boundedOption(options.maxNearMatchEdits, 2, 0, 2),
-        _continuePast = options.continuePastIssues == true {
+        _continuePast = options.continuePastIssues == true,
+        _knownWords = options.knownWords {
     addReferenceWords(referenceWords);
   }
 
@@ -777,6 +835,15 @@ class QuranTranscriptAligner {
       final budget =
           min(_maxNearEdits, max(form.length, token.length) >= 7 ? 2 : 1);
       if (_editDistance(form, token, budget) <= budget) {
+        return _ExactMatch(1, 1);
+      }
+      // Recognizer confusions inside letter classes are cheaper than real
+      // mistakes, but only non-words may use the discount: a token that is
+      // itself a canonical word is treated as a genuine substitution.
+      final known = _knownWords;
+      if (known != null &&
+          !known.contains(token) &&
+          _confusionDistance(form, token, budget * 2) <= budget * 2) {
         return _ExactMatch(1, 1);
       }
     }

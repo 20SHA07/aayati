@@ -16,8 +16,8 @@
     },
     {
       "path": "models/encoder.onnx",
-      "size": 458580676,
-      "sha256": "4bd6e36b20ee32e59f71bdca5909b8b518e4724e5f83f42620d92a1f9343683c"
+      "size": 174291641,
+      "sha256": "28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a"
     },
     {
       "path": "models/joiner.onnx",
@@ -25,19 +25,24 @@
       "sha256": "be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440"
     },
     {
-      "path": "models/tokens.txt",
-      "size": 13883,
-      "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb"
-    },
-    {
       "path": "models/silero_vad.onnx",
       "size": 2327524,
       "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
     },
     {
+      "path": "models/tokens.txt",
+      "size": 13883,
+      "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb"
+    },
+    {
       "path": "runtime/sherpa-onnx-asr.js",
       "size": 47391,
       "sha256": "6297ed7520e0b4569486cd89be89045146728605418254fec4172194abc36c8d"
+    },
+    {
+      "path": "runtime/sherpa-onnx-vad.js",
+      "size": 7764,
+      "sha256": "ca2b0844d1cfd375cbb7faba206e456c5140561578b67f5fc6e7510d09e75510"
     },
     {
       "path": "runtime/sherpa-onnx-wasm-main-asr.js",
@@ -48,14 +53,9 @@
       "path": "runtime/sherpa-onnx-wasm-main-asr.wasm",
       "size": 11722172,
       "sha256": "e4dead1d159c531282e635069fa9e028175dee71f3f90908186994655425b3ce"
-    },
-    {
-      "path": "runtime/sherpa-onnx-vad.js",
-      "size": 7764,
-      "sha256": "ca2b0844d1cfd375cbb7faba206e456c5140561578b67f5fc6e7510d09e75510"
     }
   ],
-  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-2",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-3",
   "mode": "offline-phrase-cumulative",
   "recognitionTuning": {
     "partialMinSeconds": 0.6,
@@ -69,7 +69,7 @@
     "forcedCommitHardSeconds": 10,
     "commitWindowSeconds": 0.2,
     "commitGatedWindowSeconds": 0.12,
-    "commitMinLeadSeconds": 1,
+    "commitMinLeadSeconds": 1.0,
     "commitTailSeconds": 0.8,
     "commitOverlapSeconds": 0.8
   },
@@ -118,5 +118,9 @@
     ],
     "portableOps": "Boolean Trilu replaced by equivalent coordinate comparison and And",
     "upstreamEncoderSha256": "23858ea8dec981c0cc7a8286cf983fd3ca900fc2e7ca9e15d2137b2c4c771df0"
+  },
+  "quantization": {
+    "encoder": "dynamic-quint8-matmul",
+    "source": "4bd6e36b20ee32e59f71bdca5909b8b518e4724e5f83f42620d92a1f9343683c"
   }
 }

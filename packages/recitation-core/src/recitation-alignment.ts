@@ -55,6 +55,13 @@ export type AlignmentOptions = {
   minSkipEvidenceWords?: number;
   /** Reject unusually large utterances rather than silently truncate them. Default: 240. */
   maxTranscriptTokens?: number;
+  /** Normalized forms of every canonical word. When provided, a near-match may
+   * also be accepted when the token's distance from the reference form is made
+   * entirely of substitutions between acoustically confused letter classes and
+   * the token is not itself a canonical word — the recognizer confuses these
+   * letters but a reciter's genuine substitution is almost always a real word.
+   * Absent, behaviour is unchanged. */
+  knownWords?: ReadonlySet<string>;
   /** Accept a token that differs from the expected word by at most this many
    * edits when anchored by a neighbouring exact match. 0 disables. Default: 2. */
   maxNearMatchEdits?: number;
@@ -189,6 +196,39 @@ function editDistance(a: string, b: string, budget: number): number {
   return current[b.length];
 }
 
+/** Letter classes the acoustic model confuses; a substitution inside a class
+ * costs half an edit. Alef/hamza and yeh variants are already folded by
+ * normalizeArabic, so they need no class. */
+const CONFUSION_GROUPS = ['قكغخ', 'تط', 'دض', 'ذزظ', 'ثسص', 'حه', 'عء', 'رل'];
+const CONFUSION_CLASS = new Map<string, number>();
+for (const [index, group] of CONFUSION_GROUPS.entries()) for (const letter of group) {
+  const existing = CONFUSION_CLASS.get(letter);
+  if (existing !== undefined && existing !== index) throw new Error(`Overlapping confusion class: ${letter}`);
+  CONFUSION_CLASS.set(letter, index);
+}
+
+/** Levenshtein in half-units: insertion/deletion cost 2, substitution costs 1
+ * when both letters share a confusion class and 2 otherwise. Budgets and the
+ * early-exit bound are in the same half-units. */
+function confusionDistance(a: string, b: string, budget: number): number {
+  if (Math.abs(a.length - b.length) * 2 > budget) return budget + 1;
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j * 2);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i * 2];
+    let rowMin = i * 2;
+    for (let j = 1; j <= b.length; j += 1) {
+      const same = a[i - 1] === b[j - 1];
+      const sub = same ? 0 : CONFUSION_CLASS.get(a[i - 1]) !== undefined && CONFUSION_CLASS.get(a[i - 1]) === CONFUSION_CLASS.get(b[j - 1]) ? 1 : 2;
+      const cost = Math.min(previous[j - 1] + sub, previous[j] + 2, row[j - 1] + 2);
+      row.push(cost);
+      rowMin = Math.min(rowMin, cost);
+    }
+    if (rowMin > budget) return budget + 1;
+    previous = row;
+  }
+  return previous[b.length];
+}
+
 function compareWords(a: RecitationReferenceWord, b: RecitationReferenceWord): number {
   return a.chapterId - b.chapterId || a.verseId - b.verseId || a.position - b.position;
 }
@@ -216,6 +256,7 @@ export class QuranTranscriptAligner {
   private readonly maxTokens: number;
   private readonly maxNearEdits: number;
   private readonly continuePast: boolean;
+  private readonly knownWords: ReadonlySet<string> | null;
 
   /** Non-production instrumentation: populated only while the conformance
    * recorder flag is set, letting the Dart port replay identical inputs. */
@@ -232,6 +273,7 @@ export class QuranTranscriptAligner {
     this.maxTokens = boundedOption(options.maxTranscriptTokens, 240, 8, 1000);
     this.maxNearEdits = boundedOption(options.maxNearMatchEdits, 2, 0, 2);
     this.continuePast = options.continuePastIssues === true;
+    this.knownWords = options.knownWords ?? null;
     this.addReferenceWords(referenceWords);
   }
 
@@ -463,6 +505,11 @@ export class QuranTranscriptAligner {
       if (token.length < 4 || form.length < 4) continue;
       const budget = Math.min(this.maxNearEdits, Math.max(form.length, token.length) >= 7 ? 2 : 1);
       if (editDistance(form, token, budget) <= budget) return { referenceCount: 1, tokenCount: 1 };
+      // Recognizer confusions inside letter classes are cheaper than real
+      // mistakes, but only non-words may use the discount: a token that is
+      // itself a canonical word is treated as a genuine substitution.
+      if (this.knownWords !== null && !this.knownWords.has(token)
+          && confusionDistance(form, token, budget * 2) <= budget * 2) return { referenceCount: 1, tokenCount: 1 };
     }
     return null;
   }

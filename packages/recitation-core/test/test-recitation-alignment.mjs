@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
 import { findPage } from 'quran-meta/hafs';
-import { QuranTranscriptAligner, normalizeArabic, referenceWordKey } from '../src/recitation-alignment.ts';
+import { QuranTranscriptAligner, normalizeArabic, orthographicForms, referenceWordKey } from '../src/recitation-alignment.ts';
 import { VERSE_WORD_COUNTS } from '../src/quran-word-index.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1209,4 +1209,45 @@ test('follow mode does not jump on fewer than three exact words or beyond the bo
   const far = update(aligner, words.slice(34, 38).map((w) => w.text).join(' '), true, 'u3');
   assert.deepEqual(far.confirmedWordKeys, keys(words.slice(0, 3)));
   assert.equal(far.ignoredTokenCount, 4);
+});
+
+const confusionWords = () => verse(11, 44);
+const confusionHeard = (heard) => [...confusionWords().slice(0, 5).map((word) => word.text), heard, ...confusionWords().slice(6, 9).map((word) => word.text)].join(' ');
+const confusionKnown = () => new Set(confusionWords().flatMap((word) => [...orthographicForms(word.text)]));
+
+// The recognizer heard Hud 11:44:6 أقلعي as أخرعي — two substitutions, both
+// inside acoustic confusion classes. With the Quran vocabulary known, the
+// non-word token confirms the word instead of flagging it.
+test('confusion-class substitutions on a non-word confirm like a near match', () => {
+  const aligner = new QuranTranscriptAligner(confusionWords(), { knownWords: confusionKnown() });
+  const result = update(aligner, confusionHeard('اخرعي'), true);
+  assert.ok(result.confirmedWordKeys.includes('11:44:6'));
+  assert.deepEqual(result.issues, []);
+});
+
+test('a confusion-class token that is itself a canonical word stays an issue', () => {
+  const aligner = new QuranTranscriptAligner(confusionWords(), { knownWords: new Set([...confusionKnown(), 'اخرعي']) });
+  const result = update(aligner, confusionHeard('اخرعي'), true);
+  assert.ok(!result.confirmedWordKeys.includes('11:44:6'));
+});
+
+test('without knownWords a confusion-class token keeps the old behaviour', () => {
+  const aligner = new QuranTranscriptAligner(confusionWords());
+  const result = update(aligner, confusionHeard('اخرعي'), true);
+  assert.ok(!result.confirmedWordKeys.includes('11:44:6'));
+});
+
+test('a substitution outside every confusion class stays an issue', () => {
+  const aligner = new QuranTranscriptAligner(confusionWords(), { knownWords: confusionKnown() });
+  const result = update(aligner, confusionHeard('اخبعي'), true);
+  assert.ok(!result.confirmedWordKeys.includes('11:44:6'));
+});
+
+test('confusion distance never applies to words shorter than four letters', () => {
+  const words = confusionWords();
+  const aligner = new QuranTranscriptAligner(words, { knownWords: confusionKnown() });
+  const heard = [...words.slice(0, 11).map((word) => word.text), 'عري', ...words.slice(12, 14).map((word) => word.text)].join(' ');
+  const result = update(aligner, heard, true);
+  assert.ok(result.confirmedWordKeys.includes('11:44:11'));
+  assert.ok(!result.confirmedWordKeys.includes('11:44:12'));
 });

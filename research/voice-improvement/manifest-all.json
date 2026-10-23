@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "Alafasy_128kbps-112001",
+      "path": "fixtures/Alafasy_128kbps-112001.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4"
+      ],
+      "durationSeconds": 2.917,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 46672,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112001.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112001.mp3",
+          "sha256": "8166d4ae6fbdae1748e215d5b31dbbf246530da0e849f1488ac35316488f1caf"
+        }
+      ],
+      "sha256": "ae281462d7e87a36c4de8f83b97d89ab712b1ad388d099d206b127b13868f93b"
+    },
+    {
+      "id": "Alafasy_128kbps-112002",
+      "path": "fixtures/Alafasy_128kbps-112002.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        2
+      ],
+      "expectedText": "ٱللَّهُ ٱلصَّمَدُ",
+      "expectedWordKeys": [
+        "112:2:1",
+        "112:2:2"
+      ],
+      "durationSeconds": 2.4858125,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 39773,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112002.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112002.mp3",
+          "sha256": "52fd57829c924926152df2175343d115aecbf3b83632f853cb94356697421eee"
+        }
+      ],
+      "sha256": "06a94ca464137fb293d1354f731a8aabceffa404df5db98d13bb5984f01b74c2"
+    },
+    {
+      "id": "Alafasy_128kbps-112003",
+      "path": "fixtures/Alafasy_128kbps-112003.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        3
+      ],
+      "expectedText": "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ",
+      "expectedWordKeys": [
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4"
+      ],
+      "durationSeconds": 2.917,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 46672,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112003.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112003.mp3",
+          "sha256": "b50ce19c51314817e9a4885de55ad332a19585e0e221dbec86b98405a08400c4"
+        }
+      ],
+      "sha256": "41822b6e3e99bb0fdaf5f37dcc44efdde56c34658c4c467176e4d0f573a01080"
+    },
+    {
+      "id": "Alafasy_128kbps-112004",
+      "path": "fixtures/Alafasy_128kbps-112004.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        4
+      ],
+      "expectedText": "وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "expectedWordKeys": [
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 4.8045625,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 76873,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112004.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112004.mp3",
+          "sha256": "67a565d4951ff5956a8299eb84cf57b5e0d44374dba8e24c9f0175cb4309b68e"
+        }
+      ],
+      "sha256": "814aa38a0cc4543562fcb08c8a252b7bdea29161d7056abdc452ce79fd35f5e1"
+    },
+    {
+      "id": "Alafasy_128kbps-112-complete",
+      "path": "fixtures/Alafasy_128kbps-112-complete.wav",
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 13.124375,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 209990,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112001.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112001.mp3",
+          "sha256": "8166d4ae6fbdae1748e215d5b31dbbf246530da0e849f1488ac35316488f1caf"
+        },
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112002.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112002.mp3",
+          "sha256": "52fd57829c924926152df2175343d115aecbf3b83632f853cb94356697421eee"
+        },
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112003.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112003.mp3",
+          "sha256": "b50ce19c51314817e9a4885de55ad332a19585e0e221dbec86b98405a08400c4"
+        },
+        {
+          "url": "https://everyayah.com/data/Alafasy_128kbps/112004.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112004.mp3",
+          "sha256": "67a565d4951ff5956a8299eb84cf57b5e0d44374dba8e24c9f0175cb4309b68e"
+        }
+      ],
+      "sha256": "47e387400852a95b2aad3a36ec479fd0c9f8ac479e288446bf6ddd0aa9590d2d"
+    },
+    {
+      "id": "Husary_128kbps-112001",
+      "path": "fixtures/Husary_128kbps-112001.wav",
+      "reciter": "Husary_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4"
+      ],
+      "durationSeconds": 5.8253125,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 93205,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112001.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112001.mp3",
+          "sha256": "bb8ed6ccb26360926ff82046aa8d92fd06d76f49b7f3954f5e9c2a3050b5cd31"
+        }
+      ],
+      "sha256": "212c70f6d401c14d1f57eec7ef963f1f75f34ba105ccde29d04a3dbff9b5ebbd"
+    },
+    {
+      "id": "Husary_128kbps-112002",
+      "path": "fixtures/Husary_128kbps-112002.wav",
+      "reciter": "Husary_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        2
+      ],
+      "expectedText": "ٱللَّهُ ٱلصَّمَدُ",
+      "expectedWordKeys": [
+        "112:2:1",
+        "112:2:2"
+      ],
+      "durationSeconds": 5.0416875,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 80667,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112002.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112002.mp3",
+          "sha256": "0b117b005794ad6ac371949bc7ba37dfc0bce28897510b79e9ade583777829a3"
+        }
+      ],
+      "sha256": "7f91dbb4ad0ac4edb9ae42e7372d47ed75ab40c1ddc3c692cd5686fbb93eb304"
+    },
+    {
+      "id": "Husary_128kbps-112003",
+      "path": "fixtures/Husary_128kbps-112003.wav",
+      "reciter": "Husary_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        3
+      ],
+      "expectedText": "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ",
+      "expectedWordKeys": [
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4"
+      ],
+      "durationSeconds": 5.9298125,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 94877,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112003.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112003.mp3",
+          "sha256": "623c821118210a0731114f7d86a81a25f92b90b4fc17a46ff2553fa2ad431c1e"
+        }
+      ],
+      "sha256": "28f192242ac8a285c4703f5cb265d41b94f30afe19f6ab8a3187883a096a4fef"
+    },
+    {
+      "id": "Husary_128kbps-112004",
+      "path": "fixtures/Husary_128kbps-112004.wav",
+      "reciter": "Husary_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        4
+      ],
+      "expectedText": "وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "expectedWordKeys": [
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 8.124125,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 129986,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112004.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112004.mp3",
+          "sha256": "0c791d9b40f9744a118ac364e59f4e95f0e70a8d3619bc2f9d9d31d3d9cef092"
+        }
+      ],
+      "sha256": "63c1b1cc84cff14287a7aa8e883f45543d184c421050168ec4036915a717001d"
+    },
+    {
+      "id": "Husary_128kbps-112-complete",
+      "path": "fixtures/Husary_128kbps-112-complete.wav",
+      "reciter": "Husary_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 24.9209375,
+      "sampleRate": 16000,
+      "channels": 1,
+      "frames": 398735,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112001.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112001.mp3",
+          "sha256": "bb8ed6ccb26360926ff82046aa8d92fd06d76f49b7f3954f5e9c2a3050b5cd31"
+        },
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112002.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112002.mp3",
+          "sha256": "0b117b005794ad6ac371949bc7ba37dfc0bce28897510b79e9ade583777829a3"
+        },
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112003.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112003.mp3",
+          "sha256": "623c821118210a0731114f7d86a81a25f92b90b4fc17a46ff2553fa2ad431c1e"
+        },
+        {
+          "url": "https://everyayah.com/data/Husary_128kbps/112004.mp3",
+          "localPath": "app/scripts/offline-recitation-build/Husary_128kbps-112004.mp3",
+          "sha256": "0c791d9b40f9744a118ac364e59f4e95f0e70a8d3619bc2f9d9d31d3d9cef092"
+        }
+      ],
+      "sha256": "c359af2068ec3ebcf90d30f734ddacbffa48d084a5b4127e4d1f5443540a4d7d"
+    },
+    {
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "sampleRate": 16000,
+      "channels": 1,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "derivedFrom": "Alafasy_128kbps-112-complete.wav",
+          "tool": "research/voice-pace-2026-09-27/make-fixtures.py",
+          "note": "every internal silence >150 ms shortened to 120 ms (energy detection, 5x noise floor); concatenated 3x"
+        }
+      ],
+      "id": "Alafasy_112_nopause",
+      "path": "fixtures/Alafasy_112_nopause.wav",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 12.054375,
+      "frames": 192870,
+      "sha256": "3e63605dc27cc0dcd858358fe8039bb4fc9f1cb2ef6bbdd58b6e37d7a10b335c"
+    },
+    {
+      "reciter": "Alafasy_128kbps",
+      "chapterId": 112,
+      "verseIds": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+      "sampleRate": 16000,
+      "channels": 1,
+      "subtype": "PCM_16",
+      "source": [
+        {
+          "derivedFrom": "Alafasy_128kbps-112-complete.wav",
+          "tool": "research/voice-pace-2026-09-27/make-fixtures.py",
+          "note": "every internal silence >150 ms shortened to 120 ms (energy detection, 5x noise floor); concatenated 3x"
+        }
+      ],
+      "id": "Alafasy_112x3_nopause",
+      "path": "fixtures/Alafasy_112x3_nopause.wav",
+      "expectedWordKeys": [
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5",
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5",
+        "112:1:1",
+        "112:1:2",
+        "112:1:3",
+        "112:1:4",
+        "112:2:1",
+        "112:2:2",
+        "112:3:1",
+        "112:3:2",
+        "112:3:3",
+        "112:3:4",
+        "112:4:1",
+        "112:4:2",
+        "112:4:3",
+        "112:4:4",
+        "112:4:5"
+      ],
+      "durationSeconds": 36.163125,
+      "frames": 578610,
+      "repeat": 3,
+      "sha256": "70fdc0954402eb38748ab8091245514ccd3610ddd7d2d188d7c3c78da05683c6"
+    },
+    {
+      "id": "diag-ibrahim-0930",
+      "path": "model-experiments/wavs/ibrahim-0930.wav",
+      "reciter": "user",
+      "chapterId": 14,
+      "verseIds": [
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "id": "diag-hud-1515",
+      "path": "model-experiments/wavs/hud-1515.wav",
+      "reciter": "user",
+      "chapterId": 11,
+      "verseIds": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "id": "diag-ibrahim-1905",
+      "path": "model-experiments/wavs/ibrahim-1905.wav",
+      "reciter": "user",
+      "chapterId": 14,
+      "verseIds": [
+        19,
+        20,
+        21,
+        22
+      ]
+    }
+  ]
+}

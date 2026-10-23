@@ -46,7 +46,7 @@ import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { loadRecitationReference, RecitationReferenceWindow } from '@hifz/recitation-core';
-import { QuranTranscriptAligner, gradeTashkeel, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
+import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
 import { getRecitationResumeWordKey, ReaderSessionJournal } from './reader-session';
 import { getWordPage, parseWordKey, type RecitationSession } from './recitation-sessions';
 import { mistakeHeat } from './mistake-heat';
@@ -131,6 +131,15 @@ function ayah(value: number) { return value as AyahNo; }
 function juz(value: number) { return value as Juz; }
 function rub(value: number) { return value as RubAlHizbId; }
 function sessionClock() { return { iso: new Date().toISOString(), monotonicMs: performance.now() }; }
+let knownWordsCache: ReadonlySet<string> | null = null;
+function knownQuranWords(referenceText: readonly string[]) {
+  if (!knownWordsCache) {
+    const words = new Set<string>();
+    for (const word of referenceText) for (const form of orthographicForms(word)) words.add(form);
+    knownWordsCache = words;
+  }
+  return knownWordsCache;
+}
 function referenceKey(reference: VerseReference) { return `${reference.chapterId}:${reference.verseId}`; }
 
 const pageDataCache = new Map<string, Promise<MushafPageData>>();
@@ -642,7 +651,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       locatedFinalIdsRef.current = new Set(consumedUtteranceIds);
       if (readerMountedRef.current) setFindingStart(null);
       referenceWindowRef.current = new RecitationReferenceWindow(searching.text, wordKey);
-      alignerRef.current = new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes });
+      alignerRef.current = new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes, knownWords: knownQuranWords(searching.text) });
       lastSnapshotRef.current = null; clearCarriedAlignment();
       wordPagesRef.current.clear(); wordTextRef.current.clear(); extendTrackingReference();
       setSelectedWordKey(wordKey);
@@ -798,7 +807,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     startLocatorRef.current = findStart ? { locator: new QuranRecitationLocator(referenceText), text: referenceText, intent } : null;
     setFindingStart(findStart ? 'listening' : null);
     referenceWindowRef.current = findStart ? null : new RecitationReferenceWindow(referenceText, wordKey, practiceRangeRef.current ? practiceEndWordKey(practiceRangeRef.current) : undefined);
-    alignerRef.current = findStart ? null : new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes });
+    alignerRef.current = findStart ? null : new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes, knownWords: knownQuranWords(referenceText) });
     lastSnapshotRef.current = null; clearCarriedAlignment();
     wordPagesRef.current.clear(); wordTextRef.current.clear(); extendTrackingReference();
     setSelectedWordKey(wordKey); setSelectedReference(reference);
@@ -928,7 +937,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // below can outlive Safari's user activation.
     try { voice.prepareAudio(); } catch { /* voice.startSample reports the same unsupported-browser error. */ }
     const intent = ++recordingIntentRef.current;
-    const page = await fetchMushafPage(mushafScript, 1);
+    const [page, referenceText] = await Promise.all([fetchMushafPage(mushafScript, 1), loadRecitationReference().catch(() => null)]);
     if (intent !== recordingIntentRef.current) return;
     const words = page.words.filter((word) => word.charType === 'word');
     const previous = journalRef.current.getSnapshot();
@@ -937,7 +946,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     pendingDraftRef.current = { id: draft.id, previous };
     referenceWindowRef.current = null;
     startLocatorRef.current = null; locatedFinalIdsRef.current.clear(); setFindingStart(null);
-    alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes });
+    alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes, knownWords: referenceText ? knownQuranWords(referenceText) : undefined });
     wordPagesRef.current = new Map(words.map((word) => [referenceWordKey(word), 1]));
     wordTextRef.current = new Map(words.map((word) => [referenceWordKey(word), word.text]));
     setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); sessionAttachedRef.current = false;

@@ -14,13 +14,14 @@ const base = 'https://worker-benchmark.test/offline-recitation/';
 const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index < 0 ? fallback : args[index + 1]; }
 const workerPath = path.resolve(option('--worker', path.join(assets, 'recognizer-worker.js')));
-const outputPath = path.resolve(option('--output', path.join(app, '../research/voice-improvement/worker-benchmark.json')));
+const outputPath = path.resolve(option('--output', path.join(app, '../../research/voice-improvement/worker-benchmark.json')));
 const fixtureManifestPath = option('--fixtures', null);
 const wavPath = option('--wav', null);
 const expectedRange = option('--expected', null);
 let cases = option('--cases', wavPath ? '' : fixtureManifestPath ? '' : 'normal,quiet04,quiet02,continuous').split(',').filter(Boolean);
 const workerSource = fs.readFileSync(workerPath, 'utf8');
-const pack = JSON.parse(fs.readFileSync(path.join(assets, 'model-manifest.json'), 'utf8'));
+const packDir = option('--pack', null) ? path.resolve(option('--pack')) : null;
+const pack = JSON.parse(fs.readFileSync(path.join(packDir || assets, 'model-manifest.json'), 'utf8'));
 const round = value => Math.round(value * 1000) / 1000;
 const cpuMs = usage => (usage.user + usage.system) / 1000;
 
@@ -77,8 +78,14 @@ function createHarness() {
       const url = String(input);
       assert.ok(url.startsWith(base), 'No external requests permitted');
       if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
-      const location = path.resolve(assets, url.slice(base.length));
+      const relative = url.slice(base.length);
+      let location = path.resolve(assets, relative);
       assert.ok(location.startsWith(assets + path.sep), 'Asset escaped its directory');
+      if (packDir) {
+        const override = path.resolve(packDir, relative);
+        assert.ok(override.startsWith(packDir + path.sep), 'Pack asset escaped its directory');
+        if (fs.existsSync(override)) location = override;
+      }
       const bytes = fs.readFileSync(location);
       return new Response(bytes, { headers: { 'Content-Length': String(bytes.length) } });
     },

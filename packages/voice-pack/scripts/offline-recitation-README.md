@@ -24,7 +24,10 @@ node --expose-gc scripts/offline-recitation-worker-smoke.cjs
 The downloader pins the model commit and official WASM space commit, verifies
 known hashes, retains licenses, then runs `offline-recitation-prepare.py`.
 Preparation stores an upstream encoder backup under `build/` (gitignored),
-converts only the inference graph interface, and writes a checksum manifest.
+converts only the inference graph interface, then applies a deterministic
+dynamic int8 quantization (`QUInt8`, MatMul ops only) to the converted encoder
+before writing the checksum manifest — the converted fp32 encoder is kept under
+`build/` and its hash is recorded in the manifest's `quantization` field.
 Rerunning it starts from the pinned upstream backup, never an already converted
 graph. Keep that backup when moving an existing build; a fresh download recreates
 it from the original pinned model.

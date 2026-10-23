@@ -15,7 +15,8 @@ REVISION = '2efcdd746b5470480de0787ba781e5622c080fc1'
 RUNTIME_SPACE = 'k2-fsa/web-assembly-vad-asr-sherpa-onnx-zh-zipformer-ctc'
 RUNTIME_REVISION = '9d5fc71d88ab1222ed1af2274fb194592af48455'
 CHECKSUMS = {
-    'models/encoder.onnx': {'23858ea8dec981c0cc7a8286cf983fd3ca900fc2e7ca9e15d2137b2c4c771df0', '4bd6e36b20ee32e59f71bdca5909b8b518e4724e5f83f42620d92a1f9343683c'},
+    # Upstream fp32, locally converted fp32, or shipped dynamic-int8 graph.
+    'models/encoder.onnx': {'23858ea8dec981c0cc7a8286cf983fd3ca900fc2e7ca9e15d2137b2c4c771df0', '4bd6e36b20ee32e59f71bdca5909b8b518e4724e5f83f42620d92a1f9343683c', '28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a'},
     'models/decoder.onnx': {'3939240c2ae6e8eddcc63b76654e346287abcf3671722f0761275b11bd3c96ca'},
     'models/joiner.onnx': {'be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440'},
     'models/tokens.txt': {'3c5f37ddf9f876b17656c66c93f1d4efd70ca4a1170fd8b3c6376c86ea7450a5', 'b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb'},
