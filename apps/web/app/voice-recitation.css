@@ -20,7 +20,7 @@
 .voice-pack-transcript { padding: 12px 0; color: var(--muted); font-size: 12px; }
 .voice-pack-transcript summary { cursor: pointer; }
 .voice-pack-transcript p { font: 22px/1.9 var(--font-quran); }
-.reader-voice-status { position: absolute; left: 14px; right: calc(var(--reader-mic) + 30px); bottom: 8px; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 10px 12px; background: transparent; border: 0; box-shadow: none; color: var(--muted); font-size: 13px; text-align: left; }
+.reader-voice-status { position: absolute; left: 14px; right: calc(var(--reader-mic) + 30px); bottom: 8px; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 10px 12px; background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.3); backdrop-filter: blur(var(--glass-blur)) saturate(1.3); border: 1px solid var(--glass-edge); border-radius: var(--r-lg); box-shadow: var(--glass-shadow); color: var(--muted); font-size: 13px; text-align: left; }
 .reader-voice-status.has-error { color: var(--danger); }
 .reader-voice-status svg { flex-shrink: 0; }
 .flow-arabic .active-word { background: var(--accent-soft); color: var(--text); border-radius: 4px; }

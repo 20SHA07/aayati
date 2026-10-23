@@ -42,6 +42,13 @@
   --r-md: 14px;
   --r-lg: 20px;
   --r-xl: 28px;
+  /* Liquid glass: translucent chrome over the page. */
+  --glass-blur: 18px;
+  --glass-bg: rgb(28 25 22 / .62);
+  --glass-bg-strong: rgb(28 25 22 / .82);
+  --glass-edge: rgb(255 255 255 / .08);
+  --glass-edge-top: rgb(255 255 255 / .14);
+  --glass-shadow: 0 12px 40px rgb(0 0 0 / .45), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: dark;
 }
 
@@ -76,6 +83,13 @@
   --mic-fab: var(--accent);
   --mic-fab-ink: #fff;
   --scrim: rgb(var(--black) / .45);
+  /* Liquid glass: frosted panes over the parchment surface. */
+  --glass-blur: 18px;
+  --glass-bg: rgb(255 252 245 / .72);
+  --glass-bg-strong: rgb(255 252 245 / .88);
+  --glass-edge: rgb(60 40 10 / .10);
+  --glass-edge-top: rgb(255 255 255 / .65);
+  --glass-shadow: 0 12px 40px rgb(60 40 10 / .12), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: light;
 }
 
