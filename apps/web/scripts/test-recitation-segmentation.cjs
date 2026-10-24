@@ -53,10 +53,10 @@ test('quiet voiced PCM is retained and eligible for a provisional decode by 800 
   assert.equal(f.messages.filter(m => m.type === 'result')[0].isFinal, false);
 });
 
-test('a normal pause settles within 640 ms and preserves the complete voiced phrase', async () => {
+test('a normal pause settles within 520 ms and preserves the complete voiced phrase', async () => {
   const f = fixture(); await f.start('test');
   const voice = tone(1.2, 0.6); await f.audio(voice); f.flush();
-  await f.audio(new Float32Array(16000 * 0.62));
+  await f.audio(new Float32Array(16000 * 0.48));
   assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 0);
   await f.audio(new Float32Array(320));
   assert.equal(f.messages.filter(m => m.type === 'result' && m.isFinal).length, 1);
@@ -211,9 +211,9 @@ test('a 300 ms pause containing a single loud 20 ms blip still ends a long phras
 test('a long phrase past the soft bound commits only inside a real silence gap', async () => {
   const f = fixture();
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
-  // 8 s of voiced bursts with 250 ms gaps: under the two-tier bound the gated
-  // commit may fire, but only inside one of the all-quiet gaps.
-  for (let i = 0; i < 10; i++) {
+  // 6.4 s of voiced bursts with 250 ms gaps: past the soft bound but under the
+  // 7 s hard bound the gated commit may fire, but only inside an all-quiet gap.
+  for (let i = 0; i < 8; i++) {
     await f.audio(tone(0.55));
     await f.audio(new Float32Array(16000 * 0.25));
   }
@@ -223,7 +223,7 @@ test('a long phrase past the soft bound commits only inside a real silence gap',
   assert.equal(commits[0].forced, true);
   assert.equal(commits[0].gated, true);
   const gap = (i) => commits[0].cutSeconds >= i * 0.8 + 0.55 && commits[0].cutSeconds <= i * 0.8 + 0.8;
-  assert.ok(Array.from({ length: 10 }, (_, i) => i).some(gap), `cut ${commits[0].cutSeconds} outside every gap`);
+  assert.ok(Array.from({ length: 8 }, (_, i) => i).some(gap), `cut ${commits[0].cutSeconds} outside every gap`);
 });
 
 test('a seven-second phrase with 250 ms gaps commits in a gap; the phrase still ends at the endpoint', async () => {
@@ -246,16 +246,16 @@ test('a seven-second phrase with 250 ms gaps commits in a gap; the phrase still 
 test('the gated commit defers across voiced speech and the hard bound still cuts ungated', async () => {
   const f = fixture(0, { results: count => count === 1 ? { text: 'prefix' } : { text: 'tail' } });
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
-  // 8 s of unbroken voice: every gated attempt defers, so the phrase keeps
-  // growing and exactly one commit-deferred diagnostic is recorded.
+  // 6.5 s of unbroken voice past the soft bound: every gated attempt defers,
+  // so the phrase keeps growing and one commit-deferred diagnostic is recorded.
   await f.audio(tone(4)); f.flush();
-  await f.audio(tone(4)); f.flush();
+  await f.audio(tone(2.5)); f.flush();
   assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 0);
   const deferred = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit-deferred');
   assert.equal(deferred.length, 1);
   assert.ok(deferred[0].phraseSeconds >= 6);
-  // Past the hard bound the quietest window is cut even though it is voiced.
-  await f.audio(tone(2.5)); f.flush();
+  // Past the 7 s hard bound the quietest window is cut even though it is voiced.
+  await f.audio(tone(1.5)); f.flush();
   const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
   assert.equal(commits.length, 1);
   assert.equal(commits[0].forced, true);
@@ -265,15 +265,15 @@ test('the gated commit defers across voiced speech and the hard bound still cuts
 test('a single pause inside a voiced stretch hosts the gated commit', async () => {
   const f = fixture(0, { results: count => count === 1 ? { text: 'prefix' } : { text: 'tail' } });
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
-  // 250 ms is under the long-phrase endpoint yet wide enough for the 200 ms
-  // window: the only qualifying cut lands inside this gap.
-  const audio = tone(8);
-  audio.fill(0, 16000 * 7.0, 16000 * 7.25);
+  // 250 ms is under the long-phrase endpoint yet wide enough for the 120 ms
+  // gated window: the only qualifying cut lands inside this gap.
+  const audio = tone(6.4);
+  audio.fill(0, 16000 * 3.0, 16000 * 3.25);
   await f.audio(audio); f.flush();
   const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
   assert.equal(commits.length, 1);
   assert.equal(commits[0].gated, true);
-  assert.ok(commits[0].cutSeconds >= 7.0 && commits[0].cutSeconds <= 7.25, `cut ${commits[0].cutSeconds} outside the gap`);
+  assert.ok(commits[0].cutSeconds >= 3.0 && commits[0].cutSeconds <= 3.25, `cut ${commits[0].cutSeconds} outside the gap`);
 });
 
 test('a phrase past forcedCommitSeconds commits at its quietest window', async () => {
@@ -333,13 +333,14 @@ test('an endpoint on a phrase longer than forcedCommitSeconds emits two finals',
   assert.ok(f.decodes.every(pcm => pcm.length < 16000 * 10.2));
 });
 
-test('the forced commit fires within one chunk of crossing forcedCommitSeconds despite a long decode interval', async () => {
+test('the forced commit fires within one chunk of crossing forcedCommitHardSeconds despite a long decode interval', async () => {
   const f = fixture(4000);
   await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
-  await f.audio(tone(9)); f.flush();
+  await f.audio(tone(6)); f.flush();
   assert.equal(f.decodes.length, 1);
-  // 4 s inference stretches the interval to its 8 s cap; the next decode would
-  // not be due until 17 s, but crossing ten seconds must commit immediately.
+  // 4 s inference stretches the interval well past the remaining audio; the
+  // next decode is not due for seconds, but crossing the 7 s hard bound must
+  // commit immediately.
   await f.audio(tone(1.5)); f.flush();
   assert.equal(f.decodes.length, 3);
   const commits = f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');

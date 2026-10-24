@@ -37,7 +37,7 @@ function memoryStorage() {
 function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionId, reviewWordKey, preferences = {}, initialChapterId, initialVerseId, initialVoiceStatus = 'ready', voiceStart = null, referenceLoad = null, pageFetch = null, realWarning = false } = {}) {
   const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive;
   let voiceStatus = initialVoiceStatus; let inputKind = null; let elapsed = 0; let stopFinal = null; let voiceOperation = 0;
-  const downloadNowCalls = [];
+  const downloadNowCalls = []; const biasCalls = [];
   // Existing word-following cases exercise the explicit selected-place setting
   // and the hold-at-a-mistake mode; tests opt into the production defaults
   // (find-start, keep-following) separately.
@@ -82,6 +82,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async startSample() { voiceStatus = 'listening'; inputKind = 'sample'; dirty = true; return true; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, load() {}, removePack() {},
+    sendBias(words) { biasCalls.push([...words]); },
     diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
     recording: { noteFlag() {}, takeWav: () => null },
   });
@@ -111,7 +112,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
       FontFace: class { constructor() {} async load() { return this; } },
       fetch: async (path) => { if (path === '/quran-reference-v1.json' && referenceLoad) await referenceLoad; if (pageFetch && /^\/quran-pages-v1\/\d+\.json$/.test(path)) await pageFetch(path); return { ok:true, json:async () => json(path) }; },
       document: { hidden: false, fonts: { add() {} }, addEventListener: (name, callback) => documentEvents.set(name, callback), removeEventListener: (name) => documentEvents.delete(name) },
-      window: { localStorage: storage, addEventListener: (name, callback) => windowEvents.set(name, callback), removeEventListener: (name) => windowEvents.delete(name),
+      window: { localStorage: storage, prompt: () => 'tester note', addEventListener: (name, callback) => windowEvents.set(name, callback), removeEventListener: (name) => windowEvents.delete(name),
         setTimeout(callback, delay) { const id = ++timerId; timers.set(id, callback); if (delay === 0) queueMicrotask(() => { if (timers.delete(id)) callback(); }); return id; },
         clearTimeout: (id) => timers.delete(id), setInterval(callback) { const id = ++timerId; timers.set(id, callback); intervals.add(id); return id; }, clearInterval: (id) => { timers.delete(id); intervals.delete(id); } },
     });
@@ -173,7 +174,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     currentWords() { return nodes((node) => node.props['data-reader-page'] && !node.props['data-neighbor']).flatMap((surface) => nodes((node) => node.props['data-word-key'], surface)); },
     hold() { return nodes((node) => node.props.className === 'reader-word-hold'); },
     devReport() { return nodes((node) => node.props.className === 'reader-dev-report'); },
-    downloadNowCalls,
+    downloadNowCalls, biasCalls,
     count() { return text(find((node) => node.props.className === 'voice-word-count')); },
     notifications() { return warnings.filter(([kind]) => kind === 'notify').map(([, word]) => word); },
   };
