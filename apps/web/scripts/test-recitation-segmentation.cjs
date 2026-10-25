@@ -45,6 +45,19 @@ function tone(seconds, amplitude = 0.015) {
   return Float32Array.from({ length: Math.round(16000 * seconds) }, (_, i) => amplitude * Math.sin(i * 2 * Math.PI * 180 / 16000));
 }
 
+test('worker TUNING matches the bounds these tests encode', () => {
+  // The pause/commit fixtures below hard-code timings derived from the
+  // worker's TUNING constants. When tuning changes, update both together —
+  // this guard fails fast instead of leaving cryptic timing failures behind.
+  const tuning = Object.fromEntries(source.match(/TUNING = Object\.freeze\(\{([^}]+)\}\)/)[1]
+    .split(',').map(entry => entry.trim().split(':').map(part => part.trim())));
+  const expected = { silenceEndpointSeconds: '0.5', longPhraseSeconds: '4', longPhraseSilenceEndpointSeconds: '0.28',
+    forcedCommitSeconds: '5', forcedCommitHardSeconds: '7', commitWindowSeconds: '0.2', commitGatedWindowSeconds: '0.12',
+    commitMinLeadSeconds: '1.0', commitTailSeconds: '0.8', commitOverlapSeconds: '0.8', partialMinSeconds: '0.6', partialMaxSeconds: '5' };
+  for (const [key, value] of Object.entries(expected))
+    assert.equal(tuning[key], value, `TUNING.${key} changed to ${tuning[key]} — update the timing fixtures in this file to match`);
+});
+
 test('quiet voiced PCM is retained and eligible for a provisional decode by 800 ms', async () => {
   const f = fixture(); await f.start('test');
   const quiet = tone(0.8, 0.0008); await f.audio(quiet); f.flush();

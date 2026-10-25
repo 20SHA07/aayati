@@ -282,6 +282,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const correctedTimerRef = useRef<number | null>(null);
   const carriedKeysRef = useRef<string[] | null>(null);
   const lastSnapshotRef = useRef<AlignmentSnapshot | null>(null);
+  const biasOrdinalRef = useRef(-1);
   const lastIssueRef = useRef<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [tafsirVerse, setTafsirVerse] = useState<VerseReference | null>(null);
@@ -703,13 +704,19 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // Per-stream expected-word biasing: nudge each decode toward the next 40
     // reference words (score 0.8 — measured neutral on clean audio, +3-9 words
     // on real mics). Tracking mode only; an empty list keeps decode unbiased.
-    if (result.isFinal) {
-      const ref = referenceTextRef.current;
-      try {
-        const idx = ref && snapshot.nextWordKey ? referenceOrdinal(snapshot.nextWordKey) : -1;
+    // Every stream picks up the latest set, so the expectation follows the
+    // tracked position mid-phrase: a partial that advances nextWordKey freshens
+    // the next decode's bias instead of waiting for its final. The first
+    // snapshot after any aligner reset always re-sends — the worker cleared
+    // its bias on session start.
+    const ref = referenceTextRef.current;
+    try {
+      const idx = ref && snapshot.nextWordKey ? referenceOrdinal(snapshot.nextWordKey) : -1;
+      if (idx !== biasOrdinalRef.current || !previous) {
+        biasOrdinalRef.current = idx;
         voice.sendBias(idx >= 0 ? [...new Set(ref!.slice(idx, idx + 40))] : []);
-      } catch { voice.sendBias([]); }
-    }
+      }
+    } catch { biasOrdinalRef.current = -1; voice.sendBias([]); }
     setAlignment(snapshot);
     voice.diagnostics.note('aligner', { isFinal: result.isFinal, utteranceId: result.utteranceId, confirmed: snapshot.confirmedWordKeys.length, tentative: snapshot.tentativeWordKeys.length, matched: snapshot.matchedWordKeys.length, blocked: snapshot.blockedWordKey, issue: snapshot.issue ? { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey } : null, ignoredTokens: snapshot.ignoredTokenCount, next: snapshot.nextWordKey });
     // A revised partial can clear a visual hold. Only a settled correction
@@ -905,6 +912,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     await stopRecitation();
     journalRef.current.restore(null); sessionAttachedRef.current = false; explicitResumeRef.current = false;
     alignerRef.current = null; trackingGenerationRef.current++;
+    lastSnapshotRef.current = null; clearCarriedAlignment();
     setCurrentSession(null); setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
     setSelectedWordKey(null); setSessionSaved(true);
     setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); setUnclearWordKey(null); lastIssueRef.current = null;
@@ -973,6 +981,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes, knownWords: referenceText ? knownQuranWords(referenceText) : undefined });
     wordPagesRef.current = new Map(words.map((word) => [referenceWordKey(word), 1]));
     wordTextRef.current = new Map(words.map((word) => [referenceWordKey(word), word.text]));
+    lastSnapshotRef.current = null; clearCarriedAlignment();
     setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); sessionAttachedRef.current = false;
     const started = await voice.startSample();
     if (intent !== recordingIntentRef.current) return;
@@ -1010,6 +1019,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       if (requestId !== chapterRequestRef.current || !readerMountedRef.current) return;
       trackingGenerationRef.current++; recordingIntentRef.current++;
       alignerRef.current = null;
+      lastSnapshotRef.current = null; clearCarriedAlignment();
       journalRef.current.restore(reviewWordKey ? null : restored);
       setHintedWordKeys(reviewWordKey ? [] : [...new Set(restored?.segments.flatMap((segment) => segment.hintedWordKeys ?? []) ?? [])]);
       sessionAttachedRef.current = !!restored && !reviewWordKey;

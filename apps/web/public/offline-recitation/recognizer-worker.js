@@ -258,12 +258,15 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
     }
   }
   storage.fetched = true;
-  // One retry per file: a single dropped connection on a 170 MB model should
-  // not fail the whole first-run download on a flaky connection.
+  // Up to three tries per file with a short backoff: dropped connections on a
+  // 170 MB model should not fail the whole first-run download on flaky wifi.
   let data;
   for (let attempt = 0; ; attempt++) {
     try { data = await readVerified(await fetch(url, { signal, cache: 'no-cache' })); break; }
-    catch (error) { if (attempt || signal.aborted) throw error; }
+    catch (error) {
+      if (attempt >= 2 || signal.aborted) throw error;
+      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+    }
   }
   if (cache) {
     try { await cache.put(url, new Response(data, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(data.length) } })); }
