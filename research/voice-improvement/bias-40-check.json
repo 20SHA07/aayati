@@ -1,0 +1,1436 @@
+{
+  "label": "bias-40",
+  "createdAt": "2026-10-25T07:59:47.006Z",
+  "workerPath": "C:\\Users\\shaha\\Quran-app-build\\apps\\web\\public\\offline-recitation\\recognizer-worker.js",
+  "workerSha256": "e5b2a5fe32906293c19ff1af6c71e4173933b7776f900d4d870f172ef0b60a68",
+  "sampleSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+  "model": "dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-sherpa",
+  "revision": "2efcdd746b5470480de0787ba781e5622c080fc1",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U"
+  },
+  "method": "Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.",
+  "load": {
+    "wallMs": 3797.647,
+    "cpuMs": 6203
+  },
+  "scenarios": [
+    {
+      "name": "Alafasy_128kbps-112-complete",
+      "description": "Alafasy_128kbps 112:1,2,3,4 from existing local audio; 2 s trailing silence.",
+      "source": {
+        "id": "Alafasy_128kbps-112-complete",
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Alafasy_128kbps-112-complete.wav",
+        "reciter": "Alafasy_128kbps",
+        "chapterId": 112,
+        "verseIds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+        "expectedWordKeys": [
+          "112:1:1",
+          "112:1:2",
+          "112:1:3",
+          "112:1:4",
+          "112:2:1",
+          "112:2:2",
+          "112:3:1",
+          "112:3:2",
+          "112:3:3",
+          "112:3:4",
+          "112:4:1",
+          "112:4:2",
+          "112:4:3",
+          "112:4:4",
+          "112:4:5"
+        ],
+        "durationSeconds": 13.124375,
+        "sampleRate": 16000,
+        "channels": 1,
+        "frames": 209990,
+        "subtype": "PCM_16",
+        "source": [
+          {
+            "url": "https://everyayah.com/data/Alafasy_128kbps/112001.mp3",
+            "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112001.mp3",
+            "sha256": "8166d4ae6fbdae1748e215d5b31dbbf246530da0e849f1488ac35316488f1caf"
+          },
+          {
+            "url": "https://everyayah.com/data/Alafasy_128kbps/112002.mp3",
+            "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112002.mp3",
+            "sha256": "52fd57829c924926152df2175343d115aecbf3b83632f853cb94356697421eee"
+          },
+          {
+            "url": "https://everyayah.com/data/Alafasy_128kbps/112003.mp3",
+            "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112003.mp3",
+            "sha256": "b50ce19c51314817e9a4885de55ad332a19585e0e221dbec86b98405a08400c4"
+          },
+          {
+            "url": "https://everyayah.com/data/Alafasy_128kbps/112004.mp3",
+            "localPath": "app/scripts/offline-recitation-build/Alafasy_128kbps-112004.mp3",
+            "sha256": "67a565d4951ff5956a8299eb84cf57b5e0d44374dba8e24c9f0175cb4309b68e"
+          }
+        ],
+        "sha256": "47e387400852a95b2aad3a36ec479fd0c9f8ac479e288446bf6ddd0aa9590d2d"
+      },
+      "audioSeconds": 13.124,
+      "maxSimulatedBacklogMs": 5720.161,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ",
+          "isFinal": false,
+          "audioSeconds": 0.6,
+          "processingElapsedMs": 601.719,
+          "simulatedAvailableMs": 1090.755
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": false,
+          "audioSeconds": 1.2,
+          "processingElapsedMs": 1312.466,
+          "simulatedAvailableMs": 1887.94
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 2.2,
+          "processingElapsedMs": 2410.131,
+          "simulatedAvailableMs": 3259.651
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 5.2,
+          "processingElapsedMs": 5404.517,
+          "simulatedAvailableMs": 6520.946
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 1,
+          "text": "الله الصمد",
+          "isFinal": true,
+          "audioSeconds": 5.2,
+          "processingElapsedMs": 6776.788,
+          "simulatedAvailableMs": 7893.217
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 2,
+          "text": "لم يلد و",
+          "isFinal": false,
+          "audioSeconds": 6.4,
+          "processingElapsedMs": 8044.497,
+          "simulatedAvailableMs": 9160.272
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 2,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": false,
+          "audioSeconds": 7.4,
+          "processingElapsedMs": 9061.029,
+          "simulatedAvailableMs": 10176.349
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 2,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": true,
+          "audioSeconds": 10.4,
+          "processingElapsedMs": 12000.508,
+          "simulatedAvailableMs": 13114.553
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 3,
+          "text": "وَلَمْ يَكُن لَهُ قُلُوبٌ",
+          "isFinal": false,
+          "audioSeconds": 10.4,
+          "processingElapsedMs": 13206.394,
+          "simulatedAvailableMs": 14320.438
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 3,
+          "text": "وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 12,
+          "processingElapsedMs": 15094.325,
+          "simulatedAvailableMs": 16207.519
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_128kbps-112-complete",
+          "utteranceId": 3,
+          "text": "وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 12.4,
+          "processingElapsedMs": 16996.299,
+          "simulatedAvailableMs": 18109.304
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.6,
+          "windowSeconds": 0,
+          "wallMs": 449.952,
+          "cpuMs": 1109
+        },
+        {
+          "audioSeconds": 1.2,
+          "windowSeconds": 0,
+          "wallMs": 661.67,
+          "cpuMs": 1251
+        },
+        {
+          "audioSeconds": 2.2,
+          "windowSeconds": 0,
+          "wallMs": 1003.349,
+          "cpuMs": 1063
+        },
+        {
+          "audioSeconds": 3.6,
+          "windowSeconds": 0,
+          "wallMs": 1523.481,
+          "cpuMs": 1235
+        },
+        {
+          "audioSeconds": 5.2,
+          "windowSeconds": 0,
+          "wallMs": 1198.568,
+          "cpuMs": 1031
+        },
+        {
+          "audioSeconds": 5.2,
+          "windowSeconds": 0,
+          "wallMs": 1297.293,
+          "cpuMs": 1202
+        },
+        {
+          "audioSeconds": 5.8,
+          "windowSeconds": 0,
+          "wallMs": 424.136,
+          "cpuMs": 391
+        },
+        {
+          "audioSeconds": 6.4,
+          "windowSeconds": 0,
+          "wallMs": 736.849,
+          "cpuMs": 625
+        },
+        {
+          "audioSeconds": 7.4,
+          "windowSeconds": 0,
+          "wallMs": 936.744,
+          "cpuMs": 938
+        },
+        {
+          "audioSeconds": 8.6,
+          "windowSeconds": 0,
+          "wallMs": 1312.231,
+          "cpuMs": 1298
+        },
+        {
+          "audioSeconds": 10.4,
+          "windowSeconds": 0,
+          "wallMs": 1384.473,
+          "cpuMs": 1312
+        },
+        {
+          "audioSeconds": 10.4,
+          "windowSeconds": 0,
+          "wallMs": 1115.588,
+          "cpuMs": 1126
+        },
+        {
+          "audioSeconds": 12,
+          "windowSeconds": 0,
+          "wallMs": 1738.728,
+          "cpuMs": 1688
+        },
+        {
+          "audioSeconds": 12.4,
+          "windowSeconds": 0,
+          "wallMs": 1779.693,
+          "cpuMs": 1766
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 76,
+      "processingWallMs": 17131.239,
+      "processingCpuMs": 18032,
+      "simulatedFinishMs": 18242.223,
+      "firstTextAudioSeconds": 0.6,
+      "firstTextSimulatedAvailableMs": 1090.755,
+      "firstFinalAudioSeconds": 5.2,
+      "finalText": "قُلْ هُوَ اللَّهُ أَحَدٌ الله الصمد لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+      "coverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      },
+      "decodeCount": 14,
+      "decodeWallMs": 15562.755,
+      "maxDecodeWallMs": 1779.693,
+      "computeRealTimeFactor": 1.133,
+      "biasStats": {
+        "updates": 4,
+        "lastBias": "قُلۡ/أَعُوذُ/بِرَبِّ/ٱلۡفَلَقِ/مِن/شَرِّ/مَا/خَلَقَ/وَمِن/غَاسِقٍ/إِذَا/وَقَبَ/ٱلنَّفَّٰثَٰتِ/فِي/ٱلۡعُقَدِ/حَاسِدٍ/حَسَدَ/ٱلنَّاسِ/مَلِكِ/إِلَٰهِ/ٱلۡوَسۡوَاسِ/ٱلۡخَنَّاسِ/ٱلَّذِي/يُوَسۡوِسُ/صُدُورِ"
+      }
+    },
+    {
+      "name": "Alafasy_112_nopause",
+      "description": "Alafasy_128kbps 112:1,2,3,4 from existing local audio; 2 s trailing silence.",
+      "source": {
+        "reciter": "Alafasy_128kbps",
+        "chapterId": 112,
+        "verseIds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+        "sampleRate": 16000,
+        "channels": 1,
+        "subtype": "PCM_16",
+        "source": [
+          {
+            "derivedFrom": "Alafasy_128kbps-112-complete.wav",
+            "tool": "research/voice-pace-2026-09-27/make-fixtures.py",
+            "note": "every internal silence >150 ms shortened to 120 ms (energy detection, 5x noise floor); concatenated 3x"
+          }
+        ],
+        "id": "Alafasy_112_nopause",
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Alafasy_112_nopause.wav",
+        "expectedWordKeys": [
+          "112:1:1",
+          "112:1:2",
+          "112:1:3",
+          "112:1:4",
+          "112:2:1",
+          "112:2:2",
+          "112:3:1",
+          "112:3:2",
+          "112:3:3",
+          "112:3:4",
+          "112:4:1",
+          "112:4:2",
+          "112:4:3",
+          "112:4:4",
+          "112:4:5"
+        ],
+        "durationSeconds": 12.054375,
+        "frames": 192870,
+        "sha256": "3e63605dc27cc0dcd858358fe8039bb4fc9f1cb2ef6bbdd58b6e37d7a10b335c"
+      },
+      "audioSeconds": 12.054,
+      "maxSimulatedBacklogMs": 4964.092,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ",
+          "isFinal": false,
+          "audioSeconds": 0.6,
+          "processingElapsedMs": 381.646,
+          "simulatedAvailableMs": 957.136
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": false,
+          "audioSeconds": 1.2,
+          "processingElapsedMs": 1026.657,
+          "simulatedAvailableMs": 1821.341
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 2,
+          "processingElapsedMs": 1998.789,
+          "simulatedAvailableMs": 2943.984
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ",
+          "isFinal": false,
+          "audioSeconds": 4.8,
+          "processingElapsedMs": 5177.448,
+          "simulatedAvailableMs": 6587.272
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ",
+          "isFinal": true,
+          "audioSeconds": 5,
+          "processingElapsedMs": 7167.313,
+          "simulatedAvailableMs": 8576.961
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 1,
+          "text": "لم يلد",
+          "isFinal": false,
+          "audioSeconds": 6.2,
+          "processingElapsedMs": 8252.132,
+          "simulatedAvailableMs": 9660.979
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 1,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": false,
+          "audioSeconds": 7.2,
+          "processingElapsedMs": 9302.394,
+          "simulatedAvailableMs": 10710.757
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 1,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": true,
+          "audioSeconds": 10.6,
+          "processingElapsedMs": 12141.948,
+          "simulatedAvailableMs": 13548.268
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 2,
+          "text": "وَلَم يَكُن لَهُ كُفُوًا",
+          "isFinal": false,
+          "audioSeconds": 10.6,
+          "processingElapsedMs": 13540.163,
+          "simulatedAvailableMs": 14946.482
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112_nopause",
+          "utteranceId": 2,
+          "text": "وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 12,
+          "processingElapsedMs": 15558.249,
+          "simulatedAvailableMs": 16963.858
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.6,
+          "windowSeconds": 0,
+          "wallMs": 325.824,
+          "cpuMs": 328
+        },
+        {
+          "audioSeconds": 1.2,
+          "windowSeconds": 0,
+          "wallMs": 582.655,
+          "cpuMs": 562
+        },
+        {
+          "audioSeconds": 2,
+          "windowSeconds": 0,
+          "wallMs": 894.18,
+          "cpuMs": 938
+        },
+        {
+          "audioSeconds": 3.2,
+          "windowSeconds": 0,
+          "wallMs": 1226.19,
+          "cpuMs": 1203
+        },
+        {
+          "audioSeconds": 4.8,
+          "windowSeconds": 0,
+          "wallMs": 1739.613,
+          "cpuMs": 1703
+        },
+        {
+          "audioSeconds": 5,
+          "windowSeconds": 0,
+          "wallMs": 1870.561,
+          "cpuMs": 1813
+        },
+        {
+          "audioSeconds": 5.6,
+          "windowSeconds": 0,
+          "wallMs": 301.519,
+          "cpuMs": 312
+        },
+        {
+          "audioSeconds": 6.2,
+          "windowSeconds": 0,
+          "wallMs": 656.096,
+          "cpuMs": 657
+        },
+        {
+          "audioSeconds": 7.2,
+          "windowSeconds": 0,
+          "wallMs": 960.552,
+          "cpuMs": 937
+        },
+        {
+          "audioSeconds": 8.6,
+          "windowSeconds": 0,
+          "wallMs": 1445.859,
+          "cpuMs": 1438
+        },
+        {
+          "audioSeconds": 10.6,
+          "windowSeconds": 0,
+          "wallMs": 1111.266,
+          "cpuMs": 1094
+        },
+        {
+          "audioSeconds": 10.6,
+          "windowSeconds": 0,
+          "wallMs": 1333.338,
+          "cpuMs": 1313
+        },
+        {
+          "audioSeconds": 12,
+          "windowSeconds": 0,
+          "wallMs": 1897.22,
+          "cpuMs": 1844
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 71,
+      "processingWallMs": 15611.591,
+      "processingCpuMs": 15391,
+      "simulatedFinishMs": 17016.474,
+      "firstTextAudioSeconds": 0.6,
+      "firstTextSimulatedAvailableMs": 957.136,
+      "firstFinalAudioSeconds": 5,
+      "finalText": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+      "coverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      },
+      "decodeCount": 13,
+      "decodeWallMs": 14344.873,
+      "maxDecodeWallMs": 1897.22,
+      "computeRealTimeFactor": 1.111,
+      "biasStats": {
+        "updates": 3,
+        "lastBias": "قُلۡ/أَعُوذُ/بِرَبِّ/ٱلۡفَلَقِ/مِن/شَرِّ/مَا/خَلَقَ/وَمِن/غَاسِقٍ/إِذَا/وَقَبَ/ٱلنَّفَّٰثَٰتِ/فِي/ٱلۡعُقَدِ/حَاسِدٍ/حَسَدَ/ٱلنَّاسِ/مَلِكِ/إِلَٰهِ/ٱلۡوَسۡوَاسِ/ٱلۡخَنَّاسِ/ٱلَّذِي/يُوَسۡوِسُ/صُدُورِ"
+      }
+    },
+    {
+      "name": "Alafasy_112x3_nopause",
+      "description": "Alafasy_128kbps 112:1,2,3,4 from existing local audio; 2 s trailing silence.",
+      "source": {
+        "reciter": "Alafasy_128kbps",
+        "chapterId": 112,
+        "verseIds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "expectedText": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ وَلَمۡ يَكُن لَّهُۥ كُفُوًا أَحَدُۢ",
+        "sampleRate": 16000,
+        "channels": 1,
+        "subtype": "PCM_16",
+        "source": [
+          {
+            "derivedFrom": "Alafasy_128kbps-112-complete.wav",
+            "tool": "research/voice-pace-2026-09-27/make-fixtures.py",
+            "note": "every internal silence >150 ms shortened to 120 ms (energy detection, 5x noise floor); concatenated 3x"
+          }
+        ],
+        "id": "Alafasy_112x3_nopause",
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Alafasy_112x3_nopause.wav",
+        "expectedWordKeys": [
+          "112:1:1",
+          "112:1:2",
+          "112:1:3",
+          "112:1:4",
+          "112:2:1",
+          "112:2:2",
+          "112:3:1",
+          "112:3:2",
+          "112:3:3",
+          "112:3:4",
+          "112:4:1",
+          "112:4:2",
+          "112:4:3",
+          "112:4:4",
+          "112:4:5",
+          "112:1:1",
+          "112:1:2",
+          "112:1:3",
+          "112:1:4",
+          "112:2:1",
+          "112:2:2",
+          "112:3:1",
+          "112:3:2",
+          "112:3:3",
+          "112:3:4",
+          "112:4:1",
+          "112:4:2",
+          "112:4:3",
+          "112:4:4",
+          "112:4:5",
+          "112:1:1",
+          "112:1:2",
+          "112:1:3",
+          "112:1:4",
+          "112:2:1",
+          "112:2:2",
+          "112:3:1",
+          "112:3:2",
+          "112:3:3",
+          "112:3:4",
+          "112:4:1",
+          "112:4:2",
+          "112:4:3",
+          "112:4:4",
+          "112:4:5"
+        ],
+        "durationSeconds": 36.163125,
+        "frames": 578610,
+        "repeat": 3,
+        "sha256": "70fdc0954402eb38748ab8091245514ccd3610ddd7d2d188d7c3c78da05683c6"
+      },
+      "audioSeconds": 36.163,
+      "maxSimulatedBacklogMs": 13709.567,
+      "results": [
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ",
+          "isFinal": false,
+          "audioSeconds": 0.6,
+          "processingElapsedMs": 483.266,
+          "simulatedAvailableMs": 1064.113
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 0,
+          "text": "",
+          "isFinal": false,
+          "audioSeconds": 1.2,
+          "processingElapsedMs": 1114.937,
+          "simulatedAvailableMs": 1816.888
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 2,
+          "processingElapsedMs": 2168.133,
+          "simulatedAvailableMs": 3027.068
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 0,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ",
+          "isFinal": true,
+          "audioSeconds": 5,
+          "processingElapsedMs": 5699.177,
+          "simulatedAvailableMs": 7028.651
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 1,
+          "text": "لم يلد",
+          "isFinal": false,
+          "audioSeconds": 6.2,
+          "processingElapsedMs": 6909.2,
+          "simulatedAvailableMs": 8238.237
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 1,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": false,
+          "audioSeconds": 7.2,
+          "processingElapsedMs": 7885.513,
+          "simulatedAvailableMs": 9213.388
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 1,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": true,
+          "audioSeconds": 10,
+          "processingElapsedMs": 10507.684,
+          "simulatedAvailableMs": 11834.894
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 2,
+          "text": "وَلَمْ يَكُن لَهُ مَلِكٌ",
+          "isFinal": false,
+          "audioSeconds": 10,
+          "processingElapsedMs": 11707.612,
+          "simulatedAvailableMs": 13034.821
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 2,
+          "text": "وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 11.6,
+          "processingElapsedMs": 13357.823,
+          "simulatedAvailableMs": 14684.698
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 2,
+          "text": "وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 12,
+          "processingElapsedMs": 15159.352,
+          "simulatedAvailableMs": 16486.123
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 3,
+          "text": "قُلْ هُوَ",
+          "isFinal": false,
+          "audioSeconds": 12.6,
+          "processingElapsedMs": 15561.368,
+          "simulatedAvailableMs": 16888.009
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 3,
+          "text": "",
+          "isFinal": false,
+          "audioSeconds": 13.2,
+          "processingElapsedMs": 16097.114,
+          "simulatedAvailableMs": 17423.585
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 3,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 14,
+          "processingElapsedMs": 17044.447,
+          "simulatedAvailableMs": 18370.733
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 3,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ",
+          "isFinal": false,
+          "audioSeconds": 16.6,
+          "processingElapsedMs": 20126.519,
+          "simulatedAvailableMs": 21451.959
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 3,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 17.2,
+          "processingElapsedMs": 21401.951,
+          "simulatedAvailableMs": 22727.203
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 4,
+          "text": "الله الصمد",
+          "isFinal": true,
+          "audioSeconds": 17.2,
+          "processingElapsedMs": 22513.203,
+          "simulatedAvailableMs": 23838.455
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 5,
+          "text": "لَمْ يَلِدْ وَلَدْ",
+          "isFinal": false,
+          "audioSeconds": 18.6,
+          "processingElapsedMs": 23970.703,
+          "simulatedAvailableMs": 25295.571
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 5,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": false,
+          "audioSeconds": 19.6,
+          "processingElapsedMs": 25207.657,
+          "simulatedAvailableMs": 26532.235
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 5,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُ",
+          "isFinal": false,
+          "audioSeconds": 21.2,
+          "processingElapsedMs": 26870.301,
+          "simulatedAvailableMs": 28194.373
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 5,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": true,
+          "audioSeconds": 23.2,
+          "processingElapsedMs": 28353.806,
+          "simulatedAvailableMs": 29677.266
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 6,
+          "text": "كفوًا أحدا",
+          "isFinal": false,
+          "audioSeconds": 23.2,
+          "processingElapsedMs": 29897.751,
+          "simulatedAvailableMs": 31221.212
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 6,
+          "text": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 24.2,
+          "processingElapsedMs": 31764.577,
+          "simulatedAvailableMs": 33087.82
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 7,
+          "text": "قُل هو",
+          "isFinal": false,
+          "audioSeconds": 24.8,
+          "processingElapsedMs": 32219.622,
+          "simulatedAvailableMs": 33542.675
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 7,
+          "text": "قُلْ هُوَ اللَّهُ",
+          "isFinal": false,
+          "audioSeconds": 25.4,
+          "processingElapsedMs": 32915.223,
+          "simulatedAvailableMs": 34238.011
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 7,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": false,
+          "audioSeconds": 26.2,
+          "processingElapsedMs": 33980.895,
+          "simulatedAvailableMs": 35303.305
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 7,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ",
+          "isFinal": false,
+          "audioSeconds": 28.8,
+          "processingElapsedMs": 37121.379,
+          "simulatedAvailableMs": 38443.205
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 7,
+          "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 29.2,
+          "processingElapsedMs": 38477.306,
+          "simulatedAvailableMs": 39799.021
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 8,
+          "text": "الله الصمد",
+          "isFinal": true,
+          "audioSeconds": 29.2,
+          "processingElapsedMs": 39715.563,
+          "simulatedAvailableMs": 41037.278
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 9,
+          "text": "لم يَلِدُوا",
+          "isFinal": false,
+          "audioSeconds": 30.4,
+          "processingElapsedMs": 40939.286,
+          "simulatedAvailableMs": 42260.446
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 9,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": false,
+          "audioSeconds": 31.2,
+          "processingElapsedMs": 41924.599,
+          "simulatedAvailableMs": 43245.571
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 9,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ وَلَدًا",
+          "isFinal": false,
+          "audioSeconds": 34,
+          "processingElapsedMs": 45309.374,
+          "simulatedAvailableMs": 46629.448
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 9,
+          "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "isFinal": true,
+          "audioSeconds": 36.2,
+          "processingElapsedMs": 46690.364,
+          "simulatedAvailableMs": 48009.941
+        },
+        {
+          "type": "result",
+          "sessionId": "Alafasy_112x3_nopause",
+          "utteranceId": 10,
+          "text": "كُفُوًا أَحَدٌ",
+          "isFinal": true,
+          "audioSeconds": 36.2,
+          "processingElapsedMs": 48586.273,
+          "simulatedAvailableMs": 49905.851
+        }
+      ],
+      "decodes": [
+        {
+          "audioSeconds": 0.6,
+          "windowSeconds": 0,
+          "wallMs": 438.357,
+          "cpuMs": 422
+        },
+        {
+          "audioSeconds": 1.2,
+          "windowSeconds": 0,
+          "wallMs": 581.413,
+          "cpuMs": 594
+        },
+        {
+          "audioSeconds": 2,
+          "windowSeconds": 0,
+          "wallMs": 981.729,
+          "cpuMs": 891
+        },
+        {
+          "audioSeconds": 3.4,
+          "windowSeconds": 0,
+          "wallMs": 1335.234,
+          "cpuMs": 1281
+        },
+        {
+          "audioSeconds": 5,
+          "windowSeconds": 0,
+          "wallMs": 1922.492,
+          "cpuMs": 1843
+        },
+        {
+          "audioSeconds": 5.6,
+          "windowSeconds": 0,
+          "wallMs": 387.321,
+          "cpuMs": 376
+        },
+        {
+          "audioSeconds": 6.2,
+          "windowSeconds": 0,
+          "wallMs": 728.567,
+          "cpuMs": 671
+        },
+        {
+          "audioSeconds": 7.2,
+          "windowSeconds": 0,
+          "wallMs": 820.761,
+          "cpuMs": 813
+        },
+        {
+          "audioSeconds": 8.4,
+          "windowSeconds": 0,
+          "wallMs": 1186.905,
+          "cpuMs": 1141
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 0,
+          "wallMs": 1182.459,
+          "cpuMs": 1125
+        },
+        {
+          "audioSeconds": 10,
+          "windowSeconds": 0,
+          "wallMs": 1142.616,
+          "cpuMs": 1125
+        },
+        {
+          "audioSeconds": 11.6,
+          "windowSeconds": 0,
+          "wallMs": 1520.065,
+          "cpuMs": 1485
+        },
+        {
+          "audioSeconds": 12,
+          "windowSeconds": 0,
+          "wallMs": 1686.02,
+          "cpuMs": 1640
+        },
+        {
+          "audioSeconds": 12.6,
+          "windowSeconds": 0,
+          "wallMs": 362.075,
+          "cpuMs": 343
+        },
+        {
+          "audioSeconds": 13.2,
+          "windowSeconds": 0,
+          "wallMs": 478.294,
+          "cpuMs": 469
+        },
+        {
+          "audioSeconds": 14,
+          "windowSeconds": 0,
+          "wallMs": 868.62,
+          "cpuMs": 891
+        },
+        {
+          "audioSeconds": 15.2,
+          "windowSeconds": 0,
+          "wallMs": 1098.881,
+          "cpuMs": 1062
+        },
+        {
+          "audioSeconds": 16.6,
+          "windowSeconds": 0,
+          "wallMs": 1696.726,
+          "cpuMs": 1686
+        },
+        {
+          "audioSeconds": 17.2,
+          "windowSeconds": 0,
+          "wallMs": 1188.839,
+          "cpuMs": 1141
+        },
+        {
+          "audioSeconds": 17.2,
+          "windowSeconds": 0,
+          "wallMs": 1040.733,
+          "cpuMs": 985
+        },
+        {
+          "audioSeconds": 17.8,
+          "windowSeconds": 0,
+          "wallMs": 529.748,
+          "cpuMs": 484
+        },
+        {
+          "audioSeconds": 18.6,
+          "windowSeconds": 0,
+          "wallMs": 787.62,
+          "cpuMs": 765
+        },
+        {
+          "audioSeconds": 19.6,
+          "windowSeconds": 0,
+          "wallMs": 1125.668,
+          "cpuMs": 1078
+        },
+        {
+          "audioSeconds": 21.2,
+          "windowSeconds": 0,
+          "wallMs": 1478.999,
+          "cpuMs": 1453
+        },
+        {
+          "audioSeconds": 23.2,
+          "windowSeconds": 0,
+          "wallMs": 1304.183,
+          "cpuMs": 1313
+        },
+        {
+          "audioSeconds": 23.2,
+          "windowSeconds": 0,
+          "wallMs": 1451.756,
+          "cpuMs": 1469
+        },
+        {
+          "audioSeconds": 24.2,
+          "windowSeconds": 0,
+          "wallMs": 1724.559,
+          "cpuMs": 1703
+        },
+        {
+          "audioSeconds": 24.8,
+          "windowSeconds": 0,
+          "wallMs": 397.112,
+          "cpuMs": 376
+        },
+        {
+          "audioSeconds": 25.4,
+          "windowSeconds": 0,
+          "wallMs": 626.783,
+          "cpuMs": 563
+        },
+        {
+          "audioSeconds": 26.2,
+          "windowSeconds": 0,
+          "wallMs": 924.933,
+          "cpuMs": 859
+        },
+        {
+          "audioSeconds": 27.4,
+          "windowSeconds": 0,
+          "wallMs": 1098.662,
+          "cpuMs": 1078
+        },
+        {
+          "audioSeconds": 28.8,
+          "windowSeconds": 0,
+          "wallMs": 1786.861,
+          "cpuMs": 1718
+        },
+        {
+          "audioSeconds": 29.2,
+          "windowSeconds": 0,
+          "wallMs": 1291.539,
+          "cpuMs": 1265
+        },
+        {
+          "audioSeconds": 29.2,
+          "windowSeconds": 0,
+          "wallMs": 1175.795,
+          "cpuMs": 1141
+        },
+        {
+          "audioSeconds": 29.8,
+          "windowSeconds": 0,
+          "wallMs": 471.874,
+          "cpuMs": 469
+        },
+        {
+          "audioSeconds": 30.4,
+          "windowSeconds": 0,
+          "wallMs": 635.975,
+          "cpuMs": 609
+        },
+        {
+          "audioSeconds": 31.2,
+          "windowSeconds": 0,
+          "wallMs": 917.513,
+          "cpuMs": 875
+        },
+        {
+          "audioSeconds": 32.4,
+          "windowSeconds": 0,
+          "wallMs": 1266.119,
+          "cpuMs": 1219
+        },
+        {
+          "audioSeconds": 34,
+          "windowSeconds": 0,
+          "wallMs": 1840.488,
+          "cpuMs": 1843
+        },
+        {
+          "audioSeconds": 36.2,
+          "windowSeconds": 0,
+          "wallMs": 1268.654,
+          "cpuMs": 1266
+        },
+        {
+          "audioSeconds": 36.2,
+          "windowSeconds": 0,
+          "wallMs": 1798.92,
+          "cpuMs": 1750
+        }
+      ],
+      "errors": [],
+      "acknowledgements": 191,
+      "processingWallMs": 48657.563,
+      "processingCpuMs": 47500,
+      "simulatedFinishMs": 49976.52,
+      "firstTextAudioSeconds": 0.6,
+      "firstTextSimulatedAvailableMs": 1064.113,
+      "firstFinalAudioSeconds": 5,
+      "finalText": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَهُ كُفُوًا أَحَدٌ قُلْ هُوَ اللَّهُ أَحَدٌ الله الصمد لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ قُلْ هُوَ اللَّهُ أَحَدٌ الله الصمد لَمْ يَلِدْ وَلَمْ يُولَدْ كُفُوًا أَحَدٌ",
+      "coverage": {
+        "expectedWords": 45,
+        "predictedWords": 42,
+        "matchedWordOccurrences": 42,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.933,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0.067
+      },
+      "decodeCount": 41,
+      "decodeWallMs": 44551.868,
+      "maxDecodeWallMs": 1922.492,
+      "computeRealTimeFactor": 1.275,
+      "biasStats": {
+        "updates": 3,
+        "lastBias": "قُلۡ/أَعُوذُ/بِرَبِّ/ٱلۡفَلَقِ/مِن/شَرِّ/مَا/خَلَقَ/وَمِن/غَاسِقٍ/إِذَا/وَقَبَ/ٱلنَّفَّٰثَٰتِ/فِي/ٱلۡعُقَدِ/حَاسِدٍ/حَسَدَ/ٱلنَّاسِ/مَلِكِ/إِلَٰهِ/ٱلۡوَسۡوَاسِ/ٱلۡخَنَّاسِ/ٱلَّذِي/يُوَسۡوِسُ/صُدُورِ"
+      }
+    }
+  ],
+  "rawResultExamples": [
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قُلْ هُوَ",
+        "timestamps": [
+          0.08,
+          0.16,
+          0.16,
+          0.16,
+          0.32,
+          0.32,
+          0.56
+        ],
+        "durations": [],
+        "tokens": [
+          " ق",
+          "ُ",
+          "ل",
+          "ْ",
+          " ه",
+          "ُو",
+          "َ"
+        ],
+        "ys_log_probs": [
+          -0.998931,
+          0.783421,
+          0.797223,
+          -0.773392,
+          0.700604,
+          0.597066,
+          0.50285
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+        "timestamps": [
+          0.08,
+          0.24,
+          0.32,
+          0.4,
+          0.64,
+          0.72,
+          0.88,
+          1.04,
+          1.6,
+          1.68,
+          1.84,
+          2
+        ],
+        "durations": [],
+        "tokens": [
+          " ق",
+          "ُ",
+          "ل",
+          "ْ",
+          " ه",
+          "ُو",
+          "َ",
+          " اللَّهُ",
+          " أ",
+          "َحَ",
+          "د",
+          "ٌ"
+        ],
+        "ys_log_probs": [
+          0.550591,
+          0.799992,
+          0.772839,
+          -0.080078,
+          0.8,
+          0.799054,
+          0.799931,
+          -0.252739,
+          0.796124,
+          0.704457,
+          0.798993,
+          0.728062
+        ],
+        "words": []
+      }
+    },
+    {
+      "keys": [
+        "lang",
+        "emotion",
+        "event",
+        "text",
+        "timestamps",
+        "durations",
+        "tokens",
+        "ys_log_probs",
+        "words"
+      ],
+      "example": {
+        "lang": "",
+        "emotion": "",
+        "event": "",
+        "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+        "timestamps": [
+          0.08,
+          0.24,
+          0.32,
+          0.4,
+          0.64,
+          0.72,
+          0.88,
+          1.12,
+          1.68,
+          1.92,
+          2.08,
+          2.24
+        ],
+        "durations": [],
+        "tokens": [
+          " ق",
+          "ُ",
+          "ل",
+          "ْ",
+          " ه",
+          "ُو",
+          "َ",
+          " اللَّهُ",
+          " أ",
+          "َحَ",
+          "د",
+          "ٌ"
+        ],
+        "ys_log_probs": [
+          0.491357,
+          0.799992,
+          0.788602,
+          -0.029953,
+          0.8,
+          0.78204,
+          0.799878,
+          -0.0504,
+          0.630963,
+          0.79992,
+          0.8,
+          0.523007
+        ],
+        "words": []
+      }
+    }
+  ],
+  "bias": {
+    "window": 40,
+    "score": 1.2
+  }
+}
