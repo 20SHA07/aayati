@@ -173,6 +173,8 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     releaseWordAudio() { wordAudioGate?.release(true); wordAudioGate = null; },
     currentWords() { return nodes((node) => node.props['data-reader-page'] && !node.props['data-neighbor']).flatMap((surface) => nodes((node) => node.props['data-word-key'], surface)); },
     hold() { return nodes((node) => node.props.className === 'reader-word-hold'); },
+    holdBar() { return nodes((node) => node.props.className === 'reader-hold-bar'); },
+    async skipWord() { const bar = find((node) => node.props.className === 'reader-hold-bar'); nodes((node) => node.type === 'button', bar)[0].props.onClick(); await settle(); },
     devReport() { return nodes((node) => node.props.className === 'reader-dev-report'); },
     downloadNowCalls, biasCalls,
     count() { return text(find((node) => node.props.className === 'voice-word-count')); },
@@ -836,6 +838,34 @@ test('Book layout exposes canonical Arabic only for revealed words and hides dec
   const glyph=host.nodes(node=>String(node.props['aria-hidden'])==='true',first); assert.ok(glyph.length);
   const canonical=host.nodes(node=>node.props.className==='reader-accessible-word',first); assert.equal(canonical.length,1);
   assert.equal(host.text(canonical[0]),pageWords(1)[0].text);
+});
+
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: stop-and-wait holds at a mistake with a bar, and Skip word reveals it and carries on without credit`, async () => {
+  const host = readerHost({ layout }); await host.ready(); await host.click('Start recitation');
+  assert.equal(host.holdBar().length, 0, 'no bar before any mistake');
+  await host.emit('بسم الرحمن الرحيم', true, 'a');
+  assert.deepEqual(host.notifications(), ['1:1:2'], 'the warning plays for the held word');
+  assert.equal(host.holdBar().length, 1, 'the bar appears while the reader waits at the word');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1']);
+  // Saying later words does not move on.
+  await host.emit('الرحمن الرحيم', true, 'b');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1'], 'nothing after the held word counts');
+  assert.equal(host.holdBar().length, 1);
+  // The reciter reveals it and carries on.
+  await host.skipWord();
+  assert.equal(host.holdBar().length, 0);
+  const revealed = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:2');
+  assert.notEqual(revealed.props['data-recitation-waiting'], true, 'the word is no longer held');
+  await host.emit('الرحمن الرحيم', true, 'c');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1', '1:1:3', '1:1:4']);
+  assert.ok(!host.current().confirmedWordKeys.includes('1:1:2'), 'the revealed word earns no credit');
+  assert.ok(host.current().reviewWords.some((word) => word.key === '1:1:2'), 'it stays flagged for review');
+});
+
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: keep-going mode shows no hold bar`, async () => {
+  const host = readerHost({ layout, preferences: { followPastMistakes: true } }); await host.ready(); await host.click('Start recitation');
+  await host.emit('بسم الرحمن الرحيم', true, 'a');
+  assert.equal(host.holdBar().length, 0);
 });
 
 for (const layout of ['Book', 'Quran Text']) test(`${layout}: words held steady across partials count as followed before the phrase ends, but are saved only on the final`, async () => {

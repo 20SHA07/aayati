@@ -24,6 +24,7 @@ import {
   Play,
   Search,
   Settings,
+  SkipForward,
   Square,
   Text,
   X,
@@ -1218,6 +1219,19 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setHintedWordKeys((current) => [...new Set([...current, ...keys])]);
     if (journalRef.current.isListening) persistSession(journalRef.current.recordHints(keys));
   }
+  // Stop-at-mistakes mode: the reciter reveals the held word and moves on. The word earns no credit and stays flagged for review.
+  function skipHeldWord() {
+    const key = waitingWordKey;
+    const aligner = alignerRef.current;
+    if (!key || !aligner) return;
+    warning.clear();
+    setHintedWordKeys((current) => current.includes(key) ? current : [...current, key]);
+    if (journalRef.current.isListening) persistSession(journalRef.current.recordHints([key]));
+    setAlignment(aligner.skipHeldWord());
+    setPausedForWord(null);
+    lastIssueRef.current = null;
+    flash('Word revealed. Carry on from the next word');
+  }
   function revealNextWord() {
     setHintedWordKeys((current) => [...new Set([...current, ...nextHint])]);
     if (journalRef.current.isListening) persistSession(journalRef.current.recordHints(nextHint));
@@ -1361,6 +1375,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
         }}>This page could not be loaded. Tap to try again.</button> : !mushafPage || pageLoading ? <span className="reader-page-loading" role="status">Loading page…</span> : null}
       </section>
       {findingStart && recitation === 'live' ? <div className="reader-word-hold reader-finding-start" role="status" aria-live="polite" aria-atomic="true"><span><b>Finding your place…</b><small>{findingStart === 'ambiguous' ? 'These words appear in more than one place. Keep reciting a little more.' : findingStart === 'not-found' ? 'I could not find a clear match. Pause, then recite a few words again.' : 'Recite a few words. I will open the matching page when the phrase is clear.'}</small></span></div> : null}
+      {recitation === 'live' && waitingWordKey && !alignment?.continuesPastIssues ? <div className="reader-hold-bar" role="status" aria-live="polite"><span><b>Say the highlighted word again</b><small>Nothing after it counts until you do.</small></span><button type="button" onClick={skipHeldWord}><SkipForward aria-hidden="true" size={16} /> Skip word</button></div> : null}
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X aria-hidden="true" size={16} /></button></div> : null}
       <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of {mushafScript.pages}. {chapterMeta.transliteration}.</span>
       <section className="reader-deck">

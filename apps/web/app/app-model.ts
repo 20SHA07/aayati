@@ -96,7 +96,7 @@ export const defaultPreferences: Preferences = {
   mistakeSound: true,
   mistakeVibrate: true,
   pauseOnMistake: false,
-  followPastMistakes: true,
+  followPastMistakes: false,
   correctedHighlight: true,
   sessionSound: true,
   sessionVibrate: true,
