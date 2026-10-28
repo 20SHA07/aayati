@@ -112,3 +112,27 @@ The live browser sessions settled words 3-4 s ahead of their finals (the Node re
 slower than the browser). The remaining delay is how late partial text arrives (words first
 appear 1.4 s after they end), so the next gain has to come from decode speed, not from the
 settle rule.
+
+## Mistake alarm before the phrase ends: tested, not viable yet
+
+Tarteel (owner's demo video, hidden-words mode) keeps pace with the voice. To see whether the
+mistake sound could fire mid-phrase, hold-mode partials were replayed on the same 7 recordings
+(all clean recitations, so every alarm the final does not confirm is false):
+
+| Rule | Result |
+| --- | --- |
+| Same blocked word in 1 partial | 5 alarms, 3 false |
+| Same blocked word in 2 consecutive partials | 2 alarms, 1 false |
+| Same blocked word in 3 consecutive partials | 1 alarm, 1 false |
+| 2-3 later words settled and the expected word never matched | 0 false alarms, but only 1 of 8 final-flagged mistakes caught, 0.4 s early |
+
+Partial transcripts are not reliable enough to sound an alarm. The sound therefore still waits for
+the final transcript (every 5-7 s). Making it faster needs a lower-latency recognizer, not a rule.
+
+## Stop-and-wait with Skip word
+
+`QuranTranscriptAligner.skipHeldWord()` (TS and Dart, recorded in conformance) releases a held word
+without crediting it; the position moves past it and the open phrase keeps following. The web reader
+shows a "Say the highlighted word again / Skip word" bar while it waits, records the word as a hint
+and keeps its review flag. `followPastMistakes` now defaults to false (stop and wait), and the
+recitation start sheet offers "When I make a mistake: Stop and wait / Keep going".
