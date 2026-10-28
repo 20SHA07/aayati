@@ -159,3 +159,30 @@ run to run (the skip baseline was measured under load earlier). A shorter
 cadence also doubles decode work on phones. Real gains need a cheaper decode
 (tail-window partials with a cached prefix, or a streaming model), not a timer
 change. Raw runs: `exp/paced-*-fast.json`.
+
+## Tail-window partial decoding, 2026-10-29
+
+Scratch worker `exp3/worker-tail.js` (built by `exp3/make-tail-worker.mjs`, frozen
+worker untouched): once 2.5 s of uncommitted audio follows a quiet cut, the text up
+to that cut is decoded once and cached, and each partial decodes only the audio
+after it (`cached text + tail text`). Finals still decode the whole phrase, so
+credit semantics are unchanged. Back-to-back real-clock replays on the three
+Ikhlas clips, run twice each, alternating with the current worker (`exp3/run.sh`):
+
+| | shown p50 | followed p50 | saved credit p50 |
+| --- | --- | --- | --- |
+| current worker, run 1 / 2 | 692 / 706 ms | 1897 / 1791 ms | 2959 / 2906 ms |
+| tail-window, run 1 / 2 | 603 / 677 ms | 1826 / 1813 ms | 2907 / 2898 ms |
+
+Credit stayed 15/15, 15/15, 13/13. The 31 s natural clip gave the same 52
+confirmed words and the same acknowledgement delay (905 ms vs 906 ms, queue peak
+1 s in both).
+
+Result: no measurable win, not adopted. On this desktop the worker already keeps
+up (decode is ~0.1x real time, queue <= 1 s), so cheaper partials do not move the
+user-visible latency; it is bounded by the 0.6 s partial cadence, the word having
+to be spoken, and waiting for the phrase final. These runs also show the earlier
+0.3 s cadence numbers were mostly run-to-run noise (this session's repeat of the
+unchanged worker was ~0.8 s faster on saved credit than the earlier baseline).
+Tail-window decoding could still matter on a slow phone where the queue grows;
+that needs a device measurement, not another desktop replay.

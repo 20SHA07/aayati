@@ -1,0 +1,1007 @@
+{
+  "method": "Real-clock 200 ms PCM delivery to a separate Node worker thread; deferred partials coalesce naturally. Excludes browser capture/rendering and microphone acoustics.",
+  "audioSeconds": 16.8601875,
+  "elapsedMs": 19602,
+  "firstTextReceivedMs": 2092,
+  "firstFinalReceivedMs": 3703,
+  "maxQueuedSeconds": 0.6,
+  "maxAcknowledgementMs": 473,
+  "confirmedWordKeys": [
+    "112:1:1",
+    "112:1:2",
+    "112:1:3",
+    "112:1:4",
+    "112:2:1",
+    "112:2:2",
+    "112:3:1",
+    "112:3:2",
+    "112:3:3",
+    "112:3:4",
+    "112:4:1",
+    "112:4:2",
+    "112:4:3",
+    "112:4:4",
+    "112:4:5"
+  ],
+  "results": [
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "قُلْ هُوَ اللَّهُ",
+      "isFinal": false,
+      "receivedMs": 2092
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "isFinal": false,
+      "receivedMs": 2748
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "isFinal": true,
+      "receivedMs": 3703
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "الله الصحي",
+      "isFinal": false,
+      "receivedMs": 4750
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "الله الصمد",
+      "isFinal": false,
+      "receivedMs": 5407
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "الله الصمد",
+      "isFinal": true,
+      "receivedMs": 6343
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "الله الصمد",
+      "isFinal": false,
+      "receivedMs": 8061
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "الله الصمد",
+      "isFinal": true,
+      "receivedMs": 9143
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدُوا",
+      "isFinal": false,
+      "receivedMs": 10292
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يَلِد",
+      "isFinal": false,
+      "receivedMs": 10934
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "isFinal": false,
+      "receivedMs": 11604
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَا",
+      "isFinal": false,
+      "receivedMs": 12990
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "isFinal": false,
+      "receivedMs": 13377
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ",
+      "isFinal": false,
+      "receivedMs": 14046
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "isFinal": true,
+      "receivedMs": 14744
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "وَلَدٍ وَلَمْ يَكُنْ لَهُ كُلُّ شَيْءٍ",
+      "isFinal": false,
+      "receivedMs": 15073
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "ولد كفوا وَسَفٌ",
+      "isFinal": false,
+      "receivedMs": 15488
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "ولد كُفُوًا أَحَدٌ",
+      "isFinal": false,
+      "receivedMs": 15911
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "isFinal": true,
+      "receivedMs": 16753
+    }
+  ],
+  "events": [
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 29,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 1
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.06,
+      "noiseFloor": 0.00006,
+      "voiceLevel": 0,
+      "receivedMs": 238
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 0.6,
+      "inferenceMs": 136.7,
+      "gain": 1.245,
+      "dcOffset": -0.000116,
+      "text": "",
+      "receivedMs": 773
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 1.2,
+      "inferenceMs": 161.7,
+      "gain": 1,
+      "dcOffset": -0.000055,
+      "text": "",
+      "receivedMs": 1427
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 1.8,
+      "inferenceMs": 227.2,
+      "gain": 1,
+      "dcOffset": -0.000027,
+      "text": "قُلْ هُوَ اللَّهُ",
+      "receivedMs": 2092
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 2.4,
+      "inferenceMs": 250.9,
+      "gain": 1,
+      "dcOffset": -0.000039,
+      "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "receivedMs": 2748
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 3,
+      "inferenceMs": 297.2,
+      "gain": 1,
+      "dcOffset": -0.000033,
+      "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "receivedMs": 3412
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 3.02,
+      "receivedMs": 3413
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "pause",
+      "phraseSeconds": 3.02,
+      "speechSeconds": 3,
+      "trailingSilenceSeconds": 0.7,
+      "noiseFloor": 0.005423053030179866,
+      "energySeen": true,
+      "peakRms": 0.19887,
+      "receivedMs": 3413
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": true,
+      "utteranceId": 0,
+      "phraseSeconds": 3.02,
+      "inferenceMs": 290.6,
+      "gain": 1,
+      "dcOffset": -0.000032,
+      "text": "قُلْ هُوَ اللَّهُ أَحَدٌ",
+      "receivedMs": 3703
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.24,
+      "noiseFloor": 0.005423053030179866,
+      "voiceLevel": 0,
+      "receivedMs": 3706
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 29,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 3708
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 0.78,
+      "inferenceMs": 149.9,
+      "gain": 1.307,
+      "dcOffset": -0.00002,
+      "text": "",
+      "receivedMs": 4053
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 1.38,
+      "inferenceMs": 218.5,
+      "gain": 1.162,
+      "dcOffset": -0.000024,
+      "text": "الله الصحي",
+      "receivedMs": 4750
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 1.98,
+      "inferenceMs": 242.1,
+      "gain": 1.163,
+      "dcOffset": -0.000008,
+      "text": "الله الصمد",
+      "receivedMs": 5407
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 2.58,
+      "inferenceMs": 294.4,
+      "gain": 1.162,
+      "dcOffset": -0.000029,
+      "text": "الله الصمد",
+      "receivedMs": 6075
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 2.72,
+      "receivedMs": 6076
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "pause",
+      "phraseSeconds": 2.72,
+      "speechSeconds": 2.52,
+      "trailingSilenceSeconds": 0.68,
+      "noiseFloor": 0.008113973118645694,
+      "energySeen": true,
+      "peakRms": 0.17032,
+      "receivedMs": 6076
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": true,
+      "utteranceId": 1,
+      "phraseSeconds": 2.72,
+      "inferenceMs": 266.6,
+      "gain": 1.162,
+      "dcOffset": -0.000028,
+      "text": "الله الصمد",
+      "receivedMs": 6343
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.26,
+      "noiseFloor": 0.008113973118645694,
+      "voiceLevel": 0,
+      "receivedMs": 6345
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 28,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 6345
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 0.66,
+      "inferenceMs": 195.9,
+      "gain": 1.307,
+      "dcOffset": -0.00001,
+      "text": "",
+      "receivedMs": 6793
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 1.26,
+      "inferenceMs": 176.2,
+      "gain": 1.163,
+      "dcOffset": -0.000016,
+      "text": "",
+      "receivedMs": 7391
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 1.86,
+      "inferenceMs": 221.4,
+      "gain": 1.163,
+      "dcOffset": -0.000023,
+      "text": "الله الصمد",
+      "receivedMs": 8061
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 2.46,
+      "inferenceMs": 260.3,
+      "gain": 1.162,
+      "dcOffset": -0.000032,
+      "text": "الله الصمد",
+      "receivedMs": 8725
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 2.76,
+      "receivedMs": 8865
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "pause",
+      "phraseSeconds": 2.76,
+      "speechSeconds": 2.54,
+      "trailingSilenceSeconds": 0.7,
+      "noiseFloor": 0.00766704996571299,
+      "energySeen": true,
+      "peakRms": 0.17036,
+      "receivedMs": 8865
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": true,
+      "utteranceId": 2,
+      "phraseSeconds": 2.76,
+      "inferenceMs": 277.8,
+      "gain": 1.162,
+      "dcOffset": -0.000028,
+      "text": "الله الصمد",
+      "receivedMs": 9143
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.26,
+      "noiseFloor": 0.00766704996571299,
+      "voiceLevel": 0,
+      "receivedMs": 9145
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 28,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 9145
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 0.7,
+      "inferenceMs": 144,
+      "gain": 1.007,
+      "dcOffset": -0.000052,
+      "text": "",
+      "receivedMs": 9625
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 1.3,
+      "inferenceMs": 176.3,
+      "gain": 1.007,
+      "dcOffset": -0.000027,
+      "text": "لَمْ يَلِدُوا",
+      "receivedMs": 10292
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 1.9,
+      "inferenceMs": 220.2,
+      "gain": 1.007,
+      "dcOffset": -0.000071,
+      "text": "لَمْ يَلِدْ وَلَمْ يَلِد",
+      "receivedMs": 10934
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 2.5,
+      "inferenceMs": 257.2,
+      "gain": 1.007,
+      "dcOffset": -0.000043,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "receivedMs": 11604
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 3.1,
+      "inferenceMs": 313.3,
+      "gain": 1.007,
+      "dcOffset": -0.000047,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "receivedMs": 12261
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 3.7,
+      "inferenceMs": 424.4,
+      "gain": 1.21,
+      "dcOffset": 0.00005,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَا",
+      "receivedMs": 12990
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 4.3,
+      "inferenceMs": 193.5,
+      "gain": 1.209,
+      "dcOffset": -0.000037,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "receivedMs": 13377
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 4.9,
+      "inferenceMs": 248.9,
+      "gain": 1.209,
+      "dcOffset": -0.000039,
+      "text": "لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ",
+      "receivedMs": 14046
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 3.12,
+      "forced": true,
+      "gated": true,
+      "committedText": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+      "remainingSeconds": 3.38,
+      "receivedMs": 14745
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 3.38,
+      "inferenceMs": 328.1,
+      "gain": 1.209,
+      "dcOffset": -0.000084,
+      "text": "وَلَدٍ وَلَمْ يَكُنْ لَهُ كُلُّ شَيْءٍ",
+      "receivedMs": 15073
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 27,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 15076
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 3.98,
+      "inferenceMs": 407.4,
+      "gain": 1.273,
+      "dcOffset": -0.000063,
+      "text": "ولد كفوا وَسَفٌ",
+      "receivedMs": 15488
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 4.58,
+      "inferenceMs": 247,
+      "gain": 1.273,
+      "dcOffset": -0.000063,
+      "text": "ولد كُفُوًا أَحَدٌ",
+      "receivedMs": 15911
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "long-pause",
+      "phraseSeconds": 5.1,
+      "speechSeconds": 4.9,
+      "trailingSilenceSeconds": 0.28,
+      "noiseFloor": 0.0050181876881424305,
+      "energySeen": true,
+      "peakRms": 0.23991,
+      "receivedMs": 16287
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": true,
+      "utteranceId": 4,
+      "phraseSeconds": 5.1,
+      "inferenceMs": 465.4,
+      "gain": 1.209,
+      "dcOffset": -0.000056,
+      "text": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "receivedMs": 16753
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.06,
+      "noiseFloor": 0.0050181876881424305,
+      "voiceLevel": 0,
+      "receivedMs": 16754
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 0.38,
+      "receivedMs": 16759
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 25,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 16760
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-rescue-rejected",
+      "phraseSeconds": 0.68,
+      "peakRms": 0.00394,
+      "threshold": 0.05584,
+      "receivedMs": 16931
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "stop",
+      "phraseSeconds": 0.8201875,
+      "speechSeconds": 0,
+      "trailingSilenceSeconds": 2.4601875,
+      "noiseFloor": 0.00004065130246592882,
+      "receivedMs": 19602
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "skip-decode",
+      "phraseSeconds": 0.8201875,
+      "receivedMs": 19602
+    }
+  ],
+  "decodes": [
+    {
+      "audioSeconds": 0.6,
+      "windowSeconds": 0.6,
+      "wallMs": 121.642,
+      "cpuMs": 329
+    },
+    {
+      "audioSeconds": 1.2,
+      "windowSeconds": 1.2,
+      "wallMs": 120.062,
+      "cpuMs": 93
+    },
+    {
+      "audioSeconds": 1.8,
+      "windowSeconds": 1.8,
+      "wallMs": 170.362,
+      "cpuMs": 187
+    },
+    {
+      "audioSeconds": 2.4,
+      "windowSeconds": 2.4,
+      "wallMs": 201.526,
+      "cpuMs": 203
+    },
+    {
+      "audioSeconds": 3,
+      "windowSeconds": 3,
+      "wallMs": 237.691,
+      "cpuMs": 188
+    },
+    {
+      "audioSeconds": 3.2,
+      "windowSeconds": 3.02,
+      "wallMs": 249.796,
+      "cpuMs": 250
+    },
+    {
+      "audioSeconds": 3.8,
+      "windowSeconds": 0.78,
+      "wallMs": 125.818,
+      "cpuMs": 110
+    },
+    {
+      "audioSeconds": 4.4,
+      "windowSeconds": 1.38,
+      "wallMs": 181.949,
+      "cpuMs": 204
+    },
+    {
+      "audioSeconds": 5,
+      "windowSeconds": 1.98,
+      "wallMs": 181.513,
+      "cpuMs": 188
+    },
+    {
+      "audioSeconds": 5.6,
+      "windowSeconds": 2.58,
+      "wallMs": 224.844,
+      "cpuMs": 219
+    },
+    {
+      "audioSeconds": 5.8,
+      "windowSeconds": 2.72,
+      "wallMs": 226.286,
+      "cpuMs": 265
+    },
+    {
+      "audioSeconds": 6.4,
+      "windowSeconds": 0.66,
+      "wallMs": 114.181,
+      "cpuMs": 125
+    },
+    {
+      "audioSeconds": 7,
+      "windowSeconds": 1.26,
+      "wallMs": 143.233,
+      "cpuMs": 141
+    },
+    {
+      "audioSeconds": 7.6,
+      "windowSeconds": 1.86,
+      "wallMs": 178.093,
+      "cpuMs": 187
+    },
+    {
+      "audioSeconds": 8.2,
+      "windowSeconds": 2.46,
+      "wallMs": 191.63,
+      "cpuMs": 187
+    },
+    {
+      "audioSeconds": 8.6,
+      "windowSeconds": 2.76,
+      "wallMs": 224.173,
+      "cpuMs": 219
+    },
+    {
+      "audioSeconds": 9.2,
+      "windowSeconds": 0.7,
+      "wallMs": 118.827,
+      "cpuMs": 125
+    },
+    {
+      "audioSeconds": 9.8,
+      "windowSeconds": 1.3,
+      "wallMs": 138.834,
+      "cpuMs": 125
+    },
+    {
+      "audioSeconds": 10.4,
+      "windowSeconds": 1.9,
+      "wallMs": 173.743,
+      "cpuMs": 172
+    },
+    {
+      "audioSeconds": 11,
+      "windowSeconds": 2.5,
+      "wallMs": 207.344,
+      "cpuMs": 203
+    },
+    {
+      "audioSeconds": 11.6,
+      "windowSeconds": 3.1,
+      "wallMs": 251.126,
+      "cpuMs": 250
+    },
+    {
+      "audioSeconds": 12.2,
+      "windowSeconds": 2.84,
+      "wallMs": 230.271,
+      "cpuMs": 219
+    },
+    {
+      "audioSeconds": 12.2,
+      "windowSeconds": 0.86,
+      "wallMs": 111.269,
+      "cpuMs": 109
+    },
+    {
+      "audioSeconds": 12.8,
+      "windowSeconds": 1.46,
+      "wallMs": 154.95,
+      "cpuMs": 156
+    },
+    {
+      "audioSeconds": 13.4,
+      "windowSeconds": 2.06,
+      "wallMs": 193.139,
+      "cpuMs": 203
+    },
+    {
+      "audioSeconds": 14,
+      "windowSeconds": 3.12,
+      "wallMs": 258.736,
+      "cpuMs": 250
+    },
+    {
+      "audioSeconds": 14,
+      "windowSeconds": 3.38,
+      "wallMs": 277.073,
+      "cpuMs": 281
+    },
+    {
+      "audioSeconds": 14.6,
+      "windowSeconds": 2.16,
+      "wallMs": 180.831,
+      "cpuMs": 156
+    },
+    {
+      "audioSeconds": 14.6,
+      "windowSeconds": 1.82,
+      "wallMs": 168.529,
+      "cpuMs": 172
+    },
+    {
+      "audioSeconds": 15.2,
+      "windowSeconds": 2.42,
+      "wallMs": 200.407,
+      "cpuMs": 188
+    },
+    {
+      "audioSeconds": 15.8,
+      "windowSeconds": 5.1,
+      "wallMs": 385.368,
+      "cpuMs": 344
+    }
+  ]
+}
