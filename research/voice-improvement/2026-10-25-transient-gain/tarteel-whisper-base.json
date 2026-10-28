@@ -1,0 +1,74 @@
+{
+  "model": "tarteel-ai/whisper-base-ar-quran",
+  "revision": "5c3c53fdf9272c4f6ee0bee09a1e5a4a615ee25c",
+  "license": "Apache-2.0",
+  "environment": {
+    "python": "3.12.10",
+    "torch": "2.7.1+cpu",
+    "threads": 4
+  },
+  "method": "Local CPU Whisper Base; full recording in 30s chunks with 5s stride. No expected Quran text is supplied to decoding. Not browser inference, streaming latency, or a comparison with the current Tarteel app.",
+  "scenarios": [
+    {
+      "name": "Alafasy_128kbps-112-complete",
+      "finalText": "قُلْ هُوَ اللَّهُ أَحَدٌ اللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "audioSeconds": 13.124375,
+      "processingWallMs": 1256498.795,
+      "source": {
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Alafasy_128kbps-112-complete.wav",
+        "sha256": "47e387400852a95b2aad3a36ec479fd0c9f8ac479e288446bf6ddd0aa9590d2d"
+      },
+      "coverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Husary_128kbps-112-complete",
+      "finalText": "قُلْ هُوَ اللَّهُ أَحَدٌ أَاللَّهُ الصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+      "audioSeconds": 24.9209375,
+      "processingWallMs": 3289612.207,
+      "source": {
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\fixtures\\Husary_128kbps-112-complete.wav",
+        "sha256": "c359af2068ec3ebcf90d30f734ddacbffa48d084a5b4127e4d1f5443540a4d7d"
+      },
+      "coverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 14,
+        "canonicalWordCoverage": 14,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.933,
+        "sequencePrecision": 0.933,
+        "wordErrorRate": 0.067
+      }
+    },
+    {
+      "name": "diag-hud-1515",
+      "finalText": "وَقَالَ ارْكَبُوا فِيهَا بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا إِنِّ رَبِّي لَغَفُورٌ رَحِيمٌ وَهِيَ تَجْرِي بِهِمْ فِي نُوحٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنًا وَكَانَ فِي مَعْزِلٍ عَمَا بُكِيلَةً وَهِيَ تَجْرِي بِهِمْ فِي مَوْجٍ كَالْجِبَارِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِدِهِ يَا بُنِيُّكَ مَعَنَا وَلَتَكُنْ مَعَ الْكَافِرِينَ قَالَ سَأَوِي إِلَى جَبَلِي عَصِوْنِي مِنَ الْمَاءِ وَسَبَحَ سَنَجْعِصَهُ قَالَ لَا عَاصِمَ الْيَوْمَ مِنْ أَمْرِ اللَّهِ إِلَّا مَنْ رَحِمَ وَحَيَبَ يَوْمَ الْمَوْتِ فَكَانَ مِنَ الْمُغْرَقِينَ وَقِيلَ يَا أَرْضُ ابْنَ عِلْمَاءَهِ وَيَا سَمَاءُ وَخَرِعِي وَغِيضَ الْمَاءُ وَهُوَ يَدُلَ الْمُوسَوَةَمَاءُ أَخَذَهُ وَغِيظَهُمَا أُغْنِيَهُمْ وَاسْتَوَتْ عَنَ الْجُودِي وَغِيَّ كُونَ مَعَهُمْ قَوْمٍ قَوْمٍ قَانِيٍّ",
+      "audioSeconds": 70.432,
+      "processingWallMs": 350003.737,
+      "source": {
+        "path": "C:\\Users\\shaha\\Quran-app-build\\research\\voice-improvement\\model-experiments\\wavs\\hud-1515.wav",
+        "sha256": "90b54b4af092ec0102996dd4c9af2d40f5739d763c0f57672886574e41a2f559"
+      },
+      "coverage": {
+        "expectedWords": 59,
+        "predictedWords": 93,
+        "matchedWordOccurrences": 36,
+        "canonicalWordCoverage": 36,
+        "canonicalWordTotal": 59,
+        "sequenceRecall": 0.61,
+        "sequencePrecision": 0.387,
+        "wordErrorRate": 0.983
+      }
+    }
+  ],
+  "scoring": "Exact normalized canonical words, accepting both Quran dagger-alif spelling variants; LCS gives occurrence recall and precision. Rescoring preserves original raw transcripts and timing measurements."
+}

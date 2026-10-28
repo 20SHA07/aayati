@@ -1,0 +1,288 @@
+{
+  "magic": "c61fbc03c103191f",
+  "version": 98,
+  "sourceHash": "4c1dd3fe39a5ae17067fc14a61d8c4c9244569bb",
+  "fileLength": 21593104,
+  "globalCodeIndex": 0,
+  "functionCount": 52131,
+  "stringKindCount": 5,
+  "identifierCount": 46966,
+  "stringCount": 122088,
+  "overflowStringCount": 3317,
+  "stringStorageSize": 7847242,
+  "bigIntCount": 0,
+  "bigIntStorageSize": 0,
+  "regExpCount": 1120,
+  "regExpStorageSize": 132082,
+  "literalValueBufferSize": 902024,
+  "objKeyBufferSize": 263238,
+  "objShapeTableCount": 13842,
+  "numStringSwitchImms": 30,
+  "segmentID": 0,
+  "cjsModuleCount": 0,
+  "functionSourceCount": 852,
+  "debugInfoOffset": 21593068,
+  "bundleSha256": "9d66c24da7e155626fc9c8150114c0fac498baeb056d7627d7942014b8744332",
+  "footerSha1Matches": true,
+  "stringKindsOffset": 625700,
+  "identifierHashesOffset": 625720,
+  "stringTableOffset": 813584,
+  "overflowTableOffset": 1301936,
+  "stringStorageOffset": 1328472,
+  "opcodeDefinitions": 219,
+  "parsedFunctionHeaders": 52131,
+  "instructionDecodeStatus": "incompatible opcode definitions; ALL instruction results and references discarded",
+  "decodeFailures": 36386,
+  "failures": [
+    {
+      "id": 0,
+      "at": 10599626,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 1,
+      "at": 10802845,
+      "error": "Error: Unknown opcode 221"
+    },
+    {
+      "id": 2,
+      "at": 10803044,
+      "error": "Error: Unknown opcode 239"
+    },
+    {
+      "id": 3,
+      "at": 10803727,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 4,
+      "at": 10804005,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 7,
+      "at": 10804483,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 8,
+      "at": 10806007,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 9,
+      "at": 10806232,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 10,
+      "at": 10806333,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 11,
+      "at": 10806578,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 12,
+      "at": 10806600,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 13,
+      "at": 10807427,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 14,
+      "at": 10807452,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 15,
+      "at": 10811608,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 16,
+      "at": 10811691,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 17,
+      "at": 10811825,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 18,
+      "at": 10811840,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 19,
+      "at": 10811955,
+      "error": "Error: Unknown opcode 243"
+    },
+    {
+      "id": 26,
+      "at": 10812411,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 27,
+      "at": 10812686,
+      "error": "Error: Unknown opcode 254"
+    },
+    {
+      "id": 33,
+      "at": 10813394,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 34,
+      "at": 10813533,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 35,
+      "at": 10813602,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 36,
+      "at": 10813741,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 37,
+      "at": 10813795,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 38,
+      "at": 10813973,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 40,
+      "at": 10814296,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 41,
+      "at": 10814385,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 42,
+      "at": 10814441,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 43,
+      "at": 10814586,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 47,
+      "at": 10814990,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 48,
+      "at": 10815138,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 49,
+      "at": 10815186,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 50,
+      "at": 10815269,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 51,
+      "at": 10815388,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 53,
+      "at": 10815760,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 54,
+      "at": 10816061,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 63,
+      "at": 10817146,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 66,
+      "at": 10817275,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 68,
+      "at": 10817572,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 71,
+      "at": 10818003,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 74,
+      "at": 10818333,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 76,
+      "at": 10818432,
+      "error": "Error: Unknown opcode 219"
+    },
+    {
+      "id": 78,
+      "at": 10819937,
+      "error": "Error: Instruction crosses function"
+    },
+    {
+      "id": 79,
+      "at": 10819991,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 80,
+      "at": 10820220,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 81,
+      "at": 10820285,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 82,
+      "at": 10820365,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 83,
+      "at": 10821089,
+      "error": "Error: String ID out of range"
+    },
+    {
+      "id": 84,
+      "at": 10821144,
+      "error": "Error: String ID out of range"
+    }
+  ]
+}

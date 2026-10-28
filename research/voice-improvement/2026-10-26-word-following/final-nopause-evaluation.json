@@ -1,0 +1,32 @@
+{
+  "workerSha256": "aa7b8254925c2f3feddb8bf7a425d0200e3a71329c4e5c5d22fec885b0351249",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "note": "Canonical tracking replay, not human-rated pronunciation accuracy. Timing is offline benchmark work, not browser latency. Recording labels derived from the visible passage require acoustic review.",
+  "scenarios": [
+    {
+      "name": "Alafasy_112_nopause",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2,
+      "firstFinalAudioSeconds": 5,
+      "processingCpuMs": 18390,
+      "processingWallMs": 16632.662,
+      "decodeCount": 11,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    }
+  ]
+}

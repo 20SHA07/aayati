@@ -1,0 +1,7481 @@
+[
+  {
+    "id": 6419,
+    "headerOffset": 77156,
+    "offset": 13727903,
+    "size": 61,
+    "nameId": 72377,
+    "name": "get ProgressBarAndroid",
+    "largeHeaderOffset": 19910816
+  },
+  {
+    "id": 6839,
+    "headerOffset": 82196,
+    "offset": 13793552,
+    "size": 51,
+    "nameId": 73750,
+    "name": "mountWorkInProgressHook",
+    "largeHeaderOffset": 19928256
+  },
+  {
+    "id": 6840,
+    "headerOffset": 82208,
+    "offset": 13793603,
+    "size": 248,
+    "nameId": 98672,
+    "name": "updateWorkInProgressHook",
+    "largeHeaderOffset": 19928296
+  },
+  {
+    "id": 6951,
+    "headerOffset": 83540,
+    "offset": 13841332,
+    "size": 173,
+    "nameId": 79187,
+    "name": "resetWorkInProgressStack",
+    "largeHeaderOffset": 19933264
+  },
+  {
+    "id": 6980,
+    "headerOffset": 83888,
+    "offset": 13856702,
+    "size": 466,
+    "nameId": 96716,
+    "name": "createWorkInProgress",
+    "largeHeaderOffset": 19934600
+  },
+  {
+    "id": 6994,
+    "headerOffset": 84056,
+    "offset": 13861428,
+    "size": 20,
+    "nameId": 40934,
+    "name": "persist",
+    "largeHeaderOffset": 19935160
+  },
+  {
+    "id": 7302,
+    "headerOffset": 87752,
+    "offset": 13899162,
+    "size": 25,
+    "nameId": 48145,
+    "name": "addWebSocketHandler",
+    "largeHeaderOffset": 19947640
+  },
+  {
+    "id": 7303,
+    "headerOffset": 87764,
+    "offset": 13899187,
+    "size": 25,
+    "nameId": 47571,
+    "name": "removeWebSocketHandler",
+    "largeHeaderOffset": 19947680
+  },
+  {
+    "id": 7564,
+    "headerOffset": 90896,
+    "offset": 13924361,
+    "size": 130,
+    "nameId": 11654,
+    "name": "ProgressBarAndroid",
+    "largeHeaderOffset": 19958408
+  },
+  {
+    "id": 9015,
+    "headerOffset": 108308,
+    "offset": 14023254,
+    "size": 356,
+    "nameId": 37359,
+    "name": "getEnvelopeEndpointWithUrlEncodedAuth",
+    "largeHeaderOffset": 19986872
+  },
+  {
+    "id": 9016,
+    "headerOffset": 108320,
+    "offset": 14023610,
+    "size": 558,
+    "nameId": 58818,
+    "name": "getReportDialogEndpoint",
+    "largeHeaderOffset": 19986912
+  },
+  {
+    "id": 9060,
+    "headerOffset": 108848,
+    "offset": 14030010,
+    "size": 110,
+    "nameId": 47362,
+    "name": "makeSession",
+    "largeHeaderOffset": 19988800
+  },
+  {
+    "id": 9061,
+    "headerOffset": 108860,
+    "offset": 14030120,
+    "size": 606,
+    "nameId": 41129,
+    "name": "updateSession",
+    "largeHeaderOffset": 19988840
+  },
+  {
+    "id": 9062,
+    "headerOffset": 108872,
+    "offset": 14030726,
+    "size": 66,
+    "nameId": 46805,
+    "name": "closeSession",
+    "largeHeaderOffset": 19988880
+  },
+  {
+    "id": 9114,
+    "headerOffset": 109496,
+    "offset": 14037902,
+    "size": 99,
+    "nameId": 62532,
+    "name": "parseSampleRate",
+    "largeHeaderOffset": 19991000
+  },
+  {
+    "id": 9128,
+    "headerOffset": 109664,
+    "offset": 14040974,
+    "size": 31,
+    "nameId": 38578,
+    "name": "spanIsNonRecordingSpan",
+    "largeHeaderOffset": 19991608
+  },
+  {
+    "id": 9160,
+    "headerOffset": 110048,
+    "offset": 14047577,
+    "size": 297,
+    "nameId": 57129,
+    "name": "createSessionEnvelope",
+    "largeHeaderOffset": 19992948
+  },
+  {
+    "id": 9269,
+    "headerOffset": 111356,
+    "offset": 14069922,
+    "size": 419,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 19997628
+  },
+  {
+    "id": 9270,
+    "headerOffset": 111368,
+    "offset": 14070341,
+    "size": 174,
+    "nameId": 56098,
+    "name": "endSession",
+    "largeHeaderOffset": 19997668
+  },
+  {
+    "id": 9271,
+    "headerOffset": 111380,
+    "offset": 14070515,
+    "size": 225,
+    "nameId": 58018,
+    "name": "captureSession",
+    "largeHeaderOffset": 19997708
+  },
+  {
+    "id": 9290,
+    "headerOffset": 111608,
+    "offset": 14073644,
+    "size": 108,
+    "nameId": 46402,
+    "name": "addAutoIpAddressToSession",
+    "largeHeaderOffset": 19998508
+  },
+  {
+    "id": 9382,
+    "headerOffset": 112712,
+    "offset": 14087810,
+    "size": 174,
+    "nameId": 60767,
+    "name": "resolveAIRecordingOptions",
+    "largeHeaderOffset": 20002540
+  },
+  {
+    "id": 10128,
+    "headerOffset": 121664,
+    "offset": 14143055,
+    "size": 285,
+    "nameId": 61667,
+    "name": "isValidSampleRate",
+    "largeHeaderOffset": 20012404
+  },
+  {
+    "id": 10132,
+    "headerOffset": 121712,
+    "offset": 14144075,
+    "size": 334,
+    "nameId": 63349,
+    "name": "shouldProfileSession",
+    "largeHeaderOffset": 20012580
+  },
+  {
+    "id": 10159,
+    "headerOffset": 122036,
+    "offset": 14148374,
+    "size": 149,
+    "nameId": 51981,
+    "name": "storePreviousTraceInSessionStorage",
+    "largeHeaderOffset": 20013724
+  },
+  {
+    "id": 10160,
+    "headerOffset": 122048,
+    "offset": 14148523,
+    "size": 85,
+    "nameId": 45679,
+    "name": "getPreviousTraceFromSessionStorage",
+    "largeHeaderOffset": 20013780
+  },
+  {
+    "id": 10346,
+    "headerOffset": 124280,
+    "offset": 14192433,
+    "size": 213,
+    "nameId": 80309,
+    "name": "updateClickDetectorForRecordingEvent",
+    "largeHeaderOffset": 20021668
+  },
+  {
+    "id": 10364,
+    "headerOffset": 124496,
+    "offset": 14195572,
+    "size": 74,
+    "nameId": 80146,
+    "name": "hasSessionStorage",
+    "largeHeaderOffset": 20022488
+  },
+  {
+    "id": 10365,
+    "headerOffset": 124508,
+    "offset": 14195646,
+    "size": 24,
+    "nameId": 78774,
+    "name": "clearSession",
+    "largeHeaderOffset": 20022544
+  },
+  {
+    "id": 10366,
+    "headerOffset": 124520,
+    "offset": 14195670,
+    "size": 68,
+    "nameId": 38065,
+    "name": "deleteSession",
+    "largeHeaderOffset": 20022584
+  },
+  {
+    "id": 10367,
+    "headerOffset": 124532,
+    "offset": 14195738,
+    "size": 90,
+    "nameId": 37660,
+    "name": "saveSession",
+    "largeHeaderOffset": 20022640
+  },
+  {
+    "id": 10368,
+    "headerOffset": 124544,
+    "offset": 14195828,
+    "size": 158,
+    "nameId": 47362,
+    "name": "makeSession",
+    "largeHeaderOffset": 20022696
+  },
+  {
+    "id": 10369,
+    "headerOffset": 124556,
+    "offset": 14195986,
+    "size": 270,
+    "nameId": 78039,
+    "name": "createSession",
+    "largeHeaderOffset": 20022736
+  },
+  {
+    "id": 10370,
+    "headerOffset": 124568,
+    "offset": 14196256,
+    "size": 142,
+    "nameId": 96816,
+    "name": "fetchSession",
+    "largeHeaderOffset": 20022776
+  },
+  {
+    "id": 10371,
+    "headerOffset": 124580,
+    "offset": 14196398,
+    "size": 275,
+    "nameId": 81074,
+    "name": "shouldRefreshSession",
+    "largeHeaderOffset": 20022844
+  },
+  {
+    "id": 10422,
+    "headerOffset": 125192,
+    "offset": 14203514,
+    "size": 176,
+    "nameId": 97963,
+    "name": "getRecordingSamplingOptions",
+    "largeHeaderOffset": 20025176
+  },
+  {
+    "id": 10423,
+    "headerOffset": 125204,
+    "offset": 14203690,
+    "size": 23,
+    "nameId": 97901,
+    "name": "getHandleRecordingEmit",
+    "largeHeaderOffset": 20025216
+  },
+  {
+    "id": 10427,
+    "headerOffset": 125252,
+    "offset": 14204422,
+    "size": 180,
+    "nameId": 98519,
+    "name": "prepareRecordingData",
+    "largeHeaderOffset": 20025420
+  },
+  {
+    "id": 10483,
+    "headerOffset": 125924,
+    "offset": 14211695,
+    "size": 431,
+    "nameId": 45468,
+    "name": "_getGraphQLOperation",
+    "largeHeaderOffset": 20027596
+  },
+  {
+    "id": 10485,
+    "headerOffset": 125948,
+    "offset": 14212281,
+    "size": 113,
+    "nameId": 62243,
+    "name": "parseGraphQLQuery",
+    "largeHeaderOffset": 20027676
+  },
+  {
+    "id": 10487,
+    "headerOffset": 125972,
+    "offset": 14212446,
+    "size": 167,
+    "nameId": 82481,
+    "name": "isPersistedRequest",
+    "largeHeaderOffset": 20027756
+  },
+  {
+    "id": 10488,
+    "headerOffset": 125984,
+    "offset": 14212613,
+    "size": 67,
+    "nameId": 57608,
+    "name": "getGraphQLRequestPayload",
+    "largeHeaderOffset": 20027796
+  },
+  {
+    "id": 10489,
+    "headerOffset": 125996,
+    "offset": 14212680,
+    "size": 38,
+    "nameId": 80283,
+    "name": "_graphqlClientIntegration",
+    "largeHeaderOffset": 20027852
+  },
+  {
+    "id": 11499,
+    "headerOffset": 138116,
+    "offset": 14337381,
+    "size": 54,
+    "nameId": 35275,
+    "name": "graphqlIntegration",
+    "largeHeaderOffset": 20064788
+  },
+  {
+    "id": 11601,
+    "headerOffset": 139340,
+    "offset": 14352622,
+    "size": 31,
+    "nameId": 60188,
+    "name": "setAggregateRecordingEnabled",
+    "largeHeaderOffset": 20068408
+  },
+  {
+    "id": 12847,
+    "headerOffset": 154292,
+    "offset": 14470912,
+    "size": 99,
+    "nameId": 29343,
+    "name": "session",
+    "largeHeaderOffset": 20103896
+  },
+  {
+    "id": 12912,
+    "headerOffset": 155072,
+    "offset": 14477471,
+    "size": 27,
+    "nameId": 62706,
+    "name": "presentPreview",
+    "largeHeaderOffset": 20106528
+  },
+  {
+    "id": 12927,
+    "headerOffset": 155252,
+    "offset": 14478189,
+    "size": 162,
+    "nameId": 59098,
+    "name": "createMMKV",
+    "largeHeaderOffset": 20106704
+  },
+  {
+    "id": 12929,
+    "headerOffset": 155276,
+    "offset": 14478429,
+    "size": 391,
+    "nameId": 48373,
+    "name": "createMockMMKV",
+    "largeHeaderOffset": 20106784
+  },
+  {
+    "id": 12931,
+    "headerOffset": 155300,
+    "offset": 14478885,
+    "size": 145,
+    "nameId": 60614,
+    "name": "getMMKVFactory",
+    "largeHeaderOffset": 20106864
+  },
+  {
+    "id": 12934,
+    "headerOffset": 155336,
+    "offset": 14479428,
+    "size": 74,
+    "nameId": 48382,
+    "name": "deleteMMKV",
+    "largeHeaderOffset": 20106984
+  },
+  {
+    "id": 12935,
+    "headerOffset": 155348,
+    "offset": 14479502,
+    "size": 74,
+    "nameId": 48392,
+    "name": "existsMMKV",
+    "largeHeaderOffset": 20107024
+  },
+  {
+    "id": 12936,
+    "headerOffset": 155360,
+    "offset": 14479576,
+    "size": 310,
+    "nameId": 63782,
+    "name": "useMMKV",
+    "largeHeaderOffset": 20107064
+  },
+  {
+    "id": 12937,
+    "headerOffset": 155372,
+    "offset": 14479886,
+    "size": 52,
+    "nameId": 37880,
+    "name": "getDefaultMMKVInstance",
+    "largeHeaderOffset": 20107104
+  },
+  {
+    "id": 12939,
+    "headerOffset": 155396,
+    "offset": 14479957,
+    "size": 17,
+    "nameId": 59099,
+    "name": "createMMKVHook",
+    "largeHeaderOffset": 20107184
+  },
+  {
+    "id": 12941,
+    "headerOffset": 155420,
+    "offset": 14479993,
+    "size": 138,
+    "nameId": 63785,
+    "name": "useMMKVKeys",
+    "largeHeaderOffset": 20107264
+  },
+  {
+    "id": 12942,
+    "headerOffset": 155432,
+    "offset": 14480131,
+    "size": 104,
+    "nameId": 63786,
+    "name": "useMMKVListener",
+    "largeHeaderOffset": 20107304
+  },
+  {
+    "id": 12944,
+    "headerOffset": 155456,
+    "offset": 14480254,
+    "size": 146,
+    "nameId": 63788,
+    "name": "useMMKVObject",
+    "largeHeaderOffset": 20107384
+  },
+  {
+    "id": 12982,
+    "headerOffset": 155912,
+    "offset": 14489543,
+    "size": 58,
+    "nameId": 41947,
+    "name": "useAsyncStorage",
+    "largeHeaderOffset": 20108440
+  },
+  {
+    "id": 13065,
+    "headerOffset": 156908,
+    "offset": 14452997,
+    "size": 42,
+    "nameId": 96327,
+    "name": "updatePersistentCache",
+    "largeHeaderOffset": 20111268
+  },
+  {
+    "id": 13066,
+    "headerOffset": 156920,
+    "offset": 14497743,
+    "size": 63,
+    "nameId": 96326,
+    "name": "_updatePersistentCache",
+    "largeHeaderOffset": 20111308
+  },
+  {
+    "id": 13107,
+    "headerOffset": 157412,
+    "offset": 14052740,
+    "size": 42,
+    "nameId": 61090,
+    "name": "incrementSkanSession",
+    "largeHeaderOffset": 20112992
+  },
+  {
+    "id": 13108,
+    "headerOffset": 157424,
+    "offset": 14502894,
+    "size": 63,
+    "nameId": 80492,
+    "name": "_incrementSkanSession",
+    "largeHeaderOffset": 20113032
+  },
+  {
+    "id": 13117,
+    "headerOffset": 157532,
+    "offset": 14503213,
+    "size": 8,
+    "nameId": 59516,
+    "name": "persistConfig",
+    "largeHeaderOffset": 20113192
+  },
+  {
+    "id": 13142,
+    "headerOffset": 157832,
+    "offset": 14504753,
+    "size": 580,
+    "nameId": 60476,
+    "name": "getEndpoint",
+    "largeHeaderOffset": 20113968
+  },
+  {
+    "id": 14107,
+    "headerOffset": 169412,
+    "offset": 14590975,
+    "size": 36,
+    "nameId": 43309,
+    "name": "invalidInputProgressValue",
+    "largeHeaderOffset": 20140020
+  },
+  {
+    "id": 14108,
+    "headerOffset": 169424,
+    "offset": 14591011,
+    "size": 49,
+    "nameId": 61158,
+    "name": "inputProgressLessThanPrecedingPoint",
+    "largeHeaderOffset": 20140060
+  },
+  {
+    "id": 14524,
+    "headerOffset": 174416,
+    "offset": 14639174,
+    "size": 203,
+    "nameId": 47025,
+    "name": "createStreakSaverHighlightCard",
+    "largeHeaderOffset": 20153616
+  },
+  {
+    "id": 14525,
+    "headerOffset": 174428,
+    "offset": 14639377,
+    "size": 232,
+    "nameId": 59186,
+    "name": "createStreakMilestoneHighlightCard",
+    "largeHeaderOffset": 20153656
+  },
+  {
+    "id": 14533,
+    "headerOffset": 174524,
+    "offset": 14452787,
+    "size": 42,
+    "nameId": 60594,
+    "name": "getLastUpdatedUnsyncedQuranSessionAsync",
+    "largeHeaderOffset": 20153976
+  },
+  {
+    "id": 14534,
+    "headerOffset": 174536,
+    "offset": 14640348,
+    "size": 63,
+    "nameId": 80180,
+    "name": "_getLastUpdatedUnsyncedQuranSessionAsync",
+    "largeHeaderOffset": 20154016
+  },
+  {
+    "id": 14535,
+    "headerOffset": 174548,
+    "offset": 14469438,
+    "size": 42,
+    "nameId": 60678,
+    "name": "getStreakInfoAsync",
+    "largeHeaderOffset": 20154056
+  },
+  {
+    "id": 14536,
+    "headerOffset": 174560,
+    "offset": 14640411,
+    "size": 63,
+    "nameId": 80217,
+    "name": "_getStreakInfoAsync",
+    "largeHeaderOffset": 20154096
+  },
+  {
+    "id": 14537,
+    "headerOffset": 174572,
+    "offset": 14640474,
+    "size": 226,
+    "nameId": 98033,
+    "name": "groupSessions",
+    "largeHeaderOffset": 20154136
+  },
+  {
+    "id": 14538,
+    "headerOffset": 174584,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 74876,
+    "name": "getSessions",
+    "largeHeaderOffset": 20154176
+  },
+  {
+    "id": 14539,
+    "headerOffset": 174596,
+    "offset": 14640700,
+    "size": 105,
+    "nameId": 79777,
+    "name": "getActiveQuranSessions",
+    "largeHeaderOffset": 20154216
+  },
+  {
+    "id": 14540,
+    "headerOffset": 174608,
+    "offset": 14640805,
+    "size": 88,
+    "nameId": 34007,
+    "name": "getSessionById",
+    "largeHeaderOffset": 20154256
+  },
+  {
+    "id": 14545,
+    "headerOffset": 174668,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 97994,
+    "name": "getTimePeriodSessionDurationData",
+    "largeHeaderOffset": 20154456
+  },
+  {
+    "id": 14548,
+    "headerOffset": 174704,
+    "offset": 14641073,
+    "size": 254,
+    "nameId": 69275,
+    "name": "getMmdSessionsWithinAyahRanges",
+    "largeHeaderOffset": 20154576
+  },
+  {
+    "id": 14549,
+    "headerOffset": 174716,
+    "offset": 14641327,
+    "size": 214,
+    "nameId": 39878,
+    "name": "getMemorizationSessions",
+    "largeHeaderOffset": 20154616
+  },
+  {
+    "id": 14550,
+    "headerOffset": 174728,
+    "offset": 14641541,
+    "size": 235,
+    "nameId": 60592,
+    "name": "getLastUpdatedMemorizationSession",
+    "largeHeaderOffset": 20154656
+  },
+  {
+    "id": 14551,
+    "headerOffset": 174740,
+    "offset": 14641776,
+    "size": 235,
+    "nameId": 54582,
+    "name": "getLatestMemorizationSession",
+    "largeHeaderOffset": 20154696
+  },
+  {
+    "id": 14552,
+    "headerOffset": 174752,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 79778,
+    "name": "getActiveQuranSessionsByIds",
+    "largeHeaderOffset": 20154736
+  },
+  {
+    "id": 14553,
+    "headerOffset": 174764,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 73780,
+    "name": "getActiveQuranSessionsWithinDateRange",
+    "largeHeaderOffset": 20154776
+  },
+  {
+    "id": 14554,
+    "headerOffset": 174776,
+    "offset": 14642011,
+    "size": 90,
+    "nameId": 97933,
+    "name": "getMistakeById",
+    "largeHeaderOffset": 20154816
+  },
+  {
+    "id": 14555,
+    "headerOffset": 174788,
+    "offset": 14642101,
+    "size": 105,
+    "nameId": 97926,
+    "name": "getLatestSessionGroup",
+    "largeHeaderOffset": 20154856
+  },
+  {
+    "id": 14557,
+    "headerOffset": 174812,
+    "offset": 14642206,
+    "size": 52,
+    "nameId": 39944,
+    "name": "getSessionCount",
+    "largeHeaderOffset": 20154936
+  },
+  {
+    "id": 14558,
+    "headerOffset": 174824,
+    "offset": 14642258,
+    "size": 52,
+    "nameId": 97900,
+    "name": "getGroupedSessionCount",
+    "largeHeaderOffset": 20154976
+  },
+  {
+    "id": 14559,
+    "headerOffset": 174836,
+    "offset": 14642310,
+    "size": 58,
+    "nameId": 41995,
+    "name": "getDidSessionsPreviouslySync",
+    "largeHeaderOffset": 20155016
+  },
+  {
+    "id": 14560,
+    "headerOffset": 174848,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 77473,
+    "name": "sessionEquality",
+    "largeHeaderOffset": 20155056
+  },
+  {
+    "id": 14561,
+    "headerOffset": 174860,
+    "offset": 14642368,
+    "size": 48,
+    "nameId": 82849,
+    "name": "sessionsEquality",
+    "largeHeaderOffset": 20155096
+  },
+  {
+    "id": 14562,
+    "headerOffset": 174872,
+    "offset": 14642416,
+    "size": 48,
+    "nameId": 79582,
+    "name": "sessionTimePerDateEquality",
+    "largeHeaderOffset": 20155136
+  },
+  {
+    "id": 14585,
+    "headerOffset": 175148,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 98254,
+    "name": "isRecitationSession",
+    "largeHeaderOffset": 20156056
+  },
+  {
+    "id": 14657,
+    "headerOffset": 176012,
+    "offset": 14649443,
+    "size": 113,
+    "nameId": 38326,
+    "name": "openDatabaseQueue",
+    "largeHeaderOffset": 20158872
+  },
+  {
+    "id": 14658,
+    "headerOffset": 176024,
+    "offset": 14649556,
+    "size": 187,
+    "nameId": 57509,
+    "name": "closeDatabaseQueue",
+    "largeHeaderOffset": 20158912
+  },
+  {
+    "id": 14659,
+    "headerOffset": 176036,
+    "offset": 14073082,
+    "size": 22,
+    "nameId": 44791,
+    "name": "isDatabaseOpen",
+    "largeHeaderOffset": 20158952
+  },
+  {
+    "id": 14660,
+    "headerOffset": 176048,
+    "offset": 14649743,
+    "size": 84,
+    "nameId": 52459,
+    "name": "throwIfDatabaseIsNotOpen",
+    "largeHeaderOffset": 20158992
+  },
+  {
+    "id": 14661,
+    "headerOffset": 176060,
+    "offset": 14649827,
+    "size": 92,
+    "nameId": 56593,
+    "name": "getDatabaseQueue",
+    "largeHeaderOffset": 20159032
+  },
+  {
+    "id": 14679,
+    "headerOffset": 176276,
+    "offset": 14651165,
+    "size": 113,
+    "nameId": 38325,
+    "name": "openDatabase",
+    "largeHeaderOffset": 20159800
+  },
+  {
+    "id": 14686,
+    "headerOffset": 176360,
+    "offset": 14651683,
+    "size": 17,
+    "nameId": 50544,
+    "name": "selectSessionsUpdatedAt",
+    "largeHeaderOffset": 20160112
+  },
+  {
+    "id": 14688,
+    "headerOffset": 176384,
+    "offset": 14651717,
+    "size": 17,
+    "nameId": 36795,
+    "name": "selectMistakesUpdatedAt",
+    "largeHeaderOffset": 20160192
+  },
+  {
+    "id": 14694,
+    "headerOffset": 176456,
+    "offset": 14651891,
+    "size": 9,
+    "nameId": 58236,
+    "name": "clearMemorizationStats",
+    "largeHeaderOffset": 20160432
+  },
+  {
+    "id": 14695,
+    "headerOffset": 176468,
+    "offset": 14651900,
+    "size": 146,
+    "nameId": 39424,
+    "name": "updateMemorizationStats",
+    "largeHeaderOffset": 20160472
+  },
+  {
+    "id": 14696,
+    "headerOffset": 176480,
+    "offset": 14652046,
+    "size": 212,
+    "nameId": 56827,
+    "name": "memorizationHistoryLoaded",
+    "largeHeaderOffset": 20160512
+  },
+  {
+    "id": 14697,
+    "headerOffset": 176492,
+    "offset": 14652258,
+    "size": 603,
+    "nameId": 63238,
+    "name": "updateManualMemorizationEntries",
+    "largeHeaderOffset": 20160552
+  },
+  {
+    "id": 14698,
+    "headerOffset": 176504,
+    "offset": 14652861,
+    "size": 153,
+    "nameId": 37474,
+    "name": "setManualMemorizationEntries",
+    "largeHeaderOffset": 20160592
+  },
+  {
+    "id": 14699,
+    "headerOffset": 176516,
+    "offset": 14653014,
+    "size": 305,
+    "nameId": 29473,
+    "name": "applyMemorizationSpinnerDiff",
+    "largeHeaderOffset": 20160632
+  },
+  {
+    "id": 14700,
+    "headerOffset": 176528,
+    "offset": 14653319,
+    "size": 11,
+    "nameId": 49343,
+    "name": "selectMemorizationStats",
+    "largeHeaderOffset": 20160700
+  },
+  {
+    "id": 14701,
+    "headerOffset": 176540,
+    "offset": 14653330,
+    "size": 75,
+    "nameId": 47645,
+    "name": "selectIsMemorizationHistoryLoaded",
+    "largeHeaderOffset": 20160740
+  },
+  {
+    "id": 14702,
+    "headerOffset": 176552,
+    "offset": 14653405,
+    "size": 17,
+    "nameId": 38763,
+    "name": "selectRecitationsByAyah",
+    "largeHeaderOffset": 20160780
+  },
+  {
+    "id": 14703,
+    "headerOffset": 176564,
+    "offset": 14653422,
+    "size": 17,
+    "nameId": 49344,
+    "name": "selectMemorizationStatsFingerprint",
+    "largeHeaderOffset": 20160820
+  },
+  {
+    "id": 14704,
+    "headerOffset": 176576,
+    "offset": 14653439,
+    "size": 17,
+    "nameId": 49041,
+    "name": "selectMistakesByWord",
+    "largeHeaderOffset": 20160860
+  },
+  {
+    "id": 14712,
+    "headerOffset": 176672,
+    "offset": 14653772,
+    "size": 17,
+    "nameId": 55454,
+    "name": "selectAutomaticMemorizationEntries",
+    "largeHeaderOffset": 20161180
+  },
+  {
+    "id": 14713,
+    "headerOffset": 176684,
+    "offset": 14653789,
+    "size": 17,
+    "nameId": 48607,
+    "name": "selectManualMemorizationEntries",
+    "largeHeaderOffset": 20161220
+  },
+  {
+    "id": 14714,
+    "headerOffset": 176696,
+    "offset": 14653806,
+    "size": 17,
+    "nameId": 47640,
+    "name": "selectIsManualMemorizationEntriesSynced",
+    "largeHeaderOffset": 20161260
+  },
+  {
+    "id": 14833,
+    "headerOffset": 178124,
+    "offset": 14677212,
+    "size": 199,
+    "nameId": 37689,
+    "name": "preview",
+    "largeHeaderOffset": 20165940
+  },
+  {
+    "id": 14875,
+    "headerOffset": 178628,
+    "offset": 14681101,
+    "size": 47,
+    "nameId": 79181,
+    "name": "resetSessionAnalytics",
+    "largeHeaderOffset": 20167580
+  },
+  {
+    "id": 14890,
+    "headerOffset": 178808,
+    "offset": 14685168,
+    "size": 128,
+    "nameId": 74083,
+    "name": "logSessionPaused",
+    "largeHeaderOffset": 20168180
+  },
+  {
+    "id": 14891,
+    "headerOffset": 178820,
+    "offset": 14685296,
+    "size": 210,
+    "nameId": 81382,
+    "name": "logSessionEnded",
+    "largeHeaderOffset": 20168220
+  },
+  {
+    "id": 14914,
+    "headerOffset": 179096,
+    "offset": 14687740,
+    "size": 51,
+    "nameId": 62559,
+    "name": "useSpotTestSessionLifecycle",
+    "largeHeaderOffset": 20169140
+  },
+  {
+    "id": 15018,
+    "headerOffset": 180344,
+    "offset": 14693558,
+    "size": 117,
+    "nameId": 63669,
+    "name": "useClipPlayerProgress",
+    "largeHeaderOffset": 20172324
+  },
+  {
+    "id": 15136,
+    "headerOffset": 181760,
+    "offset": 14701612,
+    "size": 86,
+    "nameId": 63907,
+    "name": "useTrackPlayerProgress",
+    "largeHeaderOffset": 20175380
+  },
+  {
+    "id": 15209,
+    "headerOffset": 182636,
+    "offset": 14706717,
+    "size": 43,
+    "nameId": 60621,
+    "name": "getProgress",
+    "largeHeaderOffset": 20178180
+  },
+  {
+    "id": 15210,
+    "headerOffset": 182648,
+    "offset": 14706760,
+    "size": 64,
+    "nameId": 80197,
+    "name": "_getProgress",
+    "largeHeaderOffset": 20178220
+  },
+  {
+    "id": 15251,
+    "headerOffset": 183140,
+    "offset": 14710752,
+    "size": 166,
+    "nameId": 47453,
+    "name": "useProgress",
+    "largeHeaderOffset": 20179860
+  },
+  {
+    "id": 15280,
+    "headerOffset": 183488,
+    "offset": 14714278,
+    "size": 32,
+    "nameId": 57184,
+    "name": "toggleEnableSessionBoundsAudio",
+    "largeHeaderOffset": 20181020
+  },
+  {
+    "id": 15281,
+    "headerOffset": 183500,
+    "offset": 14714310,
+    "size": 32,
+    "nameId": 48458,
+    "name": "toggleEnableSessionBoundsVibrate",
+    "largeHeaderOffset": 20181060
+  },
+  {
+    "id": 15282,
+    "headerOffset": 183512,
+    "offset": 14714342,
+    "size": 32,
+    "nameId": 35657,
+    "name": "toggleEnableSessionDropAudio",
+    "largeHeaderOffset": 20181100
+  },
+  {
+    "id": 15283,
+    "headerOffset": 183524,
+    "offset": 14714374,
+    "size": 32,
+    "nameId": 55457,
+    "name": "toggleEnableSessionDropVibrate",
+    "largeHeaderOffset": 20181140
+  },
+  {
+    "id": 15284,
+    "headerOffset": 183536,
+    "offset": 14714406,
+    "size": 11,
+    "nameId": 34497,
+    "name": "selectRecordingIndicatorSettings",
+    "largeHeaderOffset": 20181180
+  },
+  {
+    "id": 15285,
+    "headerOffset": 183548,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 74359,
+    "name": "calculateCurrentStreak",
+    "largeHeaderOffset": 20181220
+  },
+  {
+    "id": 15286,
+    "headerOffset": 183560,
+    "offset": 14714417,
+    "size": 145,
+    "nameId": 63424,
+    "name": "startSpotTestSession",
+    "largeHeaderOffset": 20181260
+  },
+  {
+    "id": 15287,
+    "headerOffset": 183572,
+    "offset": 14714562,
+    "size": 217,
+    "nameId": 62558,
+    "name": "pauseSpotTestSession",
+    "largeHeaderOffset": 20181300
+  },
+  {
+    "id": 15288,
+    "headerOffset": 183584,
+    "offset": 14714779,
+    "size": 137,
+    "nameId": 63109,
+    "name": "resumeSpotTestSession",
+    "largeHeaderOffset": 20181340
+  },
+  {
+    "id": 15289,
+    "headerOffset": 183596,
+    "offset": 14714916,
+    "size": 53,
+    "nameId": 48047,
+    "name": "endSpotTestSession",
+    "largeHeaderOffset": 20181380
+  },
+  {
+    "id": 15290,
+    "headerOffset": 183608,
+    "offset": 14714969,
+    "size": 18,
+    "nameId": 48617,
+    "name": "resetSpotTestSession",
+    "largeHeaderOffset": 20181420
+  },
+  {
+    "id": 15298,
+    "headerOffset": 183704,
+    "offset": 14716073,
+    "size": 56,
+    "nameId": 53823,
+    "name": "selectSpotTestSessionSettings",
+    "largeHeaderOffset": 20181740
+  },
+  {
+    "id": 15305,
+    "headerOffset": 183788,
+    "offset": 14716614,
+    "size": 125,
+    "nameId": 47895,
+    "name": "selectIsRoundInProgress",
+    "largeHeaderOffset": 20182020
+  },
+  {
+    "id": 15311,
+    "headerOffset": 183860,
+    "offset": 14716902,
+    "size": 17,
+    "nameId": 48508,
+    "name": "selectLongestStreak",
+    "largeHeaderOffset": 20182260
+  },
+  {
+    "id": 15312,
+    "headerOffset": 183872,
+    "offset": 14716919,
+    "size": 135,
+    "nameId": 63224,
+    "name": "selectCurrentStreak",
+    "largeHeaderOffset": 20182300
+  },
+  {
+    "id": 15319,
+    "headerOffset": 183956,
+    "offset": 14717439,
+    "size": 23,
+    "nameId": 48352,
+    "name": "selectIsSpotTestSessionPaused",
+    "largeHeaderOffset": 20182596
+  },
+  {
+    "id": 15320,
+    "headerOffset": 183968,
+    "offset": 14717462,
+    "size": 23,
+    "nameId": 38613,
+    "name": "selectIsSpotTestSessionComplete",
+    "largeHeaderOffset": 20182636
+  },
+  {
+    "id": 15329,
+    "headerOffset": 184076,
+    "offset": 14718290,
+    "size": 115,
+    "nameId": 55055,
+    "name": "recordStreakHighScore",
+    "largeHeaderOffset": 20182996
+  },
+  {
+    "id": 15331,
+    "headerOffset": 184100,
+    "offset": 14718405,
+    "size": 17,
+    "nameId": 49082,
+    "name": "selectSpotTestStreakHighScores",
+    "largeHeaderOffset": 20183076
+  },
+  {
+    "id": 15332,
+    "headerOffset": 184112,
+    "offset": 14718422,
+    "size": 24,
+    "nameId": 37879,
+    "name": "selectSpotTestStreakHighScoreForRange",
+    "largeHeaderOffset": 20183116
+  },
+  {
+    "id": 15338,
+    "headerOffset": 184184,
+    "offset": 14718586,
+    "size": 28,
+    "nameId": 36004,
+    "name": "setIsAdvanceOnFirstMistake",
+    "largeHeaderOffset": 20183356
+  },
+  {
+    "id": 15343,
+    "headerOffset": 184244,
+    "offset": 14718794,
+    "size": 28,
+    "nameId": 42322,
+    "name": "setIsTemporarySession",
+    "largeHeaderOffset": 20183556
+  },
+  {
+    "id": 15354,
+    "headerOffset": 184376,
+    "offset": 14719039,
+    "size": 17,
+    "nameId": 53268,
+    "name": "selectSpotTestIsAdvanceOnFirstMistake",
+    "largeHeaderOffset": 20183996
+  },
+  {
+    "id": 15360,
+    "headerOffset": 184448,
+    "offset": 14719135,
+    "size": 17,
+    "nameId": 48360,
+    "name": "selectIsSpotTestTemporarySession",
+    "largeHeaderOffset": 20184236
+  },
+  {
+    "id": 15362,
+    "headerOffset": 184472,
+    "offset": 14719189,
+    "size": 65,
+    "nameId": 48351,
+    "name": "selectIsSpotTestSessionEphemeral",
+    "largeHeaderOffset": 20184316
+  },
+  {
+    "id": 15369,
+    "headerOffset": 184556,
+    "offset": 14719441,
+    "size": 53,
+    "nameId": 57906,
+    "name": "calculateMistakesPerPage",
+    "largeHeaderOffset": 20184596
+  },
+  {
+    "id": 15370,
+    "headerOffset": 184568,
+    "offset": 13953226,
+    "size": 9,
+    "nameId": 45142,
+    "name": "clearRecordingSession",
+    "largeHeaderOffset": 20184636
+  },
+  {
+    "id": 15371,
+    "headerOffset": 184580,
+    "offset": 14719494,
+    "size": 328,
+    "nameId": 62203,
+    "name": "newRecordingSession",
+    "largeHeaderOffset": 20184676
+  },
+  {
+    "id": 15372,
+    "headerOffset": 184592,
+    "offset": 14719822,
+    "size": 62,
+    "nameId": 59751,
+    "name": "endRecordingSession",
+    "largeHeaderOffset": 20184716
+  },
+  {
+    "id": 15373,
+    "headerOffset": 184604,
+    "offset": 14719884,
+    "size": 115,
+    "nameId": 33463,
+    "name": "discardCurrentSession",
+    "largeHeaderOffset": 20184756
+  },
+  {
+    "id": 15374,
+    "headerOffset": 184616,
+    "offset": 14719999,
+    "size": 99,
+    "nameId": 39167,
+    "name": "loadPreviousSessions",
+    "largeHeaderOffset": 20184796
+  },
+  {
+    "id": 15376,
+    "headerOffset": 184640,
+    "offset": 14720130,
+    "size": 114,
+    "nameId": 52450,
+    "name": "updateRecordingSession",
+    "largeHeaderOffset": 20184876
+  },
+  {
+    "id": 15377,
+    "headerOffset": 184652,
+    "offset": 14720244,
+    "size": 203,
+    "nameId": 52451,
+    "name": "updateRecordingSessionMistake",
+    "largeHeaderOffset": 20184916
+  },
+  {
+    "id": 15380,
+    "headerOffset": 184688,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 78696,
+    "name": "replaceMistake",
+    "largeHeaderOffset": 20185036
+  },
+  {
+    "id": 15381,
+    "headerOffset": 184700,
+    "offset": 14720502,
+    "size": 17,
+    "nameId": 50323,
+    "name": "selectRecitationStateLatency",
+    "largeHeaderOffset": 20185076
+  },
+  {
+    "id": 15382,
+    "headerOffset": 184712,
+    "offset": 14720519,
+    "size": 16,
+    "nameId": 55954,
+    "name": "selectCurSession",
+    "largeHeaderOffset": 20185116
+  },
+  {
+    "id": 15383,
+    "headerOffset": 184724,
+    "offset": 14720535,
+    "size": 71,
+    "nameId": 59477,
+    "name": "isMemorizationRecitationMode",
+    "largeHeaderOffset": 20185156
+  },
+  {
+    "id": 15385,
+    "headerOffset": 184748,
+    "offset": 14720738,
+    "size": 17,
+    "nameId": 44850,
+    "name": "selectPrevSessions",
+    "largeHeaderOffset": 20185236
+  },
+  {
+    "id": 15389,
+    "headerOffset": 184796,
+    "offset": 14720861,
+    "size": 32,
+    "nameId": 57313,
+    "name": "selectCurSessionId",
+    "largeHeaderOffset": 20185396
+  },
+  {
+    "id": 15391,
+    "headerOffset": 184820,
+    "offset": 14720916,
+    "size": 17,
+    "nameId": 50523,
+    "name": "selectSessionGroupSessionId",
+    "largeHeaderOffset": 20185476
+  },
+  {
+    "id": 15395,
+    "headerOffset": 184868,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 73662,
+    "name": "numPagesInSession",
+    "largeHeaderOffset": 20185636
+  },
+  {
+    "id": 15399,
+    "headerOffset": 184916,
+    "offset": 14721256,
+    "size": 17,
+    "nameId": 57300,
+    "name": "selectCumulativeMistakesMap",
+    "largeHeaderOffset": 20185796
+  },
+  {
+    "id": 15410,
+    "headerOffset": 185048,
+    "offset": 14721550,
+    "size": 29,
+    "nameId": 37831,
+    "name": "mapWordHashToMistakePositions",
+    "largeHeaderOffset": 20186236
+  },
+  {
+    "id": 15411,
+    "headerOffset": 185060,
+    "offset": 14721579,
+    "size": 189,
+    "nameId": 96361,
+    "name": "updateCumulativeMistakesMap",
+    "largeHeaderOffset": 20186276
+  },
+  {
+    "id": 15415,
+    "headerOffset": 185108,
+    "offset": 14366268,
+    "size": 29,
+    "nameId": 57512,
+    "name": "setRecordingState",
+    "largeHeaderOffset": 20186452
+  },
+  {
+    "id": 15416,
+    "headerOffset": 185120,
+    "offset": 14721959,
+    "size": 21,
+    "nameId": 57182,
+    "name": "setIsLoadingDuringRecording",
+    "largeHeaderOffset": 20186492
+  },
+  {
+    "id": 15417,
+    "headerOffset": 185132,
+    "offset": 14721980,
+    "size": 21,
+    "nameId": 57204,
+    "name": "setIsRecording",
+    "largeHeaderOffset": 20186532
+  },
+  {
+    "id": 15418,
+    "headerOffset": 185144,
+    "offset": 14722001,
+    "size": 21,
+    "nameId": 57964,
+    "name": "setRecordingQuery",
+    "largeHeaderOffset": 20186572
+  },
+  {
+    "id": 15419,
+    "headerOffset": 185156,
+    "offset": 14722022,
+    "size": 21,
+    "nameId": 58003,
+    "name": "setRecordingTime",
+    "largeHeaderOffset": 20186612
+  },
+  {
+    "id": 15420,
+    "headerOffset": 185168,
+    "offset": 14722043,
+    "size": 28,
+    "nameId": 58008,
+    "name": "setRecordingVolumeLevels",
+    "largeHeaderOffset": 20186652
+  },
+  {
+    "id": 15421,
+    "headerOffset": 185180,
+    "offset": 14722071,
+    "size": 21,
+    "nameId": 45873,
+    "name": "setLatestRecordingVolumeLevel",
+    "largeHeaderOffset": 20186692
+  },
+  {
+    "id": 15422,
+    "headerOffset": 185192,
+    "offset": 14722092,
+    "size": 60,
+    "nameId": 44898,
+    "name": "addNewRecordingVolumeLevel",
+    "largeHeaderOffset": 20186732
+  },
+  {
+    "id": 15423,
+    "headerOffset": 185204,
+    "offset": 14722152,
+    "size": 32,
+    "nameId": 47585,
+    "name": "selectIsInRecordingSession",
+    "largeHeaderOffset": 20186772
+  },
+  {
+    "id": 15424,
+    "headerOffset": 185216,
+    "offset": 14722184,
+    "size": 17,
+    "nameId": 47780,
+    "name": "selectIsRecordingStateRecording",
+    "largeHeaderOffset": 20186812
+  },
+  {
+    "id": 15425,
+    "headerOffset": 185228,
+    "offset": 14722201,
+    "size": 17,
+    "nameId": 47750,
+    "name": "selectIsRecordingStateLoading",
+    "largeHeaderOffset": 20186852
+  },
+  {
+    "id": 15426,
+    "headerOffset": 185240,
+    "offset": 14722218,
+    "size": 17,
+    "nameId": 36467,
+    "name": "selectRecordingQuery",
+    "largeHeaderOffset": 20186892
+  },
+  {
+    "id": 15427,
+    "headerOffset": 185252,
+    "offset": 14722235,
+    "size": 17,
+    "nameId": 50348,
+    "name": "selectRecordingTime",
+    "largeHeaderOffset": 20186932
+  },
+  {
+    "id": 15428,
+    "headerOffset": 185264,
+    "offset": 14722252,
+    "size": 17,
+    "nameId": 38644,
+    "name": "selectRecordingVolumeLevels",
+    "largeHeaderOffset": 20186972
+  },
+  {
+    "id": 15429,
+    "headerOffset": 185276,
+    "offset": 14722269,
+    "size": 17,
+    "nameId": 48490,
+    "name": "selectLatestRecordingVolumeLevel",
+    "largeHeaderOffset": 20187012
+  },
+  {
+    "id": 15469,
+    "headerOffset": 185756,
+    "offset": 14724827,
+    "size": 159,
+    "nameId": 38798,
+    "name": "playSessionStartCue",
+    "largeHeaderOffset": 20187856
+  },
+  {
+    "id": 15477,
+    "headerOffset": 185852,
+    "offset": 14725578,
+    "size": 21,
+    "nameId": 33513,
+    "name": "setCorrectionShouldStopOnMistake",
+    "largeHeaderOffset": 20188176
+  },
+  {
+    "id": 15482,
+    "headerOffset": 185912,
+    "offset": 14725667,
+    "size": 17,
+    "nameId": 35300,
+    "name": "selectCorrectionShouldStopOnMistake",
+    "largeHeaderOffset": 20188376
+  },
+  {
+    "id": 15483,
+    "headerOffset": 185924,
+    "offset": 14725684,
+    "size": 136,
+    "nameId": 35386,
+    "name": "selectRecitationMode",
+    "largeHeaderOffset": 20188416
+  },
+  {
+    "id": 15786,
+    "headerOffset": 189560,
+    "offset": 14766618,
+    "size": 66,
+    "nameId": 117066,
+    "name": "useTransitionProgress",
+    "largeHeaderOffset": 20198240
+  },
+  {
+    "id": 15880,
+    "headerOffset": 190688,
+    "offset": 14726792,
+    "size": 8,
+    "nameId": 60196,
+    "name": "toggleMemorizationMode",
+    "largeHeaderOffset": 20201388
+  },
+  {
+    "id": 15881,
+    "headerOffset": 190700,
+    "offset": 14726800,
+    "size": 10,
+    "nameId": 47835,
+    "name": "setMemorizationMode",
+    "largeHeaderOffset": 20201428
+  },
+  {
+    "id": 15882,
+    "headerOffset": 190712,
+    "offset": 14776498,
+    "size": 11,
+    "nameId": 47669,
+    "name": "selectIsMemorizationMode",
+    "largeHeaderOffset": 20201468
+  },
+  {
+    "id": 15883,
+    "headerOffset": 190724,
+    "offset": 14776509,
+    "size": 94,
+    "nameId": 47342,
+    "name": "selectIsEffectiveMemorizationMode",
+    "largeHeaderOffset": 20201508
+  },
+  {
+    "id": 15893,
+    "headerOffset": 190844,
+    "offset": 14777338,
+    "size": 16,
+    "nameId": 45446,
+    "name": "fireMistakeAlerts",
+    "largeHeaderOffset": 20201908
+  },
+  {
+    "id": 15895,
+    "headerOffset": 190868,
+    "offset": 14777378,
+    "size": 85,
+    "nameId": 48307,
+    "name": "clearQueryOnProgress",
+    "largeHeaderOffset": 20201988
+  },
+  {
+    "id": 15933,
+    "headerOffset": 191324,
+    "offset": 14781280,
+    "size": 149,
+    "nameId": 48457,
+    "name": "planReciteSession",
+    "largeHeaderOffset": 20203508
+  },
+  {
+    "id": 15934,
+    "headerOffset": 191336,
+    "offset": 14781429,
+    "size": 25,
+    "nameId": 58277,
+    "name": "planSpotSession",
+    "largeHeaderOffset": 20203548
+  },
+  {
+    "id": 15935,
+    "headerOffset": 191348,
+    "offset": 14781454,
+    "size": 292,
+    "nameId": 45687,
+    "name": "openSessionRecord",
+    "largeHeaderOffset": 20203588
+  },
+  {
+    "id": 15936,
+    "headerOffset": 191360,
+    "offset": 14781746,
+    "size": 1755,
+    "nameId": 60091,
+    "name": "finalizeRecitationSession",
+    "largeHeaderOffset": 20203628
+  },
+  {
+    "id": 15937,
+    "headerOffset": 191372,
+    "offset": 14783501,
+    "size": 474,
+    "nameId": 80149,
+    "name": "generateMistakeMetrics",
+    "largeHeaderOffset": 20203668
+  },
+  {
+    "id": 15940,
+    "headerOffset": 191408,
+    "offset": 14783975,
+    "size": 68,
+    "nameId": 49493,
+    "name": "triggerSessionSync",
+    "largeHeaderOffset": 20203804
+  },
+  {
+    "id": 15941,
+    "headerOffset": 191420,
+    "offset": 14784043,
+    "size": 22,
+    "nameId": 58245,
+    "name": "clearSessionSyncTrigger",
+    "largeHeaderOffset": 20203844
+  },
+  {
+    "id": 15942,
+    "headerOffset": 191432,
+    "offset": 14784065,
+    "size": 51,
+    "nameId": 46876,
+    "name": "sessionSyncRequestStarted",
+    "largeHeaderOffset": 20203884
+  },
+  {
+    "id": 15943,
+    "headerOffset": 191444,
+    "offset": 14784116,
+    "size": 51,
+    "nameId": 45175,
+    "name": "sessionSyncRequestCompleted",
+    "largeHeaderOffset": 20203924
+  },
+  {
+    "id": 15944,
+    "headerOffset": 191456,
+    "offset": 14784167,
+    "size": 30,
+    "nameId": 47951,
+    "name": "sessionHistorySynced",
+    "largeHeaderOffset": 20203964
+  },
+  {
+    "id": 15945,
+    "headerOffset": 191468,
+    "offset": 13924752,
+    "size": 9,
+    "nameId": 43418,
+    "name": "clearSessions",
+    "largeHeaderOffset": 20204004
+  },
+  {
+    "id": 15946,
+    "headerOffset": 191480,
+    "offset": 14784197,
+    "size": 51,
+    "nameId": 46494,
+    "name": "sessionSyncRequestFailed",
+    "largeHeaderOffset": 20204044
+  },
+  {
+    "id": 15947,
+    "headerOffset": 191492,
+    "offset": 14784248,
+    "size": 17,
+    "nameId": 50604,
+    "name": "selectShouldPerformSessionSync",
+    "largeHeaderOffset": 20204084
+  },
+  {
+    "id": 15948,
+    "headerOffset": 191504,
+    "offset": 14784265,
+    "size": 34,
+    "nameId": 50543,
+    "name": "selectSessionSyncStartedAt",
+    "largeHeaderOffset": 20204124
+  },
+  {
+    "id": 15949,
+    "headerOffset": 191516,
+    "offset": 14784299,
+    "size": 59,
+    "nameId": 50526,
+    "name": "selectSessionSyncCompletedAt",
+    "largeHeaderOffset": 20204164
+  },
+  {
+    "id": 15950,
+    "headerOffset": 191528,
+    "offset": 14784358,
+    "size": 39,
+    "nameId": 50542,
+    "name": "selectSessionSyncError",
+    "largeHeaderOffset": 20204204
+  },
+  {
+    "id": 15951,
+    "headerOffset": 191540,
+    "offset": 14784397,
+    "size": 23,
+    "nameId": 51634,
+    "name": "selectHasEverSyncedSessionHistory",
+    "largeHeaderOffset": 20204244
+  },
+  {
+    "id": 15973,
+    "headerOffset": 191804,
+    "offset": 14787079,
+    "size": 591,
+    "nameId": 58856,
+    "name": "logSpotTestSessionEvent",
+    "largeHeaderOffset": 20205124
+  },
+  {
+    "id": 15981,
+    "headerOffset": 191900,
+    "offset": 14789537,
+    "size": 104,
+    "nameId": 81510,
+    "name": "getSessionMaxStreak",
+    "largeHeaderOffset": 20205444
+  },
+  {
+    "id": 15982,
+    "headerOffset": 191912,
+    "offset": 14789641,
+    "size": 252,
+    "nameId": 60639,
+    "name": "getSpotTestSessionResultProperties",
+    "largeHeaderOffset": 20205500
+  },
+  {
+    "id": 15994,
+    "headerOffset": 192056,
+    "offset": 14794836,
+    "size": 195,
+    "nameId": 61956,
+    "name": "useNoMemorizationRangeFallback",
+    "largeHeaderOffset": 20206096
+  },
+  {
+    "id": 15995,
+    "headerOffset": 192068,
+    "offset": 14795031,
+    "size": 77,
+    "nameId": 59303,
+    "name": "currentRoundHasMistakes",
+    "largeHeaderOffset": 20206136
+  },
+  {
+    "id": 16000,
+    "headerOffset": 192128,
+    "offset": 14795827,
+    "size": 172,
+    "nameId": 57855,
+    "name": "useSpotTestingHiddenWordUnderlines",
+    "largeHeaderOffset": 20206336
+  },
+  {
+    "id": 16006,
+    "headerOffset": 192200,
+    "offset": 14796492,
+    "size": 147,
+    "nameId": 98060,
+    "name": "hashNotMemorizedEntries",
+    "largeHeaderOffset": 20206576
+  },
+  {
+    "id": 16007,
+    "headerOffset": 192212,
+    "offset": 14796639,
+    "size": 147,
+    "nameId": 39880,
+    "name": "getMemorizationStatsRecalcReason",
+    "largeHeaderOffset": 20206632
+  },
+  {
+    "id": 16008,
+    "headerOffset": 192224,
+    "offset": 14796786,
+    "size": 83,
+    "nameId": 60482,
+    "name": "useRecitationData",
+    "largeHeaderOffset": 20206672
+  },
+  {
+    "id": 16009,
+    "headerOffset": 192236,
+    "offset": 14796869,
+    "size": 529,
+    "nameId": 60483,
+    "name": "useRecitationDataForAyahRange",
+    "largeHeaderOffset": 20206712
+  },
+  {
+    "id": 16012,
+    "headerOffset": 192272,
+    "offset": 14797779,
+    "size": 99,
+    "nameId": 61682,
+    "name": "isWordMistakeType",
+    "largeHeaderOffset": 20206792
+  },
+  {
+    "id": 16013,
+    "headerOffset": 192284,
+    "offset": 14797878,
+    "size": 43,
+    "nameId": 61611,
+    "name": "isTashkeelMistakeType",
+    "largeHeaderOffset": 20206832
+  },
+  {
+    "id": 16014,
+    "headerOffset": 192296,
+    "offset": 14797921,
+    "size": 43,
+    "nameId": 54048,
+    "name": "isPeekMistakeType",
+    "largeHeaderOffset": 20206872
+  },
+  {
+    "id": 16015,
+    "headerOffset": 192308,
+    "offset": 14797964,
+    "size": 203,
+    "nameId": 37905,
+    "name": "pickMistakeType",
+    "largeHeaderOffset": 20206912
+  },
+  {
+    "id": 16019,
+    "headerOffset": 192356,
+    "offset": 14798717,
+    "size": 173,
+    "nameId": 98203,
+    "name": "isAtMistakeBoundary",
+    "largeHeaderOffset": 20207072
+  },
+  {
+    "id": 16020,
+    "headerOffset": 192368,
+    "offset": 14798890,
+    "size": 26,
+    "nameId": 50718,
+    "name": "isAtBeginningOfMistake",
+    "largeHeaderOffset": 20207140
+  },
+  {
+    "id": 16021,
+    "headerOffset": 192380,
+    "offset": 14798916,
+    "size": 26,
+    "nameId": 40442,
+    "name": "isAtEndOfMistake",
+    "largeHeaderOffset": 20207180
+  },
+  {
+    "id": 16080,
+    "headerOffset": 193088,
+    "offset": 14802599,
+    "size": 284,
+    "nameId": 48316,
+    "name": "addBookmark",
+    "largeHeaderOffset": 20209156
+  },
+  {
+    "id": 16081,
+    "headerOffset": 193100,
+    "offset": 14802883,
+    "size": 145,
+    "nameId": 64012,
+    "name": "visitBookmark",
+    "largeHeaderOffset": 20209196
+  },
+  {
+    "id": 16082,
+    "headerOffset": 193112,
+    "offset": 14803028,
+    "size": 147,
+    "nameId": 44816,
+    "name": "removeBookmark",
+    "largeHeaderOffset": 20209236
+  },
+  {
+    "id": 16083,
+    "headerOffset": 193124,
+    "offset": 14803175,
+    "size": 24,
+    "nameId": 38019,
+    "name": "clearBookmarks",
+    "largeHeaderOffset": 20209276
+  },
+  {
+    "id": 16084,
+    "headerOffset": 193136,
+    "offset": 14803199,
+    "size": 45,
+    "nameId": 61042,
+    "name": "setBookmarksFromServer",
+    "largeHeaderOffset": 20209316
+  },
+  {
+    "id": 16085,
+    "headerOffset": 193148,
+    "offset": 14803244,
+    "size": 48,
+    "nameId": 59351,
+    "name": "setBookmarkSortOrder",
+    "largeHeaderOffset": 20209356
+  },
+  {
+    "id": 16086,
+    "headerOffset": 193160,
+    "offset": 14803292,
+    "size": 16,
+    "nameId": 44739,
+    "name": "selectBookmarks",
+    "largeHeaderOffset": 20209396
+  },
+  {
+    "id": 16089,
+    "headerOffset": 193196,
+    "offset": 14803416,
+    "size": 21,
+    "nameId": 44740,
+    "name": "selectBookmarksCount",
+    "largeHeaderOffset": 20209516
+  },
+  {
+    "id": 16090,
+    "headerOffset": 193208,
+    "offset": 14803437,
+    "size": 17,
+    "nameId": 42020,
+    "name": "selectBookmarkSortOrder",
+    "largeHeaderOffset": 20209556
+  },
+  {
+    "id": 16112,
+    "headerOffset": 193472,
+    "offset": 14804311,
+    "size": 44,
+    "nameId": 57385,
+    "name": "setMemorizedSelections",
+    "largeHeaderOffset": 20210436
+  },
+  {
+    "id": 16113,
+    "headerOffset": 193484,
+    "offset": 14804355,
+    "size": 44,
+    "nameId": 34407,
+    "name": "setMistakeThreshold",
+    "largeHeaderOffset": 20210476
+  },
+  {
+    "id": 16115,
+    "headerOffset": 193508,
+    "offset": 14804443,
+    "size": 44,
+    "nameId": 47747,
+    "name": "setMemorizationTarget",
+    "largeHeaderOffset": 20210556
+  },
+  {
+    "id": 16116,
+    "headerOffset": 193520,
+    "offset": 14804487,
+    "size": 44,
+    "nameId": 57374,
+    "name": "setMemorizationFrequency",
+    "largeHeaderOffset": 20210596
+  },
+  {
+    "id": 16117,
+    "headerOffset": 193532,
+    "offset": 14804531,
+    "size": 44,
+    "nameId": 40339,
+    "name": "setReviewTarget",
+    "largeHeaderOffset": 20210636
+  },
+  {
+    "id": 16118,
+    "headerOffset": 193544,
+    "offset": 14804575,
+    "size": 44,
+    "nameId": 58111,
+    "name": "setReviewCycle",
+    "largeHeaderOffset": 20210676
+  },
+  {
+    "id": 16131,
+    "headerOffset": 193700,
+    "offset": 14805046,
+    "size": 17,
+    "nameId": 32624,
+    "name": "selectMemorizedSelections",
+    "largeHeaderOffset": 20211196
+  },
+  {
+    "id": 16132,
+    "headerOffset": 193712,
+    "offset": 14805063,
+    "size": 17,
+    "nameId": 48884,
+    "name": "selectMistakeThreshold",
+    "largeHeaderOffset": 20211236
+  },
+  {
+    "id": 16134,
+    "headerOffset": 193736,
+    "offset": 14805097,
+    "size": 17,
+    "nameId": 43582,
+    "name": "selectMemorizationTarget",
+    "largeHeaderOffset": 20211316
+  },
+  {
+    "id": 16135,
+    "headerOffset": 193748,
+    "offset": 14805114,
+    "size": 17,
+    "nameId": 49332,
+    "name": "selectMemorizationFrequency",
+    "largeHeaderOffset": 20211356
+  },
+  {
+    "id": 16136,
+    "headerOffset": 193760,
+    "offset": 14805131,
+    "size": 17,
+    "nameId": 50378,
+    "name": "selectReviewTarget",
+    "largeHeaderOffset": 20211396
+  },
+  {
+    "id": 16137,
+    "headerOffset": 193772,
+    "offset": 14805148,
+    "size": 17,
+    "nameId": 41871,
+    "name": "selectReviewCycle",
+    "largeHeaderOffset": 20211436
+  },
+  {
+    "id": 16144,
+    "headerOffset": 193856,
+    "offset": 14805266,
+    "size": 68,
+    "nameId": 49472,
+    "name": "mistakeThresholdToRubric",
+    "largeHeaderOffset": 20211716
+  },
+  {
+    "id": 16146,
+    "headerOffset": 193880,
+    "offset": 14805334,
+    "size": 51,
+    "nameId": 58506,
+    "name": "setSrsTargetRetention",
+    "largeHeaderOffset": 20211796
+  },
+  {
+    "id": 16156,
+    "headerOffset": 194000,
+    "offset": 14805735,
+    "size": 17,
+    "nameId": 55321,
+    "name": "selectSrsTargetRetention",
+    "largeHeaderOffset": 20212196
+  },
+  {
+    "id": 16218,
+    "headerOffset": 194744,
+    "offset": 14810946,
+    "size": 277,
+    "nameId": 58198,
+    "name": "getFirstUncompletedAyahFromSession",
+    "largeHeaderOffset": 20214692
+  },
+  {
+    "id": 16219,
+    "headerOffset": 194756,
+    "offset": 14811223,
+    "size": 136,
+    "nameId": 58667,
+    "name": "navigateToFirstWirdSessionUncompletedAyah",
+    "largeHeaderOffset": 20214732
+  },
+  {
+    "id": 16222,
+    "headerOffset": 194792,
+    "offset": 14811649,
+    "size": 1235,
+    "nameId": 39886,
+    "name": "calculateNextSessionDateRange",
+    "largeHeaderOffset": 20214852
+  },
+  {
+    "id": 16233,
+    "headerOffset": 194924,
+    "offset": 14813584,
+    "size": 15,
+    "nameId": 63361,
+    "name": "signedUpThisSession",
+    "largeHeaderOffset": 20215292
+  },
+  {
+    "id": 16234,
+    "headerOffset": 194936,
+    "offset": 14813599,
+    "size": 15,
+    "nameId": 35498,
+    "name": "signUpSessionCleared",
+    "largeHeaderOffset": 20215332
+  },
+  {
+    "id": 16236,
+    "headerOffset": 194960,
+    "offset": 14813697,
+    "size": 17,
+    "nameId": 60609,
+    "name": "selectDidSignUpThisSession",
+    "largeHeaderOffset": 20215412
+  },
+  {
+    "id": 16319,
+    "headerOffset": 195956,
+    "offset": 14817202,
+    "size": 26,
+    "nameId": 39693,
+    "name": "setKochavaDeviceID",
+    "largeHeaderOffset": 20218428
+  },
+  {
+    "id": 16559,
+    "headerOffset": 198836,
+    "offset": 14839308,
+    "size": 28,
+    "nameId": 40080,
+    "name": "setMistakeHistoryIsEnabled",
+    "largeHeaderOffset": 20226352
+  },
+  {
+    "id": 16560,
+    "headerOffset": 198848,
+    "offset": 14839336,
+    "size": 32,
+    "nameId": 41610,
+    "name": "toggleMistakeHistory",
+    "largeHeaderOffset": 20226392
+  },
+  {
+    "id": 16561,
+    "headerOffset": 198860,
+    "offset": 14839368,
+    "size": 32,
+    "nameId": 50559,
+    "name": "toggleHighlightHiddenWords",
+    "largeHeaderOffset": 20226432
+  },
+  {
+    "id": 16562,
+    "headerOffset": 198872,
+    "offset": 14839400,
+    "size": 28,
+    "nameId": 34407,
+    "name": "setMistakeThreshold",
+    "largeHeaderOffset": 20226472
+  },
+  {
+    "id": 16563,
+    "headerOffset": 198884,
+    "offset": 14839428,
+    "size": 17,
+    "nameId": 47690,
+    "name": "selectIsMistakeHistoryEnabled",
+    "largeHeaderOffset": 20226512
+  },
+  {
+    "id": 16564,
+    "headerOffset": 198896,
+    "offset": 14839445,
+    "size": 17,
+    "nameId": 47565,
+    "name": "selectIsHighlightHiddenWords",
+    "largeHeaderOffset": 20226552
+  },
+  {
+    "id": 16565,
+    "headerOffset": 198908,
+    "offset": 14839462,
+    "size": 17,
+    "nameId": 48884,
+    "name": "selectMistakeThreshold",
+    "largeHeaderOffset": 20226592
+  },
+  {
+    "id": 16587,
+    "headerOffset": 199172,
+    "offset": 14841876,
+    "size": 63,
+    "nameId": 61493,
+    "name": "isQuranDbMigrationNeeded",
+    "largeHeaderOffset": 20227564
+  },
+  {
+    "id": 16588,
+    "headerOffset": 199184,
+    "offset": 14841939,
+    "size": 63,
+    "nameId": 61509,
+    "name": "isReciterAudioDbMigrationNeeded",
+    "largeHeaderOffset": 20227604
+  },
+  {
+    "id": 16589,
+    "headerOffset": 199196,
+    "offset": 14842002,
+    "size": 63,
+    "nameId": 61549,
+    "name": "isSearchDbMigrationNeeded",
+    "largeHeaderOffset": 20227644
+  },
+  {
+    "id": 16595,
+    "headerOffset": 199268,
+    "offset": 14842305,
+    "size": 66,
+    "nameId": 60572,
+    "name": "getIsFsrs6Enabled",
+    "largeHeaderOffset": 20227916
+  },
+  {
+    "id": 16596,
+    "headerOffset": 199280,
+    "offset": 14842371,
+    "size": 57,
+    "nameId": 46080,
+    "name": "addRememorizeEntries",
+    "largeHeaderOffset": 20227956
+  },
+  {
+    "id": 16597,
+    "headerOffset": 199292,
+    "offset": 14842428,
+    "size": 28,
+    "nameId": 44147,
+    "name": "setRememorizeEntries",
+    "largeHeaderOffset": 20227996
+  },
+  {
+    "id": 16599,
+    "headerOffset": 199316,
+    "offset": 14842456,
+    "size": 17,
+    "nameId": 39973,
+    "name": "selectRememorizeLog",
+    "largeHeaderOffset": 20228076
+  },
+  {
+    "id": 16729,
+    "headerOffset": 200876,
+    "offset": 14874218,
+    "size": 15,
+    "nameId": 45651,
+    "name": "completedOnboardingRecitation",
+    "largeHeaderOffset": 20233516
+  },
+  {
+    "id": 16733,
+    "headerOffset": 200924,
+    "offset": 14874300,
+    "size": 22,
+    "nameId": 59603,
+    "name": "markMemorizationEditingEducationSeen",
+    "largeHeaderOffset": 20233676
+  },
+  {
+    "id": 16734,
+    "headerOffset": 200936,
+    "offset": 14874322,
+    "size": 22,
+    "nameId": 59788,
+    "name": "markMemorizationEditingEducationUnseen",
+    "largeHeaderOffset": 20233716
+  },
+  {
+    "id": 16743,
+    "headerOffset": 201044,
+    "offset": 14874615,
+    "size": 17,
+    "nameId": 55241,
+    "name": "selectDidSeeMemorizationEditingEducation",
+    "largeHeaderOffset": 20234076
+  },
+  {
+    "id": 16744,
+    "headerOffset": 201056,
+    "offset": 14874632,
+    "size": 17,
+    "nameId": 63225,
+    "name": "selectDidCompleteRecitation",
+    "largeHeaderOffset": 20234116
+  },
+  {
+    "id": 16747,
+    "headerOffset": 201092,
+    "offset": 14874683,
+    "size": 65,
+    "nameId": 50089,
+    "name": "clearChallenges",
+    "largeHeaderOffset": 20234236
+  },
+  {
+    "id": 16748,
+    "headerOffset": 201104,
+    "offset": 14874748,
+    "size": 22,
+    "nameId": 45124,
+    "name": "removeChallengeNotifications",
+    "largeHeaderOffset": 20234276
+  },
+  {
+    "id": 16749,
+    "headerOffset": 201116,
+    "offset": 14874770,
+    "size": 11,
+    "nameId": 37072,
+    "name": "selectChallengesState",
+    "largeHeaderOffset": 20234316
+  },
+  {
+    "id": 16754,
+    "headerOffset": 201176,
+    "offset": 14875155,
+    "size": 113,
+    "nameId": 43783,
+    "name": "migrateMemorizationStats",
+    "largeHeaderOffset": 20234516
+  },
+  {
+    "id": 16755,
+    "headerOffset": 201188,
+    "offset": 14875268,
+    "size": 180,
+    "nameId": 63104,
+    "name": "restoreMemorizationStats",
+    "largeHeaderOffset": 20234572
+  },
+  {
+    "id": 16756,
+    "headerOffset": 201200,
+    "offset": 14875448,
+    "size": 10,
+    "nameId": 47548,
+    "name": "loadMemorizationHistory",
+    "largeHeaderOffset": 20234628
+  },
+  {
+    "id": 16757,
+    "headerOffset": 201212,
+    "offset": 14875458,
+    "size": 26,
+    "nameId": 58257,
+    "name": "clearStoredMemorizationHistory",
+    "largeHeaderOffset": 20234668
+  },
+  {
+    "id": 16769,
+    "headerOffset": 201356,
+    "offset": 14876139,
+    "size": 28,
+    "nameId": 43573,
+    "name": "setMemorizationListType",
+    "largeHeaderOffset": 20235164
+  },
+  {
+    "id": 16772,
+    "headerOffset": 201392,
+    "offset": 14876249,
+    "size": 17,
+    "nameId": 49336,
+    "name": "selectMemorizationScreenListType",
+    "largeHeaderOffset": 20235284
+  },
+  {
+    "id": 16780,
+    "headerOffset": 201488,
+    "offset": 14876668,
+    "size": 327,
+    "nameId": 59768,
+    "name": "endpoints",
+    "largeHeaderOffset": 20235604
+  },
+  {
+    "id": 16833,
+    "headerOffset": 202124,
+    "offset": 14881322,
+    "size": 18,
+    "nameId": 80069,
+    "name": "getEndpointDefinition",
+    "largeHeaderOffset": 20237864
+  },
+  {
+    "id": 17099,
+    "headerOffset": 205316,
+    "offset": 14899244,
+    "size": 38,
+    "nameId": 44905,
+    "name": "getReciterMMKVKey",
+    "largeHeaderOffset": 20248216
+  },
+  {
+    "id": 17119,
+    "headerOffset": 205556,
+    "offset": 14901361,
+    "size": 89,
+    "nameId": 61738,
+    "name": "updateDownloadProgress",
+    "largeHeaderOffset": 20249060
+  },
+  {
+    "id": 17132,
+    "headerOffset": 205712,
+    "offset": 14901990,
+    "size": 17,
+    "nameId": 50665,
+    "name": "selectShowNuxHighlightMistakesPill",
+    "largeHeaderOffset": 20249596
+  },
+  {
+    "id": 17133,
+    "headerOffset": 205724,
+    "offset": 14902007,
+    "size": 17,
+    "nameId": 43347,
+    "name": "selectShowNuxMemorizationModeControls",
+    "largeHeaderOffset": 20249636
+  },
+  {
+    "id": 17134,
+    "headerOffset": 205736,
+    "offset": 14902024,
+    "size": 17,
+    "nameId": 50684,
+    "name": "selectShowNuxMistakesCounter",
+    "largeHeaderOffset": 20249676
+  },
+  {
+    "id": 17135,
+    "headerOffset": 205748,
+    "offset": 14902041,
+    "size": 17,
+    "nameId": 50689,
+    "name": "selectShowNuxMistakesPerPageCounter",
+    "largeHeaderOffset": 20249716
+  },
+  {
+    "id": 17140,
+    "headerOffset": 205808,
+    "offset": 14902141,
+    "size": 17,
+    "nameId": 47476,
+    "name": "selectShowNuxDrawerGoals",
+    "largeHeaderOffset": 20249916
+  },
+  {
+    "id": 17141,
+    "headerOffset": 205820,
+    "offset": 14902158,
+    "size": 17,
+    "nameId": 38626,
+    "name": "selectShowNuxDrawerMemorization",
+    "largeHeaderOffset": 20249956
+  },
+  {
+    "id": 17144,
+    "headerOffset": 205856,
+    "offset": 14902209,
+    "size": 17,
+    "nameId": 52676,
+    "name": "selectShowNuxSettingsMistakeFeedback",
+    "largeHeaderOffset": 20250076
+  },
+  {
+    "id": 17145,
+    "headerOffset": 205868,
+    "offset": 14902226,
+    "size": 17,
+    "nameId": 50497,
+    "name": "selectShowNuxSettingsRecitation",
+    "largeHeaderOffset": 20250116
+  },
+  {
+    "id": 18676,
+    "headerOffset": 224240,
+    "offset": 15080037,
+    "size": 324,
+    "nameId": 92503,
+    "name": "ToastProgress",
+    "largeHeaderOffset": 20302364
+  },
+  {
+    "id": 18745,
+    "headerOffset": 225068,
+    "offset": 15088885,
+    "size": 2031,
+    "nameId": 68903,
+    "name": "ProgressBar",
+    "largeHeaderOffset": 20304308
+  },
+  {
+    "id": 18746,
+    "headerOffset": 225080,
+    "offset": 15090916,
+    "size": 590,
+    "nameId": 36878,
+    "name": "Progress",
+    "largeHeaderOffset": 20304348
+  },
+  {
+    "id": 18894,
+    "headerOffset": 226856,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 98718,
+    "name": "usePagerProgressHandler",
+    "largeHeaderOffset": 20309188
+  },
+  {
+    "id": 18950,
+    "headerOffset": 227528,
+    "offset": 15127870,
+    "size": 1883,
+    "nameId": 38103,
+    "name": "ProgressRing",
+    "largeHeaderOffset": 20311020
+  },
+  {
+    "id": 18994,
+    "headerOffset": 228056,
+    "offset": 15140103,
+    "size": 59,
+    "nameId": 40566,
+    "name": "requestReview",
+    "largeHeaderOffset": 20312812
+  },
+  {
+    "id": 18995,
+    "headerOffset": 228068,
+    "offset": 15140162,
+    "size": 66,
+    "nameId": 54385,
+    "name": "openStoreForReview",
+    "largeHeaderOffset": 20312852
+  },
+  {
+    "id": 19002,
+    "headerOffset": 228152,
+    "offset": 14726792,
+    "size": 8,
+    "nameId": 37310,
+    "name": "toggleIsUsingDiacritics",
+    "largeHeaderOffset": 20313132
+  },
+  {
+    "id": 19003,
+    "headerOffset": 228164,
+    "offset": 15140722,
+    "size": 11,
+    "nameId": 28976,
+    "name": "selectIsUsingDiacritics",
+    "largeHeaderOffset": 20313172
+  },
+  {
+    "id": 19007,
+    "headerOffset": 228212,
+    "offset": 15140810,
+    "size": 28,
+    "nameId": 57884,
+    "name": "setShownProgress",
+    "largeHeaderOffset": 20313332
+  },
+  {
+    "id": 19014,
+    "headerOffset": 228296,
+    "offset": 15141044,
+    "size": 17,
+    "nameId": 52772,
+    "name": "selectShownProgress",
+    "largeHeaderOffset": 20313612
+  },
+  {
+    "id": 19022,
+    "headerOffset": 228392,
+    "offset": 15141202,
+    "size": 113,
+    "nameId": 29633,
+    "name": "sessionAudioRequestStarted",
+    "largeHeaderOffset": 20313932
+  },
+  {
+    "id": 19023,
+    "headerOffset": 228404,
+    "offset": 15141315,
+    "size": 128,
+    "nameId": 37258,
+    "name": "sessionAudioRequestCompleted",
+    "largeHeaderOffset": 20313972
+  },
+  {
+    "id": 19024,
+    "headerOffset": 228416,
+    "offset": 15141443,
+    "size": 113,
+    "nameId": 38668,
+    "name": "sessionAudioRequestFailed",
+    "largeHeaderOffset": 20314012
+  },
+  {
+    "id": 19025,
+    "headerOffset": 228428,
+    "offset": 15141556,
+    "size": 17,
+    "nameId": 42398,
+    "name": "selectSessionAudioUrls",
+    "largeHeaderOffset": 20314052
+  },
+  {
+    "id": 19028,
+    "headerOffset": 228464,
+    "offset": 14839308,
+    "size": 28,
+    "nameId": 58629,
+    "name": "setTajweedColorsIsEnabled",
+    "largeHeaderOffset": 20314172
+  },
+  {
+    "id": 19029,
+    "headerOffset": 228476,
+    "offset": 14839336,
+    "size": 32,
+    "nameId": 58799,
+    "name": "toggleTajweedColors",
+    "largeHeaderOffset": 20314212
+  },
+  {
+    "id": 19030,
+    "headerOffset": 228488,
+    "offset": 15141584,
+    "size": 17,
+    "nameId": 48448,
+    "name": "selectIsTajweedColorsEnabled",
+    "largeHeaderOffset": 20314252
+  },
+  {
+    "id": 19031,
+    "headerOffset": 228500,
+    "offset": 15141601,
+    "size": 37,
+    "nameId": 37326,
+    "name": "showWordMistakeModal",
+    "largeHeaderOffset": 20314292
+  },
+  {
+    "id": 19097,
+    "headerOffset": 229292,
+    "offset": 15144654,
+    "size": 183,
+    "nameId": 38054,
+    "name": "persistReducer",
+    "largeHeaderOffset": 20316932
+  },
+  {
+    "id": 19101,
+    "headerOffset": 229340,
+    "offset": 15145362,
+    "size": 319,
+    "nameId": 45809,
+    "name": "createPersistoid",
+    "largeHeaderOffset": 20317092
+  },
+  {
+    "id": 19107,
+    "headerOffset": 229412,
+    "offset": 15146027,
+    "size": 89,
+    "nameId": 33209,
+    "name": "persistCombineReducers",
+    "largeHeaderOffset": 20317332
+  },
+  {
+    "id": 19113,
+    "headerOffset": 229484,
+    "offset": 15147207,
+    "size": 201,
+    "nameId": 53235,
+    "name": "persistStore",
+    "largeHeaderOffset": 20317572
+  },
+  {
+    "id": 19114,
+    "headerOffset": 229496,
+    "offset": 15147408,
+    "size": 266,
+    "nameId": 80438,
+    "name": "persistorReducer",
+    "largeHeaderOffset": 20317612
+  },
+  {
+    "id": 19118,
+    "headerOffset": 229544,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 81698,
+    "name": "sameMemorizedAyahs",
+    "largeHeaderOffset": 20317772
+  },
+  {
+    "id": 19119,
+    "headerOffset": 229556,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 79483,
+    "name": "sameRememorizeLog",
+    "largeHeaderOffset": 20317812
+  },
+  {
+    "id": 19124,
+    "headerOffset": 229616,
+    "offset": 15149518,
+    "size": 50,
+    "nameId": 40211,
+    "name": "enableDetectMistakes",
+    "largeHeaderOffset": 20318012
+  },
+  {
+    "id": 19149,
+    "headerOffset": 229916,
+    "offset": 15156204,
+    "size": 114,
+    "nameId": 74360,
+    "name": "StreakLoggedOutSync",
+    "largeHeaderOffset": 20318948
+  },
+  {
+    "id": 19150,
+    "headerOffset": 229928,
+    "offset": 15156318,
+    "size": 211,
+    "nameId": 69880,
+    "name": "InstalledStreakWidgetSync",
+    "largeHeaderOffset": 20318988
+  },
+  {
+    "id": 19151,
+    "headerOffset": 229940,
+    "offset": 15156529,
+    "size": 636,
+    "nameId": 43088,
+    "name": "buildStreakWidgetPayload",
+    "largeHeaderOffset": 20319028
+  },
+  {
+    "id": 19152,
+    "headerOffset": 229952,
+    "offset": 15157165,
+    "size": 515,
+    "nameId": 37251,
+    "name": "getStreakDayConfig",
+    "largeHeaderOffset": 20319068
+  },
+  {
+    "id": 19186,
+    "headerOffset": 230360,
+    "offset": 15163291,
+    "size": 117,
+    "nameId": 44358,
+    "name": "useAdaptivePreviewData",
+    "largeHeaderOffset": 20320428
+  },
+  {
+    "id": 19187,
+    "headerOffset": 230372,
+    "offset": 15163408,
+    "size": 128,
+    "nameId": 54477,
+    "name": "useQuranTextPreviewData",
+    "largeHeaderOffset": 20320468
+  },
+  {
+    "id": 19207,
+    "headerOffset": 230612,
+    "offset": 15165807,
+    "size": 380,
+    "nameId": 69881,
+    "name": "StreakWidgetSync",
+    "largeHeaderOffset": 20321284
+  },
+  {
+    "id": 19230,
+    "headerOffset": 230888,
+    "offset": 15171746,
+    "size": 1994,
+    "nameId": 78936,
+    "name": "MistakeDetectionExplanation",
+    "largeHeaderOffset": 20322288
+  },
+  {
+    "id": 19237,
+    "headerOffset": 230972,
+    "offset": 15176688,
+    "size": 130,
+    "nameId": 86297,
+    "name": "MemorizationDeletionWarningSheet",
+    "largeHeaderOffset": 20322568
+  },
+  {
+    "id": 19240,
+    "headerOffset": 231008,
+    "offset": 15177994,
+    "size": 285,
+    "nameId": 40134,
+    "name": "startMemorizationEdit",
+    "largeHeaderOffset": 20322688
+  },
+  {
+    "id": 19245,
+    "headerOffset": 231068,
+    "offset": 15178668,
+    "size": 400,
+    "nameId": 43867,
+    "name": "confirmMemorizedAyahs",
+    "largeHeaderOffset": 20322888
+  },
+  {
+    "id": 19246,
+    "headerOffset": 231080,
+    "offset": 15179068,
+    "size": 576,
+    "nameId": 39233,
+    "name": "applyMemorizationEdit",
+    "largeHeaderOffset": 20322928
+  },
+  {
+    "id": 19248,
+    "headerOffset": 231104,
+    "offset": 15179754,
+    "size": 111,
+    "nameId": 80123,
+    "name": "countMemorizedPerPage",
+    "largeHeaderOffset": 20323024
+  },
+  {
+    "id": 19250,
+    "headerOffset": 231128,
+    "offset": 15179928,
+    "size": 479,
+    "nameId": 89596,
+    "name": "MemorizedHelpSheet",
+    "largeHeaderOffset": 20323120
+  },
+  {
+    "id": 19262,
+    "headerOffset": 231272,
+    "offset": 15184553,
+    "size": 1294,
+    "nameId": 75889,
+    "name": "SessionMistakes",
+    "largeHeaderOffset": 20323600
+  },
+  {
+    "id": 19265,
+    "headerOffset": 231308,
+    "offset": 15186444,
+    "size": 1202,
+    "nameId": 76743,
+    "name": "MistakesSection",
+    "largeHeaderOffset": 20323720
+  },
+  {
+    "id": 19267,
+    "headerOffset": 231332,
+    "offset": 15187745,
+    "size": 651,
+    "nameId": 35276,
+    "name": "getMistakeContext",
+    "largeHeaderOffset": 20323800
+  },
+  {
+    "id": 19268,
+    "headerOffset": 231344,
+    "offset": 15188396,
+    "size": 844,
+    "nameId": 78848,
+    "name": "MistakeWordDetails",
+    "largeHeaderOffset": 20323840
+  },
+  {
+    "id": 19269,
+    "headerOffset": 231356,
+    "offset": 15189240,
+    "size": 386,
+    "nameId": 78704,
+    "name": "MissedWordDetails",
+    "largeHeaderOffset": 20323880
+  },
+  {
+    "id": 19271,
+    "headerOffset": 231380,
+    "offset": 15190009,
+    "size": 502,
+    "nameId": 80547,
+    "name": "IncorrectWordDetails",
+    "largeHeaderOffset": 20323960
+  },
+  {
+    "id": 19272,
+    "headerOffset": 231392,
+    "offset": 15190511,
+    "size": 502,
+    "nameId": 81242,
+    "name": "IncorrectTashkeelDetails",
+    "largeHeaderOffset": 20324000
+  },
+  {
+    "id": 19274,
+    "headerOffset": 231416,
+    "offset": 15191526,
+    "size": 1348,
+    "nameId": 77986,
+    "name": "MistakeCell",
+    "largeHeaderOffset": 20324080
+  },
+  {
+    "id": 19277,
+    "headerOffset": 231452,
+    "offset": 15193507,
+    "size": 331,
+    "nameId": 78697,
+    "name": "MistakePlayButton",
+    "largeHeaderOffset": 20324200
+  },
+  {
+    "id": 19278,
+    "headerOffset": 231464,
+    "offset": 15193838,
+    "size": 461,
+    "nameId": 98725,
+    "name": "useSessionAudioPlayer",
+    "largeHeaderOffset": 20324240
+  },
+  {
+    "id": 19355,
+    "headerOffset": 232388,
+    "offset": 15214804,
+    "size": 2447,
+    "nameId": 86116,
+    "name": "applyTajweedForText",
+    "largeHeaderOffset": 20327312
+  },
+  {
+    "id": 19356,
+    "headerOffset": 232400,
+    "offset": 15217251,
+    "size": 308,
+    "nameId": 57295,
+    "name": "applyTajweedByPage",
+    "largeHeaderOffset": 20327352
+  },
+  {
+    "id": 19357,
+    "headerOffset": 232412,
+    "offset": 15217559,
+    "size": 187,
+    "nameId": 35648,
+    "name": "applyDKTajweedAdaptive",
+    "largeHeaderOffset": 20327392
+  },
+  {
+    "id": 19358,
+    "headerOffset": 232424,
+    "offset": 15217746,
+    "size": 45,
+    "nameId": 48229,
+    "name": "applyDKTajweedText",
+    "largeHeaderOffset": 20327432
+  },
+  {
+    "id": 19361,
+    "headerOffset": 232460,
+    "offset": 15219207,
+    "size": 61,
+    "nameId": 47901,
+    "name": "getCorrectedMistakesVersion",
+    "largeHeaderOffset": 20327552
+  },
+  {
+    "id": 19362,
+    "headerOffset": 232472,
+    "offset": 15219268,
+    "size": 108,
+    "nameId": 61268,
+    "name": "isCorrectedMistakesDottedEnabled",
+    "largeHeaderOffset": 20327592
+  },
+  {
+    "id": 19408,
+    "headerOffset": 233024,
+    "offset": 15235225,
+    "size": 330,
+    "nameId": 52373,
+    "name": "useToggleMistakeRemoval",
+    "largeHeaderOffset": 20329772
+  },
+  {
+    "id": 19409,
+    "headerOffset": 233036,
+    "offset": 15235555,
+    "size": 268,
+    "nameId": 69082,
+    "name": "SessionPlayButton",
+    "largeHeaderOffset": 20329812
+  },
+  {
+    "id": 19414,
+    "headerOffset": 233096,
+    "offset": 15237217,
+    "size": 4398,
+    "nameId": 90896,
+    "name": "RecentSessionCard",
+    "largeHeaderOffset": 20330012
+  },
+  {
+    "id": 19420,
+    "headerOffset": 233168,
+    "offset": 15242828,
+    "size": 2462,
+    "nameId": 65678,
+    "name": "RecitationAudioModal",
+    "largeHeaderOffset": 20330252
+  },
+  {
+    "id": 19475,
+    "headerOffset": 233828,
+    "offset": 15251961,
+    "size": 620,
+    "nameId": 70611,
+    "name": "GaplessAudioMigrationModal",
+    "largeHeaderOffset": 20332324
+  },
+  {
+    "id": 19476,
+    "headerOffset": 233840,
+    "offset": 15252581,
+    "size": 53,
+    "nameId": 44861,
+    "name": "isGaplessAudioMigrationCompleted",
+    "largeHeaderOffset": 20332364
+  },
+  {
+    "id": 19477,
+    "headerOffset": 233852,
+    "offset": 15252634,
+    "size": 47,
+    "nameId": 61952,
+    "name": "markGaplessAudioMigrationCompleted",
+    "largeHeaderOffset": 20332404
+  },
+  {
+    "id": 19491,
+    "headerOffset": 234020,
+    "offset": 15256588,
+    "size": 258,
+    "nameId": 78967,
+    "name": "MistakeUnderlines",
+    "largeHeaderOffset": 20332964
+  },
+  {
+    "id": 19507,
+    "headerOffset": 234212,
+    "offset": 15260238,
+    "size": 350,
+    "nameId": 63559,
+    "name": "useMistakeHistoryData",
+    "largeHeaderOffset": 20333516
+  },
+  {
+    "id": 19558,
+    "headerOffset": 234824,
+    "offset": 15266778,
+    "size": 52,
+    "nameId": 59573,
+    "name": "getSrsAllReviewLogs",
+    "largeHeaderOffset": 20335572
+  },
+  {
+    "id": 19559,
+    "headerOffset": 234836,
+    "offset": 15266830,
+    "size": 80,
+    "nameId": 37186,
+    "name": "getSrsFirstReviewAt",
+    "largeHeaderOffset": 20335612
+  },
+  {
+    "id": 19563,
+    "headerOffset": 234884,
+    "offset": 15267924,
+    "size": 168,
+    "nameId": 56798,
+    "name": "getSrsTodayProgressByPage",
+    "largeHeaderOffset": 20335804
+  },
+  {
+    "id": 19564,
+    "headerOffset": 234896,
+    "offset": 15268092,
+    "size": 53,
+    "nameId": 60718,
+    "name": "getTodayReviewedSessionRanges",
+    "largeHeaderOffset": 20335872
+  },
+  {
+    "id": 19566,
+    "headerOffset": 234920,
+    "offset": 15268256,
+    "size": 200,
+    "nameId": 60654,
+    "name": "getSrsTodayReviewRatingCounts",
+    "largeHeaderOffset": 20335952
+  },
+  {
+    "id": 19567,
+    "headerOffset": 234932,
+    "offset": 15268456,
+    "size": 80,
+    "nameId": 59517,
+    "name": "getTodayReviewMistakeCount",
+    "largeHeaderOffset": 20335992
+  },
+  {
+    "id": 19568,
+    "headerOffset": 234944,
+    "offset": 15268536,
+    "size": 409,
+    "nameId": 48075,
+    "name": "getSrsProgressToday",
+    "largeHeaderOffset": 20336032
+  },
+  {
+    "id": 19574,
+    "headerOffset": 235016,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 96451,
+    "name": "buildProgressTodayQuery",
+    "largeHeaderOffset": 20336272
+  },
+  {
+    "id": 19580,
+    "headerOffset": 235088,
+    "offset": 15270951,
+    "size": 218,
+    "nameId": 80407,
+    "name": "memorizedSurahSpan",
+    "largeHeaderOffset": 20336560
+  },
+  {
+    "id": 19585,
+    "headerOffset": 235148,
+    "offset": 15271922,
+    "size": 289,
+    "nameId": 38602,
+    "name": "clampSrsRangeToMemorizedAyahs",
+    "largeHeaderOffset": 20336776
+  },
+  {
+    "id": 19588,
+    "headerOffset": 235184,
+    "offset": 15272687,
+    "size": 108,
+    "nameId": 117332,
+    "name": "shouldReviewCard",
+    "largeHeaderOffset": 20336896
+  },
+  {
+    "id": 19590,
+    "headerOffset": 235208,
+    "offset": 15272841,
+    "size": 116,
+    "nameId": 63818,
+    "name": "usePageMemorization",
+    "largeHeaderOffset": 20336976
+  },
+  {
+    "id": 19591,
+    "headerOffset": 235220,
+    "offset": 15272957,
+    "size": 84,
+    "nameId": 116629,
+    "name": "useMemorizationByPage",
+    "largeHeaderOffset": 20337016
+  },
+  {
+    "id": 19592,
+    "headerOffset": 235232,
+    "offset": 15273041,
+    "size": 208,
+    "nameId": 39850,
+    "name": "getMemorizationForPage",
+    "largeHeaderOffset": 20337056
+  },
+  {
+    "id": 19604,
+    "headerOffset": 235376,
+    "offset": 15274211,
+    "size": 209,
+    "nameId": 73571,
+    "name": "reviewLogToSrsRecord",
+    "largeHeaderOffset": 20337536
+  },
+  {
+    "id": 19619,
+    "headerOffset": 235556,
+    "offset": 15275751,
+    "size": 175,
+    "nameId": 63900,
+    "name": "useTajweedColors",
+    "largeHeaderOffset": 20338184
+  },
+  {
+    "id": 19628,
+    "headerOffset": 235664,
+    "offset": 15277180,
+    "size": 117,
+    "nameId": 73203,
+    "name": "MemorizationModeUpsellModal",
+    "largeHeaderOffset": 20338544
+  },
+  {
+    "id": 19629,
+    "headerOffset": 235676,
+    "offset": 15277297,
+    "size": 1329,
+    "nameId": 73386,
+    "name": "MemorizationModeExplanation",
+    "largeHeaderOffset": 20338584
+  },
+  {
+    "id": 19630,
+    "headerOffset": 235688,
+    "offset": 15278626,
+    "size": 125,
+    "nameId": 75938,
+    "name": "MistakeDetectionUpsellModal",
+    "largeHeaderOffset": 20338624
+  },
+  {
+    "id": 19637,
+    "headerOffset": 235772,
+    "offset": 15279884,
+    "size": 501,
+    "nameId": 82998,
+    "name": "BookmarkPicker",
+    "largeHeaderOffset": 20338904
+  },
+  {
+    "id": 19642,
+    "headerOffset": 235832,
+    "offset": 15281796,
+    "size": 334,
+    "nameId": 69364,
+    "name": "BookmarksSection",
+    "largeHeaderOffset": 20339104
+  },
+  {
+    "id": 19644,
+    "headerOffset": 235856,
+    "offset": 15282173,
+    "size": 1139,
+    "nameId": 72104,
+    "name": "BookmarkComponent",
+    "largeHeaderOffset": 20339184
+  },
+  {
+    "id": 19653,
+    "headerOffset": 235964,
+    "offset": 15286332,
+    "size": 216,
+    "nameId": 73130,
+    "name": "QuranIdProgressBar",
+    "largeHeaderOffset": 20339544
+  },
+  {
+    "id": 19656,
+    "headerOffset": 236000,
+    "offset": 15286992,
+    "size": 191,
+    "nameId": 88665,
+    "name": "KhatmProgressBar",
+    "largeHeaderOffset": 20339664
+  },
+  {
+    "id": 19667,
+    "headerOffset": 236132,
+    "offset": 15289005,
+    "size": 473,
+    "nameId": 60235,
+    "name": "useSessionStats",
+    "largeHeaderOffset": 20340104
+  },
+  {
+    "id": 19671,
+    "headerOffset": 236180,
+    "offset": 15292471,
+    "size": 67,
+    "nameId": 44805,
+    "name": "getDaysSinceLastReview",
+    "largeHeaderOffset": 20340264
+  },
+  {
+    "id": 19672,
+    "headerOffset": 236192,
+    "offset": 15292538,
+    "size": 151,
+    "nameId": 36689,
+    "name": "getRatioForDaysSinceLastReview",
+    "largeHeaderOffset": 20340304
+  },
+  {
+    "id": 19673,
+    "headerOffset": 236204,
+    "offset": 15292689,
+    "size": 82,
+    "nameId": 41348,
+    "name": "getRatioForReviewCount",
+    "largeHeaderOffset": 20340344
+  },
+  {
+    "id": 19679,
+    "headerOffset": 236276,
+    "offset": 15293920,
+    "size": 1420,
+    "nameId": 78746,
+    "name": "SessionScoreCircle",
+    "largeHeaderOffset": 20340584
+  },
+  {
+    "id": 19729,
+    "headerOffset": 236876,
+    "offset": 15310011,
+    "size": 521,
+    "nameId": 89722,
+    "name": "MostFrequentMistakes",
+    "largeHeaderOffset": 20342584
+  },
+  {
+    "id": 19730,
+    "headerOffset": 236888,
+    "offset": 15310532,
+    "size": 523,
+    "nameId": 71871,
+    "name": "MistakeItem",
+    "largeHeaderOffset": 20342624
+  },
+  {
+    "id": 19732,
+    "headerOffset": 236912,
+    "offset": 15311154,
+    "size": 382,
+    "nameId": 70684,
+    "name": "ReviewCountPill",
+    "largeHeaderOffset": 20342704
+  },
+  {
+    "id": 19734,
+    "headerOffset": 236936,
+    "offset": 15311635,
+    "size": 799,
+    "nameId": 78120,
+    "name": "ProgressPill",
+    "largeHeaderOffset": 20342784
+  },
+  {
+    "id": 19736,
+    "headerOffset": 236960,
+    "offset": 15312533,
+    "size": 376,
+    "nameId": 78613,
+    "name": "SessionList",
+    "largeHeaderOffset": 20342864
+  },
+  {
+    "id": 19738,
+    "headerOffset": 236984,
+    "offset": 15313008,
+    "size": 104,
+    "nameId": 69871,
+    "name": "PreviousSession",
+    "largeHeaderOffset": 20342944
+  },
+  {
+    "id": 19739,
+    "headerOffset": 236996,
+    "offset": 15313112,
+    "size": 764,
+    "nameId": 88921,
+    "name": "PreviousSessionContent",
+    "largeHeaderOffset": 20342984
+  },
+  {
+    "id": 19740,
+    "headerOffset": 237008,
+    "offset": 15313876,
+    "size": 45,
+    "nameId": 60028,
+    "name": "useSessionGroupInfo",
+    "largeHeaderOffset": 20343024
+  },
+  {
+    "id": 19741,
+    "headerOffset": 237020,
+    "offset": 15313921,
+    "size": 1124,
+    "nameId": 29393,
+    "name": "generateSessionGroupInfo",
+    "largeHeaderOffset": 20343064
+  },
+  {
+    "id": 19747,
+    "headerOffset": 237092,
+    "offset": 15317198,
+    "size": 2267,
+    "nameId": 77300,
+    "name": "SessionStatsModal",
+    "largeHeaderOffset": 20343304
+  },
+  {
+    "id": 21627,
+    "headerOffset": 259652,
+    "offset": 15503996,
+    "size": 410,
+    "nameId": 72628,
+    "name": "SessionsSyncManager",
+    "largeHeaderOffset": 20393900
+  },
+  {
+    "id": 21727,
+    "headerOffset": 260852,
+    "offset": 15513756,
+    "size": 426,
+    "nameId": 121532,
+    "name": "generateDatabaseId",
+    "largeHeaderOffset": 20397364
+  },
+  {
+    "id": 21768,
+    "headerOffset": 261344,
+    "offset": 15520842,
+    "size": 303,
+    "nameId": 41751,
+    "name": "setReactNativeAsyncStorage",
+    "largeHeaderOffset": 20398788
+  },
+  {
+    "id": 21770,
+    "headerOffset": 261368,
+    "offset": 14650527,
+    "size": 43,
+    "nameId": 117581,
+    "name": "getReactNativeAsyncStorageInternal",
+    "largeHeaderOffset": 20398868
+  },
+  {
+    "id": 21771,
+    "headerOffset": 261380,
+    "offset": 15521358,
+    "size": 64,
+    "nameId": 96197,
+    "name": "_getReactNativeAsyncStorageInternal",
+    "largeHeaderOffset": 20398908
+  },
+  {
+    "id": 21772,
+    "headerOffset": 261392,
+    "offset": 15521422,
+    "size": 21,
+    "nameId": 41752,
+    "name": "setReactNativeAsyncStorageInternal",
+    "largeHeaderOffset": 20398948
+  },
+  {
+    "id": 21797,
+    "headerOffset": 261692,
+    "offset": 15523904,
+    "size": 76,
+    "nameId": 41751,
+    "name": "setReactNativeAsyncStorage",
+    "largeHeaderOffset": 20399948
+  },
+  {
+    "id": 21820,
+    "headerOffset": 261968,
+    "offset": 15529853,
+    "size": 34,
+    "nameId": 54659,
+    "name": "getIsShabanActivityUpsellShownFromMistakes",
+    "largeHeaderOffset": 20400884
+  },
+  {
+    "id": 21882,
+    "headerOffset": 262712,
+    "offset": 15545893,
+    "size": 156,
+    "nameId": 54478,
+    "name": "QuranTextPreview",
+    "largeHeaderOffset": 20403004
+  },
+  {
+    "id": 21883,
+    "headerOffset": 262724,
+    "offset": 15546049,
+    "size": 156,
+    "nameId": 45231,
+    "name": "TranslationPreview",
+    "largeHeaderOffset": 20403044
+  },
+  {
+    "id": 21894,
+    "headerOffset": 262856,
+    "offset": 15552988,
+    "size": 736,
+    "nameId": 6011,
+    "name": "Bookmark",
+    "largeHeaderOffset": 20403484
+  },
+  {
+    "id": 21897,
+    "headerOffset": 262892,
+    "offset": 15555166,
+    "size": 181,
+    "nameId": 49216,
+    "name": "bookmarkSvg",
+    "largeHeaderOffset": 20403604
+  },
+  {
+    "id": 21901,
+    "headerOffset": 262940,
+    "offset": 15556358,
+    "size": 309,
+    "nameId": 72514,
+    "name": "AyahMarkerBookmark",
+    "largeHeaderOffset": 20403764
+  },
+  {
+    "id": 21908,
+    "headerOffset": 263024,
+    "offset": 15558962,
+    "size": 176,
+    "nameId": 78745,
+    "name": "RubProgressImage",
+    "largeHeaderOffset": 20404044
+  },
+  {
+    "id": 21911,
+    "headerOffset": 263060,
+    "offset": 15559575,
+    "size": 187,
+    "nameId": 77803,
+    "name": "MarginBookmark",
+    "largeHeaderOffset": 20404164
+  },
+  {
+    "id": 21994,
+    "headerOffset": 264056,
+    "offset": 15583943,
+    "size": 689,
+    "nameId": 69038,
+    "name": "OnboardingProgressScreen",
+    "largeHeaderOffset": 20406964
+  },
+  {
+    "id": 21995,
+    "headerOffset": 264068,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 90187,
+    "name": "generateDemoStreakSessions",
+    "largeHeaderOffset": 20407004
+  },
+  {
+    "id": 21997,
+    "headerOffset": 264092,
+    "offset": 15584731,
+    "size": 1574,
+    "nameId": 48501,
+    "name": "StreakCardContent",
+    "largeHeaderOffset": 20407084
+  },
+  {
+    "id": 21998,
+    "headerOffset": 264104,
+    "offset": 15586305,
+    "size": 821,
+    "nameId": 82206,
+    "name": "StreakCountHero",
+    "largeHeaderOffset": 20407124
+  },
+  {
+    "id": 22002,
+    "headerOffset": 264152,
+    "offset": 15590771,
+    "size": 164,
+    "nameId": 73885,
+    "name": "StreakProgressRing",
+    "largeHeaderOffset": 20407284
+  },
+  {
+    "id": 22005,
+    "headerOffset": 264188,
+    "offset": 15591129,
+    "size": 475,
+    "nameId": 78607,
+    "name": "StreakReminderModal",
+    "largeHeaderOffset": 20407404
+  },
+  {
+    "id": 22007,
+    "headerOffset": 264212,
+    "offset": 15591703,
+    "size": 1271,
+    "nameId": 78606,
+    "name": "StreakReminder",
+    "largeHeaderOffset": 20407484
+  },
+  {
+    "id": 22030,
+    "headerOffset": 264488,
+    "offset": 15596479,
+    "size": 47,
+    "nameId": 70637,
+    "name": "defaultReminderTime",
+    "largeHeaderOffset": 20408452
+  },
+  {
+    "id": 22035,
+    "headerOffset": 264548,
+    "offset": 15597083,
+    "size": 438,
+    "nameId": 91656,
+    "name": "StreakWeek",
+    "largeHeaderOffset": 20408652
+  },
+  {
+    "id": 22037,
+    "headerOffset": 264572,
+    "offset": 15597620,
+    "size": 1369,
+    "nameId": 69068,
+    "name": "StreakDay",
+    "largeHeaderOffset": 20408732
+  },
+  {
+    "id": 22039,
+    "headerOffset": 264596,
+    "offset": 15599088,
+    "size": 3015,
+    "nameId": 79139,
+    "name": "OffPlatformSessionModal",
+    "largeHeaderOffset": 20408812
+  },
+  {
+    "id": 22061,
+    "headerOffset": 264860,
+    "offset": 15606192,
+    "size": 222,
+    "nameId": 46845,
+    "name": "useLogSessionModal",
+    "largeHeaderOffset": 20409692
+  },
+  {
+    "id": 22063,
+    "headerOffset": 264884,
+    "offset": 15606513,
+    "size": 332,
+    "nameId": 73372,
+    "name": "StreakLines",
+    "largeHeaderOffset": 20409772
+  },
+  {
+    "id": 22070,
+    "headerOffset": 264968,
+    "offset": 15607602,
+    "size": 580,
+    "nameId": 81655,
+    "name": "OnboardingProgressGraph",
+    "largeHeaderOffset": 20410052
+  },
+  {
+    "id": 22120,
+    "headerOffset": 265568,
+    "offset": 15623358,
+    "size": 474,
+    "nameId": 80149,
+    "name": "generateMistakeMetrics",
+    "largeHeaderOffset": 20411692
+  },
+  {
+    "id": 23135,
+    "headerOffset": 277748,
+    "offset": 15771103,
+    "size": 832,
+    "nameId": 76289,
+    "name": "FooterReciteContentRecordingControls",
+    "largeHeaderOffset": 20447484
+  },
+  {
+    "id": 23177,
+    "headerOffset": 278252,
+    "offset": 15788268,
+    "size": 630,
+    "nameId": 80374,
+    "name": "LiveTaskProgressBar",
+    "largeHeaderOffset": 20449052
+  },
+  {
+    "id": 23189,
+    "headerOffset": 278396,
+    "offset": 15790306,
+    "size": 559,
+    "nameId": 63777,
+    "name": "useLivePageReview",
+    "largeHeaderOffset": 20449532
+  },
+  {
+    "id": 23198,
+    "headerOffset": 278504,
+    "offset": 15791755,
+    "size": 97,
+    "nameId": 121458,
+    "name": "countMistakes",
+    "largeHeaderOffset": 20449908
+  },
+  {
+    "id": 23199,
+    "headerOffset": 278516,
+    "offset": 15791852,
+    "size": 289,
+    "nameId": 116622,
+    "name": "scoreMistakeCoverage",
+    "largeHeaderOffset": 20449964
+  },
+  {
+    "id": 23200,
+    "headerOffset": 278528,
+    "offset": 15792141,
+    "size": 760,
+    "nameId": 59093,
+    "name": "createLiveReviewState",
+    "largeHeaderOffset": 20450032
+  },
+  {
+    "id": 23201,
+    "headerOffset": 278540,
+    "offset": 15792901,
+    "size": 745,
+    "nameId": 40092,
+    "name": "updateLiveReview",
+    "largeHeaderOffset": 20450072
+  },
+  {
+    "id": 23208,
+    "headerOffset": 278624,
+    "offset": 15794563,
+    "size": 406,
+    "nameId": 91650,
+    "name": "StopResumableSessionButton",
+    "largeHeaderOffset": 20450352
+  },
+  {
+    "id": 23219,
+    "headerOffset": 278756,
+    "offset": 15797307,
+    "size": 129,
+    "nameId": 121850,
+    "name": "useTodaysBalancedProgress",
+    "largeHeaderOffset": 20450808
+  },
+  {
+    "id": 23220,
+    "headerOffset": 278768,
+    "offset": 15797436,
+    "size": 133,
+    "nameId": 121851,
+    "name": "useTodaysSrsProgress",
+    "largeHeaderOffset": 20450848
+  },
+  {
+    "id": 23221,
+    "headerOffset": 278780,
+    "offset": 15797569,
+    "size": 140,
+    "nameId": 63139,
+    "name": "useTodaysWirdsProgressData",
+    "largeHeaderOffset": 20450888
+  },
+  {
+    "id": 23222,
+    "headerOffset": 278792,
+    "offset": 15797709,
+    "size": 451,
+    "nameId": 59675,
+    "name": "useTodaysProgressCounts",
+    "largeHeaderOffset": 20450928
+  },
+  {
+    "id": 23223,
+    "headerOffset": 278804,
+    "offset": 15798160,
+    "size": 40,
+    "nameId": 59674,
+    "name": "useTodaysProgress",
+    "largeHeaderOffset": 20450968
+  },
+  {
+    "id": 23298,
+    "headerOffset": 279704,
+    "offset": 15806032,
+    "size": 859,
+    "nameId": 63843,
+    "name": "useRecitationClient",
+    "largeHeaderOffset": 20453904
+  },
+  {
+    "id": 23301,
+    "headerOffset": 279740,
+    "offset": 15806951,
+    "size": 172,
+    "nameId": 98716,
+    "name": "useMistakeAlert",
+    "largeHeaderOffset": 20453944
+  },
+  {
+    "id": 23303,
+    "headerOffset": 279764,
+    "offset": 15807222,
+    "size": 309,
+    "nameId": 63844,
+    "name": "useRecitationClientAdapter",
+    "largeHeaderOffset": 20454024
+  },
+  {
+    "id": 23304,
+    "headerOffset": 279776,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 98252,
+    "name": "isRecitationCall",
+    "largeHeaderOffset": 20454064
+  },
+  {
+    "id": 23308,
+    "headerOffset": 279824,
+    "offset": 15808087,
+    "size": 285,
+    "nameId": 75259,
+    "name": "HighlightMistakesPill",
+    "largeHeaderOffset": 20454224
+  },
+  {
+    "id": 23312,
+    "headerOffset": 279872,
+    "offset": 15809510,
+    "size": 1658,
+    "nameId": 71528,
+    "name": "MemorizationModeControls",
+    "largeHeaderOffset": 20454384
+  },
+  {
+    "id": 23313,
+    "headerOffset": 279884,
+    "offset": 15811168,
+    "size": 168,
+    "nameId": 62569,
+    "name": "useRecordPeekMistake",
+    "largeHeaderOffset": 20454424
+  },
+  {
+    "id": 23314,
+    "headerOffset": 279896,
+    "offset": 15811336,
+    "size": 596,
+    "nameId": 75269,
+    "name": "MistakesCounter",
+    "largeHeaderOffset": 20454464
+  },
+  {
+    "id": 23315,
+    "headerOffset": 279908,
+    "offset": 15811932,
+    "size": 847,
+    "nameId": 75270,
+    "name": "MistakesPerPageCounter",
+    "largeHeaderOffset": 20454504
+  },
+  {
+    "id": 23316,
+    "headerOffset": 279920,
+    "offset": 15812779,
+    "size": 203,
+    "nameId": 76942,
+    "name": "MistakesUpsellButton",
+    "largeHeaderOffset": 20454544
+  },
+  {
+    "id": 23333,
+    "headerOffset": 280124,
+    "offset": 15819097,
+    "size": 251,
+    "nameId": 71514,
+    "name": "AudioSessionRepeatPill",
+    "largeHeaderOffset": 20455224
+  },
+  {
+    "id": 23353,
+    "headerOffset": 280364,
+    "offset": 15825864,
+    "size": 233,
+    "nameId": 61584,
+    "name": "memorizedAyahsToSelections",
+    "largeHeaderOffset": 20456024
+  },
+  {
+    "id": 23535,
+    "headerOffset": 282548,
+    "offset": 15896675,
+    "size": 320,
+    "nameId": 69941,
+    "name": "StreakPill",
+    "largeHeaderOffset": 20462996
+  },
+  {
+    "id": 23537,
+    "headerOffset": 282572,
+    "offset": 15897883,
+    "size": 453,
+    "nameId": 75260,
+    "name": "MistakesPill",
+    "largeHeaderOffset": 20463076
+  },
+  {
+    "id": 23545,
+    "headerOffset": 282668,
+    "offset": 15902372,
+    "size": 248,
+    "nameId": 71347,
+    "name": "TodaysProgressRing",
+    "largeHeaderOffset": 20463396
+  },
+  {
+    "id": 23550,
+    "headerOffset": 282728,
+    "offset": 15902918,
+    "size": 1749,
+    "nameId": 38103,
+    "name": "ProgressRing",
+    "largeHeaderOffset": 20463596
+  },
+  {
+    "id": 23551,
+    "headerOffset": 282740,
+    "offset": 15904667,
+    "size": 439,
+    "nameId": 92520,
+    "name": "TrialDurationProgress",
+    "largeHeaderOffset": 20463636
+  },
+  {
+    "id": 23591,
+    "headerOffset": 283220,
+    "offset": 15912855,
+    "size": 353,
+    "nameId": 68653,
+    "name": "ensureInitialScrollSessionCompletion",
+    "largeHeaderOffset": 20465284
+  },
+  {
+    "id": 23592,
+    "headerOffset": 283232,
+    "offset": 15913208,
+    "size": 341,
+    "nameId": 71503,
+    "name": "setInitialScrollSession",
+    "largeHeaderOffset": 20465324
+  },
+  {
+    "id": 23620,
+    "headerOffset": 283568,
+    "offset": 15924086,
+    "size": 308,
+    "nameId": 77595,
+    "name": "shouldFinishInitialScrollWithoutNativeProgress",
+    "largeHeaderOffset": 20466444
+  },
+  {
+    "id": 23629,
+    "headerOffset": 283676,
+    "offset": 15928624,
+    "size": 968,
+    "nameId": 85716,
+    "name": "advanceCurrentInitialScrollSession",
+    "largeHeaderOffset": 20466804
+  },
+  {
+    "id": 23632,
+    "headerOffset": 283712,
+    "offset": 15930506,
+    "size": 204,
+    "nameId": 72486,
+    "name": "startBootstrapInitialScrollSession",
+    "largeHeaderOffset": 20466940
+  },
+  {
+    "id": 23644,
+    "headerOffset": 283856,
+    "offset": 15938168,
+    "size": 97,
+    "nameId": 70067,
+    "name": "ensureViewabilityState",
+    "largeHeaderOffset": 20467452
+  },
+  {
+    "id": 23647,
+    "headerOffset": 283892,
+    "offset": 15939325,
+    "size": 198,
+    "nameId": 96383,
+    "name": "areViewabilityAmountTokensEqual",
+    "largeHeaderOffset": 20467628
+  },
+  {
+    "id": 23743,
+    "headerOffset": 285044,
+    "offset": 15970795,
+    "size": 280,
+    "nameId": 113715,
+    "name": "recitationsRequiredToRemoveHighlight",
+    "largeHeaderOffset": 20471540
+  },
+  {
+    "id": 23754,
+    "headerOffset": 285176,
+    "offset": 15973761,
+    "size": 185,
+    "nameId": 73690,
+    "name": "RecitationsList",
+    "largeHeaderOffset": 20471980
+  },
+  {
+    "id": 23756,
+    "headerOffset": 285200,
+    "offset": 15974045,
+    "size": 1098,
+    "nameId": 81132,
+    "name": "RecitationRow",
+    "largeHeaderOffset": 20472060
+  },
+  {
+    "id": 23760,
+    "headerOffset": 285248,
+    "offset": 15975731,
+    "size": 452,
+    "nameId": 89670,
+    "name": "MistakeText",
+    "largeHeaderOffset": 20472220
+  },
+  {
+    "id": 23761,
+    "headerOffset": 285260,
+    "offset": 15976183,
+    "size": 200,
+    "nameId": 78937,
+    "name": "MistakePlaybackButton",
+    "largeHeaderOffset": 20472260
+  },
+  {
+    "id": 23762,
+    "headerOffset": 285272,
+    "offset": 15976383,
+    "size": 293,
+    "nameId": 71850,
+    "name": "MistakeRemovalButton",
+    "largeHeaderOffset": 20472300
+  },
+  {
+    "id": 23763,
+    "headerOffset": 285284,
+    "offset": 15976676,
+    "size": 111,
+    "nameId": 63779,
+    "name": "useLoadMemorizationHistory",
+    "largeHeaderOffset": 20472340
+  },
+  {
+    "id": 23766,
+    "headerOffset": 285320,
+    "offset": 15977277,
+    "size": 345,
+    "nameId": 81132,
+    "name": "RecitationRow",
+    "largeHeaderOffset": 20472460
+  },
+  {
+    "id": 23768,
+    "headerOffset": 285344,
+    "offset": 15977950,
+    "size": 477,
+    "nameId": 89670,
+    "name": "MistakeText",
+    "largeHeaderOffset": 20472540
+  },
+  {
+    "id": 23770,
+    "headerOffset": 285368,
+    "offset": 15978526,
+    "size": 303,
+    "nameId": 69452,
+    "name": "WordModalMistakesContent",
+    "largeHeaderOffset": 20472620
+  },
+  {
+    "id": 23771,
+    "headerOffset": 285380,
+    "offset": 15978829,
+    "size": 180,
+    "nameId": 77987,
+    "name": "MistakeCellContainer",
+    "largeHeaderOffset": 20472660
+  },
+  {
+    "id": 23772,
+    "headerOffset": 285392,
+    "offset": 15979009,
+    "size": 66,
+    "nameId": 42193,
+    "name": "getIsNewMistakeHistoryEnabled",
+    "largeHeaderOffset": 20472700
+  },
+  {
+    "id": 23773,
+    "headerOffset": 285404,
+    "offset": 15979075,
+    "size": 66,
+    "nameId": 63740,
+    "name": "useIsNewMistakeHistoryEnabled",
+    "largeHeaderOffset": 20472740
+  },
+  {
+    "id": 23778,
+    "headerOffset": 285464,
+    "offset": 15979779,
+    "size": 241,
+    "nameId": 73689,
+    "name": "TemporarySessionCountdownNotice",
+    "largeHeaderOffset": 20472940
+  },
+  {
+    "id": 23845,
+    "headerOffset": 286268,
+    "offset": 16003885,
+    "size": 300,
+    "nameId": 96925,
+    "name": "formatSessionDuration",
+    "largeHeaderOffset": 20475580
+  },
+  {
+    "id": 23849,
+    "headerOffset": 286316,
+    "offset": 16005748,
+    "size": 1047,
+    "nameId": 91852,
+    "name": "TemporarySessionToggle",
+    "largeHeaderOffset": 20475740
+  },
+  {
+    "id": 23851,
+    "headerOffset": 286340,
+    "offset": 16006866,
+    "size": 29,
+    "nameId": 81167,
+    "name": "noMemorizationItemKey",
+    "largeHeaderOffset": 20475820
+  },
+  {
+    "id": 23854,
+    "headerOffset": 286376,
+    "offset": 16007679,
+    "size": 324,
+    "nameId": 89589,
+    "name": "MemorizationPromptCard",
+    "largeHeaderOffset": 20475940
+  },
+  {
+    "id": 23864,
+    "headerOffset": 286496,
+    "offset": 16009351,
+    "size": 88,
+    "nameId": 35621,
+    "name": "fillToSessionPages",
+    "largeHeaderOffset": 20476260
+  },
+  {
+    "id": 23869,
+    "headerOffset": 286556,
+    "offset": 16009658,
+    "size": 485,
+    "nameId": 57790,
+    "name": "buildMemorizedFacts",
+    "largeHeaderOffset": 20476476
+  },
+  {
+    "id": 23883,
+    "headerOffset": 286724,
+    "offset": 16013654,
+    "size": 114,
+    "nameId": 114391,
+    "name": "retentionAt",
+    "largeHeaderOffset": 20477068
+  },
+  {
+    "id": 23897,
+    "headerOffset": 286892,
+    "offset": 16016202,
+    "size": 128,
+    "nameId": 81701,
+    "name": "sampleForSession",
+    "largeHeaderOffset": 20477552
+  },
+  {
+    "id": 23937,
+    "headerOffset": 287372,
+    "offset": 16022059,
+    "size": 150,
+    "nameId": 70318,
+    "name": "memorizedRuns",
+    "largeHeaderOffset": 20478880
+  },
+  {
+    "id": 23965,
+    "headerOffset": 287708,
+    "offset": 16025703,
+    "size": 527,
+    "nameId": 89586,
+    "name": "MemorizationEditorModal",
+    "largeHeaderOffset": 20480044
+  },
+  {
+    "id": 23966,
+    "headerOffset": 287720,
+    "offset": 16026230,
+    "size": 1103,
+    "nameId": 82841,
+    "name": "MemorizationEditorContent",
+    "largeHeaderOffset": 20480084
+  },
+  {
+    "id": 23967,
+    "headerOffset": 287732,
+    "offset": 16027333,
+    "size": 211,
+    "nameId": 63790,
+    "name": "useMemorizationEditor",
+    "largeHeaderOffset": 20480124
+  },
+  {
+    "id": 23968,
+    "headerOffset": 287744,
+    "offset": 16027544,
+    "size": 10,
+    "nameId": 62849,
+    "name": "promptToMarkMemorizationIfEmpty",
+    "largeHeaderOffset": 20480164
+  },
+  {
+    "id": 23969,
+    "headerOffset": 287756,
+    "offset": 16027554,
+    "size": 61,
+    "nameId": 63749,
+    "name": "useIsSpotTestingMemorizationSpinnerEnabled",
+    "largeHeaderOffset": 20480204
+  },
+  {
+    "id": 24013,
+    "headerOffset": 288284,
+    "offset": 16044733,
+    "size": 345,
+    "nameId": 37740,
+    "name": "SpotTestingProgressBar",
+    "largeHeaderOffset": 20481820
+  },
+  {
+    "id": 24059,
+    "headerOffset": 288836,
+    "offset": 16061737,
+    "size": 253,
+    "nameId": 89588,
+    "name": "MemorizationHeader",
+    "largeHeaderOffset": 20483636
+  },
+  {
+    "id": 24075,
+    "headerOffset": 289028,
+    "offset": 16066020,
+    "size": 239,
+    "nameId": 67574,
+    "name": "PreviewModelFeedBackSection",
+    "largeHeaderOffset": 20484276
+  },
+  {
+    "id": 24088,
+    "headerOffset": 289184,
+    "offset": 16070714,
+    "size": 2280,
+    "nameId": 73659,
+    "name": "GoalsScreen",
+    "largeHeaderOffset": 20484796
+  },
+  {
+    "id": 24102,
+    "headerOffset": 289352,
+    "offset": 16076521,
+    "size": 392,
+    "nameId": 65667,
+    "name": "WirdSessionStatus",
+    "largeHeaderOffset": 20485356
+  },
+  {
+    "id": 24103,
+    "headerOffset": 289364,
+    "offset": 16076913,
+    "size": 294,
+    "nameId": 79647,
+    "name": "WirdSessionChain",
+    "largeHeaderOffset": 20485396
+  },
+  {
+    "id": 24105,
+    "headerOffset": 289388,
+    "offset": 16077314,
+    "size": 2062,
+    "nameId": 86257,
+    "name": "WirdSessionCardContent",
+    "largeHeaderOffset": 20485476
+  },
+  {
+    "id": 24106,
+    "headerOffset": 289400,
+    "offset": 16079376,
+    "size": 448,
+    "nameId": 73570,
+    "name": "AyahRangePreview",
+    "largeHeaderOffset": 20485516
+  },
+  {
+    "id": 24107,
+    "headerOffset": 289412,
+    "offset": 16079824,
+    "size": 471,
+    "nameId": 71264,
+    "name": "AyahPreview",
+    "largeHeaderOffset": 20485556
+  },
+  {
+    "id": 24177,
+    "headerOffset": 290252,
+    "offset": 16102764,
+    "size": 1048,
+    "nameId": 79255,
+    "name": "StreakMilestoneHighlightCard",
+    "largeHeaderOffset": 20488476
+  },
+  {
+    "id": 24178,
+    "headerOffset": 290264,
+    "offset": 16103812,
+    "size": 682,
+    "nameId": 73057,
+    "name": "StreakSaverHighlightCard",
+    "largeHeaderOffset": 20488516
+  },
+  {
+    "id": 24222,
+    "headerOffset": 290792,
+    "offset": 16111542,
+    "size": 498,
+    "nameId": 88923,
+    "name": "LatestSessionCard",
+    "largeHeaderOffset": 20490052
+  },
+  {
+    "id": 24228,
+    "headerOffset": 290864,
+    "offset": 16115907,
+    "size": 997,
+    "nameId": 78932,
+    "name": "GoalsSummaryCard",
+    "largeHeaderOffset": 20490292
+  },
+  {
+    "id": 24231,
+    "headerOffset": 290900,
+    "offset": 16117567,
+    "size": 267,
+    "nameId": 48500,
+    "name": "StreakCard",
+    "largeHeaderOffset": 20490412
+  },
+  {
+    "id": 24236,
+    "headerOffset": 290960,
+    "offset": 16119371,
+    "size": 757,
+    "nameId": 80701,
+    "name": "HifzNetwork",
+    "largeHeaderOffset": 20490628
+  },
+  {
+    "id": 24239,
+    "headerOffset": 290996,
+    "offset": 16120833,
+    "size": 1196,
+    "nameId": 77131,
+    "name": "ProgressSummaryCard",
+    "largeHeaderOffset": 20490748
+  },
+  {
+    "id": 24242,
+    "headerOffset": 291032,
+    "offset": 16122973,
+    "size": 496,
+    "nameId": 86268,
+    "name": "MemorizationDashboard",
+    "largeHeaderOffset": 20490868
+  },
+  {
+    "id": 24244,
+    "headerOffset": 291056,
+    "offset": 16123568,
+    "size": 1056,
+    "nameId": 89577,
+    "name": "MemorizationCompletionCard",
+    "largeHeaderOffset": 20490948
+  },
+  {
+    "id": 24254,
+    "headerOffset": 291176,
+    "offset": 16127691,
+    "size": 821,
+    "nameId": 69039,
+    "name": "ProgressScreen",
+    "largeHeaderOffset": 20491348
+  },
+  {
+    "id": 24281,
+    "headerOffset": 291500,
+    "offset": 16132892,
+    "size": 68,
+    "nameId": 45903,
+    "name": "transformSessionDataToContributions",
+    "largeHeaderOffset": 20491988
+  },
+  {
+    "id": 24282,
+    "headerOffset": 291512,
+    "offset": 16132960,
+    "size": 62,
+    "nameId": 57435,
+    "name": "getHeatmapValueFromTime",
+    "largeHeaderOffset": 20492028
+  },
+  {
+    "id": 24353,
+    "headerOffset": 292364,
+    "offset": 16144180,
+    "size": 682,
+    "nameId": 79320,
+    "name": "ProgressStatCell",
+    "largeHeaderOffset": 20494788
+  },
+  {
+    "id": 24372,
+    "headerOffset": 292592,
+    "offset": 16158297,
+    "size": 1894,
+    "nameId": 68399,
+    "name": "AchievementsScreen",
+    "largeHeaderOffset": 20495548
+  },
+  {
+    "id": 24388,
+    "headerOffset": 292784,
+    "offset": 16170583,
+    "size": 363,
+    "nameId": 69404,
+    "name": "ChallengeProgressRing",
+    "largeHeaderOffset": 20496188
+  },
+  {
+    "id": 24482,
+    "headerOffset": 293912,
+    "offset": 16202378,
+    "size": 168,
+    "nameId": 76101,
+    "name": "MistakesScreen",
+    "largeHeaderOffset": 20499924
+  },
+  {
+    "id": 24485,
+    "headerOffset": 293948,
+    "offset": 16202708,
+    "size": 747,
+    "nameId": 74231,
+    "name": "MemorizationScreen",
+    "largeHeaderOffset": 20500044
+  },
+  {
+    "id": 24542,
+    "headerOffset": 294632,
+    "offset": 16230700,
+    "size": 513,
+    "nameId": 76943,
+    "name": "GuidedReviewMethod",
+    "largeHeaderOffset": 20502340
+  },
+  {
+    "id": 24553,
+    "headerOffset": 294764,
+    "offset": 16232788,
+    "size": 3287,
+    "nameId": 91617,
+    "name": "SrsHeatmapContent",
+    "largeHeaderOffset": 20502812
+  },
+  {
+    "id": 24555,
+    "headerOffset": 294788,
+    "offset": 16236075,
+    "size": 913,
+    "nameId": 77857,
+    "name": "HeatmapGrid",
+    "largeHeaderOffset": 20502892
+  },
+  {
+    "id": 24562,
+    "headerOffset": 294872,
+    "offset": 16241520,
+    "size": 77,
+    "nameId": 63819,
+    "name": "usePagesHeatmapTouchHandler",
+    "largeHeaderOffset": 20503172
+  },
+  {
+    "id": 24566,
+    "headerOffset": 294920,
+    "offset": 16243323,
+    "size": 226,
+    "nameId": 77054,
+    "name": "SrsSessionStatus",
+    "largeHeaderOffset": 20503332
+  },
+  {
+    "id": 24578,
+    "headerOffset": 295064,
+    "offset": 16252336,
+    "size": 719,
+    "nameId": 79775,
+    "name": "MemorizedScreen",
+    "largeHeaderOffset": 20503812
+  },
+  {
+    "id": 24580,
+    "headerOffset": 295088,
+    "offset": 16253154,
+    "size": 758,
+    "nameId": 89594,
+    "name": "MemorizedFooter",
+    "largeHeaderOffset": 20503892
+  },
+  {
+    "id": 24604,
+    "headerOffset": 295376,
+    "offset": 16261319,
+    "size": 840,
+    "nameId": 87399,
+    "name": "GuidedReviewScreen",
+    "largeHeaderOffset": 20504692
+  },
+  {
+    "id": 24606,
+    "headerOffset": 295400,
+    "offset": 16262258,
+    "size": 925,
+    "nameId": 73844,
+    "name": "MistakeThresholdScreen",
+    "largeHeaderOffset": 20504772
+  },
+  {
+    "id": 24610,
+    "headerOffset": 295448,
+    "offset": 16264213,
+    "size": 1589,
+    "nameId": 71603,
+    "name": "MemorizationTargetScreen",
+    "largeHeaderOffset": 20504932
+  },
+  {
+    "id": 24612,
+    "headerOffset": 295472,
+    "offset": 16265901,
+    "size": 1732,
+    "nameId": 75048,
+    "name": "ReviewTargetScreen",
+    "largeHeaderOffset": 20505012
+  },
+  {
+    "id": 24614,
+    "headerOffset": 295496,
+    "offset": 16267732,
+    "size": 832,
+    "nameId": 70867,
+    "name": "ReviewCycleScreen",
+    "largeHeaderOffset": 20505092
+  },
+  {
+    "id": 24615,
+    "headerOffset": 295508,
+    "offset": 16268564,
+    "size": 1056,
+    "nameId": 80759,
+    "name": "ReviewSettingsScreen",
+    "largeHeaderOffset": 20505132
+  },
+  {
+    "id": 24623,
+    "headerOffset": 295604,
+    "offset": 16278058,
+    "size": 1231,
+    "nameId": 80705,
+    "name": "ReviewDetail",
+    "largeHeaderOffset": 20505452
+  },
+  {
+    "id": 24624,
+    "headerOffset": 295616,
+    "offset": 16279289,
+    "size": 127,
+    "nameId": 96448,
+    "name": "buildPageReviews",
+    "largeHeaderOffset": 20505492
+  },
+  {
+    "id": 24628,
+    "headerOffset": 295664,
+    "offset": 16280364,
+    "size": 340,
+    "nameId": 96968,
+    "name": "fromFsrsRecord",
+    "largeHeaderOffset": 20505652
+  },
+  {
+    "id": 24629,
+    "headerOffset": 295676,
+    "offset": 16280704,
+    "size": 177,
+    "nameId": 66679,
+    "name": "toFsrsCard",
+    "largeHeaderOffset": 20505692
+  },
+  {
+    "id": 24635,
+    "headerOffset": 295748,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 98707,
+    "name": "useFsrsScheduler",
+    "largeHeaderOffset": 20505932
+  },
+  {
+    "id": 24666,
+    "headerOffset": 296120,
+    "offset": 16287626,
+    "size": 35,
+    "nameId": 36903,
+    "name": "fsrs",
+    "largeHeaderOffset": 20507204
+  },
+  {
+    "id": 24708,
+    "headerOffset": 296624,
+    "offset": 16307480,
+    "size": 117,
+    "nameId": 95081,
+    "name": "WirdSessionsModal",
+    "largeHeaderOffset": 20508884
+  },
+  {
+    "id": 24709,
+    "headerOffset": 296636,
+    "offset": 16307597,
+    "size": 354,
+    "nameId": 95080,
+    "name": "WirdSessionsContent",
+    "largeHeaderOffset": 20508924
+  },
+  {
+    "id": 24710,
+    "headerOffset": 296648,
+    "offset": 16307951,
+    "size": 204,
+    "nameId": 82462,
+    "name": "WirdSessionsList",
+    "largeHeaderOffset": 20508964
+  },
+  {
+    "id": 24712,
+    "headerOffset": 296672,
+    "offset": 16308254,
+    "size": 1506,
+    "nameId": 86256,
+    "name": "WirdSessionCard",
+    "largeHeaderOffset": 20509044
+  },
+  {
+    "id": 24713,
+    "headerOffset": 296684,
+    "offset": 16309760,
+    "size": 800,
+    "nameId": 95078,
+    "name": "WirdSessionCardFooter",
+    "largeHeaderOffset": 20509084
+  },
+  {
+    "id": 24739,
+    "headerOffset": 296996,
+    "offset": 16326871,
+    "size": 455,
+    "nameId": 117234,
+    "name": "chunkMemorization",
+    "largeHeaderOffset": 20510184
+  },
+  {
+    "id": 24740,
+    "headerOffset": 297008,
+    "offset": 16327326,
+    "size": 84,
+    "nameId": 63789,
+    "name": "useMemorizationChunks",
+    "largeHeaderOffset": 20510252
+  },
+  {
+    "id": 24780,
+    "headerOffset": 297488,
+    "offset": 16338614,
+    "size": 1118,
+    "nameId": 36455,
+    "name": "StabilityChart",
+    "largeHeaderOffset": 20511572
+  },
+  {
+    "id": 24787,
+    "headerOffset": 297572,
+    "offset": 16341544,
+    "size": 706,
+    "nameId": 85520,
+    "name": "MemorizationAyahsScreen",
+    "largeHeaderOffset": 20511852
+  },
+  {
+    "id": 24793,
+    "headerOffset": 297644,
+    "offset": 16344016,
+    "size": 109,
+    "nameId": 82840,
+    "name": "MemorizationChunksScreen",
+    "largeHeaderOffset": 20512092
+  },
+  {
+    "id": 24808,
+    "headerOffset": 297824,
+    "offset": 16351707,
+    "size": 161,
+    "nameId": 95082,
+    "name": "WirdSessionsScreen",
+    "largeHeaderOffset": 20512692
+  },
+  {
+    "id": 24809,
+    "headerOffset": 297836,
+    "offset": 16351868,
+    "size": 398,
+    "nameId": 95080,
+    "name": "WirdSessionsContent",
+    "largeHeaderOffset": 20512732
+  },
+  {
+    "id": 24857,
+    "headerOffset": 298412,
+    "offset": 16367924,
+    "size": 830,
+    "nameId": 89591,
+    "name": "MemorizeMoreScreen",
+    "largeHeaderOffset": 20514612
+  },
+  {
+    "id": 24884,
+    "headerOffset": 298736,
+    "offset": 16385562,
+    "size": 601,
+    "nameId": 91242,
+    "name": "SessionStartStopScreen",
+    "largeHeaderOffset": 20515692
+  },
+  {
+    "id": 24901,
+    "headerOffset": 298940,
+    "offset": 16394423,
+    "size": 1312,
+    "nameId": 77545,
+    "name": "SessionDurationCard",
+    "largeHeaderOffset": 20516372
+  },
+  {
+    "id": 24902,
+    "headerOffset": 298952,
+    "offset": 16395735,
+    "size": 549,
+    "nameId": 80814,
+    "name": "TemporarySessionCard",
+    "largeHeaderOffset": 20516412
+  },
+  {
+    "id": 24911,
+    "headerOffset": 299060,
+    "offset": 16401422,
+    "size": 852,
+    "nameId": 90907,
+    "name": "RecitationSettingsScreen",
+    "largeHeaderOffset": 20516772
+  },
+  {
+    "id": 24960,
+    "headerOffset": 299648,
+    "offset": 16426279,
+    "size": 230,
+    "nameId": 65987,
+    "name": "LatestSession",
+    "largeHeaderOffset": 20518732
+  },
+  {
+    "id": 25043,
+    "headerOffset": 300644,
+    "offset": 16446777,
+    "size": 694,
+    "nameId": 77543,
+    "name": "AchievementToast",
+    "largeHeaderOffset": 20522068
+  },
+  {
+    "id": 25052,
+    "headerOffset": 300752,
+    "offset": 16457609,
+    "size": 3722,
+    "nameId": 90206,
+    "name": "ProgressDemo",
+    "largeHeaderOffset": 20522428
+  },
+  {
+    "id": 25059,
+    "headerOffset": 300836,
+    "offset": 16465374,
+    "size": 564,
+    "nameId": 75242,
+    "name": "SessionSyncedPopover",
+    "largeHeaderOffset": 20522708
+  },
+  {
+    "id": 25065,
+    "headerOffset": 300908,
+    "offset": 16468698,
+    "size": 666,
+    "nameId": 81252,
+    "name": "DeleteSessionPopover",
+    "largeHeaderOffset": 20522948
+  },
+  {
+    "id": 25067,
+    "headerOffset": 300932,
+    "offset": 16469825,
+    "size": 630,
+    "nameId": 73753,
+    "name": "StreakFreezePopover",
+    "largeHeaderOffset": 20523028
+  },
+  {
+    "id": 25068,
+    "headerOffset": 300944,
+    "offset": 16470455,
+    "size": 446,
+    "nameId": 79425,
+    "name": "TajweedLegendPopover",
+    "largeHeaderOffset": 20523068
+  },
+  {
+    "id": 25081,
+    "headerOffset": 301100,
+    "offset": 16480847,
+    "size": 99,
+    "nameId": 79026,
+    "name": "RecordingIcon",
+    "largeHeaderOffset": 20523588
+  },
+  {
+    "id": 25125,
+    "headerOffset": 301628,
+    "offset": 16495560,
+    "size": 19,
+    "nameId": 61511,
+    "name": "isRecording",
+    "largeHeaderOffset": 20525028
+  },
+  {
+    "id": 25172,
+    "headerOffset": 302192,
+    "offset": 16292221,
+    "size": 63,
+    "nameId": 72597,
+    "name": "RemindersSettingsScreen",
+    "largeHeaderOffset": 20526868
+  },
+  {
+    "id": 25173,
+    "headerOffset": 302204,
+    "offset": 16536885,
+    "size": 1082,
+    "nameId": 75989,
+    "name": "MistakeFeedbackSettings",
+    "largeHeaderOffset": 20526908
+  },
+  {
+    "id": 25209,
+    "headerOffset": 302636,
+    "offset": 16553014,
+    "size": 261,
+    "nameId": 57800,
+    "name": "buildReviewInsightA11y",
+    "largeHeaderOffset": 20528348
+  },
+  {
+    "id": 25210,
+    "headerOffset": 302648,
+    "offset": 16553275,
+    "size": 797,
+    "nameId": 77412,
+    "name": "ReviewInsightCard",
+    "largeHeaderOffset": 20528388
+  },
+  {
+    "id": 25222,
+    "headerOffset": 302792,
+    "offset": 16557684,
+    "size": 2310,
+    "nameId": 78644,
+    "name": "PreviewBody",
+    "largeHeaderOffset": 20528868
+  },
+  {
+    "id": 25236,
+    "headerOffset": 302960,
+    "offset": 14052740,
+    "size": 42,
+    "nameId": 60053,
+    "name": "fetchTaskPreview",
+    "largeHeaderOffset": 20529444
+  },
+  {
+    "id": 25237,
+    "headerOffset": 302972,
+    "offset": 16565387,
+    "size": 63,
+    "nameId": 79811,
+    "name": "_fetchTaskPreview",
+    "largeHeaderOffset": 20529484
+  },
+  {
+    "id": 25238,
+    "headerOffset": 302984,
+    "offset": 16565450,
+    "size": 207,
+    "nameId": 63115,
+    "name": "useTaskPreview",
+    "largeHeaderOffset": 20529524
+  },
+  {
+    "id": 25244,
+    "headerOffset": 303056,
+    "offset": 16567195,
+    "size": 663,
+    "nameId": 91821,
+    "name": "TaskProgressRing",
+    "largeHeaderOffset": 20529764
+  },
+  {
+    "id": 25248,
+    "headerOffset": 303104,
+    "offset": 16569347,
+    "size": 744,
+    "nameId": 77130,
+    "name": "TodaysProgressSummary",
+    "largeHeaderOffset": 20529924
+  },
+  {
+    "id": 25250,
+    "headerOffset": 303128,
+    "offset": 16570296,
+    "size": 94,
+    "nameId": 60721,
+    "name": "getTodaysProgressTier",
+    "largeHeaderOffset": 20530004
+  },
+  {
+    "id": 25252,
+    "headerOffset": 303152,
+    "offset": 16571019,
+    "size": 185,
+    "nameId": 75827,
+    "name": "WeekPreview",
+    "largeHeaderOffset": 20530084
+  },
+  {
+    "id": 25253,
+    "headerOffset": 303164,
+    "offset": 16571204,
+    "size": 48,
+    "nameId": 78535,
+    "name": "weekPreviewEqual",
+    "largeHeaderOffset": 20530124
+  },
+  {
+    "id": 25254,
+    "headerOffset": 303176,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 70348,
+    "name": "toWeekPreviewDay",
+    "largeHeaderOffset": 20530164
+  },
+  {
+    "id": 25256,
+    "headerOffset": 303200,
+    "offset": 16571611,
+    "size": 126,
+    "nameId": 61023,
+    "name": "useReviewInsight",
+    "largeHeaderOffset": 20530244
+  },
+  {
+    "id": 25289,
+    "headerOffset": 303596,
+    "offset": 16591900,
+    "size": 1419,
+    "nameId": 87397,
+    "name": "TajweedGuide",
+    "largeHeaderOffset": 20531564
+  },
+  {
+    "id": 25291,
+    "headerOffset": 303620,
+    "offset": 16593418,
+    "size": 1070,
+    "nameId": 91778,
+    "name": "TajweedRuleRow",
+    "largeHeaderOffset": 20531644
+  },
+  {
+    "id": 25326,
+    "headerOffset": 304040,
+    "offset": 16606648,
+    "size": 127,
+    "nameId": 79571,
+    "name": "toNitroSqliteValue",
+    "largeHeaderOffset": 20533152
+  },
+  {
+    "id": 25327,
+    "headerOffset": 304052,
+    "offset": 16606775,
+    "size": 80,
+    "nameId": 69853,
+    "name": "toNitroSqliteParams",
+    "largeHeaderOffset": 20533192
+  },
+  {
+    "id": 25331,
+    "headerOffset": 304100,
+    "offset": 16607482,
+    "size": 150,
+    "nameId": 59111,
+    "name": "createNitroSqliteAdapter",
+    "largeHeaderOffset": 20533352
+  },
+  {
+    "id": 25366,
+    "headerOffset": 304520,
+    "offset": 13761639,
+    "size": 4,
+    "nameId": 51357,
+    "name": "withOnBootNetworkActivityRecording",
+    "largeHeaderOffset": 20534472
+  },
+  {
+    "id": 25562,
+    "headerOffset": 306872,
+    "offset": 16654481,
+    "size": 108,
+    "nameId": 63433,
+    "name": "startWordPositionProgressUpdates",
+    "largeHeaderOffset": 20542028
+  },
+  {
+    "id": 25563,
+    "headerOffset": 306884,
+    "offset": 16654589,
+    "size": 37,
+    "nameId": 41284,
+    "name": "endWordPositionProgressUpdates",
+    "largeHeaderOffset": 20542068
+  },
+  {
+    "id": 26143,
+    "headerOffset": 313844,
+    "offset": 16710133,
+    "size": 115,
+    "nameId": 45254,
+    "name": "__didUploadProgress",
+    "largeHeaderOffset": 20558692
+  },
+  {
+    "id": 26147,
+    "headerOffset": 313892,
+    "offset": 16710671,
+    "size": 117,
+    "nameId": 45252,
+    "name": "__didReceiveDataProgress",
+    "largeHeaderOffset": 20558852
+  },
+  {
+    "id": 26180,
+    "headerOffset": 314288,
+    "offset": 16713251,
+    "size": 247,
+    "nameId": 54441,
+    "name": "ProgressEvent",
+    "largeHeaderOffset": 20559548
+  },
+  {
+    "id": 26190,
+    "headerOffset": 314408,
+    "offset": 16714149,
+    "size": 56,
+    "nameId": 48145,
+    "name": "addWebSocketHandler",
+    "largeHeaderOffset": 20559828
+  },
+  {
+    "id": 26191,
+    "headerOffset": 314420,
+    "offset": 16714205,
+    "size": 56,
+    "nameId": 47571,
+    "name": "removeWebSocketHandler",
+    "largeHeaderOffset": 20559868
+  },
+  {
+    "id": 26241,
+    "headerOffset": 315020,
+    "offset": 16719216,
+    "size": 569,
+    "nameId": 7951,
+    "name": "WebSocket",
+    "largeHeaderOffset": 20561604
+  },
+  {
+    "id": 26452,
+    "headerOffset": 317552,
+    "offset": 10965402,
+    "size": 4,
+    "nameId": 40934,
+    "name": "persist",
+    "largeHeaderOffset": 20566316
+  },
+  {
+    "id": 26957,
+    "headerOffset": 323612,
+    "offset": 13921614,
+    "size": 14,
+    "nameId": 8182,
+    "name": "setSampleRate",
+    "largeHeaderOffset": 20585484
+  },
+  {
+    "id": 27352,
+    "headerOffset": 328352,
+    "offset": 16815837,
+    "size": 56,
+    "nameId": 39851,
+    "name": "getAuthorizationStatus",
+    "largeHeaderOffset": 20600248
+  },
+  {
+    "id": 27409,
+    "headerOffset": 329036,
+    "offset": 16820607,
+    "size": 62,
+    "nameId": 58018,
+    "name": "captureSession",
+    "largeHeaderOffset": 20602288
+  },
+  {
+    "id": 27422,
+    "headerOffset": 329192,
+    "offset": 16821279,
+    "size": 386,
+    "nameId": 56097,
+    "name": "sendSession",
+    "largeHeaderOffset": 20602824
+  },
+  {
+    "id": 27429,
+    "headerOffset": 329276,
+    "offset": 16822103,
+    "size": 278,
+    "nameId": 56875,
+    "name": "_updateSessionFromEvent",
+    "largeHeaderOffset": 20603064
+  },
+  {
+    "id": 27505,
+    "headerOffset": 330188,
+    "offset": 16828637,
+    "size": 37,
+    "nameId": 59053,
+    "name": "setSession",
+    "largeHeaderOffset": 20606088
+  },
+  {
+    "id": 27506,
+    "headerOffset": 330200,
+    "offset": 16828674,
+    "size": 10,
+    "nameId": 50095,
+    "name": "getSession",
+    "largeHeaderOffset": 20606128
+  },
+  {
+    "id": 27545,
+    "headerOffset": 330668,
+    "offset": 16832434,
+    "size": 172,
+    "nameId": 44670,
+    "name": "SentryNonRecordingSpan",
+    "largeHeaderOffset": 20607704
+  },
+  {
+    "id": 27552,
+    "headerOffset": 330752,
+    "offset": 13757474,
+    "size": 4,
+    "nameId": 61511,
+    "name": "isRecording",
+    "largeHeaderOffset": 20607944
+  },
+  {
+    "id": 27628,
+    "headerOffset": 331664,
+    "offset": 16839337,
+    "size": 28,
+    "nameId": 61511,
+    "name": "isRecording",
+    "largeHeaderOffset": 20610720
+  },
+  {
+    "id": 27918,
+    "headerOffset": 335144,
+    "offset": 16882150,
+    "size": 137,
+    "nameId": 97974,
+    "name": "getSampleRate",
+    "largeHeaderOffset": 20622164
+  },
+  {
+    "id": 28275,
+    "headerOffset": 339428,
+    "offset": 16919970,
+    "size": 25,
+    "nameId": 61512,
+    "name": "isRecordingCanvas",
+    "largeHeaderOffset": 20635960
+  },
+  {
+    "id": 28281,
+    "headerOffset": 339500,
+    "offset": 16921099,
+    "size": 310,
+    "nameId": 58784,
+    "name": "startRecording",
+    "largeHeaderOffset": 20636160
+  },
+  {
+    "id": 28282,
+    "headerOffset": 339512,
+    "offset": 16921409,
+    "size": 50,
+    "nameId": 39330,
+    "name": "stopRecording",
+    "largeHeaderOffset": 20636216
+  },
+  {
+    "id": 28292,
+    "headerOffset": 339632,
+    "offset": 16921875,
+    "size": 65,
+    "nameId": 60627,
+    "name": "getSessionId",
+    "largeHeaderOffset": 20636632
+  },
+  {
+    "id": 28293,
+    "headerOffset": 339644,
+    "offset": 16921940,
+    "size": 163,
+    "nameId": 40886,
+    "name": "checkAndHandleExpiredSession",
+    "largeHeaderOffset": 20636672
+  },
+  {
+    "id": 28297,
+    "headerOffset": 339692,
+    "offset": 16922697,
+    "size": 417,
+    "nameId": 45690,
+    "name": "_initializeRecording",
+    "largeHeaderOffset": 20636832
+  },
+  {
+    "id": 28298,
+    "headerOffset": 339704,
+    "offset": 16923114,
+    "size": 261,
+    "nameId": 56090,
+    "name": "_initializeSessionForSampling",
+    "largeHeaderOffset": 20636872
+  },
+  {
+    "id": 28299,
+    "headerOffset": 339716,
+    "offset": 16923375,
+    "size": 96,
+    "nameId": 51493,
+    "name": "_checkSession",
+    "largeHeaderOffset": 20636912
+  },
+  {
+    "id": 28305,
+    "headerOffset": 339788,
+    "offset": 16924294,
+    "size": 61,
+    "nameId": 41128,
+    "name": "_updateSessionActivity",
+    "largeHeaderOffset": 20637184
+  },
+  {
+    "id": 28311,
+    "headerOffset": 339860,
+    "offset": 16924919,
+    "size": 50,
+    "nameId": 42238,
+    "name": "_maybeSaveSession",
+    "largeHeaderOffset": 20637424
+  },
+  {
+    "id": 28322,
+    "headerOffset": 339992,
+    "offset": 16926974,
+    "size": 50,
+    "nameId": 54786,
+    "name": "getRecordingMode",
+    "largeHeaderOffset": 20637704
+  },
+  {
+    "id": 29944,
+    "headerOffset": 359456,
+    "offset": 17134322,
+    "size": 89,
+    "nameId": 54615,
+    "name": "ReactNativeBlobUtilSession",
+    "largeHeaderOffset": 20699336
+  },
+  {
+    "id": 29949,
+    "headerOffset": 359516,
+    "offset": 17134594,
+    "size": 16,
+    "nameId": 50095,
+    "name": "getSession",
+    "largeHeaderOffset": 20699456
+  },
+  {
+    "id": 29950,
+    "headerOffset": 359528,
+    "offset": 17134610,
+    "size": 21,
+    "nameId": 59053,
+    "name": "setSession",
+    "largeHeaderOffset": 20699496
+  },
+  {
+    "id": 29951,
+    "headerOffset": 359540,
+    "offset": 17134631,
+    "size": 19,
+    "nameId": 43280,
+    "name": "removeSession",
+    "largeHeaderOffset": 20699536
+  },
+  {
+    "id": 30060,
+    "headerOffset": 360848,
+    "offset": 17143318,
+    "size": 176,
+    "nameId": 54441,
+    "name": "ProgressEvent",
+    "largeHeaderOffset": 20702152
+  },
+  {
+    "id": 30252,
+    "headerOffset": 363152,
+    "offset": 17160802,
+    "size": 120,
+    "nameId": 54064,
+    "name": "MixpanelPersistent",
+    "largeHeaderOffset": 20708992
+  },
+  {
+    "id": 30268,
+    "headerOffset": 363344,
+    "offset": 17161591,
+    "size": 143,
+    "nameId": 52438,
+    "name": "AsyncStorageAdapter",
+    "largeHeaderOffset": 20709632
+  },
+  {
+    "id": 30287,
+    "headerOffset": 363572,
+    "offset": 17162802,
+    "size": 121,
+    "nameId": 54616,
+    "name": "SessionMetadata",
+    "largeHeaderOffset": 20710408
+  },
+  {
+    "id": 30434,
+    "headerOffset": 365336,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 43083,
+    "name": "getQuranSessionAudioURL",
+    "largeHeaderOffset": 20716192
+  },
+  {
+    "id": 30436,
+    "headerOffset": 365360,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 50095,
+    "name": "getSession",
+    "largeHeaderOffset": 20716272
+  },
+  {
+    "id": 30438,
+    "headerOffset": 365384,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 39451,
+    "name": "getSessionWithRetry",
+    "largeHeaderOffset": 20716352
+  },
+  {
+    "id": 30442,
+    "headerOffset": 365432,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 62639,
+    "name": "postBookmarks",
+    "largeHeaderOffset": 20716512
+  },
+  {
+    "id": 30448,
+    "headerOffset": 365504,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 62654,
+    "name": "postUpdatedMistake",
+    "largeHeaderOffset": 20716752
+  },
+  {
+    "id": 30450,
+    "headerOffset": 365528,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 62645,
+    "name": "postManualMemorizationEntries",
+    "largeHeaderOffset": 20716832
+  },
+  {
+    "id": 30460,
+    "headerOffset": 365648,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 61858,
+    "name": "postSessions",
+    "largeHeaderOffset": 20717232
+  },
+  {
+    "id": 30500,
+    "headerOffset": 366128,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 45692,
+    "name": "deleteAllRecordings",
+    "largeHeaderOffset": 20718832
+  },
+  {
+    "id": 30504,
+    "headerOffset": 366176,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 62651,
+    "name": "postSrsOnboardingRecording",
+    "largeHeaderOffset": 20718992
+  },
+  {
+    "id": 30921,
+    "headerOffset": 371180,
+    "offset": 17222368,
+    "size": 63,
+    "nameId": 29115,
+    "name": "startObservingProgress",
+    "largeHeaderOffset": 20733372
+  },
+  {
+    "id": 30922,
+    "headerOffset": 371192,
+    "offset": 17222431,
+    "size": 67,
+    "nameId": 29113,
+    "name": "stopObservingProgress",
+    "largeHeaderOffset": 20733412
+  },
+  {
+    "id": 31135,
+    "headerOffset": 373748,
+    "offset": 17242932,
+    "size": 146,
+    "nameId": 32905,
+    "name": "recognizePrefixSuffix",
+    "largeHeaderOffset": 20741232
+  },
+  {
+    "id": 31138,
+    "headerOffset": 373784,
+    "offset": 17243184,
+    "size": 46,
+    "nameId": 49628,
+    "name": "applyProgressToMatrix",
+    "largeHeaderOffset": 20741352
+  },
+  {
+    "id": 31139,
+    "headerOffset": 373796,
+    "offset": 17243230,
+    "size": 23,
+    "nameId": 49633,
+    "name": "applyProgressToNumber",
+    "largeHeaderOffset": 20741392
+  },
+  {
+    "id": 31892,
+    "headerOffset": 382832,
+    "offset": 17318091,
+    "size": 76,
+    "nameId": 31601,
+    "name": "computeEasingProgress",
+    "largeHeaderOffset": 20768996
+  },
+  {
+    "id": 31894,
+    "headerOffset": 382856,
+    "offset": 17318206,
+    "size": 111,
+    "nameId": 31638,
+    "name": "computeProgress",
+    "largeHeaderOffset": 20769076
+  },
+  {
+    "id": 32071,
+    "headerOffset": 384980,
+    "offset": 17329333,
+    "size": 173,
+    "nameId": 7853,
+    "name": "NitroSQLiteError",
+    "largeHeaderOffset": 20775096
+  },
+  {
+    "id": 32098,
+    "headerOffset": 385304,
+    "offset": 17331516,
+    "size": 122,
+    "nameId": 61405,
+    "name": "isMemorized",
+    "largeHeaderOffset": 20776208
+  },
+  {
+    "id": 32183,
+    "headerOffset": 386324,
+    "offset": 17338148,
+    "size": 25,
+    "nameId": 53184,
+    "name": "newQuranMemorization",
+    "largeHeaderOffset": 20779448
+  },
+  {
+    "id": 32184,
+    "headerOffset": 386336,
+    "offset": 17338173,
+    "size": 32,
+    "nameId": 62304,
+    "name": "newQuranRecentMemorization",
+    "largeHeaderOffset": 20779488
+  },
+  {
+    "id": 32366,
+    "headerOffset": 388520,
+    "offset": 10965402,
+    "size": 4,
+    "nameId": 37294,
+    "name": "forceReactivateSession",
+    "largeHeaderOffset": 20786344
+  },
+  {
+    "id": 32401,
+    "headerOffset": 388940,
+    "offset": 17356267,
+    "size": 97,
+    "nameId": 54640,
+    "name": "RecordingNotificationManager",
+    "largeHeaderOffset": 20787424
+  },
+  {
+    "id": 32497,
+    "headerOffset": 390092,
+    "offset": 17363359,
+    "size": 40,
+    "nameId": 60467,
+    "name": "getDevicePreferredSampleRate",
+    "largeHeaderOffset": 20789504
+  },
+  {
+    "id": 32498,
+    "headerOffset": 390104,
+    "offset": 17363399,
+    "size": 40,
+    "nameId": 37690,
+    "name": "markSessionInactive",
+    "largeHeaderOffset": 20789544
+  },
+  {
+    "id": 32499,
+    "headerOffset": 390116,
+    "offset": 17363439,
+    "size": 116,
+    "nameId": 49549,
+    "name": "setAudioSessionOptions",
+    "largeHeaderOffset": 20789584
+  },
+  {
+    "id": 32500,
+    "headerOffset": 390128,
+    "offset": 17363555,
+    "size": 40,
+    "nameId": 33091,
+    "name": "disableSessionManagement",
+    "largeHeaderOffset": 20789624
+  },
+  {
+    "id": 32502,
+    "headerOffset": 390152,
+    "offset": 17363639,
+    "size": 44,
+    "nameId": 36552,
+    "name": "activelyReclaimSession",
+    "largeHeaderOffset": 20789704
+  },
+  {
+    "id": 32507,
+    "headerOffset": 390212,
+    "offset": 17363727,
+    "size": 617,
+    "nameId": 36624,
+    "name": "SessionActivationError",
+    "largeHeaderOffset": 20789904
+  },
+  {
+    "id": 32606,
+    "headerOffset": 391400,
+    "offset": 17370349,
+    "size": 20,
+    "nameId": 61511,
+    "name": "isRecording",
+    "largeHeaderOffset": 20793104
+  },
+  {
+    "id": 33052,
+    "headerOffset": 396752,
+    "offset": 17392323,
+    "size": 68,
+    "nameId": 57672,
+    "name": "onPartialTranscript",
+    "largeHeaderOffset": 20808432
+  },
+  {
+    "id": 33129,
+    "headerOffset": 397676,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 43342,
+    "name": "recalculateMemorizationStatsNative",
+    "largeHeaderOffset": 20811556
+  },
+  {
+    "id": 33131,
+    "headerOffset": 397700,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 58740,
+    "name": "recalculateMemorizationStatsIfChanged",
+    "largeHeaderOffset": 20811636
+  },
+  {
+    "id": 33668,
+    "headerOffset": 404144,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 30144,
+    "name": "setupReciterAudioTimingsDatabase",
+    "largeHeaderOffset": 20832276
+  },
+  {
+    "id": 33670,
+    "headerOffset": 404168,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 78300,
+    "name": "setupGaplessDatabase",
+    "largeHeaderOffset": 20832356
+  },
+  {
+    "id": 33676,
+    "headerOffset": 404240,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 58014,
+    "name": "setupSearchDatabase",
+    "largeHeaderOffset": 20832596
+  },
+  {
+    "id": 33788,
+    "headerOffset": 405584,
+    "offset": 17448835,
+    "size": 37,
+    "nameId": 80948,
+    "name": "getTransformCallbackForEndpoint",
+    "largeHeaderOffset": 20836952
+  },
+  {
+    "id": 34529,
+    "headerOffset": 414476,
+    "offset": 17510474,
+    "size": 56,
+    "nameId": 73750,
+    "name": "mountWorkInProgressHook",
+    "largeHeaderOffset": 20857500
+  },
+  {
+    "id": 34530,
+    "headerOffset": 414488,
+    "offset": 17510530,
+    "size": 282,
+    "nameId": 98672,
+    "name": "updateWorkInProgressHook",
+    "largeHeaderOffset": 20857540
+  },
+  {
+    "id": 34653,
+    "headerOffset": 415964,
+    "offset": 17569229,
+    "size": 194,
+    "nameId": 79187,
+    "name": "resetWorkInProgressStack",
+    "largeHeaderOffset": 20863104
+  },
+  {
+    "id": 34677,
+    "headerOffset": 416252,
+    "offset": 17584828,
+    "size": 465,
+    "nameId": 96716,
+    "name": "createWorkInProgress",
+    "largeHeaderOffset": 20864168
+  },
+  {
+    "id": 34910,
+    "headerOffset": 419048,
+    "offset": 17619178,
+    "size": 38,
+    "nameId": 54785,
+    "name": "getRecording",
+    "largeHeaderOffset": 20873292
+  },
+  {
+    "id": 34996,
+    "headerOffset": 420080,
+    "offset": 17625601,
+    "size": 587,
+    "nameId": 54915,
+    "name": "SkiaPictureView",
+    "largeHeaderOffset": 20876372
+  },
+  {
+    "id": 36173,
+    "headerOffset": 434204,
+    "offset": 17718363,
+    "size": 73,
+    "nameId": 40934,
+    "name": "persist",
+    "largeHeaderOffset": 20921756
+  },
+  {
+    "id": 36328,
+    "headerOffset": 436064,
+    "offset": 17735478,
+    "size": 110,
+    "nameId": 67661,
+    "name": "onSeePastMistakes",
+    "largeHeaderOffset": 20927840
+  },
+  {
+    "id": 36440,
+    "headerOffset": 437408,
+    "offset": 17753558,
+    "size": 199,
+    "nameId": 78945,
+    "name": "setTajweed",
+    "largeHeaderOffset": 20932120
+  },
+  {
+    "id": 36442,
+    "headerOffset": 437432,
+    "offset": 17753757,
+    "size": 169,
+    "nameId": 78945,
+    "name": "setTajweed",
+    "largeHeaderOffset": 20932200
+  },
+  {
+    "id": 36444,
+    "headerOffset": 437456,
+    "offset": 17753926,
+    "size": 36,
+    "nameId": 78945,
+    "name": "setTajweed",
+    "largeHeaderOffset": 20932280
+  },
+  {
+    "id": 36514,
+    "headerOffset": 438296,
+    "offset": 17761382,
+    "size": 61,
+    "nameId": 72282,
+    "name": "renderSessionGroup",
+    "largeHeaderOffset": 20935016
+  },
+  {
+    "id": 36531,
+    "headerOffset": 438500,
+    "offset": 17762480,
+    "size": 108,
+    "nameId": 96254,
+    "name": "_onSeeMistakes",
+    "largeHeaderOffset": 20935696
+  },
+  {
+    "id": 36776,
+    "headerOffset": 441440,
+    "offset": 17786181,
+    "size": 62,
+    "nameId": 80140,
+    "name": "handleProgressChange",
+    "largeHeaderOffset": 20944812
+  },
+  {
+    "id": 36791,
+    "headerOffset": 441620,
+    "offset": 17786181,
+    "size": 62,
+    "nameId": 80140,
+    "name": "handleProgressChange",
+    "largeHeaderOffset": 20945412
+  },
+  {
+    "id": 36801,
+    "headerOffset": 441740,
+    "offset": 17787842,
+    "size": 33,
+    "nameId": 70909,
+    "name": "onPressLastReviewInfo",
+    "largeHeaderOffset": 20945692
+  },
+  {
+    "id": 36812,
+    "headerOffset": 441872,
+    "offset": 17789822,
+    "size": 160,
+    "nameId": 95589,
+    "name": "handleMistakePress",
+    "largeHeaderOffset": 20946068
+  },
+  {
+    "id": 36833,
+    "headerOffset": 442124,
+    "offset": 17792300,
+    "size": 110,
+    "nameId": 67661,
+    "name": "onSeePastMistakes",
+    "largeHeaderOffset": 20946908
+  },
+  {
+    "id": 37870,
+    "headerOffset": 454568,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 63648,
+    "name": "updateSessionBadgesNative",
+    "largeHeaderOffset": 20986196
+  },
+  {
+    "id": 38083,
+    "headerOffset": 457124,
+    "offset": 17934905,
+    "size": 98,
+    "nameId": 37953,
+    "name": "onTajweedInfoPress",
+    "largeHeaderOffset": 20993212
+  },
+  {
+    "id": 38088,
+    "headerOffset": 457184,
+    "offset": 17935329,
+    "size": 98,
+    "nameId": 70316,
+    "name": "onPressTajweedColors",
+    "largeHeaderOffset": 20993372
+  },
+  {
+    "id": 38093,
+    "headerOffset": 457244,
+    "offset": 17936790,
+    "size": 69,
+    "nameId": 69635,
+    "name": "_onRemoveBookmark",
+    "largeHeaderOffset": 20993532
+  },
+  {
+    "id": 38255,
+    "headerOffset": 459188,
+    "offset": 17951737,
+    "size": 54,
+    "nameId": 79164,
+    "name": "onReminderPress",
+    "largeHeaderOffset": 21000104
+  },
+  {
+    "id": 38277,
+    "headerOffset": 459452,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 73720,
+    "name": "loadStreakReminder",
+    "largeHeaderOffset": 21000944
+  },
+  {
+    "id": 38292,
+    "headerOffset": 459632,
+    "offset": 17953639,
+    "size": 50,
+    "nameId": 97884,
+    "name": "handleSessionDurationInput",
+    "largeHeaderOffset": 21001544
+  },
+  {
+    "id": 38318,
+    "headerOffset": 459944,
+    "offset": 17954992,
+    "size": 109,
+    "nameId": 70837,
+    "name": "openLogSessionModal",
+    "largeHeaderOffset": 21002424
+  },
+  {
+    "id": 38319,
+    "headerOffset": 459956,
+    "offset": 17780225,
+    "size": 18,
+    "nameId": 96549,
+    "name": "closeLogSessionModal",
+    "largeHeaderOffset": 21002464
+  },
+  {
+    "id": 38373,
+    "headerOffset": 460604,
+    "offset": 17960435,
+    "size": 40,
+    "nameId": 70023,
+    "name": "handleStartRecording",
+    "largeHeaderOffset": 21004624
+  },
+  {
+    "id": 38388,
+    "headerOffset": 460784,
+    "offset": 17961906,
+    "size": 200,
+    "nameId": 74936,
+    "name": "_onSpeechVolumeChanged",
+    "largeHeaderOffset": 21005224
+  },
+  {
+    "id": 38389,
+    "headerOffset": 460796,
+    "offset": 17962106,
+    "size": 49,
+    "nameId": 81498,
+    "name": "_onSpeechResultsLoading",
+    "largeHeaderOffset": 21005264
+  },
+  {
+    "id": 38395,
+    "headerOffset": 460868,
+    "offset": 17964153,
+    "size": 56,
+    "nameId": 78425,
+    "name": "_onPartialTranscript",
+    "largeHeaderOffset": 21005504
+  },
+  {
+    "id": 38396,
+    "headerOffset": 460880,
+    "offset": 17964209,
+    "size": 138,
+    "nameId": 81497,
+    "name": "_onSpeechResult",
+    "largeHeaderOffset": 21005544
+  },
+  {
+    "id": 38402,
+    "headerOffset": 460952,
+    "offset": 17965369,
+    "size": 224,
+    "nameId": 39330,
+    "name": "stopRecording",
+    "largeHeaderOffset": 21005784
+  },
+  {
+    "id": 38662,
+    "headerOffset": 464072,
+    "offset": 17973777,
+    "size": 182,
+    "nameId": 81055,
+    "name": "_onBookmark",
+    "largeHeaderOffset": 21013224
+  },
+  {
+    "id": 39640,
+    "headerOffset": 475808,
+    "offset": 18068237,
+    "size": 265,
+    "nameId": 73402,
+    "name": "onMistakeUpdates",
+    "largeHeaderOffset": 21050852
+  },
+  {
+    "id": 39656,
+    "headerOffset": 476000,
+    "offset": 18069643,
+    "size": 614,
+    "nameId": 71611,
+    "name": "onToggleMemorizationMode",
+    "largeHeaderOffset": 21051412
+  },
+  {
+    "id": 39661,
+    "headerOffset": 476060,
+    "offset": 18071945,
+    "size": 192,
+    "nameId": 80548,
+    "name": "onPressSeeMistakes",
+    "largeHeaderOffset": 21051612
+  },
+  {
+    "id": 39662,
+    "headerOffset": 476072,
+    "offset": 18072137,
+    "size": 192,
+    "nameId": 80548,
+    "name": "onPressSeeMistakes",
+    "largeHeaderOffset": 21051652
+  },
+  {
+    "id": 39958,
+    "headerOffset": 479624,
+    "offset": 18113243,
+    "size": 135,
+    "nameId": 80548,
+    "name": "onPressSeeMistakes",
+    "largeHeaderOffset": 21063136
+  },
+  {
+    "id": 40247,
+    "headerOffset": 483092,
+    "offset": 18153186,
+    "size": 147,
+    "nameId": 80877,
+    "name": "onSelectMemorization",
+    "largeHeaderOffset": 21074360
+  },
+  {
+    "id": 40248,
+    "headerOffset": 483104,
+    "offset": 18153333,
+    "size": 67,
+    "nameId": 69883,
+    "name": "onEditMemorization",
+    "largeHeaderOffset": 21074400
+  },
+  {
+    "id": 40568,
+    "headerOffset": 486944,
+    "offset": 18177484,
+    "size": 68,
+    "nameId": 75890,
+    "name": "onMistakesScrolled",
+    "largeHeaderOffset": 21086640
+  },
+  {
+    "id": 40626,
+    "headerOffset": 487640,
+    "offset": 18182299,
+    "size": 144,
+    "nameId": 74984,
+    "name": "_openRecitationSection",
+    "largeHeaderOffset": 21088880
+  },
+  {
+    "id": 40628,
+    "headerOffset": 487664,
+    "offset": 18182495,
+    "size": 52,
+    "nameId": 96269,
+    "name": "_openReviewSection",
+    "largeHeaderOffset": 21088960
+  },
+  {
+    "id": 40631,
+    "headerOffset": 487700,
+    "offset": 18182637,
+    "size": 52,
+    "nameId": 96268,
+    "name": "_openReminders",
+    "largeHeaderOffset": 21089080
+  },
+  {
+    "id": 40643,
+    "headerOffset": 487844,
+    "offset": 18183772,
+    "size": 52,
+    "nameId": 91241,
+    "name": "_openSessionStartStop",
+    "largeHeaderOffset": 21089560
+  },
+  {
+    "id": 40646,
+    "headerOffset": 487880,
+    "offset": 18183928,
+    "size": 144,
+    "nameId": 96262,
+    "name": "_openMistakeFeedback",
+    "largeHeaderOffset": 21089680
+  },
+  {
+    "id": 40653,
+    "headerOffset": 487964,
+    "offset": 18184297,
+    "size": 174,
+    "nameId": 71631,
+    "name": "onAddChallenge",
+    "largeHeaderOffset": 21089960
+  },
+  {
+    "id": 40806,
+    "headerOffset": 489800,
+    "offset": 18198662,
+    "size": 143,
+    "nameId": 71631,
+    "name": "onAddChallenge",
+    "largeHeaderOffset": 21095748
+  },
+  {
+    "id": 40817,
+    "headerOffset": 489932,
+    "offset": 18199530,
+    "size": 93,
+    "nameId": 73827,
+    "name": "onPressMemorization",
+    "largeHeaderOffset": 21096068
+  },
+  {
+    "id": 40837,
+    "headerOffset": 490172,
+    "offset": 18201207,
+    "size": 18,
+    "nameId": 81502,
+    "name": "handleSessionSubmit",
+    "largeHeaderOffset": 21096748
+  },
+  {
+    "id": 41189,
+    "headerOffset": 494396,
+    "offset": 18229848,
+    "size": 109,
+    "nameId": 80509,
+    "name": "showSessions",
+    "largeHeaderOffset": 21109564
+  },
+  {
+    "id": 41190,
+    "headerOffset": 494408,
+    "offset": 18229957,
+    "size": 188,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21109604
+  },
+  {
+    "id": 41424,
+    "headerOffset": 497216,
+    "offset": 18253302,
+    "size": 85,
+    "nameId": 66034,
+    "name": "onToggleOptimizedReview",
+    "largeHeaderOffset": 21118060
+  },
+  {
+    "id": 41426,
+    "headerOffset": 497240,
+    "offset": 18253472,
+    "size": 78,
+    "nameId": 67791,
+    "name": "onPressEditMemorization",
+    "largeHeaderOffset": 21118140
+  },
+  {
+    "id": 41429,
+    "headerOffset": 497276,
+    "offset": 18253574,
+    "size": 131,
+    "nameId": 71117,
+    "name": "onMistakeThresholdChange",
+    "largeHeaderOffset": 21118260
+  },
+  {
+    "id": 41438,
+    "headerOffset": 497384,
+    "offset": 18254852,
+    "size": 781,
+    "nameId": 57157,
+    "name": "addSession",
+    "largeHeaderOffset": 21118620
+  },
+  {
+    "id": 41439,
+    "headerOffset": 497396,
+    "offset": 13726510,
+    "size": 0,
+    "nameId": 43280,
+    "name": "removeSession",
+    "largeHeaderOffset": 21118660
+  },
+  {
+    "id": 41440,
+    "headerOffset": 497408,
+    "offset": 18255633,
+    "size": 136,
+    "nameId": 96653,
+    "name": "copySessionsToJson",
+    "largeHeaderOffset": 21118700
+  },
+  {
+    "id": 41441,
+    "headerOffset": 497420,
+    "offset": 18255769,
+    "size": 232,
+    "nameId": 98438,
+    "name": "parseJsonSessions",
+    "largeHeaderOffset": 21118740
+  },
+  {
+    "id": 41474,
+    "headerOffset": 497816,
+    "offset": 18260299,
+    "size": 178,
+    "nameId": 86428,
+    "name": "FSRSError",
+    "largeHeaderOffset": 21120048
+  },
+  {
+    "id": 41475,
+    "headerOffset": 497828,
+    "offset": 18260477,
+    "size": 168,
+    "nameId": 86429,
+    "name": "FSRSValidationError",
+    "largeHeaderOffset": 21120088
+  },
+  {
+    "id": 41481,
+    "headerOffset": 497900,
+    "offset": 18261467,
+    "size": 114,
+    "nameId": 42673,
+    "name": "review_log",
+    "largeHeaderOffset": 21120288
+  },
+  {
+    "id": 41485,
+    "headerOffset": 497948,
+    "offset": 18262163,
+    "size": 161,
+    "nameId": 37689,
+    "name": "preview",
+    "largeHeaderOffset": 21120448
+  },
+  {
+    "id": 41486,
+    "headerOffset": 497960,
+    "offset": 18262324,
+    "size": 31,
+    "nameId": 62754,
+    "name": "previewIterator",
+    "largeHeaderOffset": 21120488
+  },
+  {
+    "id": 41487,
+    "headerOffset": 497972,
+    "offset": 18262355,
+    "size": 115,
+    "nameId": 30015,
+    "name": "review",
+    "largeHeaderOffset": 21120528
+  },
+  {
+    "id": 41495,
+    "headerOffset": 498068,
+    "offset": 18263852,
+    "size": 145,
+    "nameId": 53308,
+    "name": "FSRSAlgorithm",
+    "largeHeaderOffset": 21120728
+  },
+  {
+    "id": 41503,
+    "headerOffset": 498164,
+    "offset": 18264409,
+    "size": 59,
+    "nameId": 37932,
+    "name": "init_stability",
+    "largeHeaderOffset": 21120888
+  },
+  {
+    "id": 41504,
+    "headerOffset": 498176,
+    "offset": 18264468,
+    "size": 95,
+    "nameId": 44116,
+    "name": "init_difficulty",
+    "largeHeaderOffset": 21120928
+  },
+  {
+    "id": 41508,
+    "headerOffset": 498224,
+    "offset": 18264971,
+    "size": 134,
+    "nameId": 56607,
+    "name": "next_difficulty",
+    "largeHeaderOffset": 21121088
+  },
+  {
+    "id": 41510,
+    "headerOffset": 498248,
+    "offset": 18265186,
+    "size": 262,
+    "nameId": 39335,
+    "name": "next_recall_stability",
+    "largeHeaderOffset": 21121168
+  },
+  {
+    "id": 41511,
+    "headerOffset": 498260,
+    "offset": 18265448,
+    "size": 207,
+    "nameId": 42730,
+    "name": "next_forget_stability",
+    "largeHeaderOffset": 21121208
+  },
+  {
+    "id": 41512,
+    "headerOffset": 498272,
+    "offset": 18265655,
+    "size": 211,
+    "nameId": 56087,
+    "name": "next_short_term_stability",
+    "largeHeaderOffset": 21121248
+  },
+  {
+    "id": 41519,
+    "headerOffset": 498356,
+    "offset": 18267569,
+    "size": 662,
+    "nameId": 63116,
+    "name": "reviewState",
+    "largeHeaderOffset": 21121528
+  },
+  {
+    "id": 41527,
+    "headerOffset": 498452,
+    "offset": 18269078,
+    "size": 260,
+    "nameId": 63116,
+    "name": "reviewState",
+    "largeHeaderOffset": 21121848
+  },
+  {
+    "id": 41536,
+    "headerOffset": 498560,
+    "offset": 18271752,
+    "size": 190,
+    "nameId": 44320,
+    "name": "FSRS",
+    "largeHeaderOffset": 21122224
+  },
+  {
+    "id": 41566,
+    "headerOffset": 498920,
+    "offset": 18276190,
+    "size": 97,
+    "nameId": 71392,
+    "name": "onTargetRetentionChange",
+    "largeHeaderOffset": 21123384
+  },
+  {
+    "id": 41618,
+    "headerOffset": 499544,
+    "offset": 18280026,
+    "size": 93,
+    "nameId": 80509,
+    "name": "showSessions",
+    "largeHeaderOffset": 21125104
+  },
+  {
+    "id": 41619,
+    "headerOffset": 499556,
+    "offset": 18280119,
+    "size": 47,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21125144
+  },
+  {
+    "id": 41703,
+    "headerOffset": 500564,
+    "offset": 18291136,
+    "size": 53,
+    "nameId": 30015,
+    "name": "review",
+    "largeHeaderOffset": 21128104
+  },
+  {
+    "id": 41754,
+    "headerOffset": 501176,
+    "offset": 18295216,
+    "size": 78,
+    "nameId": 72899,
+    "name": "onCustomGoalPressed",
+    "largeHeaderOffset": 21129984
+  },
+  {
+    "id": 41760,
+    "headerOffset": 501248,
+    "offset": 18295678,
+    "size": 98,
+    "nameId": 71035,
+    "name": "onSeeAllSessions",
+    "largeHeaderOffset": 21130224
+  },
+  {
+    "id": 41764,
+    "headerOffset": 501296,
+    "offset": 18296413,
+    "size": 52,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21130344
+  },
+  {
+    "id": 41782,
+    "headerOffset": 501512,
+    "offset": 18297413,
+    "size": 101,
+    "nameId": 80509,
+    "name": "showSessions",
+    "largeHeaderOffset": 21130864
+  },
+  {
+    "id": 41783,
+    "headerOffset": 501524,
+    "offset": 18297514,
+    "size": 72,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21130904
+  },
+  {
+    "id": 41875,
+    "headerOffset": 502628,
+    "offset": 18305185,
+    "size": 54,
+    "nameId": 77985,
+    "name": "onToggleAdvanceOnFirstMistake",
+    "largeHeaderOffset": 21134144
+  },
+  {
+    "id": 41926,
+    "headerOffset": 503240,
+    "offset": 18309760,
+    "size": 103,
+    "nameId": 70316,
+    "name": "onPressTajweedColors",
+    "largeHeaderOffset": 21135904
+  },
+  {
+    "id": 41928,
+    "headerOffset": 503264,
+    "offset": 18310068,
+    "size": 205,
+    "nameId": 80433,
+    "name": "onPressMistakes",
+    "largeHeaderOffset": 21135984
+  },
+  {
+    "id": 41929,
+    "headerOffset": 503276,
+    "offset": 18310273,
+    "size": 87,
+    "nameId": 71675,
+    "name": "onPressHighlightHiddenWords",
+    "largeHeaderOffset": 21136024
+  },
+  {
+    "id": 41930,
+    "headerOffset": 503288,
+    "offset": 18310360,
+    "size": 98,
+    "nameId": 37953,
+    "name": "onTajweedInfoPress",
+    "largeHeaderOffset": 21136064
+  },
+  {
+    "id": 41937,
+    "headerOffset": 503372,
+    "offset": 18311072,
+    "size": 110,
+    "nameId": 72515,
+    "name": "onToggleResumableSessions",
+    "largeHeaderOffset": 21136264
+  },
+  {
+    "id": 41941,
+    "headerOffset": 503420,
+    "offset": 18311667,
+    "size": 110,
+    "nameId": 69721,
+    "name": "onToggleCorrectionRecitationMode",
+    "largeHeaderOffset": 21136424
+  },
+  {
+    "id": 42096,
+    "headerOffset": 505280,
+    "offset": 18325535,
+    "size": 60,
+    "nameId": 68396,
+    "name": "showAchievement",
+    "largeHeaderOffset": 21141760
+  },
+  {
+    "id": 42192,
+    "headerOffset": 506432,
+    "offset": 18331948,
+    "size": 62,
+    "nameId": 90207,
+    "name": "ProgressDemoTsx1",
+    "largeHeaderOffset": 21142040
+  },
+  {
+    "id": 42279,
+    "headerOffset": 507476,
+    "offset": 10965402,
+    "size": 4,
+    "nameId": 54581,
+    "name": "setupAudioSession",
+    "largeHeaderOffset": 21144800
+  },
+  {
+    "id": 42287,
+    "headerOffset": 507572,
+    "offset": 18340616,
+    "size": 17,
+    "nameId": 61511,
+    "name": "isRecording",
+    "largeHeaderOffset": 21145120
+  },
+  {
+    "id": 42417,
+    "headerOffset": 509132,
+    "offset": 18352083,
+    "size": 195,
+    "nameId": 66766,
+    "name": "onToggleMistakeAudio",
+    "largeHeaderOffset": 21149296
+  },
+  {
+    "id": 42419,
+    "headerOffset": 509156,
+    "offset": 18352362,
+    "size": 195,
+    "nameId": 80991,
+    "name": "onToggleMistakeVibration",
+    "largeHeaderOffset": 21149376
+  },
+  {
+    "id": 42604,
+    "headerOffset": 511376,
+    "offset": 18367348,
+    "size": 512,
+    "nameId": 54333,
+    "name": "PersistGate",
+    "largeHeaderOffset": 21156488
+  },
+  {
+    "id": 42682,
+    "headerOffset": 512312,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 80139,
+    "name": "handleProgress",
+    "largeHeaderOffset": 21158472
+  },
+  {
+    "id": 43442,
+    "headerOffset": 521432,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 50356,
+    "name": "_refreshSession",
+    "largeHeaderOffset": 21190428
+  },
+  {
+    "id": 44497,
+    "headerOffset": 534092,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 60055,
+    "name": "persistIdentity",
+    "largeHeaderOffset": 21237256
+  },
+  {
+    "id": 44499,
+    "headerOffset": 534116,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 41049,
+    "name": "persistDeviceId",
+    "largeHeaderOffset": 21237336
+  },
+  {
+    "id": 44501,
+    "headerOffset": 534140,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 38924,
+    "name": "persistDistinctId",
+    "largeHeaderOffset": 21237416
+  },
+  {
+    "id": 44503,
+    "headerOffset": 534164,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 61951,
+    "name": "persistUserId",
+    "largeHeaderOffset": 21237496
+  },
+  {
+    "id": 44507,
+    "headerOffset": 534212,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 50427,
+    "name": "persistSuperProperties",
+    "largeHeaderOffset": 21237656
+  },
+  {
+    "id": 44511,
+    "headerOffset": 534260,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 62581,
+    "name": "persistTimeEvents",
+    "largeHeaderOffset": 21237816
+  },
+  {
+    "id": 44515,
+    "headerOffset": 534308,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 29762,
+    "name": "persistOptedOut",
+    "largeHeaderOffset": 21237976
+  },
+  {
+    "id": 44523,
+    "headerOffset": 534404,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 5720,
+    "name": "persistAppHasOpenedBefore",
+    "largeHeaderOffset": 21238296
+  },
+  {
+    "id": 45378,
+    "headerOffset": 544664,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 48966,
+    "name": "setAudioSessionActivity",
+    "largeHeaderOffset": 21275932
+  },
+  {
+    "id": 45380,
+    "headerOffset": 544688,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 36674,
+    "name": "requestRecordingPermissions",
+    "largeHeaderOffset": 21276012
+  },
+  {
+    "id": 45382,
+    "headerOffset": 544712,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 53957,
+    "name": "checkRecordingPermissions",
+    "largeHeaderOffset": 21276092
+  },
+  {
+    "id": 46000,
+    "headerOffset": 552128,
+    "offset": 18780651,
+    "size": 658,
+    "nameId": 42687,
+    "name": "injectEndpoint",
+    "largeHeaderOffset": 21307944
+  },
+  {
+    "id": 46022,
+    "headerOffset": 552392,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 79509,
+    "name": "executeEndpoint",
+    "largeHeaderOffset": 21308976
+  },
+  {
+    "id": 46053,
+    "headerOffset": 552764,
+    "offset": 18789115,
+    "size": 332,
+    "nameId": 42688,
+    "name": "injectEndpoints",
+    "largeHeaderOffset": 21310288
+  },
+  {
+    "id": 46058,
+    "headerOffset": 552824,
+    "offset": 18789646,
+    "size": 273,
+    "nameId": 114599,
+    "name": "enhanceEndpoints",
+    "largeHeaderOffset": 21310516
+  },
+  {
+    "id": 46090,
+    "headerOffset": 553208,
+    "offset": 18791826,
+    "size": 378,
+    "nameId": 42687,
+    "name": "injectEndpoint",
+    "largeHeaderOffset": 21311872
+  },
+  {
+    "id": 46560,
+    "headerOffset": 558848,
+    "offset": 18838460,
+    "size": 24,
+    "nameId": 97096,
+    "name": "progressTsx3",
+    "largeHeaderOffset": 21332008
+  },
+  {
+    "id": 46561,
+    "headerOffset": 558860,
+    "offset": 18858677,
+    "size": 86,
+    "nameId": 79829,
+    "name": "progressTsx4",
+    "largeHeaderOffset": 21332048
+  },
+  {
+    "id": 46562,
+    "headerOffset": 558872,
+    "offset": 18858763,
+    "size": 50,
+    "nameId": 97098,
+    "name": "progressTsx5",
+    "largeHeaderOffset": 21332088
+  },
+  {
+    "id": 46702,
+    "headerOffset": 560552,
+    "offset": 18871422,
+    "size": 32,
+    "nameId": 97086,
+    "name": "progressRingTsx1",
+    "largeHeaderOffset": 21337852
+  },
+  {
+    "id": 46703,
+    "headerOffset": 560564,
+    "offset": 18871454,
+    "size": 78,
+    "nameId": 97088,
+    "name": "progressRingTsx2",
+    "largeHeaderOffset": 21337892
+  },
+  {
+    "id": 46704,
+    "headerOffset": 560576,
+    "offset": 18871532,
+    "size": 32,
+    "nameId": 97090,
+    "name": "progressRingTsx3",
+    "largeHeaderOffset": 21337932
+  },
+  {
+    "id": 46705,
+    "headerOffset": 560588,
+    "offset": 18871564,
+    "size": 37,
+    "nameId": 97092,
+    "name": "progressRingTsx4",
+    "largeHeaderOffset": 21337972
+  },
+  {
+    "id": 46706,
+    "headerOffset": 560600,
+    "offset": 18871601,
+    "size": 20,
+    "nameId": 79825,
+    "name": "progressRingTsx5",
+    "largeHeaderOffset": 21338012
+  },
+  {
+    "id": 46825,
+    "headerOffset": 562028,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 55938,
+    "name": "onMistakeUpdated",
+    "largeHeaderOffset": 21344312
+  },
+  {
+    "id": 46912,
+    "headerOffset": 563072,
+    "offset": 18925786,
+    "size": 91,
+    "nameId": 65679,
+    "name": "RecitationAudioModalTsx1",
+    "largeHeaderOffset": 21348420
+  },
+  {
+    "id": 46913,
+    "headerOffset": 563084,
+    "offset": 18925877,
+    "size": 153,
+    "nameId": 80786,
+    "name": "RecitationAudioModalTsx2",
+    "largeHeaderOffset": 21348460
+  },
+  {
+    "id": 46914,
+    "headerOffset": 563096,
+    "offset": 18926030,
+    "size": 55,
+    "nameId": 90899,
+    "name": "RecitationAudioModalTsx3",
+    "largeHeaderOffset": 21348500
+  },
+  {
+    "id": 46919,
+    "headerOffset": 563156,
+    "offset": 18926125,
+    "size": 38,
+    "nameId": 90905,
+    "name": "RecitationAudioModalTsx6",
+    "largeHeaderOffset": 21348700
+  },
+  {
+    "id": 46920,
+    "headerOffset": 563168,
+    "offset": 18926163,
+    "size": 119,
+    "nameId": 90903,
+    "name": "RecitationAudioModalTsx5",
+    "largeHeaderOffset": 21348740
+  },
+  {
+    "id": 46921,
+    "headerOffset": 563180,
+    "offset": 18926282,
+    "size": 131,
+    "nameId": 90901,
+    "name": "RecitationAudioModalTsx4",
+    "largeHeaderOffset": 21348780
+  },
+  {
+    "id": 47030,
+    "headerOffset": 564488,
+    "offset": 18939438,
+    "size": 35,
+    "nameId": 78121,
+    "name": "ProgressPillTsx1",
+    "largeHeaderOffset": 21353368
+  },
+  {
+    "id": 47322,
+    "headerOffset": 567992,
+    "offset": 18981317,
+    "size": 141,
+    "nameId": 79128,
+    "name": "BookmarkTsx1",
+    "largeHeaderOffset": 21365988
+  },
+  {
+    "id": 47413,
+    "headerOffset": 569084,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 58586,
+    "name": "setStreakReminder",
+    "largeHeaderOffset": 21370072
+  },
+  {
+    "id": 47415,
+    "headerOffset": 569108,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 57965,
+    "name": "cancelStreakReminder",
+    "largeHeaderOffset": 21370152
+  },
+  {
+    "id": 47454,
+    "headerOffset": 569576,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21371672
+  },
+  {
+    "id": 47456,
+    "headerOffset": 569600,
+    "offset": 18995178,
+    "size": 142,
+    "nameId": 56098,
+    "name": "endSession",
+    "largeHeaderOffset": 21371804
+  },
+  {
+    "id": 47457,
+    "headerOffset": 569612,
+    "offset": 18995320,
+    "size": 220,
+    "nameId": 39330,
+    "name": "stopRecording",
+    "largeHeaderOffset": 21371844
+  },
+  {
+    "id": 47458,
+    "headerOffset": 569624,
+    "offset": 18995540,
+    "size": 43,
+    "nameId": 46842,
+    "name": "newSession",
+    "largeHeaderOffset": 21371884
+  },
+  {
+    "id": 47662,
+    "headerOffset": 572072,
+    "offset": 18871454,
+    "size": 78,
+    "nameId": 80375,
+    "name": "LiveTaskProgressBarTsx1",
+    "largeHeaderOffset": 21380256
+  },
+  {
+    "id": 47666,
+    "headerOffset": 572120,
+    "offset": 18838460,
+    "size": 24,
+    "nameId": 89051,
+    "name": "LiveTaskProgressBarTsx2",
+    "largeHeaderOffset": 21380416
+  },
+  {
+    "id": 47736,
+    "headerOffset": 572960,
+    "offset": 19019376,
+    "size": 31,
+    "nameId": 46842,
+    "name": "newSession",
+    "largeHeaderOffset": 21383300
+  },
+  {
+    "id": 47740,
+    "headerOffset": 573008,
+    "offset": 19019479,
+    "size": 54,
+    "nameId": 78857,
+    "name": "MemorizationModeControlsTsx1",
+    "largeHeaderOffset": 21383460
+  },
+  {
+    "id": 48008,
+    "headerOffset": 576224,
+    "offset": 19053861,
+    "size": 62,
+    "nameId": 90209,
+    "name": "ProgressRingTsx1",
+    "largeHeaderOffset": 21394684
+  },
+  {
+    "id": 48009,
+    "headerOffset": 576236,
+    "offset": 19053923,
+    "size": 145,
+    "nameId": 82668,
+    "name": "ProgressRingTsx2",
+    "largeHeaderOffset": 21394724
+  },
+  {
+    "id": 48010,
+    "headerOffset": 576248,
+    "offset": 19054068,
+    "size": 112,
+    "nameId": 90212,
+    "name": "ProgressRingTsx3",
+    "largeHeaderOffset": 21394764
+  },
+  {
+    "id": 48204,
+    "headerOffset": 578576,
+    "offset": 19070103,
+    "size": 90,
+    "nameId": 91853,
+    "name": "TemporarySessionToggleTsx1",
+    "largeHeaderOffset": 21402348
+  },
+  {
+    "id": 48222,
+    "headerOffset": 578792,
+    "offset": 18637317,
+    "size": 14,
+    "nameId": 89587,
+    "name": "MemorizationEditorModalTsx1",
+    "largeHeaderOffset": 21403148
+  },
+  {
+    "id": 48223,
+    "headerOffset": 578804,
+    "offset": 19023929,
+    "size": 28,
+    "nameId": 82273,
+    "name": "MemorizationEditorModalTsx2",
+    "largeHeaderOffset": 21403188
+  },
+  {
+    "id": 48349,
+    "headerOffset": 580316,
+    "offset": 18838460,
+    "size": 24,
+    "nameId": 89578,
+    "name": "MemorizationCompletionCardTsx1",
+    "largeHeaderOffset": 21408768
+  },
+  {
+    "id": 48350,
+    "headerOffset": 580328,
+    "offset": 18838460,
+    "size": 24,
+    "nameId": 89580,
+    "name": "MemorizationCompletionCardTsx2",
+    "largeHeaderOffset": 21408808
+  },
+  {
+    "id": 48527,
+    "headerOffset": 582452,
+    "offset": 19100199,
+    "size": 217,
+    "nameId": 41870,
+    "name": "selectReview",
+    "largeHeaderOffset": 21415600
+  },
+  {
+    "id": 48583,
+    "headerOffset": 583124,
+    "offset": 19106683,
+    "size": 435,
+    "nameId": 62754,
+    "name": "previewIterator",
+    "largeHeaderOffset": 21417604
+  },
+  {
+    "id": 50395,
+    "headerOffset": 604868,
+    "offset": 19358800,
+    "size": 68,
+    "nameId": 57672,
+    "name": "onPartialTranscript",
+    "largeHeaderOffset": 21502732
+  },
+  {
+    "id": 50400,
+    "headerOffset": 604928,
+    "offset": 19359081,
+    "size": 68,
+    "nameId": 57672,
+    "name": "onPartialTranscript",
+    "largeHeaderOffset": 21502932
+  },
+  {
+    "id": 50404,
+    "headerOffset": 604976,
+    "offset": 19359302,
+    "size": 68,
+    "nameId": 57672,
+    "name": "onPartialTranscript",
+    "largeHeaderOffset": 21503092
+  },
+  {
+    "id": 50744,
+    "headerOffset": 609056,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 39867,
+    "name": "loadSession",
+    "largeHeaderOffset": 21520052
+  },
+  {
+    "id": 50817,
+    "headerOffset": 609932,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 70102,
+    "name": "loadSessionGroupsAsync",
+    "largeHeaderOffset": 21523460
+  },
+  {
+    "id": 50890,
+    "headerOffset": 610808,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 57982,
+    "name": "startSession",
+    "largeHeaderOffset": 21527044
+  },
+  {
+    "id": 50907,
+    "headerOffset": 611012,
+    "offset": 16658536,
+    "size": 42,
+    "nameId": 70610,
+    "name": "showGaplessAudioMigrationModal",
+    "largeHeaderOffset": 21528728
+  },
+  {
+    "id": 51061,
+    "headerOffset": 612860,
+    "offset": 19452087,
+    "size": 30,
+    "nameId": 82867,
+    "name": "usePagesHeatmapTouchHandlerTs1",
+    "largeHeaderOffset": 21537808
+  },
+  {
+    "id": 51062,
+    "headerOffset": 612872,
+    "offset": 19452087,
+    "size": 30,
+    "nameId": 97748,
+    "name": "usePagesHeatmapTouchHandlerTs2",
+    "largeHeaderOffset": 21537848
+  },
+  {
+    "id": 51753,
+    "headerOffset": 621164,
+    "offset": 19571521,
+    "size": 31,
+    "nameId": 97094,
+    "name": "progressTsx2",
+    "largeHeaderOffset": 21570856
+  }
+]

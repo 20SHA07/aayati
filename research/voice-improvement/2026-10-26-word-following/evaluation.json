@@ -1,0 +1,150 @@
+{
+  "workerSha256": "4dc4e16a0f914ed760a9f8426a9d749da3e86d1634cc550d87471b72cb5c3822",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "note": "Canonical tracking replay, not human-rated pronunciation accuracy. Timing is offline benchmark work, not browser latency. Recording labels derived from the visible passage require acoustic review.",
+  "scenarios": [
+    {
+      "name": "tarteel-recording",
+      "referenceWords": 53,
+      "spokenUniqueWords": 53,
+      "confirmedWords": 48,
+      "correctConfirmedWords": 48,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [
+        "14:19:11",
+        "14:19:12",
+        "14:20:2",
+        "14:21:2",
+        "14:21:6"
+      ],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "14:19:11",
+          "heardText": "وياتي"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "14:19:12",
+          "heardText": "وياتي"
+        },
+        {
+          "kind": "different",
+          "wordKey": "14:20:2",
+          "heardText": "هذا"
+        },
+        {
+          "kind": "different",
+          "wordKey": "14:21:2",
+          "heardText": "الا"
+        },
+        {
+          "kind": "different",
+          "wordKey": "14:21:6",
+          "heardText": "الذين"
+        }
+      ],
+      "firstTextAudioSeconds": 1.6,
+      "firstFinalAudioSeconds": 5.2,
+      "processingCpuMs": 64157,
+      "processingWallMs": 64132.911,
+      "decodeCount": 49,
+      "rawTranscriptCoverage": {
+        "expectedWords": 53,
+        "predictedWords": 61,
+        "matchedWordOccurrences": 43,
+        "canonicalWordCoverage": 43,
+        "canonicalWordTotal": 53,
+        "sequenceRecall": 0.811,
+        "sequencePrecision": 0.705,
+        "wordErrorRate": 0.358
+      }
+    },
+    {
+      "name": "ikhlas-control",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.8,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 11453,
+      "processingWallMs": 12227.091,
+      "decodeCount": 20,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "ikhlas-skip-verse2",
+      "referenceWords": 15,
+      "spokenUniqueWords": 13,
+      "confirmedWords": 13,
+      "correctConfirmedWords": 13,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "112:2:1",
+          "heardText": "لم"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "112:2:2",
+          "heardText": "لم"
+        }
+      ],
+      "firstTextAudioSeconds": 2.2,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 15078,
+      "processingWallMs": 16985.018,
+      "decodeCount": 10,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 13,
+        "matchedWordOccurrences": 13,
+        "canonicalWordCoverage": 13,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.867,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0.133
+      }
+    },
+    {
+      "name": "ikhlas-repeat-verse2",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 16172,
+      "processingWallMs": 16918.97,
+      "decodeCount": 23,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 17,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 0.882,
+        "wordErrorRate": 0.133
+      }
+    }
+  ]
+}

@@ -1,0 +1,627 @@
+[
+  {
+    "index": 18325,
+    "offset": 1821184,
+    "text": "expectedTranscript"
+  },
+  {
+    "index": 18326,
+    "offset": 1821230,
+    "text": "receivedTranscript"
+  },
+  {
+    "index": 20367,
+    "offset": 2003708,
+    "text": "selectActiveQuranSessionsDB"
+  },
+  {
+    "index": 20464,
+    "offset": 2006120,
+    "text": "existsMMKV"
+  },
+  {
+    "index": 22118,
+    "offset": 2054098,
+    "text": "fsrs"
+  },
+  {
+    "index": 22119,
+    "offset": 2054098,
+    "text": "fsrs-6"
+  },
+  {
+    "index": 24317,
+    "offset": 2149448,
+    "text": "selectActiveQuranSessionsWithinDateRangeDB"
+  },
+  {
+    "index": 25919,
+    "offset": 2194659,
+    "text": "FSRS"
+  },
+  {
+    "index": 25920,
+    "offset": 2194659,
+    "text": "FSRS5_DEFAULT_DECAY"
+  },
+  {
+    "index": 27201,
+    "offset": 2241033,
+    "text": "FSRS6_DEFAULT_DECAY"
+  },
+  {
+    "index": 27282,
+    "offset": 2243532,
+    "text": "NotificationsMMKV"
+  },
+  {
+    "index": 27640,
+    "offset": 2256662,
+    "text": "getMMKVFactory"
+  },
+  {
+    "index": 27771,
+    "offset": 2261234,
+    "text": "selectActiveQuranSessionsByIdsOldestFirstDB"
+  },
+  {
+    "index": 28876,
+    "offset": 2313287,
+    "text": "ReduxMMKV"
+  },
+  {
+    "index": 28877,
+    "offset": 2313287,
+    "text": "ReduxMMKVBase"
+  },
+  {
+    "index": 30689,
+    "offset": 2374632,
+    "text": "selectActiveQuranSessionsByIdsAsArraysDB"
+  },
+  {
+    "index": 30846,
+    "offset": 2379685,
+    "text": "fsrs6"
+  },
+  {
+    "index": 30847,
+    "offset": 2379685,
+    "text": "fsrs6Days"
+  },
+  {
+    "index": 33158,
+    "offset": 2466211,
+    "text": "initializeMMKV"
+  },
+  {
+    "index": 34679,
+    "offset": 2543829,
+    "text": "getReciterMMKVKey"
+  },
+  {
+    "index": 35100,
+    "offset": 2561697,
+    "text": "GrowthBookMMKV"
+  },
+  {
+    "index": 35114,
+    "offset": 2562049,
+    "text": "SkanMMKV"
+  },
+  {
+    "index": 35119,
+    "offset": 2562228,
+    "text": "createMockMMKV"
+  },
+  {
+    "index": 35134,
+    "offset": 2562597,
+    "text": "deleteMMKV"
+  },
+  {
+    "index": 35163,
+    "offset": 2563455,
+    "text": "FSRSVersion"
+  },
+  {
+    "index": 36102,
+    "offset": 2624691,
+    "text": "getDefaultMMKVInstance"
+  },
+  {
+    "index": 46209,
+    "offset": 2790924,
+    "text": "AppContextMMKV"
+  },
+  {
+    "index": 46211,
+    "offset": 2790934,
+    "text": "MMKVPath"
+  },
+  {
+    "index": 46285,
+    "offset": 2792139,
+    "text": "AudioManifestMMKV"
+  },
+  {
+    "index": 47133,
+    "offset": 2848228,
+    "text": "fsrs6Group"
+  },
+  {
+    "index": 47567,
+    "offset": 2875852,
+    "text": "FSRSAlgorithm"
+  },
+  {
+    "index": 47570,
+    "offset": 2875873,
+    "text": "FSRS_6"
+  },
+  {
+    "index": 47571,
+    "offset": 2875945,
+    "text": "FSRS_FACTOR"
+  },
+  {
+    "index": 47572,
+    "offset": 2875957,
+    "text": "FSRS_DECAY"
+  },
+  {
+    "index": 47574,
+    "offset": 2876076,
+    "text": "FTSearchMMKV"
+  },
+  {
+    "index": 48774,
+    "offset": 2935111,
+    "text": "recognitionModel"
+  },
+  {
+    "index": 51119,
+    "offset": 3040765,
+    "text": "fsrs6NextDays"
+  },
+  {
+    "index": 51767,
+    "offset": 3056456,
+    "text": "backlogFsrs6"
+  },
+  {
+    "index": 52220,
+    "offset": 3065605,
+    "text": "fsrs6Recall"
+  },
+  {
+    "index": 52892,
+    "offset": 3148345,
+    "text": "avgRecallFsrs6"
+  },
+  {
+    "index": 52929,
+    "offset": 3150086,
+    "text": "defaultMMKVInstanceId"
+  },
+  {
+    "index": 54758,
+    "offset": 3260812,
+    "text": "dueTodayFsrs6"
+  },
+  {
+    "index": 55370,
+    "offset": 3284325,
+    "text": "onPartialTranscript"
+  },
+  {
+    "index": 55519,
+    "offset": 3296977,
+    "text": "srsMistakesClean"
+  },
+  {
+    "index": 56527,
+    "offset": 3343590,
+    "text": "srsMistakesCounted"
+  },
+  {
+    "index": 57123,
+    "offset": 3365634,
+    "text": "createMMKV"
+  },
+  {
+    "index": 57124,
+    "offset": 3365634,
+    "text": "createMMKVHook"
+  },
+  {
+    "index": 57125,
+    "offset": 3365648,
+    "text": "createMMKVStorageAdapter"
+  },
+  {
+    "index": 57915,
+    "offset": 3406269,
+    "text": "dueNext7Fsrs6"
+  },
+  {
+    "index": 59089,
+    "offset": 3475799,
+    "text": "getIsFsrs6Enabled"
+  },
+  {
+    "index": 59385,
+    "offset": 3488156,
+    "text": "useMMKVString"
+  },
+  {
+    "index": 63441,
+    "offset": 3743685,
+    "text": "useFsrs6"
+  },
+  {
+    "index": 63530,
+    "offset": 3745870,
+    "text": "useMMKV"
+  },
+  {
+    "index": 63531,
+    "offset": 3745870,
+    "text": "useMMKVBoolean"
+  },
+  {
+    "index": 63532,
+    "offset": 3745912,
+    "text": "useMMKVBuffer"
+  },
+  {
+    "index": 63533,
+    "offset": 3745925,
+    "text": "useMMKVKeys"
+  },
+  {
+    "index": 63534,
+    "offset": 3745962,
+    "text": "useMMKVListener"
+  },
+  {
+    "index": 63535,
+    "offset": 3745977,
+    "text": "useMMKVNumber"
+  },
+  {
+    "index": 63536,
+    "offset": 3745990,
+    "text": "useMMKVObject"
+  },
+  {
+    "index": 65791,
+    "offset": 1740610,
+    "text": "\n    CREATE TABLE IF NOT EXISTS segments (\n      reciter_id INTEGER NOT NULL,\n      surah_number INTEGER NOT NULL,\n      ayah_number INTEGER NOT NULL,\n      start_time INTEGER NOT NULL,\n      end_time INTEGER NOT NULL,\n      timings TEXT,\n      UNIQUE (reciter_id, surah_number, ayah_number)\n    );\n  "
+  },
+  {
+    "index": 66164,
+    "offset": 1821068,
+    "text": "\n  json_object(\n    'id', id,\n    'sessionId', sessionId,\n    'mistakeType', mistakeType,\n    'expectedTranscript', expectedTranscript,\n    'receivedTranscript', receivedTranscript,\n    'positions', json(positions),\n    'ayah', ayah,\n    'correctedUpToWordNumber', correctedUpToWordNumber,\n    'stateIndexStart', stateIndexStart,\n    'stateIndexEnd', stateIndexEnd,\n    'startTimeMs', startTimeMs,\n    'endTimeMs', endTimeMs,\n    'createdAt', createdAt,\n    'updatedAt', updatedAt,\n    'removedAt', removedAt,\n    'createdBy', createdBy,\n    'removedBy', removedBy,\n    'syncedAt', syncedAt\n  )\n"
+  },
+  {
+    "index": 67082,
+    "offset": 1993561,
+    "text": "\n    CREATE TABLE IF NOT EXISTS audio_file_versions (\n      reciter_id INTEGER NOT NULL,\n      surah_number INTEGER NOT NULL,\n      version INTEGER,\n      segments_version INTEGER,\n      PRIMARY KEY (reciter_id, surah_number)\n    );\n  "
+  },
+  {
+    "index": 68221,
+    "offset": 2083679,
+    "text": "ts-fsrs 5.0 added configurable learning steps, like Anki. A new page has to be recalled a few times on the first day before the long-term schedule starts."
+  },
+  {
+    "index": 68726,
+    "offset": 2137454,
+    "text": "/mmkv"
+  },
+  {
+    "index": 68727,
+    "offset": 2137455,
+    "text": "mmkv"
+  },
+  {
+    "index": 68728,
+    "offset": 2137455,
+    "text": "mmkv.default"
+  },
+  {
+    "index": 70016,
+    "offset": 2256665,
+    "text": "MMKVFactory"
+  },
+  {
+    "index": 70397,
+    "offset": 2293622,
+    "text": "toFsrsCard"
+  },
+  {
+    "index": 71915,
+    "offset": 2436199,
+    "text": "Replays your history with the legacy engine (ts-fsrs 4.7) and FSRS-6 (ts-fsrs 5.4) using the same grades, and explains every page that ends up different."
+  },
+  {
+    "index": 72108,
+    "offset": 2447551,
+    "text": "wss://voice-v2.tarteel.io"
+  },
+  {
+    "index": 73103,
+    "offset": 2563864,
+    "text": "createExtendedMMKV"
+  },
+  {
+    "index": 73548,
+    "offset": 2617516,
+    "text": ". Must be 17, 19 or 21 for FSRSv4, 5 and 6 respectively."
+  },
+  {
+    "index": 73912,
+    "offset": 2651028,
+    "text": "Replays your recitation history twice: once with the legacy engine (FSRS-5 via ts-fsrs 4.7, what the app runs today) and once with FSRS-6 (ts-fsrs 5.4). Both get exactly the same grades, because grades come from your mistakes, not from the engine. Every difference is the maths."
+  },
+  {
+    "index": 75952,
+    "offset": 2790934,
+    "text": "MMKV"
+  },
+  {
+    "index": 75983,
+    "offset": 2792152,
+    "text": "MMKV: Type "
+  },
+  {
+    "index": 75984,
+    "offset": 2792152,
+    "text": "MMKV: Type object ("
+  },
+  {
+    "index": 75999,
+    "offset": 2793202,
+    "text": "recallAt_fsrsRecallCurveTs1Factory"
+  },
+  {
+    "index": 76512,
+    "offset": 2875879,
+    "text": "function recallAt_fsrsRecallCurveTs1(elapsedDays,stability){const{FSRS_FACTOR,FSRS_DECAY}=this.__closure;return Math.pow(1+FSRS_FACTOR*Math.max(0,elapsedDays)/Math.max(stability,1e-3),FSRS_DECAY);}"
+  },
+  {
+    "index": 76513,
+    "offset": 2876084,
+    "text": "MMKVPlatformContext"
+  },
+  {
+    "index": 77451,
+    "offset": 2970764,
+    "text": "Encryption is not supported in mocked MMKV instances!"
+  },
+  {
+    "index": 77784,
+    "offset": 2996239,
+    "text": "Every review is checked against the FSRS-6 rule changes, using the state going in, the grade and the days since the last review. A review that only differs because it started from different stability is carried over. A page's key cause is the first review where memory (stability, difficulty or state) diverged. Step minutes and rounding only move the due time and never carry over, so they're the key cause only when nothing else differs."
+  },
+  {
+    "index": 79257,
+    "offset": 3248540,
+    "text": "[FSRS-6]auto fill w from 17 to 21 length"
+  },
+  {
+    "index": 79863,
+    "offset": 3284324,
+    "text": "_onPartialTranscript"
+  },
+  {
+    "index": 80782,
+    "offset": 3351981,
+    "text": "FSRS parameters"
+  },
+  {
+    "index": 82153,
+    "offset": 3460117,
+    "text": "New STT Server"
+  },
+  {
+    "index": 82466,
+    "offset": 3474712,
+    "text": "wss://voice-v2-dev.tarteel.io"
+  },
+  {
+    "index": 84982,
+    "offset": 3653311,
+    "text": "Spaced repetition since SM-2 (1987) has only modelled long-term memory, in whole days. Short-term reviews needed hard-coded steps, which is what FSRS-6 adds. FSRS-7 models short-term memory directly, so it can pick the best time to repeat a page within the day without fixed steps. It has just landed in ts-fsrs as a beta. FSRS-6 is the step before it: going straight from 5 to 7 would be too big a jump."
+  },
+  {
+    "index": 86897,
+    "offset": 3775057,
+    "text": "; FSRS-6 gave "
+  },
+  {
+    "index": 86974,
+    "offset": 3782754,
+    "text": " using FSRS-6.0"
+  },
+  {
+    "index": 86975,
+    "offset": 3782761,
+    "text": "FSRS-6"
+  },
+  {
+    "index": 89245,
+    "offset": 3896063,
+    "text": "FSRS-6 takes step delays from the configured steps (1m, 10m; relearning 10m). Hard sits between the first two steps (6m), and a forgotten review card waits 10m. The legacy engine used fixed delays: 1, 5 and 10 minutes for new cards, and 5 minutes after a lapse."
+  },
+  {
+    "index": 89296,
+    "offset": 3904511,
+    "text": "On: schedule with the FSRS-6 engine (ts-fsrs v5.4.1 port). Off: the previous scheduler, as an escape hatch. Applies on the next SRS calculation."
+  },
+  {
+    "index": 91600,
+    "offset": 4098476,
+    "text": "FSRS Error"
+  },
+  {
+    "index": 91601,
+    "offset": 4098486,
+    "text": "FSRS defaults"
+  },
+  {
+    "index": 91604,
+    "offset": 4098542,
+    "text": "From the team's evaluation on held-out Tarteel users (log loss, lower is better; change vs FSRS-5). FSRS-6 and FSRS-7 use weights fit to all users' data."
+  },
+  {
+    "index": 91605,
+    "offset": 4098633,
+    "text": "FSRS-5"
+  },
+  {
+    "index": 91606,
+    "offset": 4098653,
+    "text": "FSRS-7"
+  },
+  {
+    "index": 91607,
+    "offset": 4098695,
+    "text": "FSRS-6 (5.4)"
+  },
+  {
+    "index": 91608,
+    "offset": 4098707,
+    "text": "FSRS-6 Scheduler"
+  },
+  {
+    "index": 91609,
+    "offset": 4098723,
+    "text": "FSRS-6 applies short-term stability to every review on the same day, including pages already in daily reviews. With the app weights, Easy multiplies stability by about 2.3 and Again by about 0.5. The legacy engine left stability unchanged for a same-day Hard, Good or Easy."
+  },
+  {
+    "index": 91611,
+    "offset": 4098996,
+    "text": "FSRS-6 learns from every review, including repeats on the same day, instead of ignoring them."
+  },
+  {
+    "index": 91612,
+    "offset": 4099089,
+    "text": "FSRS-6 tracks which learning step a card is on. Good moves it to the next step, and the card only graduates to daily reviews after the last step (1m, then 10m). The legacy engine graduated a learning card on its first Good."
+  },
+  {
+    "index": 91613,
+    "offset": 4099312,
+    "text": "FSRSError"
+  },
+  {
+    "index": 91614,
+    "offset": 4099321,
+    "text": "FSRSValidationError"
+  },
+  {
+    "index": 92401,
+    "offset": 4190364,
+    "text": "For every page that differs: how many days earlier or later FSRS-6 schedules its next review than the legacy engine."
+  },
+  {
+    "index": 95463,
+    "offset": 4526238,
+    "text": "Not an algorithm change. The legacy Kotlin port rounded a half-day interval to the even number; FSRS-6 rounds it up, like JavaScript."
+  },
+  {
+    "index": 96655,
+    "offset": 4651060,
+    "text": "Remembering a page after a long gap is strong evidence that it is memorized, so stability should grow a lot. FSRS-6 only uses the short-term formula when the review really is on the same day."
+  },
+  {
+    "index": 97090,
+    "offset": 4672134,
+    "text": "Since ts-fsrs 5.3, a same-day Hard, Good or Easy can never lower stability, whether the page is still in learning or already in daily reviews. The legacy engine cut stability by about 16% on a same-day Hard."
+  },
+  {
+    "index": 97445,
+    "offset": 4684672,
+    "text": "SrsMistakeThreshold"
+  },
+  {
+    "index": 97963,
+    "offset": 4708533,
+    "text": "The delays follow from the learning steps that FSRS-6 introduced."
+  },
+  {
+    "index": 98027,
+    "offset": 4714027,
+    "text": "The results differ, but none of the known FSRS-6 changes matches. Check the side-by-side reviews; it may be a new kind of difference."
+  },
+  {
+    "index": 98303,
+    "offset": 4736775,
+    "text": "This replay uses the app's current 19 weights, so it shows how the new rules change your schedule, not the accuracy gain. The trainable parts (w19, w20) stay at their FSRS-5 defaults until the app ships FSRS-6 weights."
+  },
+  {
+    "index": 98668,
+    "offset": 4767005,
+    "text": "Use the new STT server for transcription."
+  },
+  {
+    "index": 100956,
+    "offset": 5146295,
+    "text": "What FSRS-6 introduces"
+  },
+  {
+    "index": 100959,
+    "offset": 5146420,
+    "text": "What comes next: FSRS-7"
+  },
+  {
+    "index": 100989,
+    "offset": 5148575,
+    "text": "When a card still in learning is reviewed days later, FSRS-6 uses the long-term memory model with the real recall probability for that gap. The legacy engine treated it like a same-day review and applied a fixed multiplier, however long the gap was."
+  },
+  {
+    "index": 101534,
+    "offset": 5228434,
+    "text": "[FSRS-6]auto fill w from 19 to 21 length"
+  },
+  {
+    "index": 101536,
+    "offset": 5228556,
+    "text": "[FSRS]Invalid parameters length, using default parameters"
+  },
+  {
+    "index": 104550,
+    "offset": 5322915,
+    "text": "fromFsrsCard"
+  },
+  {
+    "index": 104551,
+    "offset": 5322927,
+    "text": "fromFsrsRecord"
+  },
+  {
+    "index": 107378,
+    "offset": 5593894,
+    "text": "useFsrsScheduler"
+  },
+  {
+    "index": 112686,
+    "offset": 6937884,
+    "text": "Group changes (legacy → FSRS-6)"
+  },
+  {
+    "index": 115557,
+    "offset": 7529446,
+    "text": "The FSRS-6 change behind each page's key review. Tap ⓘ for what changed and why."
+  },
+  {
+    "index": 116308,
+    "offset": 7771958,
+    "text": "Times a bounded sample of the session⋈mistake join from JS (NitroSQLite) with vs without the two transcript columns. Logs under 🧠SRS_QUERY_AB."
+  },
+  {
+    "index": 127769,
+    "offset": 9659886,
+    "text": "• Learning and relearning steps. A new or forgotten page is repeated at set short delays (1m, then 10m) before the daily schedule takes over, like Anki. FSRS-5 had no steps and graduated a page on its first Good.\n• Same-day reviews count. A repeat on the same day now changes stability for review cards too, through a new weight (w19). FSRS-5 ignored them.\n• Late learning reviews use the long-term model, so a page still in learning that is recalled days later gets the stability that gap deserves.\n• A same-day Hard, Good or Easy can no longer lower stability (ts-fsrs 5.3).\n• A trainable forgetting curve (w20). FSRS-5 fixed its shape for everyone; FSRS-6 can fit it to real data."
+  }
+]

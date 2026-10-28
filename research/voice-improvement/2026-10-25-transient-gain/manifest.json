@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "quiet04-control",
+      "path": "audio/quiet04-control.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "synthetic gain/impulse probe",
+      "sha256": "53a9a0034aa81945d3dd64c1d3e448b93b4477ec9088c4ae09bd001134d884c0",
+      "source": {
+        "path": "packages/voice-pack/offline-recitation/sample.wav",
+        "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+        "gain": 0.04,
+        "impulses": null
+      }
+    },
+    {
+      "id": "quiet04-click",
+      "path": "audio/quiet04-click.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "synthetic gain/impulse probe",
+      "sha256": "d8fac7d6a4d1058cfacbd3ec4314ca2e16eef64a2570af4659b9524704b3a520",
+      "source": {
+        "path": "packages/voice-pack/offline-recitation/sample.wav",
+        "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+        "gain": 0.04,
+        "impulses": {
+          "seconds": [
+            1.1,
+            5.1,
+            10.1
+          ],
+          "samplesEach": 4,
+          "amplitude": 0.8
+        }
+      }
+    },
+    {
+      "id": "quiet02-control",
+      "path": "audio/quiet02-control.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "synthetic gain/impulse probe",
+      "sha256": "d75059b4eb5cab08a85a205c58e5fc85d6b758db95e87f755e37b2da9ccf00f2",
+      "source": {
+        "path": "packages/voice-pack/offline-recitation/sample.wav",
+        "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+        "gain": 0.02,
+        "impulses": null
+      }
+    },
+    {
+      "id": "quiet02-click",
+      "path": "audio/quiet02-click.wav",
+      "chapterId": 1,
+      "verseIds": [
+        1,
+        2,
+        3
+      ],
+      "reciter": "synthetic gain/impulse probe",
+      "sha256": "3099d3e4eb42fea11d754aa76b79909c1a8cb0e0d30b719222d66cf91f7ac4e9",
+      "source": {
+        "path": "packages/voice-pack/offline-recitation/sample.wav",
+        "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+        "gain": 0.02,
+        "impulses": {
+          "seconds": [
+            1.1,
+            5.1,
+            10.1
+          ],
+          "samplesEach": 4,
+          "amplitude": 0.8
+        }
+      }
+    }
+  ]
+}

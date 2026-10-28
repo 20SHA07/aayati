@@ -1,0 +1,741 @@
+{
+  "path": "Payload/Tarteel.app/Tarteel",
+  "sha256": "e08ccd8877712b6137cbe0879947d63162017954cc57e1b9065b18ed4ad8b0c3",
+  "magic": "cffaedfe",
+  "size": 38781120,
+  "load_commands": [
+    {
+      "cmd": "0x19",
+      "offset": 32,
+      "size": 72
+    },
+    {
+      "cmd": "0x19",
+      "offset": 104,
+      "size": 2472
+    },
+    {
+      "cmd": "0x19",
+      "offset": 2576,
+      "size": 1192
+    },
+    {
+      "cmd": "0x19",
+      "offset": 3768,
+      "size": 1272
+    },
+    {
+      "cmd": "0x19",
+      "offset": 5040,
+      "size": 72
+    },
+    {
+      "cmd": "0x80000034",
+      "offset": 5112,
+      "size": 16
+    },
+    {
+      "cmd": "0x80000033",
+      "offset": 5128,
+      "size": 16
+    },
+    {
+      "cmd": "0x2",
+      "offset": 5144,
+      "size": 24
+    },
+    {
+      "cmd": "0xb",
+      "offset": 5168,
+      "size": 80
+    },
+    {
+      "cmd": "0xe",
+      "offset": 5248,
+      "size": 32
+    },
+    {
+      "cmd": "0x1b",
+      "offset": 5280,
+      "size": 24
+    },
+    {
+      "cmd": "0x32",
+      "offset": 5304,
+      "size": 32
+    },
+    {
+      "cmd": "0x2a",
+      "offset": 5336,
+      "size": 16
+    },
+    {
+      "cmd": "0x80000028",
+      "offset": 5352,
+      "size": 24
+    },
+    {
+      "cmd": "0x2c",
+      "offset": 5376,
+      "size": 24,
+      "cryptoff": 16384,
+      "cryptsize": 33062912,
+      "cryptid": 0
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5400,
+      "size": 48,
+      "library": "/usr/lib/libc++.1.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5448,
+      "size": 56,
+      "library": "/usr/lib/libc++abi.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5504,
+      "size": 56,
+      "library": "/usr/lib/libicucore.A.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5560,
+      "size": 56,
+      "library": "/usr/lib/libsqlite3.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5616,
+      "size": 56,
+      "library": "/usr/lib/libxml2.2.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5672,
+      "size": 48,
+      "library": "/usr/lib/libz.1.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5720,
+      "size": 88,
+      "library": "/System/Library/Frameworks/AVFoundation.framework/AVFoundation"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5808,
+      "size": 80,
+      "library": "/System/Library/Frameworks/AVKit.framework/AVKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5888,
+      "size": 88,
+      "library": "/System/Library/Frameworks/Accelerate.framework/Accelerate"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 5976,
+      "size": 88,
+      "library": "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6064,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CFNetwork.framework/CFNetwork"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6152,
+      "size": 96,
+      "library": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6248,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6336,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreHaptics.framework/CoreHaptics"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6424,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreMedia.framework/CoreMedia"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6512,
+      "size": 96,
+      "library": "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6608,
+      "size": 80,
+      "library": "/System/Library/Frameworks/CoreText.framework/CoreText"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6688,
+      "size": 88,
+      "library": "/System/Library/Frameworks/Foundation.framework/Foundation"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6776,
+      "size": 80,
+      "library": "/System/Library/Frameworks/ImageIO.framework/ImageIO"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6856,
+      "size": 64,
+      "library": "@rpath/Intercom.framework/Intercom"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 6920,
+      "size": 104,
+      "library": "/System/Library/Frameworks/LocalAuthentication.framework/LocalAuthentication"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7024,
+      "size": 88,
+      "library": "/System/Library/Frameworks/MediaPlayer.framework/MediaPlayer"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7112,
+      "size": 80,
+      "library": "/System/Library/Frameworks/MetalKit.framework/MetalKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7192,
+      "size": 104,
+      "library": "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7296,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Photos.framework/Photos"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7376,
+      "size": 88,
+      "library": "/System/Library/Frameworks/QuartzCore.framework/QuartzCore"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7464,
+      "size": 96,
+      "library": "/System/Library/Frameworks/SafariServices.framework/SafariServices"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7560,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Security.framework/Security"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7640,
+      "size": 80,
+      "library": "/System/Library/Frameworks/StoreKit.framework/StoreKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7720,
+      "size": 104,
+      "library": "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7824,
+      "size": 80,
+      "library": "/System/Library/Frameworks/UIKit.framework/UIKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7904,
+      "size": 80,
+      "library": "/System/Library/Frameworks/WebKit.framework/WebKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 7984,
+      "size": 64,
+      "library": "@rpath/hermesvm.framework/hermesvm"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8048,
+      "size": 64,
+      "library": "@rpath/libavcodec.framework/libavcodec"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8112,
+      "size": 72,
+      "library": "@rpath/libavformat.framework/libavformat"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8184,
+      "size": 64,
+      "library": "@rpath/libavutil.framework/libavutil"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8248,
+      "size": 72,
+      "library": "@rpath/libswresample.framework/libswresample"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8320,
+      "size": 56,
+      "library": "@rpath/shared.framework/shared"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 8376,
+      "size": 112,
+      "library": "/System/Library/Frameworks/AuthenticationServices.framework/AuthenticationServices"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 8488,
+      "size": 96,
+      "library": "/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 8584,
+      "size": 96,
+      "library": "/System/Library/Frameworks/LinkPresentation.framework/LinkPresentation"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 8680,
+      "size": 104,
+      "library": "/System/Library/Frameworks/UserNotifications.framework/UserNotifications"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 8784,
+      "size": 88,
+      "library": "/System/Library/Frameworks/AdServices.framework/AdServices"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8872,
+      "size": 56,
+      "library": "/usr/lib/libobjc.A.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8928,
+      "size": 56,
+      "library": "/usr/lib/libSystem.B.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 8984,
+      "size": 80,
+      "library": "/System/Library/Frameworks/AVFAudio.framework/AVFAudio"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 9064,
+      "size": 96,
+      "library": "/System/Library/Frameworks/AdAttributionKit.framework/AdAttributionKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9160,
+      "size": 96,
+      "library": "/System/Library/Frameworks/BackgroundTasks.framework/BackgroundTasks"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9256,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Combine.framework/Combine"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9336,
+      "size": 80,
+      "library": "/System/Library/Frameworks/CoreData.framework/CoreData"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9416,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreImage.framework/CoreImage"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9504,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreLocation.framework/CoreLocation"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9592,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreMotion.framework/CoreMotion"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9680,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreServices.framework/CoreServices"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9768,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CoreVideo.framework/CoreVideo"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9856,
+      "size": 88,
+      "library": "/System/Library/Frameworks/CryptoKit.framework/CryptoKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 9944,
+      "size": 88,
+      "library": "/System/Library/Frameworks/DeviceCheck.framework/DeviceCheck"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10032,
+      "size": 88,
+      "library": "/System/Library/Frameworks/IOSurface.framework/IOSurface"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10120,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Intents.framework/Intents"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10200,
+      "size": 88,
+      "library": "/System/Library/Frameworks/MessageUI.framework/MessageUI"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10288,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Metal.framework/Metal"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10368,
+      "size": 88,
+      "library": "/System/Library/Frameworks/MetricKit.framework/MetricKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10456,
+      "size": 80,
+      "library": "/System/Library/Frameworks/PDFKit.framework/PDFKit"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10536,
+      "size": 80,
+      "library": "/System/Library/Frameworks/PhotosUI.framework/PhotosUI"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10616,
+      "size": 80,
+      "library": "/System/Library/Frameworks/Social.framework/Social"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10696,
+      "size": 80,
+      "library": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 10776,
+      "size": 88,
+      "library": "/System/Library/Frameworks/WidgetKit.framework/WidgetKit"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 10864,
+      "size": 104,
+      "library": "/System/Library/Frameworks/_StoreKit_SwiftUI.framework/_StoreKit_SwiftUI"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 10968,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftAVFoundation.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11040,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftAccelerate.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11104,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftCompression.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11176,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftCore.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11240,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftCoreAudio.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11304,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11376,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftCoreImage.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11440,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftCoreLocation.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11512,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftCoreMIDI.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11576,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftCoreMedia.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11640,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftDarwin.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11704,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftDataDetection.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 11776,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftDispatch.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11840,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftIntents.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11904,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftMapKit.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 11968,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftMetal.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 12032,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftMetricKit.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 12096,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftOSLog.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12160,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftObjectiveC.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12224,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftQuartzCore.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 12288,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftSpatial.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12352,
+      "size": 80,
+      "library": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 12432,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftXPC.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12496,
+      "size": 72,
+      "library": "/usr/lib/swift/libswift_Concurrency.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12568,
+      "size": 56,
+      "library": "/usr/lib/swift/libswiftos.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 12624,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftsimd.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12688,
+      "size": 72,
+      "library": "/usr/lib/swift/libswiftCoreGraphics.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12760,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftFoundation.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12824,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftUIKit.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12888,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftNetwork.dylib"
+    },
+    {
+      "cmd": "0xc",
+      "offset": 12952,
+      "size": 64,
+      "library": "/usr/lib/swift/libswiftPhotosUI.dylib"
+    },
+    {
+      "cmd": "0x8000001c",
+      "offset": 13016,
+      "size": 32
+    },
+    {
+      "cmd": "0x8000001c",
+      "offset": 13048,
+      "size": 40
+    },
+    {
+      "cmd": "0x8000001c",
+      "offset": 13088,
+      "size": 40
+    },
+    {
+      "cmd": "0x26",
+      "offset": 13128,
+      "size": 16
+    },
+    {
+      "cmd": "0x29",
+      "offset": 13144,
+      "size": 16
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 13160,
+      "size": 48,
+      "library": "@rpath/Fixipa2.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 13208,
+      "size": 56,
+      "library": "@rpath/libsubstrate.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 13264,
+      "size": 48,
+      "library": "@rpath/Fixipa1.dylib"
+    },
+    {
+      "cmd": "0x80000018",
+      "offset": 13312,
+      "size": 56,
+      "library": "@rpath/3BodSyPatch.dylib"
+    },
+    {
+      "cmd": "0x1d",
+      "offset": 13368,
+      "size": 16,
+      "dataoff": 38478528,
+      "datasize": 302592
+    }
+  ],
+  "cputype": 16777228,
+  "cpusubtype": 0,
+  "filetype": 2,
+  "ncmds": 124,
+  "flags": 10584197
+}

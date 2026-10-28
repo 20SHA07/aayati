@@ -1,0 +1,57 @@
+[
+  {
+    "database": "quran-data",
+    "evidence": "ev_8b5cb64651c92d29ac7261e5bb3fe53bda89671c4e3dac65d3e0d9fdd64852bb",
+    "sha256": "3e32324381171a862552498de61723bd10efc52247deb3d509c20353702a7f67",
+    "tables": [
+      "words",
+      "qpc_v1_layout",
+      "indopak_15_lines_layout",
+      "qpc_v4_layout",
+      "qpc_v2_layout",
+      "sqlean_define"
+    ],
+    "indexes": [
+      "idx_words_word_number_all",
+      "idx_words_surah_ayah",
+      "sqlite_autoindex_sqlean_define_1"
+    ]
+  },
+  {
+    "database": "search-data",
+    "evidence": "ev_8a0d99dac1c6a5efa5cd1035770e85d20442873cbe0f36722a8efdfd982b984b",
+    "sha256": "75c0324ecea6cd8b43fc84a82f2e67a1110c0fc669bb8a6ffef373823d83ece3",
+    "tables": [
+      "surah_index",
+      "surah_index_data",
+      "surah_index_idx",
+      "surah_index_content",
+      "surah_index_docsize",
+      "surah_index_config",
+      "ayah_index_unicode",
+      "ayah_index_unicode_data",
+      "ayah_index_unicode_idx",
+      "ayah_index_unicode_content",
+      "ayah_index_unicode_docsize",
+      "ayah_index_unicode_config",
+      "ayah_index_trigram",
+      "ayah_index_trigram_data",
+      "ayah_index_trigram_idx",
+      "ayah_index_trigram_content",
+      "ayah_index_trigram_docsize",
+      "ayah_index_trigram_config"
+    ],
+    "indexes": []
+  },
+  {
+    "database": "reciter-audio-timing",
+    "evidence": "ev_9b0e585c1c2b6a3138fff3fee83be68cdcb4dbf504a9d02766ce834e225077fb",
+    "sha256": "b498b27f16b1f43c468c659397db47a2bf5f6e002f4800302730f8d869f352ec",
+    "tables": [
+      "ayah_timing"
+    ],
+    "indexes": [
+      "idx_reciter_surah_ayah"
+    ]
+  }
+]

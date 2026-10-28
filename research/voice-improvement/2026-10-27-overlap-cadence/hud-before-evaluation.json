@@ -1,0 +1,54 @@
+{
+  "workerSha256": "aa7b8254925c2f3feddb8bf7a425d0200e3a71329c4e5c5d22fec885b0351249",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "note": "Canonical tracking replay, not human-rated pronunciation accuracy. Timing is offline benchmark work, not browser latency. Recording labels derived from the visible passage require acoustic review.",
+  "scenarios": [
+    {
+      "name": "diag-hud-1515",
+      "referenceWords": 59,
+      "spokenUniqueWords": 59,
+      "confirmedWords": 49,
+      "correctConfirmedWords": 49,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [
+        "11:43:16",
+        "11:43:17",
+        "11:44:10",
+        "11:44:11",
+        "11:44:12",
+        "11:44:13",
+        "11:44:14",
+        "11:44:15",
+        "11:44:16",
+        "11:44:17"
+      ],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "11:43:16",
+          "heardText": "وحال"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "11:43:17",
+          "heardText": "وحال"
+        }
+      ],
+      "firstTextAudioSeconds": 3.8,
+      "firstFinalAudioSeconds": 8.6,
+      "processingCpuMs": 148671,
+      "processingWallMs": 149204.501,
+      "decodeCount": 135,
+      "rawTranscriptCoverage": {
+        "expectedWords": 59,
+        "predictedWords": 99,
+        "matchedWordOccurrences": 41,
+        "canonicalWordCoverage": 41,
+        "canonicalWordTotal": 59,
+        "sequenceRecall": 0.695,
+        "sequencePrecision": 0.414,
+        "wordErrorRate": 1.034
+      }
+    }
+  ]
+}

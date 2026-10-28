@@ -1,0 +1,27 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: true
+Number of signers: 1
+Signer #1 certificate DN: CN=Mohamed Moussa
+Signer #1 certificate SHA-256 digest: efbcb80120660d07b8f123768fe05884649023bd0ab438545633b33b83de76dc
+Signer #1 certificate SHA-1 digest: 529465d4f389c8eb72dd009d363687b68e27cc0b
+Signer #1 certificate MD5 digest: f8fd6c195dce2ba47545e76f224dc4f3
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 63a96d41ffc0ee471d51d969a24b2378d89a811ddce5d0c5138261f660038164
+Signer #1 public key SHA-1 digest: 777158b4de2159dbf6d6da1743c4d1d2e0a033f8
+Signer #1 public key MD5 digest: 368a482307b1825ef23c0798b4c42d75
+Source Stamp Signer certificate DN: CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US
+Source Stamp Signer certificate SHA-256 digest: 3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d
+Source Stamp Signer certificate SHA-1 digest: b1af3a0bf998aeede1a8716a539e5a59da1d86d6
+Source Stamp Signer certificate MD5 digest: 577b8a9fbc7e308321aec6411169d2fb
+Source Stamp Signer key algorithm: RSA
+Source Stamp Signer key size (bits): 4096
+Source Stamp Signer public key SHA-256 digest: 4c53c1d28f2ecceadcb1351603f0b702615b3454b6e30070de759359f241b802
+Source Stamp Signer public key SHA-1 digest: 188b067a9ee881bde55dabe0f8f7ecb320b1a091
+Source Stamp Signer public key MD5 digest: 965afac83f033aa037a54482eb6922d5
+Source Stamp Timestamp: 1792233003

@@ -1,0 +1,558 @@
+{
+  "method": "Real-clock 200 ms PCM delivery to a separate Node worker thread; deferred partials coalesce naturally. Excludes browser capture/rendering and microphone acoustics.",
+  "audioSeconds": 27.4016875,
+  "elapsedMs": 38609,
+  "firstTextReceivedMs": 2433,
+  "firstFinalReceivedMs": 7533,
+  "maxQueuedSeconds": 7.2,
+  "maxAcknowledgementMs": 9520,
+  "confirmedWordKeys": [
+    "14:19:1",
+    "14:19:2",
+    "14:19:3",
+    "14:19:4",
+    "14:19:5",
+    "14:19:6",
+    "14:19:7",
+    "14:19:8",
+    "14:19:9",
+    "14:19:10",
+    "14:19:13",
+    "14:19:14",
+    "14:20:1",
+    "14:20:3",
+    "14:20:4",
+    "14:20:5",
+    "14:21:1"
+  ],
+  "results": [
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "ألم تَرَ",
+      "isFinal": false,
+      "receivedMs": 2433
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَعَ",
+      "isFinal": false,
+      "receivedMs": 4687
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ",
+      "isFinal": true,
+      "receivedMs": 7533
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "بالحق إن شاء يذيب الأرض",
+      "isFinal": false,
+      "receivedMs": 8605
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "إِنْ يَشَأْ يُذْهِبْ بِالْأُمِّ وَيَأْتِي بِخَلْقٍ وَمَا هَذَا عَلَى اللَّهِ",
+      "isFinal": false,
+      "receivedMs": 11619
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "والأرض بالحق إن يشاء يذيب",
+      "isFinal": true,
+      "receivedMs": 13554
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "ويأتي بخلق جديد وما هذا على الله بعزيز وَبَرَزُوا",
+      "isFinal": false,
+      "receivedMs": 17363
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "ويأتي بخلق جديد وما هذا على الله بعزيز وَبَرَزُوا الضَّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّهُمْ",
+      "isFinal": true,
+      "receivedMs": 22624
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "قَالُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ مُقْنُونَ عَنَّا مِنْ عَذَابِنَا",
+      "isFinal": false,
+      "receivedMs": 25101
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "قَالُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ مُقْنُونَ عَنَّا مِنْ عَذَابِ اللَّهِ مِن شَيْءٍ",
+      "isFinal": true,
+      "receivedMs": 28830
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "قَالُوا لَوْ هَدَى اللَّهُ لَهَدَينَاكُمْ سَوَاءٌ عَلَينَا أَجَزِعْنَا أَمْ صَبَرْنَا مَا لَنَا مِنْ",
+      "isFinal": false,
+      "receivedMs": 32192
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "قَالُوا لَو هَدَانَا اللَّهُ لَهَدَي",
+      "isFinal": true,
+      "receivedMs": 34073
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 5,
+      "text": "هَدِينَاكُمْ سَوَاءٌ عَلَيْنَا أَجَزِعَنَا أَمْ صَبَرْنَا مَا لَنَا مِنْ مَحِيصٍ",
+      "isFinal": true,
+      "receivedMs": 37069
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 6,
+      "text": "نهاية الدرس",
+      "isFinal": false,
+      "receivedMs": 38607
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 6,
+      "text": "نهاية الدرس",
+      "isFinal": true,
+      "receivedMs": 38608
+    }
+  ],
+  "events": [
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 3
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.06,
+      "noiseFloor": 0.00006,
+      "voiceLevel": 0,
+      "receivedMs": 284
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 0.6,
+      "inferenceMs": 567.2,
+      "gain": 1,
+      "dcOffset": 0.000601,
+      "text": "",
+      "receivedMs": 1208
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 1.4,
+      "inferenceMs": 993.2,
+      "gain": 1,
+      "dcOffset": 0.000153,
+      "text": "ألم تَرَ",
+      "receivedMs": 2433
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 2.6,
+      "inferenceMs": 2006.1,
+      "gain": 1,
+      "dcOffset": 0.00012,
+      "text": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَعَ",
+      "receivedMs": 4687
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 4.04,
+      "forced": true,
+      "gated": true,
+      "committedText": "أَلَمْ تَرَ أَنَّ اللَّهَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ بِالْحَقِّ",
+      "remainingSeconds": 1.96,
+      "receivedMs": 7534
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 1.96,
+      "inferenceMs": 1073.5,
+      "gain": 1,
+      "dcOffset": -0.000092,
+      "text": "بالحق إن شاء يذيب الأرض",
+      "receivedMs": 8605
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 8697
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 4.96,
+      "inferenceMs": 2876.2,
+      "gain": 1,
+      "dcOffset": -0.000067,
+      "text": "إِنْ يَشَأْ يُذْهِبْ بِالْأُمِّ وَيَأْتِي بِخَلْقٍ وَمَا هَذَا عَلَى اللَّهِ",
+      "receivedMs": 11619
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 2.4,
+      "forced": true,
+      "gated": false,
+      "committedText": "والأرض بالحق إن يشاء يذيب",
+      "remainingSeconds": 6.56,
+      "receivedMs": 13556
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 6.56,
+      "inferenceMs": 3807.5,
+      "gain": 1,
+      "dcOffset": -0.000006,
+      "text": "ويأتي بخلق جديد وما هذا على الله بعزيز وَبَرَزُوا",
+      "receivedMs": 17363
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 17455
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 9.02,
+      "forced": true,
+      "gated": false,
+      "committedText": "ويأتي بخلق جديد وما هذا على الله بعزيز وَبَرَزُوا الضَّعَفَاءُ لِلَّذِينَ اسْتَكْبَرُوا إِنَّهُمْ",
+      "remainingSeconds": 3.94,
+      "receivedMs": 22629
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 3.94,
+      "inferenceMs": 2475.3,
+      "gain": 1,
+      "dcOffset": -0.000006,
+      "text": "قَالُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ مُقْنُونَ عَنَّا مِنْ عَذَابِنَا",
+      "receivedMs": 25101
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 25457
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 5.78,
+      "forced": true,
+      "gated": false,
+      "committedText": "قَالُوا إِنَّا كُنَّا لَكُمْ تَبَعًا فَهَلْ أَنْتُمْ مُقْنُونَ عَنَّا مِنْ عَذَابِ اللَّهِ مِن شَيْءٍ",
+      "remainingSeconds": 6.76,
+      "receivedMs": 28831
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 6.76,
+      "inferenceMs": 3358.7,
+      "gain": 1,
+      "dcOffset": 0.000008,
+      "text": "قَالُوا لَوْ هَدَى اللَّهُ لَهَدَينَاكُمْ سَوَاءٌ عَلَينَا أَجَزِعْنَا أَمْ صَبَرْنَا مَا لَنَا مِنْ",
+      "receivedMs": 32192
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "long-pause",
+      "phraseSeconds": 8.5,
+      "speechSeconds": 8.32,
+      "trailingSilenceSeconds": 0.28,
+      "noiseFloor": 0.010164213647447476,
+      "energySeen": true,
+      "peakRms": 0.49777,
+      "receivedMs": 32311
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 3.12,
+      "forced": true,
+      "gated": false,
+      "committedText": "قَالُوا لَو هَدَانَا اللَّهُ لَهَدَي",
+      "remainingSeconds": 6.18,
+      "receivedMs": 34074
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": true,
+      "utteranceId": 5,
+      "phraseSeconds": 6.18,
+      "inferenceMs": 2993.7,
+      "gain": 1,
+      "dcOffset": 0.000019,
+      "text": "هَدِينَاكُمْ سَوَاءٌ عَلَيْنَا أَجَزِعَنَا أَمْ صَبَرْنَا مَا لَنَا مِنْ مَحِيصٍ",
+      "receivedMs": 37069
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.06,
+      "noiseFloor": 0.010164213647447476,
+      "voiceLevel": 0,
+      "receivedMs": 37075
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 0.48,
+      "receivedMs": 37113
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "pause",
+      "phraseSeconds": 0.8,
+      "speechSeconds": 0.46,
+      "trailingSilenceSeconds": 0.8,
+      "noiseFloor": 0.0006793288224051913,
+      "energySeen": false,
+      "peakRms": 0.00903,
+      "receivedMs": 37131
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-rescue-rejected",
+      "phraseSeconds": 0.8,
+      "peakRms": 0.00903,
+      "threshold": 0.09596,
+      "receivedMs": 37132
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.06,
+      "noiseFloor": 0.0006793288224051913,
+      "voiceLevel": 0,
+      "receivedMs": 37135
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 37158
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 37238
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "receivedMs": 37239
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "isFinal": false,
+      "utteranceId": 6,
+      "phraseSeconds": 2.0616875,
+      "inferenceMs": 1366.6,
+      "gain": 22.054,
+      "dcOffset": 0.000003,
+      "text": "نهاية الدرس",
+      "receivedMs": 38607
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "stop",
+      "phraseSeconds": 2.0616875,
+      "speechSeconds": 0.06,
+      "trailingSilenceSeconds": 2.0016875,
+      "noiseFloor": 0.00004,
+      "receivedMs": 38608
+    }
+  ],
+  "decodes": [
+    {
+      "audioSeconds": 0.6,
+      "windowSeconds": 0.6,
+      "wallMs": 529.769,
+      "cpuMs": 1374
+    },
+    {
+      "audioSeconds": 1.4,
+      "windowSeconds": 1.4,
+      "wallMs": 842.318,
+      "cpuMs": 1359
+    },
+    {
+      "audioSeconds": 2.6,
+      "windowSeconds": 2.6,
+      "wallMs": 1805.498,
+      "cpuMs": 1671
+    },
+    {
+      "audioSeconds": 5.2,
+      "windowSeconds": 4.04,
+      "wallMs": 1943.013,
+      "cpuMs": 1625
+    },
+    {
+      "audioSeconds": 5.2,
+      "windowSeconds": 1.96,
+      "wallMs": 972.487,
+      "cpuMs": 797
+    },
+    {
+      "audioSeconds": 8.2,
+      "windowSeconds": 4.96,
+      "wallMs": 2589.264,
+      "cpuMs": 2141
+    },
+    {
+      "audioSeconds": 11.4,
+      "windowSeconds": 2.4,
+      "wallMs": 1474.764,
+      "cpuMs": 1249
+    },
+    {
+      "audioSeconds": 11.4,
+      "windowSeconds": 6.56,
+      "wallMs": 3296.028,
+      "cpuMs": 2673
+    },
+    {
+      "audioSeconds": 17,
+      "windowSeconds": 9.02,
+      "wallMs": 4322.87,
+      "cpuMs": 4063
+    },
+    {
+      "audioSeconds": 17,
+      "windowSeconds": 3.94,
+      "wallMs": 2287.061,
+      "cpuMs": 2250
+    },
+    {
+      "audioSeconds": 24.8,
+      "windowSeconds": 5.78,
+      "wallMs": 2873.832,
+      "cpuMs": 2782
+    },
+    {
+      "audioSeconds": 24.8,
+      "windowSeconds": 6.76,
+      "wallMs": 2944.825,
+      "cpuMs": 2765
+    },
+    {
+      "audioSeconds": 26.6,
+      "windowSeconds": 3.12,
+      "wallMs": 1607.751,
+      "cpuMs": 1531
+    },
+    {
+      "audioSeconds": 26.6,
+      "windowSeconds": 6.18,
+      "wallMs": 2610.099,
+      "cpuMs": 2470
+    },
+    {
+      "audioSeconds": 0,
+      "windowSeconds": 2.062,
+      "wallMs": 1218.111,
+      "cpuMs": 1187
+    }
+  ]
+}

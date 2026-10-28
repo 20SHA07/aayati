@@ -1,0 +1,1638 @@
+{
+  "backend": "browser-wasm",
+  "workerSha256": "aa7b8254925c2f3feddb8bf7a425d0200e3a71329c4e5c5d22fec885b0351249",
+  "method": "Real-clock 200 ms PCM delivery to a separate Node worker thread; deferred partials coalesce naturally. Excludes browser capture/rendering and microphone acoustics. Desktop mode includes a test-only Node process startup per request.",
+  "audioSeconds": 70.432,
+  "elapsedMs": 74905,
+  "firstTextReceivedMs": 4920,
+  "firstFinalReceivedMs": 13669,
+  "maxQueuedSeconds": 3.2,
+  "maxAcknowledgementMs": 3286,
+  "confirmedWordKeys": [
+    "11:42:1",
+    "11:42:2",
+    "11:42:3",
+    "11:42:4",
+    "11:42:5",
+    "11:42:6",
+    "11:42:7",
+    "11:42:8",
+    "11:42:9",
+    "11:42:10",
+    "11:42:11",
+    "11:42:12",
+    "11:42:13",
+    "11:42:14",
+    "11:42:15",
+    "11:42:16",
+    "11:42:17",
+    "11:42:18",
+    "11:42:19",
+    "11:43:1",
+    "11:43:2",
+    "11:43:3",
+    "11:43:4",
+    "11:43:5",
+    "11:43:6",
+    "11:43:7",
+    "11:43:11",
+    "11:43:12",
+    "11:43:13",
+    "11:43:14",
+    "11:43:15",
+    "11:43:18",
+    "11:43:19",
+    "11:43:20",
+    "11:43:21",
+    "11:43:22",
+    "11:43:23",
+    "11:44:1",
+    "11:44:2",
+    "11:44:3",
+    "11:44:4",
+    "11:44:5",
+    "11:44:6",
+    "11:44:7",
+    "11:44:8",
+    "11:44:9",
+    "11:44:11",
+    "11:44:12",
+    "11:44:13",
+    "11:44:14"
+  ],
+  "results": [
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "اركبوا فيها بسم الله",
+      "isFinal": false,
+      "receivedMs": 4920
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "اركبوا فيها بِسْمِ اللَّهِ مَجْرِيهَا",
+      "isFinal": false,
+      "receivedMs": 6515
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "اركبوا فيها بسم الله مجراها و مرساها",
+      "isFinal": false,
+      "receivedMs": 8784
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "اركبوا فيها بسم الله مجراها و مرساها إِنَّ رَبِّي لَغَفُورٌ",
+      "isFinal": false,
+      "receivedMs": 11435
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 0,
+      "text": "اركبوا فيها بسم الله مجراها و مرساها إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+      "isFinal": true,
+      "receivedMs": 13669
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "وهي تجري بهم في نروج",
+      "isFinal": false,
+      "receivedMs": 15403
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "وهي تجري بهم في موج كالجبال",
+      "isFinal": false,
+      "receivedMs": 17166
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "وهي تجري بهم في موج كالجبال وَنَادَى نُوحٌ",
+      "isFinal": false,
+      "receivedMs": 19141
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 1,
+      "text": "وهي تجري بهم في موج كالجبال وناد",
+      "isFinal": true,
+      "receivedMs": 20903
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "هَذَا لُوطٌ ابْنَوْا وَكَانَ فِيهَا",
+      "isFinal": false,
+      "receivedMs": 21764
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "هَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ",
+      "isFinal": false,
+      "receivedMs": 23282
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "وَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ وَمَا يَقُولُ",
+      "isFinal": false,
+      "receivedMs": 24990
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 2,
+      "text": "وَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ وَمَا يَكُونُ",
+      "isFinal": true,
+      "receivedMs": 26705
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 3,
+      "text": "وايشاضي",
+      "isFinal": true,
+      "receivedMs": 30611
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "عشان الفاضي وهي تجريب",
+      "isFinal": false,
+      "receivedMs": 31399
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "عشان الفاضي وهي تجري بهم فِي مَوْجٍ كَالْجِبَالِ وَنَادَاهَا",
+      "isFinal": false,
+      "receivedMs": 32978
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "عشان الفاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ",
+      "isFinal": false,
+      "receivedMs": 35444
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 4,
+      "text": "عشان الفاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ يَا بُنَيَّ",
+      "isFinal": true,
+      "receivedMs": 37707
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 5,
+      "text": "يا بني كم معنا",
+      "isFinal": false,
+      "receivedMs": 38435
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 5,
+      "text": "يا بني اركب معنا ولا تكن مع الكافرين",
+      "isFinal": false,
+      "receivedMs": 39863
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 5,
+      "text": "يا بني اركب معنا ولا تكن مع الكافرين",
+      "isFinal": true,
+      "receivedMs": 41421
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 6,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَعْمَلُوا",
+      "isFinal": false,
+      "receivedMs": 42433
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 6,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+      "isFinal": false,
+      "receivedMs": 44094
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 6,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+      "isFinal": true,
+      "receivedMs": 48274
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 7,
+      "text": "قَالَ سَأَوِي إِلَى جَبَلِهِ عَنْ ص",
+      "isFinal": false,
+      "receivedMs": 49385
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 7,
+      "text": "قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ",
+      "isFinal": false,
+      "receivedMs": 51253
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 7,
+      "text": "قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ",
+      "isFinal": true,
+      "receivedMs": 52932
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 8,
+      "text": "عاصماً لليوم",
+      "isFinal": false,
+      "receivedMs": 54148
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 8,
+      "text": "عاصمة اليوم من أمر الله إلا أمر الراحم",
+      "isFinal": false,
+      "receivedMs": 56165
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 8,
+      "text": "عاصمة اليوم من أمر الله إلا أمر الراحم",
+      "isFinal": true,
+      "receivedMs": 58042
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 9,
+      "text": "وحال بينهما الموجود",
+      "isFinal": false,
+      "receivedMs": 58944
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 9,
+      "text": "وحال بينهما الموت فكانا من المغرطين",
+      "isFinal": false,
+      "receivedMs": 60670
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 9,
+      "text": "وحال بينهما الموت فكانا من المغرطين وقيل يا أرض",
+      "isFinal": false,
+      "receivedMs": 62780
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 9,
+      "text": "وحال بينهما الموت فكانا من المغرطين",
+      "isFinal": true,
+      "receivedMs": 64507
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 10,
+      "text": "وقيل يا أرض ابلعي ماءك ويا سماء وأخيرا",
+      "isFinal": false,
+      "receivedMs": 65788
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 10,
+      "text": "وقيل يا أرض ابْرَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُضِيَةٌ مُسْتَوَاء",
+      "isFinal": false,
+      "receivedMs": 68110
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 10,
+      "text": "وَقِيلَ يَا أَرضُ ابْلَعِي مَاءَكِ وَيا سَمَاء وَخَرِعِي وَغِيضَ الماء ومضي الدّم واسْتَوَتْ عَلَى الْجُودِ",
+      "isFinal": true,
+      "receivedMs": 70815
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 11,
+      "text": "وقيل الظالمين",
+      "isFinal": false,
+      "receivedMs": 73153
+    },
+    {
+      "type": "result",
+      "sessionId": "paced-replay",
+      "utteranceId": 11,
+      "text": "وقيل الظالمين",
+      "isFinal": true,
+      "receivedMs": 74862
+    }
+  ],
+  "events": [
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 1
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "speech-onset",
+      "phraseSeconds": 0.18,
+      "noiseFloor": 0.00006,
+      "voiceLevel": 0,
+      "receivedMs": 269
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 0.6,
+      "inferenceMs": 231,
+      "gain": 21.008,
+      "dcOffset": 0.000034,
+      "text": "",
+      "receivedMs": 857
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 1.2,
+      "inferenceMs": 397.3,
+      "gain": 20.955,
+      "dcOffset": -0.000026,
+      "text": "",
+      "receivedMs": 1645
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 1.8,
+      "inferenceMs": 585.6,
+      "gain": 11.98,
+      "dcOffset": -0.000043,
+      "text": "",
+      "receivedMs": 2445
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 2.6,
+      "inferenceMs": 859,
+      "gain": 7.199,
+      "dcOffset": -0.000008,
+      "text": "",
+      "receivedMs": 3564
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 3.8,
+      "inferenceMs": 998.1,
+      "gain": 7.199,
+      "dcOffset": -0.000001,
+      "text": "اركبوا فيها بسم الله",
+      "receivedMs": 4919
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 5,
+      "receivedMs": 5162
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 5,
+      "inferenceMs": 1352.6,
+      "gain": 7.199,
+      "dcOffset": 0,
+      "text": "اركبوا فيها بِسْمِ اللَّهِ مَجْرِيهَا",
+      "receivedMs": 6515
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 6.8,
+      "inferenceMs": 1736.6,
+      "gain": 7.199,
+      "dcOffset": -0.000007,
+      "text": "اركبوا فيها بسم الله مجراها و مرساها",
+      "receivedMs": 8784
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 1.5,
+      "forced": true,
+      "gated": false,
+      "committedText": "",
+      "remainingSeconds": 8.1,
+      "receivedMs": 9350
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 0,
+      "phraseSeconds": 8.1,
+      "inferenceMs": 2084.5,
+      "gain": 7.2,
+      "dcOffset": -0.000016,
+      "text": "اركبوا فيها بسم الله مجراها و مرساها إِنَّ رَبِّي لَغَفُورٌ",
+      "receivedMs": 11435
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 10.4,
+      "receivedMs": 11544
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 9.74,
+      "forced": true,
+      "gated": false,
+      "committedText": "اركبوا فيها بسم الله مجراها و مرساها إِنَّ رَبِّي لَغَفُورٌ رَحِيمٌ",
+      "remainingSeconds": 1.96,
+      "receivedMs": 13670
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 1.96,
+      "inferenceMs": 572.6,
+      "gain": 13.232,
+      "dcOffset": -0.000005,
+      "text": "",
+      "receivedMs": 14242
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 14301
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 4.56,
+      "inferenceMs": 1084.2,
+      "gain": 8.575,
+      "dcOffset": 0.00001,
+      "text": "وهي تجري بهم في نروج",
+      "receivedMs": 15403
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 5.96,
+      "inferenceMs": 1477.3,
+      "gain": 8.573,
+      "dcOffset": -0.000004,
+      "text": "وهي تجري بهم في موج كالجبال",
+      "receivedMs": 17166
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6.36,
+      "receivedMs": 17227
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 1,
+      "phraseSeconds": 7.36,
+      "inferenceMs": 1913.5,
+      "gain": 8.364,
+      "dcOffset": 0.000002,
+      "text": "وهي تجري بهم في موج كالجبال وَنَادَى نُوحٌ",
+      "receivedMs": 19141
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 7.32,
+      "forced": true,
+      "gated": false,
+      "committedText": "وهي تجري بهم في موج كالجبال وناد",
+      "remainingSeconds": 3.04,
+      "receivedMs": 20904
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 3.04,
+      "inferenceMs": 860.4,
+      "gain": 9.436,
+      "dcOffset": -0.000009,
+      "text": "هَذَا لُوطٌ ابْنَوْا وَكَانَ فِيهَا",
+      "receivedMs": 21764
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 21826
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 5.64,
+      "inferenceMs": 1431.2,
+      "gain": 9.436,
+      "dcOffset": -0.000012,
+      "text": "هَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ",
+      "receivedMs": 23282
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6.04,
+      "receivedMs": 23327
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 2,
+      "phraseSeconds": 7.04,
+      "inferenceMs": 1662.7,
+      "gain": 9.437,
+      "dcOffset": -0.000004,
+      "text": "وَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ وَمَا يَقُولُ",
+      "receivedMs": 24990
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 6.68,
+      "forced": true,
+      "gated": false,
+      "committedText": "وَذَا لُوطٌ ابْنَهُ وَكَانَ فِي مَعَزٍ وَمَا يَكُونُ",
+      "remainingSeconds": 2.96,
+      "receivedMs": 26706
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 2.96,
+      "inferenceMs": 951.2,
+      "gain": 7.112,
+      "dcOffset": 0.000022,
+      "text": "",
+      "receivedMs": 27657
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 27711
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 5.52,
+      "receivedMs": 27732
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 3,
+      "phraseSeconds": 5.56,
+      "inferenceMs": 1593.8,
+      "gain": 6.994,
+      "dcOffset": 0.000011,
+      "text": "",
+      "receivedMs": 29327
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 5.16,
+      "forced": true,
+      "gated": true,
+      "committedText": "وايشاضي",
+      "remainingSeconds": 3,
+      "receivedMs": 30612
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 3,
+      "inferenceMs": 787.5,
+      "gain": 4.619,
+      "dcOffset": 0.000001,
+      "text": "عشان الفاضي وهي تجريب",
+      "receivedMs": 31399
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 31433
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 5,
+      "inferenceMs": 1524.6,
+      "gain": 4.621,
+      "dcOffset": 0.000051,
+      "text": "عشان الفاضي وهي تجري بهم فِي مَوْجٍ كَالْجِبَالِ وَنَادَاهَا",
+      "receivedMs": 32978
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6,
+      "receivedMs": 33432
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 4,
+      "phraseSeconds": 7,
+      "inferenceMs": 2011.2,
+      "gain": 4.621,
+      "dcOffset": 0.000044,
+      "text": "عشان الفاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ",
+      "receivedMs": 35444
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 7.82,
+      "forced": true,
+      "gated": false,
+      "committedText": "عشان الفاضي وهي تجري بِهِمْ فِي مَوْجٍ كَالْجِبَالِ وَنَادَى نُوحٌ ابْنَهُ وَكَانَ فِي مَعْزِلٍ يَا بُنَيَّ",
+      "remainingSeconds": 2.18,
+      "receivedMs": 37707
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 5,
+      "phraseSeconds": 2.18,
+      "inferenceMs": 728.1,
+      "gain": 8.801,
+      "dcOffset": -0.000136,
+      "text": "يا بني كم معنا",
+      "receivedMs": 38435
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 38,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 38500
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 4.76,
+      "receivedMs": 38519
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 5,
+      "phraseSeconds": 4.98,
+      "inferenceMs": 1335.3,
+      "gain": 8.794,
+      "dcOffset": -0.00009,
+      "text": "يا بني اركب معنا ولا تكن مع الكافرين",
+      "receivedMs": 39863
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 4.54,
+      "forced": true,
+      "gated": true,
+      "committedText": "يا بني اركب معنا ولا تكن مع الكافرين",
+      "remainingSeconds": 3.24,
+      "receivedMs": 41421
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 6,
+      "phraseSeconds": 3.24,
+      "inferenceMs": 1013.1,
+      "gain": 5.815,
+      "dcOffset": -0.000043,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَعْمَلُوا",
+      "receivedMs": 42432
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 37,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 42478
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 6,
+      "phraseSeconds": 5.44,
+      "inferenceMs": 1575.2,
+      "gain": 5.817,
+      "dcOffset": -0.000078,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+      "receivedMs": 44094
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 5.88,
+      "receivedMs": 44115
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6.04,
+      "receivedMs": 44157
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 6,
+      "phraseSeconds": 7.04,
+      "inferenceMs": 2132.5,
+      "gain": 5.817,
+      "dcOffset": -0.000076,
+      "text": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+      "receivedMs": 46290
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 6.28,
+      "forced": true,
+      "gated": false,
+      "committedText": "يَا بُنَيَّ ارْكَبْ مَعَنَا وَلَا تَكُنْ مَعَ الْكَافِرِينَ",
+      "remainingSeconds": 3.76,
+      "receivedMs": 48274
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 7,
+      "phraseSeconds": 3.76,
+      "inferenceMs": 1110.2,
+      "gain": 6.964,
+      "dcOffset": -0.000016,
+      "text": "قَالَ سَأَوِي إِلَى جَبَلِهِ عَنْ ص",
+      "receivedMs": 49385
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 37,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 49442
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 5.76,
+      "receivedMs": 49474
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 7,
+      "phraseSeconds": 6.76,
+      "inferenceMs": 1778.5,
+      "gain": 6.963,
+      "dcOffset": -0.000027,
+      "text": "قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ",
+      "receivedMs": 51253
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 5.56,
+      "forced": true,
+      "gated": false,
+      "committedText": "قَالَ سَآوِي إِلَى جَبَلٍ يَعْصِمُنِي مِنَ الْمَاءِ",
+      "remainingSeconds": 4,
+      "receivedMs": 52933
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 8,
+      "phraseSeconds": 4,
+      "inferenceMs": 1215.3,
+      "gain": 6.72,
+      "dcOffset": 0.00003,
+      "text": "عاصماً لليوم",
+      "receivedMs": 54148
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 54198
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6,
+      "receivedMs": 54256
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 8,
+      "phraseSeconds": 7,
+      "inferenceMs": 1908.3,
+      "gain": 6.716,
+      "dcOffset": -0.000011,
+      "text": "عاصمة اليوم من أمر الله إلا أمر الراحم",
+      "receivedMs": 56165
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 7.08,
+      "forced": true,
+      "gated": false,
+      "committedText": "عاصمة اليوم من أمر الله إلا أمر الراحم",
+      "remainingSeconds": 2.72,
+      "receivedMs": 58045
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 9,
+      "phraseSeconds": 2.72,
+      "inferenceMs": 902,
+      "gain": 13.519,
+      "dcOffset": -0.000154,
+      "text": "وحال بينهما الموجود",
+      "receivedMs": 58944
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 39,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 59019
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 9,
+      "phraseSeconds": 5.52,
+      "inferenceMs": 1612.1,
+      "gain": 12.513,
+      "dcOffset": -0.000134,
+      "text": "وحال بينهما الموت فكانا من المغرطين",
+      "receivedMs": 60670
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 5.54,
+      "receivedMs": 60673
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6.12,
+      "receivedMs": 60736
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 9,
+      "phraseSeconds": 7.12,
+      "inferenceMs": 2043.2,
+      "gain": 7.99,
+      "dcOffset": -0.000077,
+      "text": "وحال بينهما الموت فكانا من المغرطين وقيل يا أرض",
+      "receivedMs": 62780
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 5.5,
+      "forced": true,
+      "gated": false,
+      "committedText": "وحال بينهما الموت فكانا من المغرطين",
+      "remainingSeconds": 4.82,
+      "receivedMs": 64511
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 10,
+      "phraseSeconds": 4.82,
+      "inferenceMs": 1280.6,
+      "gain": 7.969,
+      "dcOffset": 0.000087,
+      "text": "وقيل يا أرض ابلعي ماءك ويا سماء وأخيرا",
+      "receivedMs": 65788
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 37,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 65826
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 6.62,
+      "receivedMs": 65870
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 10,
+      "phraseSeconds": 7.62,
+      "inferenceMs": 2239.4,
+      "gain": 7.97,
+      "dcOffset": 0.000079,
+      "text": "وقيل يا أرض ابْرَعِي مَاءَكِ وَيَا سَمَاءُ أَخَرِعِي وَغِيضَ الْمَاء وَمُضِيَةٌ مُسْتَوَاء",
+      "receivedMs": 68110
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 9.5,
+      "receivedMs": 68189
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit",
+      "cutSeconds": 8.88,
+      "forced": true,
+      "gated": false,
+      "committedText": "وَقِيلَ يَا أَرضُ ابْلَعِي مَاءَكِ وَيا سَمَاء وَخَرِعِي وَغِيضَ الماء ومضي الدّم واسْتَوَتْ عَلَى الْجُودِ",
+      "remainingSeconds": 1.94,
+      "receivedMs": 70820
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 11,
+      "phraseSeconds": 1.94,
+      "inferenceMs": 699.1,
+      "gain": 9.657,
+      "dcOffset": 0.000108,
+      "text": "",
+      "receivedMs": 71514
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 37,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 71599
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": false,
+      "utteranceId": 11,
+      "phraseSeconds": 5.34,
+      "inferenceMs": 1526.8,
+      "gain": 6.228,
+      "dcOffset": 0.00001,
+      "text": "وقيل الظالمين",
+      "receivedMs": 73153
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "vad-segment",
+      "phraseSeconds": 5.42,
+      "receivedMs": 73158
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "long-pause",
+      "phraseSeconds": 6.66,
+      "speechSeconds": 5.94,
+      "trailingSilenceSeconds": 0.28,
+      "noiseFloor": 0.00004,
+      "energySeen": true,
+      "peakRms": 0.04353,
+      "receivedMs": 73197
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "commit-deferred",
+      "phraseSeconds": 5.66,
+      "receivedMs": 73197
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "decode",
+      "decoder": "greedy",
+      "contextual": false,
+      "isFinal": true,
+      "utteranceId": 11,
+      "phraseSeconds": 6.66,
+      "inferenceMs": 1664.4,
+      "gain": 6.227,
+      "dcOffset": -0.000007,
+      "text": "وقيل الظالمين",
+      "receivedMs": 74862
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "bias",
+      "words": 37,
+      "applied": false,
+      "verificationOnly": false,
+      "receivedMs": 74903
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "endpoint",
+      "reason": "stop",
+      "phraseSeconds": 0.892,
+      "speechSeconds": 0,
+      "trailingSilenceSeconds": 1.712,
+      "noiseFloor": 0.000039999999999999996,
+      "receivedMs": 74904
+    },
+    {
+      "type": "diagnostic",
+      "sessionId": "paced-replay",
+      "event": "skip-decode",
+      "phraseSeconds": 0.892,
+      "receivedMs": 74904
+    }
+  ],
+  "decodes": [
+    {
+      "audioSeconds": 0.6,
+      "windowSeconds": 0.6,
+      "wallMs": 190.255,
+      "cpuMs": 548
+    },
+    {
+      "audioSeconds": 1.2,
+      "windowSeconds": 1.2,
+      "wallMs": 347.833,
+      "cpuMs": 375
+    },
+    {
+      "audioSeconds": 1.8,
+      "windowSeconds": 1.8,
+      "wallMs": 484.774,
+      "cpuMs": 500
+    },
+    {
+      "audioSeconds": 2.6,
+      "windowSeconds": 2.6,
+      "wallMs": 683.786,
+      "cpuMs": 672
+    },
+    {
+      "audioSeconds": 3.8,
+      "windowSeconds": 3.8,
+      "wallMs": 848.729,
+      "cpuMs": 766
+    },
+    {
+      "audioSeconds": 5,
+      "windowSeconds": 5,
+      "wallMs": 1119.461,
+      "cpuMs": 1235
+    },
+    {
+      "audioSeconds": 6.8,
+      "windowSeconds": 6.8,
+      "wallMs": 1409.921,
+      "cpuMs": 1344
+    },
+    {
+      "audioSeconds": 8.6,
+      "windowSeconds": 1.5,
+      "wallMs": 385.223,
+      "cpuMs": 391
+    },
+    {
+      "audioSeconds": 8.6,
+      "windowSeconds": 8.1,
+      "wallMs": 1805.208,
+      "cpuMs": 1766
+    },
+    {
+      "audioSeconds": 11.2,
+      "windowSeconds": 9.74,
+      "wallMs": 1707.43,
+      "cpuMs": 1735
+    },
+    {
+      "audioSeconds": 11.2,
+      "windowSeconds": 1.96,
+      "wallMs": 488.945,
+      "cpuMs": 484
+    },
+    {
+      "audioSeconds": 13.8,
+      "windowSeconds": 4.56,
+      "wallMs": 929.75,
+      "cpuMs": 844
+    },
+    {
+      "audioSeconds": 15.2,
+      "windowSeconds": 5.96,
+      "wallMs": 1272.736,
+      "cpuMs": 1250
+    },
+    {
+      "audioSeconds": 16.6,
+      "windowSeconds": 7.36,
+      "wallMs": 1618.669,
+      "cpuMs": 1641
+    },
+    {
+      "audioSeconds": 18.6,
+      "windowSeconds": 7.32,
+      "wallMs": 1466.89,
+      "cpuMs": 1453
+    },
+    {
+      "audioSeconds": 18.6,
+      "windowSeconds": 3.04,
+      "wallMs": 732.65,
+      "cpuMs": 688
+    },
+    {
+      "audioSeconds": 21.2,
+      "windowSeconds": 5.64,
+      "wallMs": 1218.811,
+      "cpuMs": 1203
+    },
+    {
+      "audioSeconds": 22.6,
+      "windowSeconds": 7.04,
+      "wallMs": 1410.774,
+      "cpuMs": 1375
+    },
+    {
+      "audioSeconds": 24.2,
+      "windowSeconds": 6.68,
+      "wallMs": 1467.701,
+      "cpuMs": 1453
+    },
+    {
+      "audioSeconds": 24.2,
+      "windowSeconds": 2.96,
+      "wallMs": 848.114,
+      "cpuMs": 797
+    },
+    {
+      "audioSeconds": 26.8,
+      "windowSeconds": 5.56,
+      "wallMs": 1277.702,
+      "cpuMs": 1218
+    },
+    {
+      "audioSeconds": 28.4,
+      "windowSeconds": 5.16,
+      "wallMs": 990.986,
+      "cpuMs": 984
+    },
+    {
+      "audioSeconds": 28.4,
+      "windowSeconds": 3,
+      "wallMs": 694.9,
+      "cpuMs": 625
+    },
+    {
+      "audioSeconds": 30.4,
+      "windowSeconds": 5,
+      "wallMs": 1298.062,
+      "cpuMs": 1266
+    },
+    {
+      "audioSeconds": 32.4,
+      "windowSeconds": 7,
+      "wallMs": 1666.882,
+      "cpuMs": 1625
+    },
+    {
+      "audioSeconds": 34.4,
+      "windowSeconds": 7.82,
+      "wallMs": 1995.244,
+      "cpuMs": 1937
+    },
+    {
+      "audioSeconds": 34.4,
+      "windowSeconds": 2.18,
+      "wallMs": 629.126,
+      "cpuMs": 625
+    },
+    {
+      "audioSeconds": 37.2,
+      "windowSeconds": 4.98,
+      "wallMs": 1121.847,
+      "cpuMs": 1094
+    },
+    {
+      "audioSeconds": 39,
+      "windowSeconds": 4.54,
+      "wallMs": 941.951,
+      "cpuMs": 937
+    },
+    {
+      "audioSeconds": 39,
+      "windowSeconds": 3.24,
+      "wallMs": 866.592,
+      "cpuMs": 859
+    },
+    {
+      "audioSeconds": 41.2,
+      "windowSeconds": 5.44,
+      "wallMs": 1363.171,
+      "cpuMs": 1313
+    },
+    {
+      "audioSeconds": 42.8,
+      "windowSeconds": 7.04,
+      "wallMs": 1842.529,
+      "cpuMs": 1844
+    },
+    {
+      "audioSeconds": 44.8,
+      "windowSeconds": 6.28,
+      "wallMs": 1539.868,
+      "cpuMs": 1469
+    },
+    {
+      "audioSeconds": 44.8,
+      "windowSeconds": 3.76,
+      "wallMs": 948.83,
+      "cpuMs": 906
+    },
+    {
+      "audioSeconds": 47.8,
+      "windowSeconds": 6.76,
+      "wallMs": 1516.837,
+      "cpuMs": 1468
+    },
+    {
+      "audioSeconds": 49.6,
+      "windowSeconds": 5.56,
+      "wallMs": 1410.259,
+      "cpuMs": 1360
+    },
+    {
+      "audioSeconds": 49.6,
+      "windowSeconds": 4,
+      "wallMs": 1098.483,
+      "cpuMs": 891
+    },
+    {
+      "audioSeconds": 52.6,
+      "windowSeconds": 7,
+      "wallMs": 1554.168,
+      "cpuMs": 1516
+    },
+    {
+      "audioSeconds": 54.4,
+      "windowSeconds": 7.08,
+      "wallMs": 1500.313,
+      "cpuMs": 1453
+    },
+    {
+      "audioSeconds": 54.4,
+      "windowSeconds": 2.72,
+      "wallMs": 779.099,
+      "cpuMs": 766
+    },
+    {
+      "audioSeconds": 57.2,
+      "windowSeconds": 5.52,
+      "wallMs": 1342.085,
+      "cpuMs": 1235
+    },
+    {
+      "audioSeconds": 58.8,
+      "windowSeconds": 7.12,
+      "wallMs": 1766.844,
+      "cpuMs": 1719
+    },
+    {
+      "audioSeconds": 61,
+      "windowSeconds": 5.5,
+      "wallMs": 1361.733,
+      "cpuMs": 1343
+    },
+    {
+      "audioSeconds": 61,
+      "windowSeconds": 4.82,
+      "wallMs": 1074.589,
+      "cpuMs": 1047
+    },
+    {
+      "audioSeconds": 63.8,
+      "windowSeconds": 7.62,
+      "wallMs": 1949.107,
+      "cpuMs": 1906
+    },
+    {
+      "audioSeconds": 66,
+      "windowSeconds": 8.88,
+      "wallMs": 2173.026,
+      "cpuMs": 2079
+    },
+    {
+      "audioSeconds": 66,
+      "windowSeconds": 1.94,
+      "wallMs": 605.001,
+      "cpuMs": 610
+    },
+    {
+      "audioSeconds": 69.4,
+      "windowSeconds": 5.34,
+      "wallMs": 1279.649,
+      "cpuMs": 1265
+    },
+    {
+      "audioSeconds": 70.8,
+      "windowSeconds": 6.66,
+      "wallMs": 1402.689,
+      "cpuMs": 1328
+    }
+  ]
+}

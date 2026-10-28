@@ -1,0 +1,5742 @@
+[
+  {
+    "path": "Payload/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/_CodeSignature/CodeResources",
+    "size": 331959,
+    "compressed_size": 93268
+  },
+  {
+    "path": "Payload/Tarteel.app/Info.plist",
+    "size": 28656,
+    "compressed_size": 3509
+  },
+  {
+    "path": "Payload/Tarteel.app/Tarteel",
+    "size": 38781120,
+    "compressed_size": 14680020
+  },
+  {
+    "path": "Payload/Tarteel.app/de.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/de.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/de.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/Mixpanel.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Mixpanel.bundle/PrivacyInfo.xcprivacy",
+    "size": 598,
+    "compressed_size": 290
+  },
+  {
+    "path": "Payload/Tarteel.app/Mixpanel.bundle/Info.plist",
+    "size": 761,
+    "compressed_size": 551
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P281.ttf",
+    "size": 115232,
+    "compressed_size": 78666
+  },
+  {
+    "path": "Payload/Tarteel.app/React-timing_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/React-timing_privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 553,
+    "compressed_size": 283
+  },
+  {
+    "path": "Payload/Tarteel.app/React-timing_privacy.bundle/Info.plist",
+    "size": 788,
+    "compressed_size": 572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P295.ttf",
+    "size": 113048,
+    "compressed_size": 79366
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P518.ttf",
+    "size": 111324,
+    "compressed_size": 72391
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P524.ttf",
+    "size": 125796,
+    "compressed_size": 82279
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P242.ttf",
+    "size": 122264,
+    "compressed_size": 82303
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P256.ttf",
+    "size": 113772,
+    "compressed_size": 78967
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P530.ttf",
+    "size": 131808,
+    "compressed_size": 83996
+  },
+  {
+    "path": "Payload/Tarteel.app/ur.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ur.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/ur.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P083.ttf",
+    "size": 104868,
+    "compressed_size": 71427
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P097.ttf",
+    "size": 109740,
+    "compressed_size": 73888
+  },
+  {
+    "path": "Payload/Tarteel.app/icomoon.ttf",
+    "size": 149148,
+    "compressed_size": 98303
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P068.ttf",
+    "size": 115968,
+    "compressed_size": 78902
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P040.ttf",
+    "size": 101724,
+    "compressed_size": 71108
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P054.ttf",
+    "size": 120652,
+    "compressed_size": 82375
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P108.ttf",
+    "size": 109656,
+    "compressed_size": 76616
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P134.ttf",
+    "size": 117032,
+    "compressed_size": 80751
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P120.ttf",
+    "size": 108668,
+    "compressed_size": 74803
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P493.ttf",
+    "size": 118020,
+    "compressed_size": 78846
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P487.ttf",
+    "size": 129048,
+    "compressed_size": 86650
+  },
+  {
+    "path": "Payload/Tarteel.app/Inter-Medium.ttf",
+    "size": 292140,
+    "compressed_size": 147621
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P478.ttf",
+    "size": 123416,
+    "compressed_size": 84659
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P450.ttf",
+    "size": 119424,
+    "compressed_size": 73978
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P336.ttf",
+    "size": 123328,
+    "compressed_size": 84994
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P322.ttf",
+    "size": 100712,
+    "compressed_size": 66457
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P444.ttf",
+    "size": 118268,
+    "compressed_size": 77338
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P323.ttf",
+    "size": 122340,
+    "compressed_size": 81414
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P445.ttf",
+    "size": 109444,
+    "compressed_size": 71695
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P451.ttf",
+    "size": 128512,
+    "compressed_size": 79353
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P337.ttf",
+    "size": 117000,
+    "compressed_size": 80070
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P479.ttf",
+    "size": 122396,
+    "compressed_size": 83880
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P486.ttf",
+    "size": 123768,
+    "compressed_size": 84525
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P492.ttf",
+    "size": 121296,
+    "compressed_size": 80247
+  },
+  {
+    "path": "Payload/Tarteel.app/ar.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ar.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/ar.lproj/InfoPlist.strings",
+    "size": 79,
+    "compressed_size": 59
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P121.ttf",
+    "size": 101640,
+    "compressed_size": 69412
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P135.ttf",
+    "size": 125672,
+    "compressed_size": 85610
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P109.ttf",
+    "size": 105512,
+    "compressed_size": 73818
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P055.ttf",
+    "size": 114508,
+    "compressed_size": 77931
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P041.ttf",
+    "size": 99272,
+    "compressed_size": 68346
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P069.ttf",
+    "size": 100116,
+    "compressed_size": 68507
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P096.ttf",
+    "size": 110136,
+    "compressed_size": 75177
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P082.ttf",
+    "size": 106160,
+    "compressed_size": 74996
+  },
+  {
+    "path": "Payload/Tarteel.app/BwModelicaSS02-Regular.otf",
+    "size": 59068,
+    "compressed_size": 35339
+  },
+  {
+    "path": "Payload/Tarteel.app/quran-data.sqlite",
+    "size": 14794753,
+    "compressed_size": 3808445
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P257.ttf",
+    "size": 111056,
+    "compressed_size": 75865
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P531.ttf",
+    "size": 103468,
+    "compressed_size": 61080
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P525.ttf",
+    "size": 123708,
+    "compressed_size": 79943
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P243.ttf",
+    "size": 115032,
+    "compressed_size": 79814
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P519.ttf",
+    "size": 131936,
+    "compressed_size": 84677
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P294.ttf",
+    "size": 114712,
+    "compressed_size": 76893
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P280.ttf",
+    "size": 113880,
+    "compressed_size": 78078
+  },
+  {
+    "path": "Payload/Tarteel.app/AlQuranIndoPakbyQuranWBW.ttf",
+    "size": 311004,
+    "compressed_size": 107878
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P296.ttf",
+    "size": 113972,
+    "compressed_size": 79521
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P282.ttf",
+    "size": 98552,
+    "compressed_size": 66506
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P269.ttf",
+    "size": 117024,
+    "compressed_size": 79001
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P533.ttf",
+    "size": 129660,
+    "compressed_size": 79765
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P255.ttf",
+    "size": 94068,
+    "compressed_size": 63597
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P241.ttf",
+    "size": 121260,
+    "compressed_size": 82366
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P527.ttf",
+    "size": 131312,
+    "compressed_size": 84777
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P094.ttf",
+    "size": 128168,
+    "compressed_size": 88409
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P080.ttf",
+    "size": 111532,
+    "compressed_size": 76905
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P057.ttf",
+    "size": 113692,
+    "compressed_size": 76838
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P043.ttf",
+    "size": 107228,
+    "compressed_size": 76082
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCore_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCore_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 855,
+    "compressed_size": 300
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCore_Privacy.bundle/Info.plist",
+    "size": 788,
+    "compressed_size": 572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P123.ttf",
+    "size": 127300,
+    "compressed_size": 88459
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P137.ttf",
+    "size": 115456,
+    "compressed_size": 78760
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P484.ttf",
+    "size": 118560,
+    "compressed_size": 83264
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P490.ttf",
+    "size": 119288,
+    "compressed_size": 80317
+  },
+  {
+    "path": "Payload/Tarteel.app/en.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/en.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/en.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P309.ttf",
+    "size": 119896,
+    "compressed_size": 79513
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P447.ttf",
+    "size": 131604,
+    "compressed_size": 82049
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P321.ttf",
+    "size": 123552,
+    "compressed_size": 83969
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P335.ttf",
+    "size": 110264,
+    "compressed_size": 75180
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P453.ttf",
+    "size": 118956,
+    "compressed_size": 77533
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P334.ttf",
+    "size": 115820,
+    "compressed_size": 79295
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P452.ttf",
+    "size": 126364,
+    "compressed_size": 76496
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P446.ttf",
+    "size": 124640,
+    "compressed_size": 77794
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P320.ttf",
+    "size": 116544,
+    "compressed_size": 78177
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P308.ttf",
+    "size": 116104,
+    "compressed_size": 76512
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P491.ttf",
+    "size": 124524,
+    "compressed_size": 84311
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P485.ttf",
+    "size": 111976,
+    "compressed_size": 77555
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P136.ttf",
+    "size": 111688,
+    "compressed_size": 77641
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P122.ttf",
+    "size": 118076,
+    "compressed_size": 81759
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P042.ttf",
+    "size": 117664,
+    "compressed_size": 82849
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P056.ttf",
+    "size": 112144,
+    "compressed_size": 77583
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P081.ttf",
+    "size": 100804,
+    "compressed_size": 69354
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P095.ttf",
+    "size": 112556,
+    "compressed_size": 78769
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P240.ttf",
+    "size": 114508,
+    "compressed_size": 78994
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P526.ttf",
+    "size": 123092,
+    "compressed_size": 75195
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P532.ttf",
+    "size": 132384,
+    "compressed_size": 82709
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P254.ttf",
+    "size": 124008,
+    "compressed_size": 85453
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P268.ttf",
+    "size": 111084,
+    "compressed_size": 75540
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P283.ttf",
+    "size": 123428,
+    "compressed_size": 84059
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P297.ttf",
+    "size": 119776,
+    "compressed_size": 82879
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P293.ttf",
+    "size": 112264,
+    "compressed_size": 75601
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P287.ttf",
+    "size": 122112,
+    "compressed_size": 83876
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P250.ttf",
+    "size": 115260,
+    "compressed_size": 79052
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P536.ttf",
+    "size": 134272,
+    "compressed_size": 83149
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P522.ttf",
+    "size": 131180,
+    "compressed_size": 83974
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P244.ttf",
+    "size": 116064,
+    "compressed_size": 79584
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P278.ttf",
+    "size": 112580,
+    "compressed_size": 76550
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P091.ttf",
+    "size": 118692,
+    "compressed_size": 81928
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P085.ttf",
+    "size": 115700,
+    "compressed_size": 80289
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P052.ttf",
+    "size": 111040,
+    "compressed_size": 75698
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P046.ttf",
+    "size": 100568,
+    "compressed_size": 68902
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P126.ttf",
+    "size": 112172,
+    "compressed_size": 78377
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P132.ttf",
+    "size": 123380,
+    "compressed_size": 83390
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P481.ttf",
+    "size": 120996,
+    "compressed_size": 83255
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P495.ttf",
+    "size": 125016,
+    "compressed_size": 81731
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P324.ttf",
+    "size": 117748,
+    "compressed_size": 79497
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P442.ttf",
+    "size": 118136,
+    "compressed_size": 78808
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P456.ttf",
+    "size": 126428,
+    "compressed_size": 81923
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P330.ttf",
+    "size": 104996,
+    "compressed_size": 69535
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P318.ttf",
+    "size": 116476,
+    "compressed_size": 77793
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P319.ttf",
+    "size": 123548,
+    "compressed_size": 81525
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P457.ttf",
+    "size": 132692,
+    "compressed_size": 84656
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P331.ttf",
+    "size": 105004,
+    "compressed_size": 69534
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P325.ttf",
+    "size": 107980,
+    "compressed_size": 72819
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P443.ttf",
+    "size": 122340,
+    "compressed_size": 81459
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P494.ttf",
+    "size": 119768,
+    "compressed_size": 79394
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P480.ttf",
+    "size": 115564,
+    "compressed_size": 78547
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P133.ttf",
+    "size": 119500,
+    "compressed_size": 82139
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P127.ttf",
+    "size": 123720,
+    "compressed_size": 85193
+  },
+  {
+    "path": "Payload/Tarteel.app/MehrNastaliqWeb.ttf",
+    "size": 132816,
+    "compressed_size": 72071
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P047.ttf",
+    "size": 114536,
+    "compressed_size": 79290
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P053.ttf",
+    "size": 116848,
+    "compressed_size": 79952
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P084.ttf",
+    "size": 104904,
+    "compressed_size": 72713
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P090.ttf",
+    "size": 127772,
+    "compressed_size": 89128
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P279.ttf",
+    "size": 108244,
+    "compressed_size": 73191
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P523.ttf",
+    "size": 111700,
+    "compressed_size": 68472
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P245.ttf",
+    "size": 112776,
+    "compressed_size": 77407
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P251.ttf",
+    "size": 129916,
+    "compressed_size": 91892
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P537.ttf",
+    "size": 113724,
+    "compressed_size": 69416
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P286.ttf",
+    "size": 128780,
+    "compressed_size": 87452
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P292.ttf",
+    "size": 122548,
+    "compressed_size": 84500
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P284.ttf",
+    "size": 119872,
+    "compressed_size": 81028
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P290.ttf",
+    "size": 116012,
+    "compressed_size": 77963
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P247.ttf",
+    "size": 117836,
+    "compressed_size": 81450
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P521.ttf",
+    "size": 132776,
+    "compressed_size": 83852
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P535.ttf",
+    "size": 134296,
+    "compressed_size": 79789
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P253.ttf",
+    "size": 123836,
+    "compressed_size": 86774
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P509.ttf",
+    "size": 118184,
+    "compressed_size": 79876
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P086.ttf",
+    "size": 118084,
+    "compressed_size": 81391
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P092.ttf",
+    "size": 122588,
+    "compressed_size": 85726
+  },
+  {
+    "path": "Payload/Tarteel.app/es.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/es.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/es.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P045.ttf",
+    "size": 110772,
+    "compressed_size": 76385
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P051.ttf",
+    "size": 111208,
+    "compressed_size": 76279
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P079.ttf",
+    "size": 98440,
+    "compressed_size": 69072
+  },
+  {
+    "path": "Payload/Tarteel.app/DigitalKhattQuranic.otf",
+    "size": 4235524,
+    "compressed_size": 761625
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P131.ttf",
+    "size": 122876,
+    "compressed_size": 84669
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P125.ttf",
+    "size": 119780,
+    "compressed_size": 83680
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P119.ttf",
+    "size": 116492,
+    "compressed_size": 79851
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P496.ttf",
+    "size": 109016,
+    "compressed_size": 69076
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P482.ttf",
+    "size": 116864,
+    "compressed_size": 80749
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P333.ttf",
+    "size": 121116,
+    "compressed_size": 81877
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P455.ttf",
+    "size": 127448,
+    "compressed_size": 83905
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P441.ttf",
+    "size": 119612,
+    "compressed_size": 79007
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P327.ttf",
+    "size": 117072,
+    "compressed_size": 76451
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P469.ttf",
+    "size": 115056,
+    "compressed_size": 78903
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P468.ttf",
+    "size": 114212,
+    "compressed_size": 77804
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P440.ttf",
+    "size": 102268,
+    "compressed_size": 66837
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P326.ttf",
+    "size": 118436,
+    "compressed_size": 77570
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P332.ttf",
+    "size": 106768,
+    "compressed_size": 73967
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P454.ttf",
+    "size": 124732,
+    "compressed_size": 84941
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P483.ttf",
+    "size": 108208,
+    "compressed_size": 72378
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P497.ttf",
+    "size": 127784,
+    "compressed_size": 81569
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P118.ttf",
+    "size": 127804,
+    "compressed_size": 88755
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P124.ttf",
+    "size": 118784,
+    "compressed_size": 81352
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P130.ttf",
+    "size": 131912,
+    "compressed_size": 90561
+  },
+  {
+    "path": "Payload/Tarteel.app/glog_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/glog_privacy.bundle/Info.plist",
+    "size": 769,
+    "compressed_size": 557
+  },
+  {
+    "path": "Payload/Tarteel.app/FBLPromises_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FBLPromises_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 373,
+    "compressed_size": 224
+  },
+  {
+    "path": "Payload/Tarteel.app/FBLPromises_Privacy.bundle/Info.plist",
+    "size": 784,
+    "compressed_size": 569
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P078.ttf",
+    "size": 116640,
+    "compressed_size": 81758
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P050.ttf",
+    "size": 110016,
+    "compressed_size": 74207
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P044.ttf",
+    "size": 113272,
+    "compressed_size": 79024
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P093.ttf",
+    "size": 103704,
+    "compressed_size": 72346
+  },
+  {
+    "path": "Payload/Tarteel.app/ha.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ha.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/ha.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P087.ttf",
+    "size": 122672,
+    "compressed_size": 84036
+  },
+  {
+    "path": "Payload/Tarteel.app/search-data.sqlite",
+    "size": 25563137,
+    "compressed_size": 10969288
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P508.ttf",
+    "size": 131564,
+    "compressed_size": 89959
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P534.ttf",
+    "size": 115736,
+    "compressed_size": 68854
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P252.ttf",
+    "size": 131400,
+    "compressed_size": 89561
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P246.ttf",
+    "size": 112276,
+    "compressed_size": 76160
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P520.ttf",
+    "size": 106376,
+    "compressed_size": 67983
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P291.ttf",
+    "size": 116572,
+    "compressed_size": 79217
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P285.ttf",
+    "size": 125984,
+    "compressed_size": 85218
+  },
+  {
+    "path": "Payload/Tarteel.app/NotoKufiArabic-Bold.ttf",
+    "size": 63552,
+    "compressed_size": 31392
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P584.ttf",
+    "size": 127608,
+    "compressed_size": 76012
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P590.ttf",
+    "size": 103084,
+    "compressed_size": 61588
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P209.ttf",
+    "size": 115216,
+    "compressed_size": 78139
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P221.ttf",
+    "size": 108744,
+    "compressed_size": 73598
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P547.ttf",
+    "size": 117752,
+    "compressed_size": 81129
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P553.ttf",
+    "size": 105880,
+    "compressed_size": 70845
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P235.ttf",
+    "size": 105012,
+    "compressed_size": 69967
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/_CodeSignature/CodeResources",
+    "size": 4200,
+    "compressed_size": 1065
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Inter-Medium.ttf",
+    "size": 292140,
+    "compressed_size": 147621
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/MehrNastaliqWeb.ttf",
+    "size": 132816,
+    "compressed_size": 72071
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Inter-Bold.ttf",
+    "size": 293448,
+    "compressed_size": 149024
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Inter-Regular.ttf",
+    "size": 287928,
+    "compressed_size": 139306
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/TarteelWidgets",
+    "size": 39792416,
+    "compressed_size": 14953911
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Assets.car",
+    "size": 255224,
+    "compressed_size": 206050
+  },
+  {
+    "path": "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Info.plist",
+    "size": 1210,
+    "compressed_size": 858
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P023.ttf",
+    "size": 113584,
+    "compressed_size": 76907
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P037.ttf",
+    "size": 121612,
+    "compressed_size": 86244
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P194.ttf",
+    "size": 114268,
+    "compressed_size": 76335
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P180.ttf",
+    "size": 115528,
+    "compressed_size": 78893
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P157.ttf",
+    "size": 117908,
+    "compressed_size": 81535
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P143.ttf",
+    "size": 114480,
+    "compressed_size": 79477
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P396.ttf",
+    "size": 103140,
+    "compressed_size": 69195
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P382.ttf",
+    "size": 111800,
+    "compressed_size": 77044
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P369.ttf",
+    "size": 130748,
+    "compressed_size": 84126
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P355.ttf",
+    "size": 126212,
+    "compressed_size": 86435
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P433.ttf",
+    "size": 124360,
+    "compressed_size": 85477
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P427.ttf",
+    "size": 122964,
+    "compressed_size": 83373
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P341.ttf",
+    "size": 108364,
+    "compressed_size": 74808
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P426.ttf",
+    "size": 120852,
+    "compressed_size": 83014
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P340.ttf",
+    "size": 115972,
+    "compressed_size": 79514
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P354.ttf",
+    "size": 125404,
+    "compressed_size": 88210
+  },
+  {
+    "path": "Payload/Tarteel.app/AppIcon60x60@2x.png",
+    "size": 16578,
+    "compressed_size": 16456
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P432.ttf",
+    "size": 120288,
+    "compressed_size": 80465
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P368.ttf",
+    "size": 123780,
+    "compressed_size": 79223
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P383.ttf",
+    "size": 120840,
+    "compressed_size": 80546
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P397.ttf",
+    "size": 114340,
+    "compressed_size": 77533
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P142.ttf",
+    "size": 120572,
+    "compressed_size": 82706
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P156.ttf",
+    "size": 120332,
+    "compressed_size": 82849
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P181.ttf",
+    "size": 109928,
+    "compressed_size": 75299
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P195.ttf",
+    "size": 107740,
+    "compressed_size": 73023
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P036.ttf",
+    "size": 123168,
+    "compressed_size": 85670
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P022.ttf",
+    "size": 110188,
+    "compressed_size": 77340
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P552.ttf",
+    "size": 137400,
+    "compressed_size": 94809
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P234.ttf",
+    "size": 116828,
+    "compressed_size": 79721
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P220.ttf",
+    "size": 118904,
+    "compressed_size": 81443
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P546.ttf",
+    "size": 120640,
+    "compressed_size": 83741
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P208.ttf",
+    "size": 106980,
+    "compressed_size": 73746
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P591.ttf",
+    "size": 113148,
+    "compressed_size": 64878
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P585.ttf",
+    "size": 135148,
+    "compressed_size": 76119
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P593.ttf",
+    "size": 103852,
+    "compressed_size": 62767
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P587.ttf",
+    "size": 103732,
+    "compressed_size": 61469
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P578.ttf",
+    "size": 115148,
+    "compressed_size": 69562
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P236.ttf",
+    "size": 118856,
+    "compressed_size": 80617
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P550.ttf",
+    "size": 133672,
+    "compressed_size": 93101
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P544.ttf",
+    "size": 132652,
+    "compressed_size": 90563
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P222.ttf",
+    "size": 115796,
+    "compressed_size": 79775
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P008.ttf",
+    "size": 112332,
+    "compressed_size": 75839
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P034.ttf",
+    "size": 110140,
+    "compressed_size": 77373
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P020.ttf",
+    "size": 112416,
+    "compressed_size": 76509
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P183.ttf",
+    "size": 112112,
+    "compressed_size": 76171
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P197.ttf",
+    "size": 112048,
+    "compressed_size": 75081
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P168.ttf",
+    "size": 109520,
+    "compressed_size": 75474
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P140.ttf",
+    "size": 123160,
+    "compressed_size": 85335
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P154.ttf",
+    "size": 129696,
+    "compressed_size": 87969
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P381.ttf",
+    "size": 112500,
+    "compressed_size": 74978
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P395.ttf",
+    "size": 114972,
+    "compressed_size": 79378
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P418.ttf",
+    "size": 109492,
+    "compressed_size": 75820
+  },
+  {
+    "path": "Payload/Tarteel.app/IntercomFramework.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/IntercomFramework.bundle/Info.plist",
+    "size": 782,
+    "compressed_size": 562
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P342.ttf",
+    "size": 113104,
+    "compressed_size": 71890
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P424.ttf",
+    "size": 117016,
+    "compressed_size": 79040
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P430.ttf",
+    "size": 116564,
+    "compressed_size": 80095
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P356.ttf",
+    "size": 132368,
+    "compressed_size": 89169
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P431.ttf",
+    "size": 116020,
+    "compressed_size": 79265
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P357.ttf",
+    "size": 121264,
+    "compressed_size": 84706
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P343.ttf",
+    "size": 123732,
+    "compressed_size": 83887
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P425.ttf",
+    "size": 115712,
+    "compressed_size": 82482
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P419.ttf",
+    "size": 122708,
+    "compressed_size": 83864
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P394.ttf",
+    "size": 112760,
+    "compressed_size": 77925
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P380.ttf",
+    "size": 126668,
+    "compressed_size": 86618
+  },
+  {
+    "path": "Payload/Tarteel.app/ms.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ms.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/ms.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P155.ttf",
+    "size": 117192,
+    "compressed_size": 81238
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P141.ttf",
+    "size": 122184,
+    "compressed_size": 83356
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P169.ttf",
+    "size": 117508,
+    "compressed_size": 81371
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P196.ttf",
+    "size": 116480,
+    "compressed_size": 80283
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P182.ttf",
+    "size": 112484,
+    "compressed_size": 77967
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P021.ttf",
+    "size": 109320,
+    "compressed_size": 75090
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P035.ttf",
+    "size": 119436,
+    "compressed_size": 83617
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P009.ttf",
+    "size": 105132,
+    "compressed_size": 73346
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P545.ttf",
+    "size": 103520,
+    "compressed_size": 72178
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P223.ttf",
+    "size": 117772,
+    "compressed_size": 81208
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P237.ttf",
+    "size": 113208,
+    "compressed_size": 77582
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P551.ttf",
+    "size": 106224,
+    "compressed_size": 71262
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P579.ttf",
+    "size": 131140,
+    "compressed_size": 83621
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P586.ttf",
+    "size": 104104,
+    "compressed_size": 59310
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P592.ttf",
+    "size": 112448,
+    "compressed_size": 65017
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P596.ttf",
+    "size": 93332,
+    "compressed_size": 53920
+  },
+  {
+    "path": "Payload/Tarteel.app/Inter-Bold.ttf",
+    "size": 293448,
+    "compressed_size": 149024
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P582.ttf",
+    "size": 107188,
+    "compressed_size": 61707
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P555.ttf",
+    "size": 111212,
+    "compressed_size": 75606
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P233.ttf",
+    "size": 120784,
+    "compressed_size": 81608
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P227.ttf",
+    "size": 115212,
+    "compressed_size": 79251
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P541.ttf",
+    "size": 116496,
+    "compressed_size": 81143
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P569.ttf",
+    "size": 132428,
+    "compressed_size": 80116
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P031.ttf",
+    "size": 98756,
+    "compressed_size": 67691
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P025.ttf",
+    "size": 105444,
+    "compressed_size": 72938
+  },
+  {
+    "path": "Payload/Tarteel.app/NotoNastaliqUrdu-Medium.ttf",
+    "size": 531024,
+    "compressed_size": 256595
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P019.ttf",
+    "size": 118428,
+    "compressed_size": 82061
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P186.ttf",
+    "size": 122024,
+    "compressed_size": 85281
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P192.ttf",
+    "size": 109180,
+    "compressed_size": 75526
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreInternal_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreInternal_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 855,
+    "compressed_size": 300
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreInternal_Privacy.bundle/Info.plist",
+    "size": 804,
+    "compressed_size": 571
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P145.ttf",
+    "size": 99208,
+    "compressed_size": 67399
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P151.ttf",
+    "size": 104352,
+    "compressed_size": 68836
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P179.ttf",
+    "size": 115016,
+    "compressed_size": 78241
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P384.ttf",
+    "size": 123396,
+    "compressed_size": 83305
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P390.ttf",
+    "size": 111464,
+    "compressed_size": 75793
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleDataTransport_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleDataTransport_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 1105,
+    "compressed_size": 323
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleDataTransport_Privacy.bundle/Info.plist",
+    "size": 802,
+    "compressed_size": 573
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P421.ttf",
+    "size": 119300,
+    "compressed_size": 81793
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P347.ttf",
+    "size": 119144,
+    "compressed_size": 77938
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P353.ttf",
+    "size": 118776,
+    "compressed_size": 82791
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P435.ttf",
+    "size": 130096,
+    "compressed_size": 89320
+  },
+  {
+    "path": "Payload/Tarteel.app/React-cxxreact_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/React-cxxreact_privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 552,
+    "compressed_size": 281
+  },
+  {
+    "path": "Payload/Tarteel.app/React-cxxreact_privacy.bundle/Info.plist",
+    "size": 792,
+    "compressed_size": 571
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P409.ttf",
+    "size": 120288,
+    "compressed_size": 82413
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P408.ttf",
+    "size": 123844,
+    "compressed_size": 84600
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P352.ttf",
+    "size": 127604,
+    "compressed_size": 87357
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P434.ttf",
+    "size": 107372,
+    "compressed_size": 71884
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P420.ttf",
+    "size": 124700,
+    "compressed_size": 86162
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P346.ttf",
+    "size": 127940,
+    "compressed_size": 84568
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P391.ttf",
+    "size": 112884,
+    "compressed_size": 77624
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P385.ttf",
+    "size": 103564,
+    "compressed_size": 68833
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P178.ttf",
+    "size": 115628,
+    "compressed_size": 79363
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P150.ttf",
+    "size": 126464,
+    "compressed_size": 86560
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P144.ttf",
+    "size": 118012,
+    "compressed_size": 81188
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P193.ttf",
+    "size": 106484,
+    "compressed_size": 74809
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P187.ttf",
+    "size": 115184,
+    "compressed_size": 79541
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P018.ttf",
+    "size": 112280,
+    "compressed_size": 77092
+  },
+  {
+    "path": "Payload/Tarteel.app/nanopb_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/nanopb_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 374,
+    "compressed_size": 224
+  },
+  {
+    "path": "Payload/Tarteel.app/nanopb_Privacy.bundle/Info.plist",
+    "size": 777,
+    "compressed_size": 568
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P024.ttf",
+    "size": 113116,
+    "compressed_size": 76767
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P030.ttf",
+    "size": 128248,
+    "compressed_size": 89389
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P568.ttf",
+    "size": 114644,
+    "compressed_size": 67280
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P226.ttf",
+    "size": 114656,
+    "compressed_size": 78630
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P540.ttf",
+    "size": 121400,
+    "compressed_size": 84608
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P554.ttf",
+    "size": 109320,
+    "compressed_size": 75534
+  },
+  {
+    "path": "Payload/Tarteel.app/RevenueCat.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/RevenueCat.bundle/PrivacyInfo.xcprivacy",
+    "size": 945,
+    "compressed_size": 338
+  },
+  {
+    "path": "Payload/Tarteel.app/RevenueCat.bundle/Info.plist",
+    "size": 766,
+    "compressed_size": 551
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P232.ttf",
+    "size": 114044,
+    "compressed_size": 77392
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P583.ttf",
+    "size": 111800,
+    "compressed_size": 67060
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseMessaging_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseMessaging_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 2357,
+    "compressed_size": 370
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseMessaging_Privacy.bundle/Info.plist",
+    "size": 798,
+    "compressed_size": 573
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P597.ttf",
+    "size": 100288,
+    "compressed_size": 58667
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P581.ttf",
+    "size": 131240,
+    "compressed_size": 77789
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P595.ttf",
+    "size": 103820,
+    "compressed_size": 58780
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P542.ttf",
+    "size": 106976,
+    "compressed_size": 73420
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P224.ttf",
+    "size": 116452,
+    "compressed_size": 80051
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P230.ttf",
+    "size": 124340,
+    "compressed_size": 85097
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P556.ttf",
+    "size": 122528,
+    "compressed_size": 83996
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P218.ttf",
+    "size": 120088,
+    "compressed_size": 81338
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleService-Info.plist",
+    "size": 1176,
+    "compressed_size": 511
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreExtension_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreExtension_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 478,
+    "compressed_size": 232
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseCoreExtension_Privacy.bundle/Info.plist",
+    "size": 806,
+    "compressed_size": 574
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P026.ttf",
+    "size": 108796,
+    "compressed_size": 74910
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P032.ttf",
+    "size": 108372,
+    "compressed_size": 73931
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P191.ttf",
+    "size": 104268,
+    "compressed_size": 72456
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P185.ttf",
+    "size": 120396,
+    "compressed_size": 82707
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P152.ttf",
+    "size": 125960,
+    "compressed_size": 84647
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P146.ttf",
+    "size": 111216,
+    "compressed_size": 76864
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P393.ttf",
+    "size": 120704,
+    "compressed_size": 81271
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P387.ttf",
+    "size": 122468,
+    "compressed_size": 84130
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P436.ttf",
+    "size": 115772,
+    "compressed_size": 80293
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P350.ttf",
+    "size": 123528,
+    "compressed_size": 83527
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P344.ttf",
+    "size": 128912,
+    "compressed_size": 84674
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P422.ttf",
+    "size": 113436,
+    "compressed_size": 78028
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P378.ttf",
+    "size": 117008,
+    "compressed_size": 78798
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P379.ttf",
+    "size": 125024,
+    "compressed_size": 83477
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P345.ttf",
+    "size": 127816,
+    "compressed_size": 83307
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P423.ttf",
+    "size": 123272,
+    "compressed_size": 85845
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P437.ttf",
+    "size": 118760,
+    "compressed_size": 80008
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P351.ttf",
+    "size": 127592,
+    "compressed_size": 86441
+  },
+  {
+    "path": "Payload/Tarteel.app/Base.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Base.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P386.ttf",
+    "size": 110644,
+    "compressed_size": 75162
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P392.ttf",
+    "size": 117052,
+    "compressed_size": 79670
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P147.ttf",
+    "size": 110036,
+    "compressed_size": 76792
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P153.ttf",
+    "size": 121476,
+    "compressed_size": 82929
+  },
+  {
+    "path": "Payload/Tarteel.app/Inter-Regular.ttf",
+    "size": 287928,
+    "compressed_size": 139306
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P184.ttf",
+    "size": 116528,
+    "compressed_size": 79697
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P190.ttf",
+    "size": 111188,
+    "compressed_size": 76739
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P033.ttf",
+    "size": 117800,
+    "compressed_size": 82098
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P027.ttf",
+    "size": 117444,
+    "compressed_size": 81364
+  },
+  {
+    "path": "Payload/Tarteel.app/GTMSessionFetcher_Core_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GTMSessionFetcher_Core_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 598,
+    "compressed_size": 287
+  },
+  {
+    "path": "Payload/Tarteel.app/GTMSessionFetcher_Core_Privacy.bundle/Info.plist",
+    "size": 807,
+    "compressed_size": 577
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P219.ttf",
+    "size": 116360,
+    "compressed_size": 79624
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P231.ttf",
+    "size": 110052,
+    "compressed_size": 74426
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P557.ttf",
+    "size": 108048,
+    "compressed_size": 72202
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P543.ttf",
+    "size": 124940,
+    "compressed_size": 86738
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P225.ttf",
+    "size": 120404,
+    "compressed_size": 82528
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P594.ttf",
+    "size": 104972,
+    "compressed_size": 61061
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P580.ttf",
+    "size": 109844,
+    "compressed_size": 65820
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P599.ttf",
+    "size": 88184,
+    "compressed_size": 52350
+  },
+  {
+    "path": "Payload/Tarteel.app/bismallah.ttf",
+    "size": 5713,
+    "compressed_size": 2213
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P228.ttf",
+    "size": 128584,
+    "compressed_size": 88170
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P200.ttf",
+    "size": 120988,
+    "compressed_size": 82840
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/de.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/de.lproj/GoogleSignIn.strings",
+    "size": 1703,
+    "compressed_size": 659
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/he.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/he.lproj/GoogleSignIn.strings",
+    "size": 1780,
+    "compressed_size": 679
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ar.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ar.lproj/GoogleSignIn.strings",
+    "size": 1759,
+    "compressed_size": 692
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/el.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/el.lproj/GoogleSignIn.strings",
+    "size": 2103,
+    "compressed_size": 801
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ja.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ja.lproj/GoogleSignIn.strings",
+    "size": 1711,
+    "compressed_size": 716
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/en.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/en.lproj/GoogleSignIn.strings",
+    "size": 1547,
+    "compressed_size": 540
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/uk.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/uk.lproj/GoogleSignIn.strings",
+    "size": 1864,
+    "compressed_size": 711
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/es_MX.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/es_MX.lproj/GoogleSignIn.strings",
+    "size": 1607,
+    "compressed_size": 614
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/zh_CN.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/zh_CN.lproj/GoogleSignIn.strings",
+    "size": 1489,
+    "compressed_size": 651
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/nb.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/nb.lproj/GoogleSignIn.strings",
+    "size": 1593,
+    "compressed_size": 612
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/es.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/es.lproj/GoogleSignIn.strings",
+    "size": 1678,
+    "compressed_size": 635
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt_BR.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt_BR.lproj/GoogleSignIn.strings",
+    "size": 1608,
+    "compressed_size": 621
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/da.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/da.lproj/GoogleSignIn.strings",
+    "size": 1611,
+    "compressed_size": 612
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/it.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/it.lproj/GoogleSignIn.strings",
+    "size": 1570,
+    "compressed_size": 585
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/sk.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/sk.lproj/GoogleSignIn.strings",
+    "size": 1665,
+    "compressed_size": 678
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt_PT.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt_PT.lproj/GoogleSignIn.strings",
+    "size": 1646,
+    "compressed_size": 624
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/google@3x.png",
+    "size": 1773,
+    "compressed_size": 1778
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ms.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ms.lproj/GoogleSignIn.strings",
+    "size": 1565,
+    "compressed_size": 591
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/sv.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/sv.lproj/GoogleSignIn.strings",
+    "size": 1579,
+    "compressed_size": 607
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/cs.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/cs.lproj/GoogleSignIn.strings",
+    "size": 1615,
+    "compressed_size": 656
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/google@2x.png",
+    "size": 1166,
+    "compressed_size": 1171
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ko.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ko.lproj/GoogleSignIn.strings",
+    "size": 1634,
+    "compressed_size": 697
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hu.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hu.lproj/GoogleSignIn.strings",
+    "size": 1663,
+    "compressed_size": 667
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/tr.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/tr.lproj/GoogleSignIn.strings",
+    "size": 1596,
+    "compressed_size": 650
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pl.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pl.lproj/GoogleSignIn.strings",
+    "size": 1578,
+    "compressed_size": 628
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/zh_TW.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/zh_TW.lproj/GoogleSignIn.strings",
+    "size": 1525,
+    "compressed_size": 671
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/en_GB.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/en_GB.lproj/GoogleSignIn.strings",
+    "size": 1547,
+    "compressed_size": 539
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/vi.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/vi.lproj/GoogleSignIn.strings",
+    "size": 1717,
+    "compressed_size": 683
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ru.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ru.lproj/GoogleSignIn.strings",
+    "size": 1954,
+    "compressed_size": 755
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fr_CA.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fr_CA.lproj/GoogleSignIn.strings",
+    "size": 1657,
+    "compressed_size": 611
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fr.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fr.lproj/GoogleSignIn.strings",
+    "size": 1676,
+    "compressed_size": 633
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fi.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/fi.lproj/GoogleSignIn.strings",
+    "size": 1640,
+    "compressed_size": 632
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/id.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/id.lproj/GoogleSignIn.strings",
+    "size": 1553,
+    "compressed_size": 578
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/nl.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/nl.lproj/GoogleSignIn.strings",
+    "size": 1606,
+    "compressed_size": 603
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/th.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/th.lproj/GoogleSignIn.strings",
+    "size": 2133,
+    "compressed_size": 742
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/pt.lproj/GoogleSignIn.strings",
+    "size": 1608,
+    "compressed_size": 621
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/google.png",
+    "size": 643,
+    "compressed_size": 648
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/Roboto-Bold.ttf",
+    "size": 127744,
+    "compressed_size": 67408
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ro.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ro.lproj/GoogleSignIn.strings",
+    "size": 1598,
+    "compressed_size": 603
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/Info.plist",
+    "size": 769,
+    "compressed_size": 552
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hr.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hr.lproj/GoogleSignIn.strings",
+    "size": 1621,
+    "compressed_size": 635
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hi.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/hi.lproj/GoogleSignIn.strings",
+    "size": 2286,
+    "compressed_size": 783
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ca.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleSignIn.bundle/ca.lproj/GoogleSignIn.strings",
+    "size": 1669,
+    "compressed_size": 644
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P566.ttf",
+    "size": 114464,
+    "compressed_size": 70218
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P572.ttf",
+    "size": 106000,
+    "compressed_size": 69402
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P214.ttf",
+    "size": 125200,
+    "compressed_size": 84208
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P002.ttf",
+    "size": 41980,
+    "compressed_size": 22093
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P016.ttf",
+    "size": 104688,
+    "compressed_size": 72578
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P189.ttf",
+    "size": 116900,
+    "compressed_size": 80418
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P176.ttf",
+    "size": 120024,
+    "compressed_size": 80803
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P162.ttf",
+    "size": 121088,
+    "compressed_size": 82901
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P604.ttf",
+    "size": 58928,
+    "compressed_size": 31486
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P348.ttf",
+    "size": 119604,
+    "compressed_size": 78835
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P374.ttf",
+    "size": 134776,
+    "compressed_size": 84825
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P412.ttf",
+    "size": 119324,
+    "compressed_size": 82450
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P406.ttf",
+    "size": 111872,
+    "compressed_size": 75453
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P360.ttf",
+    "size": 113684,
+    "compressed_size": 77283
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P407.ttf",
+    "size": 114004,
+    "compressed_size": 77736
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P361.ttf",
+    "size": 110244,
+    "compressed_size": 74521
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P375.ttf",
+    "size": 127356,
+    "compressed_size": 80430
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P413.ttf",
+    "size": 121028,
+    "compressed_size": 83183
+  },
+  {
+    "path": "Payload/Tarteel.app/DigitalKhattIndoPak.otf",
+    "size": 4833016,
+    "compressed_size": 885431
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P349.ttf",
+    "size": 115172,
+    "compressed_size": 75603
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P163.ttf",
+    "size": 114004,
+    "compressed_size": 76948
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P177.ttf",
+    "size": 104892,
+    "compressed_size": 70380
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P188.ttf",
+    "size": 110732,
+    "compressed_size": 75994
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P017.ttf",
+    "size": 108132,
+    "compressed_size": 74066
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P003.ttf",
+    "size": 111868,
+    "compressed_size": 74216
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P573.ttf",
+    "size": 117980,
+    "compressed_size": 76987
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P215.ttf",
+    "size": 119044,
+    "compressed_size": 81801
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P201.ttf",
+    "size": 113172,
+    "compressed_size": 77891
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P567.ttf",
+    "size": 128352,
+    "compressed_size": 79087
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P229.ttf",
+    "size": 113008,
+    "compressed_size": 76853
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P598.ttf",
+    "size": 92112,
+    "compressed_size": 58491
+  },
+  {
+    "path": "Payload/Tarteel.app/RCT-Folly_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/RCT-Folly_privacy.bundle/Info.plist",
+    "size": 786,
+    "compressed_size": 573
+  },
+  {
+    "path": "Payload/Tarteel.app/RNPermissionsPrivacyInfo.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/RNPermissionsPrivacyInfo.bundle/PrivacyInfo.xcprivacy",
+    "size": 598,
+    "compressed_size": 287
+  },
+  {
+    "path": "Payload/Tarteel.app/RNPermissionsPrivacyInfo.bundle/Info.plist",
+    "size": 795,
+    "compressed_size": 571
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P559.ttf",
+    "size": 130640,
+    "compressed_size": 89937
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P217.ttf",
+    "size": 121988,
+    "compressed_size": 84036
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P571.ttf",
+    "size": 121268,
+    "compressed_size": 78029
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P565.ttf",
+    "size": 135848,
+    "compressed_size": 82016
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P203.ttf",
+    "size": 117660,
+    "compressed_size": 81366
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P029.ttf",
+    "size": 111084,
+    "compressed_size": 77551
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P015.ttf",
+    "size": 106032,
+    "compressed_size": 72884
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P001.ttf",
+    "size": 48824,
+    "compressed_size": 21743
+  },
+  {
+    "path": "Payload/Tarteel.app/NotoNastaliqUrdu-Bold.ttf",
+    "size": 529984,
+    "compressed_size": 248515
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P149.ttf",
+    "size": 115300,
+    "compressed_size": 79882
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P161.ttf",
+    "size": 109344,
+    "compressed_size": 73628
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P175.ttf",
+    "size": 117076,
+    "compressed_size": 79480
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P388.ttf",
+    "size": 111676,
+    "compressed_size": 76830
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P439.ttf",
+    "size": 123884,
+    "compressed_size": 86538
+  },
+  {
+    "path": "Payload/Tarteel.app/Assets.car",
+    "size": 2039352,
+    "compressed_size": 1929851
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P363.ttf",
+    "size": 115580,
+    "compressed_size": 77113
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P405.ttf",
+    "size": 118336,
+    "compressed_size": 79737
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P411.ttf",
+    "size": 104336,
+    "compressed_size": 69228
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P377.ttf",
+    "size": 121060,
+    "compressed_size": 80551
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P410.ttf",
+    "size": 118992,
+    "compressed_size": 80154
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P376.ttf",
+    "size": 117792,
+    "compressed_size": 74073
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P362.ttf",
+    "size": 120544,
+    "compressed_size": 80307
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P404.ttf",
+    "size": 101808,
+    "compressed_size": 67572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P438.ttf",
+    "size": 113444,
+    "compressed_size": 77678
+  },
+  {
+    "path": "Payload/Tarteel.app/tr.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/tr.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/tr.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P389.ttf",
+    "size": 111716,
+    "compressed_size": 76915
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P174.ttf",
+    "size": 126364,
+    "compressed_size": 86709
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P160.ttf",
+    "size": 109240,
+    "compressed_size": 72764
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P148.ttf",
+    "size": 113556,
+    "compressed_size": 79793
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P014.ttf",
+    "size": 106156,
+    "compressed_size": 73010
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P028.ttf",
+    "size": 103788,
+    "compressed_size": 71941
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P564.ttf",
+    "size": 102836,
+    "compressed_size": 63997
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseInstallations_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseInstallations_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 1105,
+    "compressed_size": 323
+  },
+  {
+    "path": "Payload/Tarteel.app/FirebaseInstallations_Privacy.bundle/Info.plist",
+    "size": 806,
+    "compressed_size": 572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P202.ttf",
+    "size": 113908,
+    "compressed_size": 78549
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P216.ttf",
+    "size": 109268,
+    "compressed_size": 74098
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P570.ttf",
+    "size": 112284,
+    "compressed_size": 72090
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P558.ttf",
+    "size": 116912,
+    "compressed_size": 81376
+  },
+  {
+    "path": "Payload/Tarteel.app/AppIcon76x76@2x~ipad.png",
+    "size": 22514,
+    "compressed_size": 22344
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P574.ttf",
+    "size": 110652,
+    "compressed_size": 69391
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P212.ttf",
+    "size": 126416,
+    "compressed_size": 87013
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P206.ttf",
+    "size": 114016,
+    "compressed_size": 79624
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P560.ttf",
+    "size": 106828,
+    "compressed_size": 71919
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P548.ttf",
+    "size": 110756,
+    "compressed_size": 74939
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P010.ttf",
+    "size": 112660,
+    "compressed_size": 76656
+  },
+  {
+    "path": "Payload/Tarteel.app/KFGQPCHAFSUthmanicScript-Regula.ttf",
+    "size": 242368,
+    "compressed_size": 121832
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P004.ttf",
+    "size": 114780,
+    "compressed_size": 77948
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P038.ttf",
+    "size": 115020,
+    "compressed_size": 80733
+  },
+  {
+    "path": "Payload/Tarteel.app/AppAuthCore_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/AppAuthCore_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 391,
+    "compressed_size": 230
+  },
+  {
+    "path": "Payload/Tarteel.app/AppAuthCore_Privacy.bundle/Info.plist",
+    "size": 784,
+    "compressed_size": 569
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P164.ttf",
+    "size": 119656,
+    "compressed_size": 78510
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P602.ttf",
+    "size": 64204,
+    "compressed_size": 35030
+  },
+  {
+    "path": "Payload/Tarteel.app/KFGQPCNastaleeq-Regular.ttf",
+    "size": 254720,
+    "compressed_size": 115492
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P170.ttf",
+    "size": 110856,
+    "compressed_size": 77469
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleUtilities_Privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleUtilities_Privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 1233,
+    "compressed_size": 323
+  },
+  {
+    "path": "Payload/Tarteel.app/GoogleUtilities_Privacy.bundle/Info.plist",
+    "size": 793,
+    "compressed_size": 568
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P158.ttf",
+    "size": 118520,
+    "compressed_size": 80578
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P399.ttf",
+    "size": 108036,
+    "compressed_size": 74040
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P400.ttf",
+    "size": 105804,
+    "compressed_size": 71514
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P366.ttf",
+    "size": 103480,
+    "compressed_size": 68875
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P372.ttf",
+    "size": 130816,
+    "compressed_size": 81882
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P414.ttf",
+    "size": 112908,
+    "compressed_size": 77916
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P428.ttf",
+    "size": 102008,
+    "compressed_size": 69227
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P429.ttf",
+    "size": 119596,
+    "compressed_size": 82813
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P373.ttf",
+    "size": 128048,
+    "compressed_size": 81003
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P415.ttf",
+    "size": 112060,
+    "compressed_size": 75376
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P401.ttf",
+    "size": 106252,
+    "compressed_size": 72500
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P367.ttf",
+    "size": 117108,
+    "compressed_size": 74772
+  },
+  {
+    "path": "Payload/Tarteel.app/main.jsbundle",
+    "size": 19639176,
+    "compressed_size": 7856197
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P398.ttf",
+    "size": 114088,
+    "compressed_size": 77679
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P159.ttf",
+    "size": 109576,
+    "compressed_size": 75728
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P171.ttf",
+    "size": 103276,
+    "compressed_size": 71258
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P165.ttf",
+    "size": 117152,
+    "compressed_size": 79166
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P603.ttf",
+    "size": 66488,
+    "compressed_size": 37937
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P039.ttf",
+    "size": 106236,
+    "compressed_size": 71700
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P005.ttf",
+    "size": 104012,
+    "compressed_size": 71260
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P011.ttf",
+    "size": 115692,
+    "compressed_size": 79572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P549.ttf",
+    "size": 120232,
+    "compressed_size": 84244
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P207.ttf",
+    "size": 103900,
+    "compressed_size": 70441
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P561.ttf",
+    "size": 106172,
+    "compressed_size": 72535
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P575.ttf",
+    "size": 116916,
+    "compressed_size": 74115
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P213.ttf",
+    "size": 128224,
+    "compressed_size": 87744
+  },
+  {
+    "path": "Payload/Tarteel.app/PrivacyInfo.xcprivacy",
+    "size": 2473,
+    "compressed_size": 460
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P588.ttf",
+    "size": 130080,
+    "compressed_size": 80162
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P563.ttf",
+    "size": 124172,
+    "compressed_size": 81876
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P205.ttf",
+    "size": 107192,
+    "compressed_size": 73973
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P211.ttf",
+    "size": 120236,
+    "compressed_size": 84756
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P577.ttf",
+    "size": 117940,
+    "compressed_size": 69608
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P239.ttf",
+    "size": 125540,
+    "compressed_size": 86357
+  },
+  {
+    "path": "Payload/Tarteel.app/ru.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ru.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/ru.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P007.ttf",
+    "size": 118360,
+    "compressed_size": 79472
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P013.ttf",
+    "size": 110820,
+    "compressed_size": 76828
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P198.ttf",
+    "size": 114424,
+    "compressed_size": 79606
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P173.ttf",
+    "size": 120380,
+    "compressed_size": 82510
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P601.ttf",
+    "size": 74544,
+    "compressed_size": 42783
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P167.ttf",
+    "size": 110792,
+    "compressed_size": 76685
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P417.ttf",
+    "size": 110060,
+    "compressed_size": 73945
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P371.ttf",
+    "size": 132776,
+    "compressed_size": 81465
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P365.ttf",
+    "size": 115536,
+    "compressed_size": 77066
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P403.ttf",
+    "size": 123988,
+    "compressed_size": 83725
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P359.ttf",
+    "size": 104752,
+    "compressed_size": 71429
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P358.ttf",
+    "size": 108708,
+    "compressed_size": 73842
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P364.ttf",
+    "size": 119500,
+    "compressed_size": 79962
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P402.ttf",
+    "size": 110144,
+    "compressed_size": 76108
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P416.ttf",
+    "size": 116124,
+    "compressed_size": 79066
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P370.ttf",
+    "size": 124180,
+    "compressed_size": 78133
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P600.ttf",
+    "size": 82604,
+    "compressed_size": 45672
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P166.ttf",
+    "size": 114708,
+    "compressed_size": 77784
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P172.ttf",
+    "size": 119392,
+    "compressed_size": 82500
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P199.ttf",
+    "size": 113764,
+    "compressed_size": 79112
+  },
+  {
+    "path": "Payload/Tarteel.app/sentry.options.json",
+    "size": 89,
+    "compressed_size": 86
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P012.ttf",
+    "size": 106652,
+    "compressed_size": 72531
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P006.ttf",
+    "size": 115640,
+    "compressed_size": 79507
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P238.ttf",
+    "size": 112200,
+    "compressed_size": 76376
+  },
+  {
+    "path": "Payload/Tarteel.app/kitab.ttf",
+    "size": 57484,
+    "compressed_size": 35876
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P210.ttf",
+    "size": 111748,
+    "compressed_size": 77542
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P576.ttf",
+    "size": 135856,
+    "compressed_size": 83333
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P562.ttf",
+    "size": 110748,
+    "compressed_size": 72448
+  },
+  {
+    "path": "Payload/Tarteel.app/RNSVGFilters.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/RNSVGFilters.bundle/RNSVGArithmeticFilter.iphoneos.metallib",
+    "size": 3993,
+    "compressed_size": 3020
+  },
+  {
+    "path": "Payload/Tarteel.app/RNSVGFilters.bundle/RNSVGCompositeXor.iphoneos.metallib",
+    "size": 3509,
+    "compressed_size": 2680
+  },
+  {
+    "path": "Payload/Tarteel.app/RNSVGFilters.bundle/Info.plist",
+    "size": 771,
+    "compressed_size": 557
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P204.ttf",
+    "size": 113876,
+    "compressed_size": 78738
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P589.ttf",
+    "size": 111360,
+    "compressed_size": 66312
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P288.ttf",
+    "size": 116604,
+    "compressed_size": 80140
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P539.ttf",
+    "size": 128204,
+    "compressed_size": 88031
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P505.ttf",
+    "size": 120300,
+    "compressed_size": 82847
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P263.ttf",
+    "size": 122580,
+    "compressed_size": 79298
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P277.ttf",
+    "size": 110540,
+    "compressed_size": 76958
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P511.ttf",
+    "size": 105072,
+    "compressed_size": 69318
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P049.ttf",
+    "size": 112748,
+    "compressed_size": 79469
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P061.ttf",
+    "size": 113948,
+    "compressed_size": 77517
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P075.ttf",
+    "size": 116148,
+    "compressed_size": 79118
+  },
+  {
+    "path": "Payload/Tarteel.app/boost_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/boost_privacy.bundle/Info.plist",
+    "size": 772,
+    "compressed_size": 560
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P129.ttf",
+    "size": 112900,
+    "compressed_size": 76327
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P115.ttf",
+    "size": 108220,
+    "compressed_size": 75801
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P101.ttf",
+    "size": 117508,
+    "compressed_size": 81188
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P459.ttf",
+    "size": 122468,
+    "compressed_size": 85880
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P471.ttf",
+    "size": 109772,
+    "compressed_size": 75400
+  },
+  {
+    "path": "Payload/Tarteel.app/BwModelicaSS02-Bold.otf",
+    "size": 59684,
+    "compressed_size": 35553
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P317.ttf",
+    "size": 117216,
+    "compressed_size": 78956
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P303.ttf",
+    "size": 121808,
+    "compressed_size": 80496
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P465.ttf",
+    "size": 113012,
+    "compressed_size": 75760
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P302.ttf",
+    "size": 116484,
+    "compressed_size": 77268
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P464.ttf",
+    "size": 116264,
+    "compressed_size": 79267
+  },
+  {
+    "path": "Payload/Tarteel.app/PurchasesHybridCommon.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/PurchasesHybridCommon.bundle/PrivacyInfo.xcprivacy",
+    "size": 551,
+    "compressed_size": 284
+  },
+  {
+    "path": "Payload/Tarteel.app/PurchasesHybridCommon.bundle/Info.plist",
+    "size": 791,
+    "compressed_size": 572
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P470.ttf",
+    "size": 116284,
+    "compressed_size": 79981
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P316.ttf",
+    "size": 120468,
+    "compressed_size": 80378
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P458.ttf",
+    "size": 104300,
+    "compressed_size": 69254
+  },
+  {
+    "path": "Payload/Tarteel.app/fr.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/fr.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/fr.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P100.ttf",
+    "size": 120892,
+    "compressed_size": 83848
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P114.ttf",
+    "size": 110928,
+    "compressed_size": 77234
+  },
+  {
+    "path": "Payload/Tarteel.app/modules.json",
+    "size": 6279,
+    "compressed_size": 2163
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P128.ttf",
+    "size": 105372,
+    "compressed_size": 71301
+  },
+  {
+    "path": "Payload/Tarteel.app/id.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/id.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/id.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P074.ttf",
+    "size": 112412,
+    "compressed_size": 76918
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P060.ttf",
+    "size": 110976,
+    "compressed_size": 76127
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P048.ttf",
+    "size": 112704,
+    "compressed_size": 80103
+  },
+  {
+    "path": "Payload/Tarteel.app/BootSplash.storyboardc/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/BootSplash.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+    "size": 2493,
+    "compressed_size": 1385
+  },
+  {
+    "path": "Payload/Tarteel.app/BootSplash.storyboardc/UIViewController-01J-lp-oVM.nib",
+    "size": 950,
+    "compressed_size": 624
+  },
+  {
+    "path": "Payload/Tarteel.app/BootSplash.storyboardc/Info.plist",
+    "size": 258,
+    "compressed_size": 149
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P276.ttf",
+    "size": 114556,
+    "compressed_size": 77415
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P510.ttf",
+    "size": 124428,
+    "compressed_size": 84514
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P504.ttf",
+    "size": 125380,
+    "compressed_size": 86592
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P262.ttf",
+    "size": 107180,
+    "compressed_size": 69189
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P538.ttf",
+    "size": 123884,
+    "compressed_size": 85381
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P289.ttf",
+    "size": 114744,
+    "compressed_size": 78608
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P248.ttf",
+    "size": 117648,
+    "compressed_size": 80467
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P512.ttf",
+    "size": 117856,
+    "compressed_size": 81357
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P274.ttf",
+    "size": 123128,
+    "compressed_size": 85244
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P260.ttf",
+    "size": 115424,
+    "compressed_size": 78495
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P506.ttf",
+    "size": 112980,
+    "compressed_size": 77399
+  },
+  {
+    "path": "Payload/Tarteel.app/NotoKufiArabic.ttf",
+    "size": 62996,
+    "compressed_size": 30847
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P089.ttf",
+    "size": 115760,
+    "compressed_size": 78634
+  },
+  {
+    "path": "Payload/Tarteel.app/pt.lproj/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/pt.lproj/Localizable.strings",
+    "size": 68,
+    "compressed_size": 45
+  },
+  {
+    "path": "Payload/Tarteel.app/pt.lproj/InfoPlist.strings",
+    "size": 76,
+    "compressed_size": 58
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P076.ttf",
+    "size": 106680,
+    "compressed_size": 72928
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P062.ttf",
+    "size": 118000,
+    "compressed_size": 80385
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P102.ttf",
+    "size": 117264,
+    "compressed_size": 81181
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P116.ttf",
+    "size": 116984,
+    "compressed_size": 82061
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P499.ttf",
+    "size": 121840,
+    "compressed_size": 81168
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/hermesvm.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/hermesvm.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/hermesvm.framework/_CodeSignature/CodeResources",
+    "size": 2722,
+    "compressed_size": 650
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/hermesvm.framework/hermesvm",
+    "size": 4894352,
+    "compressed_size": 1301910
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/hermesvm.framework/Info.plist",
+    "size": 861,
+    "compressed_size": 360
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libswresample.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libswresample.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libswresample.framework/_CodeSignature/CodeResources",
+    "size": 2752,
+    "compressed_size": 653
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libswresample.framework/libswresample",
+    "size": 87472,
+    "compressed_size": 30889
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libswresample.framework/Info.plist",
+    "size": 892,
+    "compressed_size": 370
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavformat.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavformat.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavformat.framework/_CodeSignature/CodeResources",
+    "size": 2740,
+    "compressed_size": 656
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavformat.framework/libavformat",
+    "size": 4322048,
+    "compressed_size": 1877888
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavformat.framework/Info.plist",
+    "size": 886,
+    "compressed_size": 368
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavutil.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavutil.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavutil.framework/_CodeSignature/CodeResources",
+    "size": 2728,
+    "compressed_size": 653
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavutil.framework/libavutil",
+    "size": 506000,
+    "compressed_size": 202375
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavutil.framework/Info.plist",
+    "size": 880,
+    "compressed_size": 367
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavcodec.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavcodec.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavcodec.framework/_CodeSignature/CodeResources",
+    "size": 2734,
+    "compressed_size": 652
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavcodec.framework/libavcodec",
+    "size": 544816,
+    "compressed_size": 274504
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libavcodec.framework/Info.plist",
+    "size": 883,
+    "compressed_size": 368
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/shared.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/shared.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/shared.framework/_CodeSignature/CodeResources",
+    "size": 2710,
+    "compressed_size": 650
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/shared.framework/shared",
+    "size": 21579824,
+    "compressed_size": 4639684
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/shared.framework/Info.plist",
+    "size": 998,
+    "compressed_size": 373
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/_CodeSignature/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/_CodeSignature/CodeResources",
+    "size": 25732,
+    "compressed_size": 5906
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom",
+    "size": 5536400,
+    "compressed_size": 2073578
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/id.strings",
+    "size": 29304,
+    "compressed_size": 12712
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/es.strings",
+    "size": 37376,
+    "compressed_size": 14354
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/fi.strings",
+    "size": 35673,
+    "compressed_size": 14006
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ru.strings",
+    "size": 40267,
+    "compressed_size": 14476
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/hy.strings",
+    "size": 42272,
+    "compressed_size": 14480
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/lt.strings",
+    "size": 38351,
+    "compressed_size": 14341
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/si.strings",
+    "size": 41504,
+    "compressed_size": 14447
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/en.strings",
+    "size": 28643,
+    "compressed_size": 12484
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/fr-ca.strings",
+    "size": 38748,
+    "compressed_size": 14635
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/he.strings",
+    "size": 35918,
+    "compressed_size": 13641
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/uk.strings",
+    "size": 40460,
+    "compressed_size": 14457
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/nl.strings",
+    "size": 30271,
+    "compressed_size": 13350
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/de.strings",
+    "size": 34420,
+    "compressed_size": 14281
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/bg.strings",
+    "size": 41454,
+    "compressed_size": 14384
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/sw.strings",
+    "size": 29252,
+    "compressed_size": 12792
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ka.strings",
+    "size": 41834,
+    "compressed_size": 14268
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ja.strings",
+    "size": 29258,
+    "compressed_size": 12787
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/lv.strings",
+    "size": 39837,
+    "compressed_size": 14461
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/bn.strings",
+    "size": 41036,
+    "compressed_size": 14062
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/sk.strings",
+    "size": 40146,
+    "compressed_size": 14631
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/hr.strings",
+    "size": 37963,
+    "compressed_size": 14360
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/el.strings",
+    "size": 43117,
+    "compressed_size": 14868
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/zh-hant.strings",
+    "size": 26918,
+    "compressed_size": 12507
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/pt-br.strings",
+    "size": 36799,
+    "compressed_size": 14227
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/th.strings",
+    "size": 37587,
+    "compressed_size": 13332
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/cs.strings",
+    "size": 38277,
+    "compressed_size": 14467
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/bs.strings",
+    "size": 35961,
+    "compressed_size": 14530
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ta.strings",
+    "size": 45262,
+    "compressed_size": 14394
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/sv.strings",
+    "size": 36453,
+    "compressed_size": 13826
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/pl.strings",
+    "size": 38732,
+    "compressed_size": 14613
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/da.strings",
+    "size": 34663,
+    "compressed_size": 13810
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/et.strings",
+    "size": 34263,
+    "compressed_size": 14103
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/fr.strings",
+    "size": 39976,
+    "compressed_size": 14663
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/fa-ir.strings",
+    "size": 41127,
+    "compressed_size": 14126
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/mn.strings",
+    "size": 40546,
+    "compressed_size": 14113
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ro.strings",
+    "size": 40938,
+    "compressed_size": 14445
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ms.strings",
+    "size": 29708,
+    "compressed_size": 12629
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/sr.strings",
+    "size": 36172,
+    "compressed_size": 14365
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/pt-pt.strings",
+    "size": 36174,
+    "compressed_size": 14233
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ko.strings",
+    "size": 29513,
+    "compressed_size": 12945
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/zh-hans.strings",
+    "size": 26494,
+    "compressed_size": 12449
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/sl.strings",
+    "size": 36136,
+    "compressed_size": 14404
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/nb.strings",
+    "size": 33097,
+    "compressed_size": 13755
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/hu.strings",
+    "size": 41235,
+    "compressed_size": 14676
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/az.strings",
+    "size": 40692,
+    "compressed_size": 14352
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/hi.strings",
+    "size": 40066,
+    "compressed_size": 13957
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ur.strings",
+    "size": 40144,
+    "compressed_size": 13949
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/tr.strings",
+    "size": 38877,
+    "compressed_size": 14349
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/vi.strings",
+    "size": 39762,
+    "compressed_size": 13721
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ca.strings",
+    "size": 35754,
+    "compressed_size": 14397
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/de-form.strings",
+    "size": 35269,
+    "compressed_size": 14320
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/Info.plist",
+    "size": 790,
+    "compressed_size": 570
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/ar.strings",
+    "size": 38834,
+    "compressed_size": 14386
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/it.strings",
+    "size": 32238,
+    "compressed_size": 13734
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/data/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/data/intercom_area_codes.json",
+    "size": 16207,
+    "compressed_size": 2240
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/sound/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/sound/message_sending.caf",
+    "size": 5097,
+    "compressed_size": 1266
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/sound/message_operator.caf",
+    "size": 5325,
+    "compressed_size": 1394
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/sound/message_failed.caf",
+    "size": 4719,
+    "compressed_size": 695
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Intercom.bundle/sound/admin_reply_delivered.caf",
+    "size": 4770,
+    "compressed_size": 798
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINOperation.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINOperation.bundle/PrivacyInfo.xcprivacy",
+    "size": 373,
+    "compressed_size": 223
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINOperation.bundle/Info.plist",
+    "size": 769,
+    "compressed_size": 554
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Assets.car",
+    "size": 607288,
+    "compressed_size": 440101
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PrivacyInfo.xcprivacy",
+    "size": 3414,
+    "compressed_size": 432
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/InterBlocksAssets.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/InterBlocksAssets.bundle/Assets.car",
+    "size": 25720,
+    "compressed_size": 5624
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/InterBlocksAssets.bundle/Info.plist",
+    "size": 781,
+    "compressed_size": 565
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINRemoteImage.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINRemoteImage.bundle/PrivacyInfo.xcprivacy",
+    "size": 694,
+    "compressed_size": 294
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINRemoteImage.bundle/Info.plist",
+    "size": 773,
+    "compressed_size": 556
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINCache.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINCache.bundle/PrivacyInfo.xcprivacy",
+    "size": 695,
+    "compressed_size": 293
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/PINCache.bundle/Info.plist",
+    "size": 761,
+    "compressed_size": 551
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Intercom.framework/Info.plist",
+    "size": 777,
+    "compressed_size": 557
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Fixipa2.dylib",
+    "size": 84224,
+    "compressed_size": 11468
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/libsubstrate.dylib",
+    "size": 273952,
+    "compressed_size": 46592
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/Fixipa1.dylib",
+    "size": 201136,
+    "compressed_size": 27967
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/3BodSyPatch.dylib",
+    "size": 508944,
+    "compressed_size": 148259
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/CydiaSubstrate.framework/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/CydiaSubstrate.framework/CydiaSubstrate",
+    "size": 377952,
+    "compressed_size": 101827
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/CydiaSubstrate.framework/Info.plist",
+    "size": 565,
+    "compressed_size": 292
+  },
+  {
+    "path": "Payload/Tarteel.app/Frameworks/CydiaSubstrate.framework/LICENSE",
+    "size": 1466,
+    "compressed_size": 785
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P328.ttf",
+    "size": 113020,
+    "compressed_size": 76610
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P466.ttf",
+    "size": 114240,
+    "compressed_size": 78829
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P300.ttf",
+    "size": 116584,
+    "compressed_size": 80330
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P314.ttf",
+    "size": 122352,
+    "compressed_size": 80631
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P472.ttf",
+    "size": 114336,
+    "compressed_size": 76580
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P315.ttf",
+    "size": 115996,
+    "compressed_size": 75737
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P473.ttf",
+    "size": 108040,
+    "compressed_size": 72508
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P467.ttf",
+    "size": 103348,
+    "compressed_size": 69450
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P301.ttf",
+    "size": 113900,
+    "compressed_size": 74055
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P329.ttf",
+    "size": 106472,
+    "compressed_size": 71499
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P498.ttf",
+    "size": 107156,
+    "compressed_size": 66473
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P117.ttf",
+    "size": 131512,
+    "compressed_size": 90983
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P103.ttf",
+    "size": 121480,
+    "compressed_size": 83844
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P063.ttf",
+    "size": 122720,
+    "compressed_size": 83607
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P077.ttf",
+    "size": 123952,
+    "compressed_size": 85814
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P088.ttf",
+    "size": 109784,
+    "compressed_size": 74565
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P261.ttf",
+    "size": 115348,
+    "compressed_size": 77951
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P507.ttf",
+    "size": 125296,
+    "compressed_size": 84213
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P513.ttf",
+    "size": 119724,
+    "compressed_size": 81775
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P275.ttf",
+    "size": 115764,
+    "compressed_size": 79547
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P249.ttf",
+    "size": 107508,
+    "compressed_size": 74009
+  },
+  {
+    "path": "Payload/Tarteel.app/reciter-audio-timing.sqlite",
+    "size": 21442560,
+    "compressed_size": 7532347
+  },
+  {
+    "path": "Payload/Tarteel.app/ReactNativeBlobUtilPrivacyInfo.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/ReactNativeBlobUtilPrivacyInfo.bundle/PrivacyInfo.xcprivacy",
+    "size": 781,
+    "compressed_size": 297
+  },
+  {
+    "path": "Payload/Tarteel.app/ReactNativeBlobUtilPrivacyInfo.bundle/Info.plist",
+    "size": 808,
+    "compressed_size": 574
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@3x.png",
+    "size": 761,
+    "compressed_size": 766
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon@2x.png",
+    "size": 405,
+    "compressed_size": 410
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@2x.png",
+    "size": 589,
+    "compressed_size": 594
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@3x.png",
+    "size": 502,
+    "compressed_size": 507
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon.png",
+    "size": 290,
+    "compressed_size": 295
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon@2x.png",
+    "size": 334,
+    "compressed_size": 339
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon@3x.png",
+    "size": 839,
+    "compressed_size": 844
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon.png",
+    "size": 141,
+    "compressed_size": 139
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.png",
+    "size": 653,
+    "compressed_size": 658
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@2x.png",
+    "size": 201,
+    "compressed_size": 201
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/close-icon@3x.png",
+    "size": 266,
+    "compressed_size": 271
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/clear-icon.png",
+    "size": 220,
+    "compressed_size": 223
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/node_modules/@react-navigation/elements/lib/module/assets/search-icon.png",
+    "size": 317,
+    "compressed_size": 322
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/clack.wav",
+    "size": 41917,
+    "compressed_size": 23488
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/bounce.wav",
+    "size": 180049,
+    "compressed_size": 132002
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/end.wav",
+    "size": 179867,
+    "compressed_size": 142738
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/hasbuk.wav",
+    "size": 108333,
+    "compressed_size": 78527
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/start.wav",
+    "size": 216967,
+    "compressed_size": 154262
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/error.wav",
+    "size": 81495,
+    "compressed_size": 40647
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/pulse.wav",
+    "size": 300261,
+    "compressed_size": 201526
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/slap.wav",
+    "size": 69611,
+    "compressed_size": 50810
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/zap.wav",
+    "size": 219513,
+    "compressed_size": 42827
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/ding.wav",
+    "size": 236107,
+    "compressed_size": 191484
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/knock.wav",
+    "size": 98863,
+    "compressed_size": 52425
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/audio/ping.wav",
+    "size": 385857,
+    "compressed_size": 226003
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/Inter-Medium.ttf",
+    "size": 292140,
+    "compressed_size": 147621
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/NotoKufiArabic-Bold.ttf",
+    "size": 63552,
+    "compressed_size": 31392
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/Inter-Bold.ttf",
+    "size": 293448,
+    "compressed_size": 149024
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/Inter-Regular.ttf",
+    "size": 287928,
+    "compressed_size": 139306
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/NotoNastaliqUrdu-Bold.ttf",
+    "size": 529984,
+    "compressed_size": 248515
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/NotoKufiArabic.ttf",
+    "size": 62996,
+    "compressed_size": 30847
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/assets/fonts/NotoNastaliqUrdu-Regular.ttf",
+    "size": 529108,
+    "compressed_size": 249465
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/Mushaf/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/Mushaf/svg/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/Mushaf/svg/bookmark_light.png",
+    "size": 25237,
+    "compressed_size": 25247
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/Mushaf/svg/bookmark_dark.png",
+    "size": 13532,
+    "compressed_size": 13537
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/challengeHamadiBaqarah.png",
+    "size": 639016,
+    "compressed_size": 639211
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot_testing_question.gif",
+    "size": 4502472,
+    "compressed_size": 4503038
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/background_light.png",
+    "size": 137454,
+    "compressed_size": 137499
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/milestone.png",
+    "size": 83970,
+    "compressed_size": 81851
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/switch_experience.png",
+    "size": 13978,
+    "compressed_size": 13983
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot_testing_settings.gif",
+    "size": 536125,
+    "compressed_size": 534600
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badge_gradient_background.png",
+    "size": 53670,
+    "compressed_size": 53690
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/dhul_hijjah_banner.png",
+    "size": 1069752,
+    "compressed_size": 1070082
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/background_dark.png",
+    "size": 95750,
+    "compressed_size": 95725
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/fab_nux_listen.png",
+    "size": 266444,
+    "compressed_size": 266529
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/stopwatch.png",
+    "size": 41174,
+    "compressed_size": 41189
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/settings_card_premium.png",
+    "size": 61505,
+    "compressed_size": 61520
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionKhatma.png",
+    "size": 164958,
+    "compressed_size": 165013
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionBarakah.png",
+    "size": 164793,
+    "compressed_size": 163873
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionPropheticWird.png",
+    "size": 185750,
+    "compressed_size": 185810
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/testing_mode.webp",
+    "size": 18638,
+    "compressed_size": 18506
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/premium_feature_mmd.gif",
+    "size": 913750,
+    "compressed_size": 902223
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/challengeSalimiJuzAmma.png",
+    "size": 650571,
+    "compressed_size": 650771
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionAlMulk.png",
+    "size": 160932,
+    "compressed_size": 160982
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/premium_feature_memorization.gif",
+    "size": 1498492,
+    "compressed_size": 1493134
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/tajweed_guide_fg.png",
+    "size": 358339,
+    "compressed_size": 354323
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/todays_tasks.png",
+    "size": 157377,
+    "compressed_size": 157287
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionTadabbur.png",
+    "size": 164958,
+    "compressed_size": 165013
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/lightning.png",
+    "size": 61228,
+    "compressed_size": 61204
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/testing_mode_intro.webp",
+    "size": 35370,
+    "compressed_size": 34852
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/settings_card_experiences.webp",
+    "size": 19362,
+    "compressed_size": 19372
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionRevelationOrder.png",
+    "size": 174373,
+    "compressed_size": 174428
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/alarm.png",
+    "size": 128679,
+    "compressed_size": 128231
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/pedestal_quran.png",
+    "size": 23764,
+    "compressed_size": 23774
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/settings_card_tutorial.png",
+    "size": 62694,
+    "compressed_size": 62659
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/warning_bell.png",
+    "size": 120476,
+    "compressed_size": 120375
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/complete_ayah_marker.png",
+    "size": 8419,
+    "compressed_size": 8424
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/premium_feature_unlocked.gif",
+    "size": 4393125,
+    "compressed_size": 4362521
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/share_3d.png",
+    "size": 136652,
+    "compressed_size": 136693
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/sky.png",
+    "size": 133778,
+    "compressed_size": 132802
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot_testing_home.gif",
+    "size": 6478335,
+    "compressed_size": 6473452
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_half.svg.html",
+    "size": 230,
+    "compressed_size": 167
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_quarter_dark.svg.html",
+    "size": 230,
+    "compressed_size": 169
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_quarter.svg.html",
+    "size": 230,
+    "compressed_size": 167
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_three_quarters_dark.svg.html",
+    "size": 229,
+    "compressed_size": 168
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_full_dark.svg.html",
+    "size": 227,
+    "compressed_size": 144
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_full.svg.html",
+    "size": 227,
+    "compressed_size": 143
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_three_quarters.svg.html",
+    "size": 229,
+    "compressed_size": 166
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/icons/mushaf/pie_chart_half_dark.svg.html",
+    "size": 230,
+    "compressed_size": 170
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/basmallah.mp3",
+    "size": 42582,
+    "compressed_size": 41299
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/challengeRamadan.png",
+    "size": 213926,
+    "compressed_size": 213996
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/gift.png",
+    "size": 38673,
+    "compressed_size": 38688
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/tawakkul.webp",
+    "size": 39676,
+    "compressed_size": 39691
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/needsWork.webp",
+    "size": 52312,
+    "compressed_size": 52332
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/oldFriends.webp",
+    "size": 49990,
+    "compressed_size": 50010
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/lovedByAllah.webp",
+    "size": 65280,
+    "compressed_size": 65300
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/mercyAndTawbah.webp",
+    "size": 69442,
+    "compressed_size": 69467
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/fridayLight.webp",
+    "size": 62560,
+    "compressed_size": 62580
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/shukr.webp",
+    "size": 99660,
+    "compressed_size": 99695
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/deepDive.webp",
+    "size": 64452,
+    "compressed_size": 64472
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/classics.webp",
+    "size": 76896,
+    "compressed_size": 76921
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/hereafter.webp",
+    "size": 63714,
+    "compressed_size": 63734
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/bringItOn.webp",
+    "size": 49120,
+    "compressed_size": 49135
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/nostalgia.webp",
+    "size": 31222,
+    "compressed_size": 31232
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/alBaqarahDemo.webp",
+    "size": 74654,
+    "compressed_size": 74679
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/paradise.webp",
+    "size": 98472,
+    "compressed_size": 98507
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/makki.webp",
+    "size": 61192,
+    "compressed_size": 61212
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/stories.webp",
+    "size": 52346,
+    "compressed_size": 52366
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/onTheBrink.webp",
+    "size": 61642,
+    "compressed_size": 61662
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/madani.webp",
+    "size": 42138,
+    "compressed_size": 42153
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/cruise.webp",
+    "size": 45616,
+    "compressed_size": 45631
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/weakestLink.webp",
+    "size": 51450,
+    "compressed_size": 51470
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/freshInk.webp",
+    "size": 57742,
+    "compressed_size": 57762
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/surpriseMe.webp",
+    "size": 66788,
+    "compressed_size": 66813
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/currentFocus.webp",
+    "size": 55934,
+    "compressed_size": 55954
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/prophet.webp",
+    "size": 51642,
+    "compressed_size": 51662
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/smallSurahsDemo.webp",
+    "size": 41196,
+    "compressed_size": 41211
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/duas.webp",
+    "size": 57550,
+    "compressed_size": 57570
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/spot-suggestions/scenes/sabr.webp",
+    "size": 65548,
+    "compressed_size": 65568
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/waves.png",
+    "size": 314557,
+    "compressed_size": 312784
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/premium_feature_goals.gif",
+    "size": 1434875,
+    "compressed_size": 1417711
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/blurred_circle.png",
+    "size": 598808,
+    "compressed_size": 598915
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/fab_nux_test.png",
+    "size": 266000,
+    "compressed_size": 266085
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/equalizer.png",
+    "size": 155587,
+    "compressed_size": 155562
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/blurred_circle_bottom.png",
+    "size": 268403,
+    "compressed_size": 267607
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/experience_switch_with_test.gif",
+    "size": 4420479,
+    "compressed_size": 4411806
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/guided_review.png",
+    "size": 152125,
+    "compressed_size": 151507
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/goal_context.jpg",
+    "size": 666700,
+    "compressed_size": 665797
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/logo_with_gradient.png",
+    "size": 1133497,
+    "compressed_size": 1110664
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionAlKahf.png",
+    "size": 171066,
+    "compressed_size": 170711
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/gradient_circle.png",
+    "size": 959374,
+    "compressed_size": 954989
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/reciter_2.svg.html",
+    "size": 17231,
+    "compressed_size": 5108
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/tarteel_0.svg.html",
+    "size": 14060,
+    "compressed_size": 3609
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/bookmarks_2.svg.html",
+    "size": 8512,
+    "compressed_size": 2028
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2021_0.svg.html",
+    "size": 23703,
+    "compressed_size": 5839
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/people_of_the_cave_0.svg.html",
+    "size": 8555,
+    "compressed_size": 2224
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/prophetic_wird_0.svg.html",
+    "size": 40549,
+    "compressed_size": 7258
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2024_0.svg.html",
+    "size": 14232,
+    "compressed_size": 4408
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/committed_2.svg.html",
+    "size": 16262,
+    "compressed_size": 3627
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/the_throne_0.svg.html",
+    "size": 10371,
+    "compressed_size": 2486
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/download_multiple_translations_0.svg.html",
+    "size": 9342,
+    "compressed_size": 3353
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/the_calf_0.svg.html",
+    "size": 15899,
+    "compressed_size": 4386
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2023_0.svg.html",
+    "size": 12823,
+    "compressed_size": 3074
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/download_multiple_tafsirs_0.svg.html",
+    "size": 9535,
+    "compressed_size": 3294
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2026_0.svg.html",
+    "size": 12613,
+    "compressed_size": 4304
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/searches_0.svg.html",
+    "size": 6965,
+    "compressed_size": 2116
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/searches_1.svg.html",
+    "size": 8889,
+    "compressed_size": 2425
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/customize_reader_0.svg.html",
+    "size": 9933,
+    "compressed_size": 2932
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/ayah_sharing_2.svg.html",
+    "size": 13648,
+    "compressed_size": 4113
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/story_of_joseph_0.svg.html",
+    "size": 11761,
+    "compressed_size": 3030
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/the_light_0.svg.html",
+    "size": 4977,
+    "compressed_size": 1428
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2025_0.svg.html",
+    "size": 11087,
+    "compressed_size": 2807
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/shade_of_the_quran_0.svg.html",
+    "size": 8592,
+    "compressed_size": 2485
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/committed_0.svg.html",
+    "size": 7200,
+    "compressed_size": 1587
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/committed_1.svg.html",
+    "size": 8280,
+    "compressed_size": 2060
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/healing_0.svg.html",
+    "size": 11058,
+    "compressed_size": 3305
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/reciter_0.svg.html",
+    "size": 12270,
+    "compressed_size": 3962
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/reciter_1.svg.html",
+    "size": 12780,
+    "compressed_size": 4101
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/bookmarks_1.svg.html",
+    "size": 6146,
+    "compressed_size": 2046
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/bookmarks_0.svg.html",
+    "size": 3073,
+    "compressed_size": 1030
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/heart_of_the_quran_0.svg.html",
+    "size": 5442,
+    "compressed_size": 1688
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/searches_2.svg.html",
+    "size": 20946,
+    "compressed_size": 4805
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/ayah_sharing_1.svg.html",
+    "size": 8147,
+    "compressed_size": 2442
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/ayah_sharing_0.svg.html",
+    "size": 5717,
+    "compressed_size": 1986
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/rqgq_2022_0.svg.html",
+    "size": 29861,
+    "compressed_size": 7660
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/badges/enable_memorization_0.svg.html",
+    "size": 19417,
+    "compressed_size": 6361
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/mushaf_layout.png",
+    "size": 9962,
+    "compressed_size": 9955
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/suggestionMemorization.png",
+    "size": 191398,
+    "compressed_size": 191458
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/fab_nux_recite.png",
+    "size": 266282,
+    "compressed_size": 266367
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/tajweed_guide_bg.png",
+    "size": 230415,
+    "compressed_size": 230490
+  },
+  {
+    "path": "Payload/Tarteel.app/assets/src/assets/mic.png",
+    "size": 29085,
+    "compressed_size": 28889
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P271.ttf",
+    "size": 116196,
+    "compressed_size": 79741
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P517.ttf",
+    "size": 124528,
+    "compressed_size": 85886
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P503.ttf",
+    "size": 124296,
+    "compressed_size": 84895
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P265.ttf",
+    "size": 121804,
+    "compressed_size": 78354
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P259.ttf",
+    "size": 117932,
+    "compressed_size": 79630
+  },
+  {
+    "path": "Payload/Tarteel.app/NotoNastaliqUrdu-Regular.ttf",
+    "size": 529108,
+    "compressed_size": 249465
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P098.ttf",
+    "size": 108280,
+    "compressed_size": 74907
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P073.ttf",
+    "size": 124612,
+    "compressed_size": 85767
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P067.ttf",
+    "size": 114924,
+    "compressed_size": 77053
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P107.ttf",
+    "size": 123036,
+    "compressed_size": 87346
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P113.ttf",
+    "size": 107816,
+    "compressed_size": 74356
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P488.ttf",
+    "size": 118972,
+    "compressed_size": 80762
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P305.ttf",
+    "size": 90808,
+    "compressed_size": 58685
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P463.ttf",
+    "size": 112212,
+    "compressed_size": 77394
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P477.ttf",
+    "size": 109312,
+    "compressed_size": 72323
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P311.ttf",
+    "size": 114348,
+    "compressed_size": 72713
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P339.ttf",
+    "size": 111128,
+    "compressed_size": 75578
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P338.ttf",
+    "size": 120312,
+    "compressed_size": 81549
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P476.ttf",
+    "size": 111960,
+    "compressed_size": 76726
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P310.ttf",
+    "size": 115356,
+    "compressed_size": 76702
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P304.ttf",
+    "size": 124808,
+    "compressed_size": 83843
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P462.ttf",
+    "size": 112344,
+    "compressed_size": 76629
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P489.ttf",
+    "size": 99356,
+    "compressed_size": 65049
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P112.ttf",
+    "size": 114996,
+    "compressed_size": 78664
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P106.ttf",
+    "size": 105744,
+    "compressed_size": 74914
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P066.ttf",
+    "size": 123992,
+    "compressed_size": 83344
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P072.ttf",
+    "size": 121516,
+    "compressed_size": 83211
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P099.ttf",
+    "size": 111584,
+    "compressed_size": 76626
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P258.ttf",
+    "size": 113624,
+    "compressed_size": 79187
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P502.ttf",
+    "size": 107212,
+    "compressed_size": 71454
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P264.ttf",
+    "size": 120588,
+    "compressed_size": 77122
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P270.ttf",
+    "size": 119092,
+    "compressed_size": 82540
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P516.ttf",
+    "size": 128772,
+    "compressed_size": 88543
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P299.ttf",
+    "size": 118432,
+    "compressed_size": 81539
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P266.ttf",
+    "size": 124420,
+    "compressed_size": 78368
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P500.ttf",
+    "size": 117552,
+    "compressed_size": 80259
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P514.ttf",
+    "size": 115348,
+    "compressed_size": 80896
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P272.ttf",
+    "size": 128268,
+    "compressed_size": 86298
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P528.ttf",
+    "size": 116040,
+    "compressed_size": 70623
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P064.ttf",
+    "size": 115012,
+    "compressed_size": 78227
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P070.ttf",
+    "size": 120664,
+    "compressed_size": 84461
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P058.ttf",
+    "size": 116868,
+    "compressed_size": 79263
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P110.ttf",
+    "size": 97948,
+    "compressed_size": 67868
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P104.ttf",
+    "size": 115156,
+    "compressed_size": 79094
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P138.ttf",
+    "size": 118284,
+    "compressed_size": 79998
+  },
+  {
+    "path": "Payload/Tarteel.app/Inter-SemiBold.ttf",
+    "size": 401048,
+    "compressed_size": 193819
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P312.ttf",
+    "size": 100376,
+    "compressed_size": 63954
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P474.ttf",
+    "size": 107648,
+    "compressed_size": 73431
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P460.ttf",
+    "size": 128428,
+    "compressed_size": 87205
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P306.ttf",
+    "size": 108376,
+    "compressed_size": 70454
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P448.ttf",
+    "size": 126356,
+    "compressed_size": 78620
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P449.ttf",
+    "size": 128812,
+    "compressed_size": 80332
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P461.ttf",
+    "size": 120448,
+    "compressed_size": 82160
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P307.ttf",
+    "size": 113872,
+    "compressed_size": 75167
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P313.ttf",
+    "size": 118116,
+    "compressed_size": 71880
+  },
+  {
+    "path": "Payload/Tarteel.app/PkgInfo",
+    "size": 8,
+    "compressed_size": 8
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P475.ttf",
+    "size": 118180,
+    "compressed_size": 79709
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P139.ttf",
+    "size": 123020,
+    "compressed_size": 86477
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P105.ttf",
+    "size": 109856,
+    "compressed_size": 77224
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P111.ttf",
+    "size": 115460,
+    "compressed_size": 79891
+  },
+  {
+    "path": "Payload/Tarteel.app/React-Core_privacy.bundle/",
+    "size": 0,
+    "compressed_size": 0
+  },
+  {
+    "path": "Payload/Tarteel.app/React-Core_privacy.bundle/PrivacyInfo.xcprivacy",
+    "size": 768,
+    "compressed_size": 304
+  },
+  {
+    "path": "Payload/Tarteel.app/React-Core_privacy.bundle/Info.plist",
+    "size": 784,
+    "compressed_size": 569
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P059.ttf",
+    "size": 119424,
+    "compressed_size": 82406
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P071.ttf",
+    "size": 118032,
+    "compressed_size": 80956
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P065.ttf",
+    "size": 118268,
+    "compressed_size": 81679
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P529.ttf",
+    "size": 127704,
+    "compressed_size": 81484
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P515.ttf",
+    "size": 109772,
+    "compressed_size": 74913
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P273.ttf",
+    "size": 125168,
+    "compressed_size": 85703
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P267.ttf",
+    "size": 106696,
+    "compressed_size": 68045
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P501.ttf",
+    "size": 132392,
+    "compressed_size": 89599
+  },
+  {
+    "path": "Payload/Tarteel.app/DigitalKhattV2.otf",
+    "size": 5747480,
+    "compressed_size": 862922
+  },
+  {
+    "path": "Payload/Tarteel.app/QCF_P298.ttf",
+    "size": 123548,
+    "compressed_size": 83375
+  },
+  {
+    "path": "Payload/Tarteel.app/cyan.entitlements",
+    "size": 966,
+    "compressed_size": 384
+  }
+]

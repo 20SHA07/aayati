@@ -1,0 +1,118 @@
+{
+  "workerSha256": "25da3f146f865f1fc685bc2fedf5d8751d064c0e1988f51c4798d2d41655fcb1",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "note": "Canonical tracking replay, not human-rated pronunciation accuracy. Timing is offline benchmark work, not browser latency. Recording labels derived from the visible passage require acoustic review.",
+  "scenarios": [
+    {
+      "name": "ikhlas-control",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.6,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 22734,
+      "processingWallMs": 20581.896,
+      "decodeCount": 15,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "ikhlas-skip-verse2",
+      "referenceWords": 15,
+      "spokenUniqueWords": 13,
+      "confirmedWords": 13,
+      "correctConfirmedWords": 13,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "112:2:1",
+          "heardText": "لم"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "112:2:2",
+          "heardText": "لم"
+        }
+      ],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 17609,
+      "processingWallMs": 17728.444,
+      "decodeCount": 11,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 10,
+        "matchedWordOccurrences": 10,
+        "canonicalWordCoverage": 10,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.667,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0.333
+      }
+    },
+    {
+      "name": "ikhlas-repeat-verse2",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 21594,
+      "processingWallMs": 23214.648,
+      "decodeCount": 16,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 17,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 0.882,
+        "wordErrorRate": 0.133
+      }
+    },
+    {
+      "name": "unrelated-fatiha",
+      "referenceWords": 15,
+      "spokenUniqueWords": 0,
+      "confirmedWords": 0,
+      "correctConfirmedWords": 0,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 0.6,
+      "firstFinalAudioSeconds": 7,
+      "processingCpuMs": 23516,
+      "processingWallMs": 23939.614,
+      "decodeCount": 13,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 8,
+        "matchedWordOccurrences": 1,
+        "canonicalWordCoverage": 1,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.067,
+        "sequencePrecision": 0.125,
+        "wordErrorRate": 0.933
+      }
+    }
+  ]
+}

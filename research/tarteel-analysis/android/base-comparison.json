@@ -1,0 +1,14 @@
+{
+  "identicalEntryCount": 3325,
+  "differences": [
+    {
+      "xapkSha256": "C55C7543EDEE5B7478235C7A7CD2E13A864B77A526D4A8897983D6651681B340",
+      "apkmBytes": 52080,
+      "difference": "content",
+      "xapkBytes": 52080,
+      "apkmSha256": "C3A969A2063B1BDAD272FBF396FBF869F7A9E1F262FE6143FCB2AAE2358B284B",
+      "entry": "AndroidManifest.xml"
+    }
+  ],
+  "comparison": "Uncompressed base APK entries; excludes non-entry signing blocks"
+}

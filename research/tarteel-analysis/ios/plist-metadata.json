@@ -1,0 +1,710 @@
+{
+  "Payload/Tarteel.app/Info.plist": {
+    "CFBundleIdentifier": "com.iqraapp.Iqra",
+    "CFBundleName": "Tarteel",
+    "CFBundleDisplayName": "Tarteel",
+    "CFBundleVersion": "415",
+    "CFBundleShortVersionString": "5.82.0",
+    "CFBundleExecutable": "Tarteel",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ],
+    "NSAppTransportSecurity": {
+      "NSAllowsArbitraryLoads": false,
+      "NSAllowsLocalNetworking": true
+    },
+    "CFBundleURLTypes": [
+      {
+        "CFBundleTypeRole": "Editor",
+        "CFBundleURLName": "com.iqraapp.Iqra",
+        "CFBundleURLSchemes": [
+          "tarteel",
+          "com.googleusercontent.apps.670548791175-1vlqk8m3bojephg0jgivbn2j81vug24v"
+        ]
+      },
+      {
+        "CFBundleTypeRole": "Editor",
+        "CFBundleURLName": "com.iqraapp.Iqra.debug",
+        "CFBundleURLSchemes": [
+          "com.googleusercontent.apps.670548791175-roig2h84ouj70cqfat5lofati7da8a00"
+        ]
+      },
+      {
+        "CFBundleTypeRole": "Editor",
+        "CFBundleURLName": "com.tarteel.iqraapp.Iqra.debug",
+        "CFBundleURLSchemes": [
+          "com.googleusercontent.apps.670548791175-12o8puddjajjspqrpdsp2mlmv896nufq"
+        ]
+      },
+      {
+        "CFBundleTypeRole": "Editor",
+        "CFBundleURLName": "com.iqraapp.Iqra.preview",
+        "CFBundleURLSchemes": [
+          "com.googleusercontent.apps.670548791175-4gvmuqndikooi88lrbc6jtgrlrbm6lvr"
+        ]
+      }
+    ],
+    "NSMicrophoneUsageDescription": "The microphone is required in order to search using speech",
+    "NSPhotoLibraryUsageDescription": "Access to the photo library is required to save and share images on Instagram.",
+    "UIBackgroundModes": [
+      "audio",
+      "fetch",
+      "processing",
+      "remote-notification"
+    ]
+  },
+  "Payload/Tarteel.app/Mixpanel.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.Mixpanel",
+    "CFBundleName": "Mixpanel",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "4.2.5",
+    "MinimumOSVersion": "11.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/React-timing_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.React-timing-privacy",
+    "CFBundleName": "React-timing_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "0.86.3",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FirebaseCore_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FirebaseCore-Privacy",
+    "CFBundleName": "FirebaseCore_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "12.8.0",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/glog_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.glog-privacy",
+    "CFBundleName": "glog_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "0.3.5",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FBLPromises_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FBLPromises-Privacy",
+    "CFBundleName": "FBLPromises_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "2.4.0",
+    "MinimumOSVersion": "9.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/PlugIns/TarteelWidgets.appex/Info.plist": {
+    "CFBundleIdentifier": "com.iqraapp.Iqra.TarteelWidgets",
+    "CFBundleName": "TarteelWidgets",
+    "CFBundleDisplayName": "Ayah A Day",
+    "CFBundleVersion": "415",
+    "CFBundleShortVersionString": "5.82.0",
+    "CFBundleExecutable": "TarteelWidgets",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/IntercomFramework.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.IntercomFramework",
+    "CFBundleName": "IntercomFramework",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "10.3.4",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FirebaseCoreInternal_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FirebaseCoreInternal-Privacy",
+    "CFBundleName": "FirebaseCoreInternal_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "12.8.0",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/GoogleDataTransport_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.GoogleDataTransport-Privacy",
+    "CFBundleName": "GoogleDataTransport_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "10.1.0",
+    "MinimumOSVersion": "12.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/React-cxxreact_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.React-cxxreact-privacy",
+    "CFBundleName": "React-cxxreact_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "0.86.3",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/nanopb_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.nanopb-Privacy",
+    "CFBundleName": "nanopb_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "3.30910.0",
+    "MinimumOSVersion": "12.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/RevenueCat.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.RevenueCat",
+    "CFBundleName": "RevenueCat",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "5.81.1",
+    "MinimumOSVersion": "13.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FirebaseMessaging_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FirebaseMessaging-Privacy",
+    "CFBundleName": "FirebaseMessaging_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "12.8.0",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FirebaseCoreExtension_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FirebaseCoreExtension-Privacy",
+    "CFBundleName": "FirebaseCoreExtension_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "12.8.0",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/GTMSessionFetcher_Core_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.GTMSessionFetcher-Core-Privacy",
+    "CFBundleName": "GTMSessionFetcher_Core_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "3.5.0",
+    "MinimumOSVersion": "10.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/GoogleSignIn.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.GoogleSignIn",
+    "CFBundleName": "GoogleSignIn",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "7.0.0",
+    "MinimumOSVersion": "10.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/RCT-Folly_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.RCT-Folly-privacy",
+    "CFBundleName": "RCT-Folly_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "2024.11.18",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/RNPermissionsPrivacyInfo.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.RNPermissionsPrivacyInfo",
+    "CFBundleName": "RNPermissionsPrivacyInfo",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "5.4.4",
+    "MinimumOSVersion": "12.4",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/FirebaseInstallations_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.FirebaseInstallations-Privacy",
+    "CFBundleName": "FirebaseInstallations_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "12.8.0",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/AppAuthCore_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.AppAuthCore-Privacy",
+    "CFBundleName": "AppAuthCore_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.7.6",
+    "MinimumOSVersion": "9.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/GoogleUtilities_Privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.GoogleUtilities-Privacy",
+    "CFBundleName": "GoogleUtilities_Privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "8.1.0",
+    "MinimumOSVersion": "12.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/RNSVGFilters.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.RNSVGFilters",
+    "CFBundleName": "RNSVGFilters",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "15.15.5",
+    "MinimumOSVersion": "12.4",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/boost_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.boost-privacy",
+    "CFBundleName": "boost_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.84.0",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/PurchasesHybridCommon.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.PurchasesHybridCommon",
+    "CFBundleName": "PurchasesHybridCommon",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "18.22.2",
+    "MinimumOSVersion": "13.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/BootSplash.storyboardc/Info.plist": {},
+  "Payload/Tarteel.app/Frameworks/hermesvm.framework/Info.plist": {
+    "CFBundleIdentifier": "dev.hermesengine.iphoneos",
+    "CFBundleName": "",
+    "CFBundleVersion": "0.12.0",
+    "CFBundleShortVersionString": "0.12.0",
+    "CFBundleExecutable": "hermesvm",
+    "MinimumOSVersion": "15.1"
+  },
+  "Payload/Tarteel.app/Frameworks/libswresample.framework/Info.plist": {
+    "CFBundleIdentifier": "io.qt.ffmpegkit.libswresample",
+    "CFBundleName": "libswresample",
+    "CFBundleVersion": "7.0.2",
+    "CFBundleShortVersionString": "7.0.2",
+    "CFBundleExecutable": "libswresample",
+    "MinimumOSVersion": "16.0"
+  },
+  "Payload/Tarteel.app/Frameworks/libavformat.framework/Info.plist": {
+    "CFBundleIdentifier": "io.qt.ffmpegkit.libavformat",
+    "CFBundleName": "libavformat",
+    "CFBundleVersion": "7.0.2",
+    "CFBundleShortVersionString": "7.0.2",
+    "CFBundleExecutable": "libavformat",
+    "MinimumOSVersion": "16.0"
+  },
+  "Payload/Tarteel.app/Frameworks/libavutil.framework/Info.plist": {
+    "CFBundleIdentifier": "io.qt.ffmpegkit.libavutil",
+    "CFBundleName": "libavutil",
+    "CFBundleVersion": "7.0.2",
+    "CFBundleShortVersionString": "7.0.2",
+    "CFBundleExecutable": "libavutil",
+    "MinimumOSVersion": "16.0"
+  },
+  "Payload/Tarteel.app/Frameworks/libavcodec.framework/Info.plist": {
+    "CFBundleIdentifier": "io.qt.ffmpegkit.libavcodec",
+    "CFBundleName": "libavcodec",
+    "CFBundleVersion": "7.0.2",
+    "CFBundleShortVersionString": "7.0.2",
+    "CFBundleExecutable": "libavcodec",
+    "MinimumOSVersion": "16.0"
+  },
+  "Payload/Tarteel.app/Frameworks/shared.framework/Info.plist": {
+    "CFBundleIdentifier": "shared",
+    "CFBundleName": "shared",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleExecutable": "shared",
+    "MinimumOSVersion": "12.0",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/IntercomTranslations.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.IntercomTranslations",
+    "CFBundleName": "IntercomTranslations",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.0.1161",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/PINOperation.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.PINOperation",
+    "CFBundleName": "PINOperation",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "1.2.3",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/InterBlocksAssets.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.InterBlocksAssets",
+    "CFBundleName": "InterBlocksAssets",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "5.1.2",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/PINRemoteImage.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.PINRemoteImage",
+    "CFBundleName": "PINRemoteImage",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "3.0.4",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/PINCache.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.PINCache",
+    "CFBundleName": "PINCache",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "3.0.4",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/Intercom.framework/Info.plist": {
+    "CFBundleIdentifier": "io.intercom.com.Intercom",
+    "CFBundleName": "Intercom",
+    "CFBundleVersion": "19.6.5",
+    "CFBundleShortVersionString": "19.6.5",
+    "CFBundleExecutable": "Intercom",
+    "MinimumOSVersion": "15.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2601",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/Frameworks/CydiaSubstrate.framework/Info.plist": {
+    "CFBundleIdentifier": "ellekit",
+    "CFBundleName": "ElleKit",
+    "CFBundleVersion": "1.1.3",
+    "CFBundleShortVersionString": "1.1.3",
+    "CFBundleExecutable": "CydiaSubstrate",
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/ReactNativeBlobUtilPrivacyInfo.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.ReactNativeBlobUtilPrivacyInfo",
+    "CFBundleName": "ReactNativeBlobUtilPrivacyInfo",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "0.25.1",
+    "MinimumOSVersion": "11.0",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  },
+  "Payload/Tarteel.app/React-Core_privacy.bundle/Info.plist": {
+    "CFBundleIdentifier": "org.cocoapods.React-Core-privacy",
+    "CFBundleName": "React-Core_privacy",
+    "CFBundleVersion": "1",
+    "CFBundleShortVersionString": "0.86.3",
+    "MinimumOSVersion": "15.1",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.2",
+    "DTSDKName": "iphoneos26.2",
+    "DTXcode": "2630",
+    "UIDeviceFamily": [
+      1,
+      2
+    ],
+    "UIRequiredDeviceCapabilities": [
+      "arm64"
+    ]
+  }
+}

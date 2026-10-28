@@ -1,0 +1,20 @@
+{
+  "runtime": "real worker source + actual WASM in Node VM",
+  "elapsedSeconds": 24.433937599999997,
+  "checks": [
+    "Corrupt cached-pack bytes fail integrity, are removed, and never become ready",
+    "Real model and verified runtime load through the unmodified worker",
+    "Fresh load progress reports source \"network\" and ready reports saved",
+    "Exact sample traverses worker PCM protocol; every chunk acknowledged; final result precedes stopped",
+    "Stale session audio produces no result, error, or acknowledgement",
+    "Stop after automatic finalization does not erase the transcript with an empty silent phrase",
+    "Session-scoped expected words run through real WASM; stale/malformed contexts are ignored and the full sample is retained",
+    "Legacy pack without BPE initializes with real WASM entirely offline",
+    "Offline reload progress reports source \"cache\" and ready reports saved",
+    "Eight seconds of silence produce no text through the real worker",
+    "Non-finite PCM is rejected with the matching session error",
+    "Versioned update initializes and promotes over the legacy bootstrap without deleting user data",
+    "Removing the voice pack preserves unrelated caches"
+  ],
+  "sampleFinalText": "بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم"
+}

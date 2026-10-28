@@ -1,0 +1,170 @@
+[
+  {
+    "FullName": "META-INF/MANIFEST.MF",
+    "Length": 2871
+  },
+  {
+    "FullName": "META-INF/APKMIRRO.SF",
+    "Length": 2992
+  },
+  {
+    "FullName": "META-INF/APKMIRRO.RSA",
+    "Length": 1597
+  },
+  {
+    "FullName": "info.json",
+    "Length": 1098
+  },
+  {
+    "FullName": "icon.png",
+    "Length": 175250
+  },
+  {
+    "FullName": "base.apk",
+    "Length": 212799758
+  },
+  {
+    "FullName": "split_config.xxxhdpi.apk",
+    "Length": 247384
+  },
+  {
+    "FullName": "split_config.xhdpi.apk",
+    "Length": 185857
+  },
+  {
+    "FullName": "split_config.mdpi.apk",
+    "Length": 153023
+  },
+  {
+    "FullName": "split_config.tvdpi.apk",
+    "Length": 233450
+  },
+  {
+    "FullName": "split_config.arm64_v8a.apk",
+    "Length": 55562034
+  },
+  {
+    "FullName": "split_config.ldpi.apk",
+    "Length": 547284
+  },
+  {
+    "FullName": "split_config.ar.apk",
+    "Length": 102809
+  },
+  {
+    "FullName": "split_config.x86_64.apk",
+    "Length": 56549038
+  },
+  {
+    "FullName": "split_config.de.apk",
+    "Length": 111001
+  },
+  {
+    "FullName": "split_config.en.apk",
+    "Length": 111001
+  },
+  {
+    "FullName": "split_config.es.apk",
+    "Length": 115097
+  },
+  {
+    "FullName": "split_config.et.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.fi.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.fr.apk",
+    "Length": 131481
+  },
+  {
+    "FullName": "split_config.hi.apk",
+    "Length": 115097
+  },
+  {
+    "FullName": "split_config.hu.apk",
+    "Length": 94617
+  },
+  {
+    "FullName": "split_config.in.apk",
+    "Length": 86425
+  },
+  {
+    "FullName": "split_config.it.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.ja.apk",
+    "Length": 94617
+  },
+  {
+    "FullName": "split_config.ko.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.ms.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.nl.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.pl.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.pt.apk",
+    "Length": 131481
+  },
+  {
+    "FullName": "split_config.ru.apk",
+    "Length": 102809
+  },
+  {
+    "FullName": "split_config.sv.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.hdpi.apk",
+    "Length": 169411
+  },
+  {
+    "FullName": "split_config.th.apk",
+    "Length": 111001
+  },
+  {
+    "FullName": "split_config.tr.apk",
+    "Length": 90521
+  },
+  {
+    "FullName": "split_config.uk.apk",
+    "Length": 102809
+  },
+  {
+    "FullName": "split_config.armeabi_v7a.apk",
+    "Length": 39481226
+  },
+  {
+    "FullName": "split_config.vi.apk",
+    "Length": 94617
+  },
+  {
+    "FullName": "split_config.x86.apk",
+    "Length": 57134634
+  },
+  {
+    "FullName": "split_config.xxhdpi.apk",
+    "Length": 222781
+  },
+  {
+    "FullName": "split_config.zh.apk",
+    "Length": 139673
+  },
+  {
+    "FullName": "APKM_installer.url",
+    "Length": 58
+  }
+]

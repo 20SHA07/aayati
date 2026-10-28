@@ -1,0 +1,3139 @@
+{
+  "path": "Payload/Tarteel.app/Frameworks/shared.framework/shared",
+  "size": 21579824,
+  "sha256": "6cde6f43f892bb5d19fce17bfbf38f36ad5bcf8d2dff4d75847e1f9599da8812",
+  "matches": {
+    "recogni": [
+      {
+        "offset": 11846133,
+        "text": "T@\"UIGestureRecognizer\",R,N"
+      },
+      {
+        "offset": 11873773,
+        "text": "dictationRecognitionFailed"
+      },
+      {
+        "offset": 11897575,
+        "text": "gestureRecognizer:shouldBeRequiredToFailByGestureRecognizer:"
+      },
+      {
+        "offset": 11897636,
+        "text": "gestureRecognizer:shouldReceiveEvent:"
+      },
+      {
+        "offset": 11897674,
+        "text": "gestureRecognizer:shouldReceivePress:"
+      },
+      {
+        "offset": 11897712,
+        "text": "gestureRecognizer:shouldReceiveTouch:"
+      },
+      {
+        "offset": 11897750,
+        "text": "gestureRecognizer:shouldRecognizeSimultaneouslyWithGestureRecognizer:"
+      },
+      {
+        "offset": 11897820,
+        "text": "gestureRecognizer:shouldRequireFailureOfGestureRecognizer:"
+      },
+      {
+        "offset": 11897879,
+        "text": "gestureRecognizerShouldBegin:"
+      },
+      {
+        "offset": 11944267,
+        "text": "previewingGestureRecognizerForFailureRelationship"
+      },
+      {
+        "offset": 12007962,
+        "text": "UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 12056040,
+        "text": "B24@0:8@\"UIGestureRecognizer\"16"
+      },
+      {
+        "offset": 12056072,
+        "text": "B32@0:8@\"UIGestureRecognizer\"16@\"UIGestureRecognizer\"24"
+      },
+      {
+        "offset": 12056128,
+        "text": "B32@0:8@\"UIGestureRecognizer\"16@\"UITouch\"24"
+      },
+      {
+        "offset": 12056172,
+        "text": "B32@0:8@\"UIGestureRecognizer\"16@\"UIPress\"24"
+      },
+      {
+        "offset": 12056216,
+        "text": "B32@0:8@\"UIGestureRecognizer\"16@\"UIEvent\"24"
+      },
+      {
+        "offset": 12071582,
+        "text": "@\"UIGestureRecognizer\"16@0:8"
+      },
+      {
+        "offset": 21141989,
+        "text": "__OBJC_LABEL_PROTOCOL_$_UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 21190502,
+        "text": "__OBJC_$_PROTOCOL_REFS_UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 21190553,
+        "text": "__OBJC_$_PROTOCOL_INSTANCE_METHODS_OPT_UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 21190620,
+        "text": "__OBJC_$_PROTOCOL_METHOD_TYPES_UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 21246316,
+        "text": "__OBJC_PROTOCOL_REFERENCE_$_UIGestureRecognizerDelegate"
+      },
+      {
+        "offset": 21312514,
+        "text": "__OBJC_PROTOCOL_$_UIGestureRecognizerDelegate"
+      }
+    ],
+    "transcri": [
+      {
+        "offset": 11376800,
+        "text": "expectedTranscript"
+      },
+      {
+        "offset": 11376832,
+        "text": "receivedTranscript"
+      },
+      {
+        "offset": 11377008,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377520,
+        "text": "insertOrReplaceId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11399968,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11401360,
+        "text": "doCopyId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11427200,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11449440,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11452688,
+        "text": "initWithId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11879686,
+        "text": "doCopyId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11880006,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11880217,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11893504,
+        "text": "expectedTranscript"
+      },
+      {
+        "offset": 11910585,
+        "text": "initWithId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11911039,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11911252,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11920766,
+        "text": "insertOrReplaceId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11947322,
+        "text": "receivedTranscript"
+      },
+      {
+        "offset": 19034815,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.Mistake#<get-expectedTranscript>(){}kotlin.String"
+      },
+      {
+        "offset": 19035211,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.Mistake#<get-receivedTranscript>(){}kotlin.String"
+      },
+      {
+        "offset": 19047745,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectActiveSessionsWithMistakes#<get-expectedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19048885,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectActiveSessionsWithMistakes#<get-receivedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19053368,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectAllWithMistakes#<get-expectedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19054398,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectAllWithMistakes#<get-receivedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19083174,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectRecitationSessionsOldestFirstWithMistakes#<get-expectedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19084464,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectRecitationSessionsOldestFirstWithMistakes#<get-receivedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19089867,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectRecitationSessionsOldestFirstWithMistakesAfterTimestamp#<get-expectedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19091297,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectRecitationSessionsOldestFirstWithMistakesAfterTimestamp#<get-receivedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19099236,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectUnsyncedWithMistakes#<get-expectedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19100316,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.data.SelectUnsyncedWithMistakes#<get-receivedTranscript>(){}kotlin.String?"
+      },
+      {
+        "offset": 19298649,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.wird.MistakeFromApi#<get-expectedTranscript>(){}kotlin.String"
+      },
+      {
+        "offset": 19299073,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.wird.MistakeFromApi#<get-receivedTranscript>(){}kotlin.String"
+      },
+      {
+        "offset": 19332950,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.wird.RecitationSessionMistake#<get-expectedTranscript>(){}kotlin.String"
+      },
+      {
+        "offset": 19333414,
+        "text": "_objc2kotlin_kfun:ai.tarteel.shared.wird.RecitationSessionMistake#<get-receivedTranscript>(){}kotlin.String"
+      }
+    ],
+    "mistake": [
+      {
+        "offset": 11372437,
+        "text": "mistakeCount"
+      },
+      {
+        "offset": 11372464,
+        "text": "mistakeWordCount"
+      },
+      {
+        "offset": 11372497,
+        "text": "mistakeCountAvg"
+      },
+      {
+        "offset": 11372585,
+        "text": "mistakeCounts"
+      },
+      {
+        "offset": 11372608,
+        "text": "mistakeWordCounts"
+      },
+      {
+        "offset": 11373104,
+        "text": "mistakeCountAdapter"
+      },
+      {
+        "offset": 11373136,
+        "text": "mistakeWordCountAdapter"
+      },
+      {
+        "offset": 11373232,
+        "text": "mistakeCountsAdapter"
+      },
+      {
+        "offset": 11373264,
+        "text": "mistakeWordCountsAdapter"
+      },
+      {
+        "offset": 11376217,
+        "text": "mistakeQueries"
+      },
+      {
+        "offset": 11376416,
+        "text": "invokeDriver:ayahStatsAdapter:ayahStatsCheckpointAdapter:cachedWirdIterationAdapter:cachedWirdSessionAdapter:mistakeAdapter:quranIdStatsAdapter:sessionAdapter:spotTestAdapter:srsItemStateAdapter:srsMetaDataAdapter:srsReviewLogAdapter:wirdAdapter:"
+      },
+      {
+        "offset": 11376778,
+        "text": "mistakeType"
+      },
+      {
+        "offset": 11377008,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377232,
+        "text": "mistakeTypeAdapter"
+      },
+      {
+        "offset": 11377520,
+        "text": "insertOrReplaceId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377760,
+        "text": "insertFullMistakeObjectMistake:"
+      },
+      {
+        "offset": 11377840,
+        "text": "updateSessionMistakeRemovalByIdRemovedAt:removedBy:updatedAt:id:"
+      },
+      {
+        "offset": 11377920,
+        "text": "doCopyId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378208,
+        "text": "insertOrReplaceId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11379813,
+        "text": "mistakesCount"
+      },
+      {
+        "offset": 11379840,
+        "text": "mistakesUpdatedAtSum"
+      },
+      {
+        "offset": 11379872,
+        "text": "doCopySessionsCount:sessionsUpdatedAtSum:mistakesCount:mistakesUpdatedAtSum:"
+      },
+      {
+        "offset": 11380704,
+        "text": "selectAllWithMistakesMapper:"
+      },
+      {
+        "offset": 11380736,
+        "text": "selectAllWithMistakes"
+      },
+      {
+        "offset": 11380768,
+        "text": "selectUnsyncedWithMistakesMapper:"
+      },
+      {
+        "offset": 11380816,
+        "text": "selectUnsyncedWithMistakes"
+      },
+      {
+        "offset": 11380912,
+        "text": "selectActiveSessionsWithMistakesMapper:"
+      },
+      {
+        "offset": 11380960,
+        "text": "selectActiveSessionsWithMistakes"
+      },
+      {
+        "offset": 11381008,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirstMapper:"
+      },
+      {
+        "offset": 11381072,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirst"
+      },
+      {
+        "offset": 11381136,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirstMapper:"
+      },
+      {
+        "offset": 11381200,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirst"
+      },
+      {
+        "offset": 11381264,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:mapper:"
+      },
+      {
+        "offset": 11381360,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:"
+      },
+      {
+        "offset": 11381648,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesMapper:"
+      },
+      {
+        "offset": 11381712,
+        "text": "selectRecitationSessionsOldestFirstWithMistakes"
+      },
+      {
+        "offset": 11381760,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesAfterTimestampStartedAt:mapper:"
+      },
+      {
+        "offset": 11381840,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesAfterTimestampStartedAt:"
+      },
+      {
+        "offset": 11382208,
+        "text": "selectWirdMistakeAyahsIterationStartedAt:iterationEndedAt:includeRecitation:action:includeOffPlatform:includeReading:includeListening:mapper:"
+      },
+      {
+        "offset": 11382352,
+        "text": "selectWirdMistakeAyahsIterationStartedAt:iterationEndedAt:includeRecitation:action:includeOffPlatform:includeReading:includeListening:"
+      },
+      {
+        "offset": 11387938,
+        "text": "mistakesByWord"
+      },
+      {
+        "offset": 11388016,
+        "text": "doCopyRecitationsByAyah:mistakesByWord:wordScores:ayahScores:pageScores:automaticEntry:"
+      },
+      {
+        "offset": 11388153,
+        "text": "mistakeId"
+      },
+      {
+        "offset": 11388176,
+        "text": "doCopySessionId:mistakeId:timestamp:"
+      },
+      {
+        "offset": 11393568,
+        "text": "updateSessionMistakeSessionId:mistakeJson:error:"
+      },
+      {
+        "offset": 11393773,
+        "text": "mistakes"
+      },
+      {
+        "offset": 11393792,
+        "text": "doCopySessions:mistakes:"
+      },
+      {
+        "offset": 11394887,
+        "text": "maxMistakes"
+      },
+      {
+        "offset": 11394912,
+        "text": "doCopyMaxMistakes:card:"
+      },
+      {
+        "offset": 11395040,
+        "text": "baseWindowMistakes"
+      },
+      {
+        "offset": 11395136,
+        "text": "doCopyAttemptMode:baseProgress:baseWindowMistakes:dedupAyahIds:memorizedRatio:memorizedAyahIds:card:bands:freshAttemptAt:"
+      },
+      {
+        "offset": 11398064,
+        "text": "setMistakeCount:"
+      },
+      {
+        "offset": 11398096,
+        "text": "setMistakeWordCount:"
+      },
+      {
+        "offset": 11398160,
+        "text": "setMistakeCountAvg:"
+      },
+      {
+        "offset": 11398288,
+        "text": "setMistakeCounts:"
+      },
+      {
+        "offset": 11398320,
+        "text": "setMistakeWordCounts:"
+      },
+      {
+        "offset": 11399632,
+        "text": "doCopyAyahId:completedAt:completedDate:completionCount:mistakeCount:sessionIds:lastCompletedAt:"
+      },
+      {
+        "offset": 11399968,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11401136,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11401360,
+        "text": "doCopyId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:"
+      },
+      {
+        "offset": 11424816,
+        "text": "initWithIdAdapter:wordCountAdapter:readCountAdapter:reviewCountAdapter:mistakeCountAdapter:mistakeWordCountAdapter:reviewDatesAdapter:reviewTimesAdapter:mistakeCountsAdapter:mistakeWordCountsAdapter:reviewGapsDaysAdapter:"
+      },
+      {
+        "offset": 11427200,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11427492,
+        "text": "SharedMistake"
+      },
+      {
+        "offset": 11427520,
+        "text": "initWithMistakeTypeAdapter:positionsAdapter:ayahAdapter:correctedUpToWordNumberAdapter:stateIndexStartAdapter:stateIndexEndAdapter:startTimeMsAdapter:endTimeMsAdapter:"
+      },
+      {
+        "offset": 11427728,
+        "text": "SharedMistakeAdapter"
+      },
+      {
+        "offset": 11427760,
+        "text": "initWithDriver:mistakeAdapter:"
+      },
+      {
+        "offset": 11427904,
+        "text": "SharedMistakeQueries"
+      },
+      {
+        "offset": 11427936,
+        "text": "initWithId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11428256,
+        "text": "initWithIdAdapter:typeAdapter:readCountAdapter:reviewCountAdapter:mistakeCountAdapter:mistakeWordCountAdapter:"
+      },
+      {
+        "offset": 11429168,
+        "text": "SharedSelectActiveSessionsWithMistakes"
+      },
+      {
+        "offset": 11429216,
+        "text": "SharedSelectAllWithMistakes"
+      },
+      {
+        "offset": 11430144,
+        "text": "SharedSelectMemorizationSessionsWithMistakesNewestFirst"
+      },
+      {
+        "offset": 11430208,
+        "text": "initWithSessionsCount:sessionsUpdatedAtSum:mistakesCount:mistakesUpdatedAtSum:"
+      },
+      {
+        "offset": 11430560,
+        "text": "SharedSelectMmdMemorizationSessionsWithMistakesAfterStartedAt"
+      },
+      {
+        "offset": 11430624,
+        "text": "SharedSelectMmdMemorizationSessionsWithMistakesOldestFirst"
+      },
+      {
+        "offset": 11430688,
+        "text": "SharedSelectRecitationSessionsOldestFirstWithMistakes"
+      },
+      {
+        "offset": 11430752,
+        "text": "SharedSelectRecitationSessionsOldestFirstWithMistakesAfterTimestamp"
+      },
+      {
+        "offset": 11431168,
+        "text": "SharedSelectUnsyncedWithMistakes"
+      },
+      {
+        "offset": 11431248,
+        "text": "SharedSelectWirdMistakeAyahs"
+      },
+      {
+        "offset": 11431792,
+        "text": "initWithDriver:sessionAdapter:mistakeAdapter:"
+      }
+    ],
+    "session": [
+      {
+        "offset": 11346656,
+        "text": "URLSession:dataTask:didReceiveData:"
+      },
+      {
+        "offset": 11346736,
+        "text": "URLSession:taskIsWaitingForConnectivity:"
+      },
+      {
+        "offset": 11346800,
+        "text": "URLSession:task:didCompleteWithError:"
+      },
+      {
+        "offset": 11346848,
+        "text": "URLSession:webSocketTask:didOpenWithProtocol:"
+      },
+      {
+        "offset": 11346896,
+        "text": "URLSession:webSocketTask:didCloseWithCode:reason:"
+      },
+      {
+        "offset": 11346992,
+        "text": "URLSession:task:willPerformHTTPRedirection:newRequest:completionHandler:"
+      },
+      {
+        "offset": 11347104,
+        "text": "URLSession:task:didReceiveChallenge:completionHandler:"
+      },
+      {
+        "offset": 11347216,
+        "text": "io.ktor.client.engine.darwin.KtorNSURLSessionDelegate"
+      },
+      {
+        "offset": 11347280,
+        "text": "NSURLSessionDataDelegate"
+      },
+      {
+        "offset": 11347312,
+        "text": "NSURLSessionWebSocketDelegate"
+      },
+      {
+        "offset": 11371166,
+        "text": "sessionManager"
+      },
+      {
+        "offset": 11371184,
+        "text": "setSessionManager:"
+      },
+      {
+        "offset": 11371216,
+        "text": "sessionUpdateManager"
+      },
+      {
+        "offset": 11371248,
+        "text": "setSessionUpdateManager:"
+      },
+      {
+        "offset": 11371904,
+        "text": "isInsertingSyncedSessions"
+      },
+      {
+        "offset": 11372656,
+        "text": "maxSessionUpdatedAt"
+      },
+      {
+        "offset": 11373344,
+        "text": "maxSessionStartedAt"
+      },
+      {
+        "offset": 11373364,
+        "text": "maxSessionId"
+      },
+      {
+        "offset": 11373377,
+        "text": "sessionsCount"
+      },
+      {
+        "offset": 11373440,
+        "text": "doCopyId:ayahStatsJson:maxDate:maxSessionUpdatedAt:maxSessionStartedAt:maxSessionId:sessionsCount:createdAt:manualEntriesHash:"
+      },
+      {
+        "offset": 11373600,
+        "text": "sessionsCountAdapter"
+      },
+      {
+        "offset": 11374080,
+        "text": "insertOrReplaceId:ayahStatsJson:maxDate:maxSessionUpdatedAt:maxSessionStartedAt:maxSessionId:sessionsCount:createdAt:manualEntriesHash:"
+      },
+      {
+        "offset": 11374720,
+        "text": "sessionsUpdatedAt"
+      },
+      {
+        "offset": 11374752,
+        "text": "doCopyIterationId:wirdId:createdAt:wirdUpdatedAt:sessionsCount:sessionsUpdatedAt:ayahStats:"
+      },
+      {
+        "offset": 11375456,
+        "text": "insertOrReplaceIterationId:wirdId:createdAt:wirdUpdatedAt:sessionsCount:sessionsUpdatedAt:ayahStats:"
+      },
+      {
+        "offset": 11375673,
+        "text": "wirdSessionJson"
+      },
+      {
+        "offset": 11375712,
+        "text": "doCopyId:iterationId:wirdId:idx:plannedStartAt:plannedCompleteBy:status:wirdSessionJson:completedAt:"
+      },
+      {
+        "offset": 11375840,
+        "text": "wirdSessionJsonAdapter"
+      },
+      {
+        "offset": 11375984,
+        "text": "insertOrReplaceId:iterationId:wirdId:idx:plannedStartAt:plannedCompleteBy:status:wirdSessionJson:completedAt:"
+      },
+      {
+        "offset": 11376192,
+        "text": "cachedWirdSessionQueries"
+      },
+      {
+        "offset": 11376260,
+        "text": "sessionQueries"
+      },
+      {
+        "offset": 11376416,
+        "text": "invokeDriver:ayahStatsAdapter:ayahStatsCheckpointAdapter:cachedWirdIterationAdapter:cachedWirdSessionAdapter:mistakeAdapter:quranIdStatsAdapter:sessionAdapter:spotTestAdapter:srsItemStateAdapter:srsMetaDataAdapter:srsReviewLogAdapter:wirdAdapter:"
+      },
+      {
+        "offset": 11376672,
+        "text": "doCopyIterationId:wirdId:createdAt:wirdUpdatedAt:sessionsCount:sessionsUpdatedAt:ayahStatsJson:"
+      },
+      {
+        "offset": 11376768,
+        "text": "sessionId"
+      },
+      {
+        "offset": 11377008,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377520,
+        "text": "insertOrReplaceId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377792,
+        "text": "updateSyncedAtSyncedAt:sessionId:updatedAt:"
+      },
+      {
+        "offset": 11377840,
+        "text": "updateSessionMistakeRemovalByIdRemovedAt:removedBy:updatedAt:id:"
+      },
+      {
+        "offset": 11377920,
+        "text": "doCopyId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378208,
+        "text": "insertOrReplaceId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378482,
+        "text": "sessionType"
+      },
+      {
+        "offset": 11379792,
+        "text": "sessionsUpdatedAtSum"
+      },
+      {
+        "offset": 11379872,
+        "text": "doCopySessionsCount:sessionsUpdatedAtSum:mistakesCount:mistakesUpdatedAtSum:"
+      },
+      {
+        "offset": 11379952,
+        "text": "doCopyId:maxDate:maxSessionUpdatedAt:maxSessionStartedAt:maxSessionId:sessionsCount:createdAt:manualEntriesHash:"
+      },
+      {
+        "offset": 11380192,
+        "text": "doCopySessionsCount:maxUpdatedAt:maxStartedAt:"
+      },
+      {
+        "offset": 11380240,
+        "text": "doCopySessionId:ayah:"
+      },
+      {
+        "offset": 11380272,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11380496,
+        "text": "sessionTypeAdapter"
+      },
+      {
+        "offset": 11380848,
+        "text": "selectActiveSessionsMapper:"
+      },
+      {
+        "offset": 11380880,
+        "text": "selectActiveSessions"
+      },
+      {
+        "offset": 11380912,
+        "text": "selectActiveSessionsWithMistakesMapper:"
+      },
+      {
+        "offset": 11380960,
+        "text": "selectActiveSessionsWithMistakes"
+      },
+      {
+        "offset": 11381008,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirstMapper:"
+      },
+      {
+        "offset": 11381072,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirst"
+      },
+      {
+        "offset": 11381136,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirstMapper:"
+      },
+      {
+        "offset": 11381200,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirst"
+      },
+      {
+        "offset": 11381264,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:mapper:"
+      },
+      {
+        "offset": 11381360,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:"
+      },
+      {
+        "offset": 11381648,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesMapper:"
+      },
+      {
+        "offset": 11381712,
+        "text": "selectRecitationSessionsOldestFirstWithMistakes"
+      },
+      {
+        "offset": 11381760,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesAfterTimestampStartedAt:mapper:"
+      },
+      {
+        "offset": 11381840,
+        "text": "selectRecitationSessionsOldestFirstWithMistakesAfterTimestampStartedAt:"
+      },
+      {
+        "offset": 11381920,
+        "text": "selectWirdSessionsIterationStartedAt:iterationEndedAt:includeRecitation:action:includeOffPlatform:includeReading:includeListening:mapper:"
+      },
+      {
+        "offset": 11382064,
+        "text": "selectWirdSessionsIterationStartedAt:iterationEndedAt:includeRecitation:action:includeOffPlatform:includeReading:includeListening:"
+      },
+      {
+        "offset": 11382496,
+        "text": "selectSessionStatsWithinDateRangeStartDate:endDate:mapper:"
+      },
+      {
+        "offset": 11382560,
+        "text": "selectSessionStatsWithinDateRangeStartDate:endDate:"
+      },
+      {
+        "offset": 11382704,
+        "text": "selectLatestQuranSessionMapper:"
+      },
+      {
+        "offset": 11382736,
+        "text": "selectLatestQuranSession"
+      },
+      {
+        "offset": 11382768,
+        "text": "selectLastUpdatedUnsyncedQuranSessionMapper:"
+      },
+      {
+        "offset": 11382816,
+        "text": "selectLastUpdatedUnsyncedQuranSession"
+      },
+      {
+        "offset": 11382864,
+        "text": "selectActiveReadingSessionCutoffTime:endSurahCur:endAyahCur:endSurahPrev:endAyahPrev:mapper:"
+      },
+      {
+        "offset": 11382960,
+        "text": "selectActiveReadingSessionCutoffTime:endSurahCur:endAyahCur:endSurahPrev:endAyahPrev:"
+      },
+      {
+        "offset": 11383056,
+        "text": "selectLatestListeningSessionMapper:"
+      },
+      {
+        "offset": 11383104,
+        "text": "selectLatestListeningSession"
+      },
+      {
+        "offset": 11383136,
+        "text": "selectLatestMemorizationSessionUpdatedAtMapper:"
+      },
+      {
+        "offset": 11383184,
+        "text": "selectLatestMemorizationSessionUpdatedAt"
+      },
+      {
+        "offset": 11383232,
+        "text": "selectActiveSessionsWithinTimestampRangeStartTimestamp:endTimestamp:mapper:"
+      },
+      {
+        "offset": 11383312,
+        "text": "selectActiveSessionsWithinTimestampRangeStartTimestamp:endTimestamp:"
+      },
+      {
+        "offset": 11383392,
+        "text": "selectDistinctSessionDates"
+      },
+      {
+        "offset": 11383520,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      }
+    ],
+    "fsrs": [
+      {
+        "offset": 11394198,
+        "text": "dueTodayFsrs6"
+      },
+      {
+        "offset": 11394227,
+        "text": "dueNext7Fsrs6"
+      },
+      {
+        "offset": 11394255,
+        "text": "backlogFsrs6"
+      },
+      {
+        "offset": 11394284,
+        "text": "avgRecallFsrs6"
+      },
+      {
+        "offset": 11394304,
+        "text": "doCopyPagesWithHistory:changedPages:byCause:groupChanges:dueEarlier:dueLater:dueTodayLegacy:dueTodayFsrs6:dueNext7Legacy:dueNext7Fsrs6:backlogLegacy:backlogFsrs6:avgRecallLegacy:avgRecallFsrs6:"
+      },
+      {
+        "offset": 11394517,
+        "text": "fsrs6"
+      },
+      {
+        "offset": 11394528,
+        "text": "doCopyIndex:field:legacy:fsrs6:"
+      },
+      {
+        "offset": 11394597,
+        "text": "fsrs6Group"
+      },
+      {
+        "offset": 11394636,
+        "text": "fsrs6NextDays"
+      },
+      {
+        "offset": 11394663,
+        "text": "fsrs6Recall"
+      },
+      {
+        "offset": 11394688,
+        "text": "doCopyPageId:divergence:causes:legacyGroup:fsrs6Group:dueDeltaDays:legacyNextDays:fsrs6NextDays:legacyRecall:fsrs6Recall:reviews:"
+      },
+      {
+        "offset": 11394832,
+        "text": "doCopyReviewAt:rating:elapsedDays:legacy:fsrs6:causes:"
+      },
+      {
+        "offset": 11395808,
+        "text": "initializeMaximumIntervalDays:targetRetention:weights:enableFuzz:enableShortTerm:gradeRubricJson:rememorizeLogJson:memorizedAyahs:useFsrs6:error:"
+      },
+      {
+        "offset": 11407369,
+        "text": "fsrsParams:"
+      },
+      {
+        "offset": 11441952,
+        "text": "initWithPagesWithHistory:changedPages:byCause:groupChanges:dueEarlier:dueLater:dueTodayLegacy:dueTodayFsrs6:dueNext7Legacy:dueNext7Fsrs6:backlogLegacy:backlogFsrs6:avgRecallLegacy:avgRecallFsrs6:"
+      },
+      {
+        "offset": 11442304,
+        "text": "initWithIndex:field:legacy:fsrs6:"
+      },
+      {
+        "offset": 11442448,
+        "text": "initWithPageId:divergence:causes:legacyGroup:fsrs6Group:dueDeltaDays:legacyNextDays:fsrs6NextDays:legacyRecall:fsrs6Recall:reviews:"
+      },
+      {
+        "offset": 11442704,
+        "text": "initWithReviewAt:rating:elapsedDays:legacy:fsrs6:causes:"
+      },
+      {
+        "offset": 11457412,
+        "text": "SharedFSRS"
+      },
+      {
+        "offset": 11457600,
+        "text": "SharedFSRSAlgorithm"
+      },
+      {
+        "offset": 11457620,
+        "text": "SharedFSRSError"
+      },
+      {
+        "offset": 11457744,
+        "text": "SharedFSRSHistory"
+      },
+      {
+        "offset": 11457776,
+        "text": "SharedFSRSOperationError"
+      },
+      {
+        "offset": 11457968,
+        "text": "SharedFSRSParameters"
+      },
+      {
+        "offset": 11458032,
+        "text": "SharedFSRSReview"
+      },
+      {
+        "offset": 11458094,
+        "text": "SharedFSRSState"
+      },
+      {
+        "offset": 11458112,
+        "text": "SharedFSRSValidationError"
+      },
+      {
+        "offset": 11458356,
+        "text": "initWithFsrs:"
+      },
+      {
+        "offset": 11459473,
+        "text": "SharedFSRS_"
+      },
+      {
+        "offset": 11459488,
+        "text": "SharedFSRS_Companion"
+      },
+      {
+        "offset": 11459568,
+        "text": "SharedFSRSAlgorithm_"
+      },
+      {
+        "offset": 11459616,
+        "text": "SharedFSRSHistory_"
+      },
+      {
+        "offset": 11459744,
+        "text": "SharedFSRSHistory_GradeHistory"
+      },
+      {
+        "offset": 11459776,
+        "text": "SharedFSRSHistory_ManualHistory"
+      },
+      {
+        "offset": 11477376,
+        "text": "SRS_ALGORITHM_VERSION_FSRS6"
+      },
+      {
+        "offset": 11477776,
+        "text": "srsAlgorithmVersionUseFsrs6:"
+      },
+      {
+        "offset": 11484832,
+        "text": "FSRS5_DEFAULT_DECAY"
+      },
+      {
+        "offset": 11484864,
+        "text": "FSRS6_DEFAULT_DECAY"
+      },
+      {
+        "offset": 11484884,
+        "text": "FSRSVersion"
+      },
+      {
+        "offset": 11485249,
+        "text": "fsrsLogger"
+      },
+      {
+        "offset": 11485260,
+        "text": "setFsrsLogger:"
+      },
+      {
+        "offset": 11485872,
+        "text": "fsrsRequest_retention:maximum_interval:w:enable_fuzz:enable_short_term:learning_steps:relearning_steps:"
+      },
+      {
+        "offset": 11485976,
+        "text": "SharedFSRSKt"
+      },
+      {
+        "offset": 11834527,
+        "text": "FSRS5_DEFAULT_DECAY"
+      },
+      {
+        "offset": 11834611,
+        "text": "FSRSVersion"
+      },
+      {
+        "offset": 11836036,
+        "text": "SRS_ALGORITHM_VERSION_FSRS6"
+      },
+      {
+        "offset": 11841955,
+        "text": "FSRS6_DEFAULT_DECAY"
+      },
+      {
+        "offset": 11842924,
+        "text": "doCopyIndex:field:legacy:fsrs6:"
+      },
+      {
+        "offset": 11857476,
+        "text": "avgRecallFsrs6"
+      },
+      {
+        "offset": 11857893,
+        "text": "backlogFsrs6"
+      },
+      {
+        "offset": 11881861,
+        "text": "doCopyPageId:divergence:causes:legacyGroup:fsrs6Group:dueDeltaDays:legacyNextDays:fsrs6NextDays:legacyRecall:fsrs6Recall:reviews:"
+      },
+      {
+        "offset": 11882128,
+        "text": "doCopyPagesWithHistory:changedPages:byCause:groupChanges:dueEarlier:dueLater:dueTodayLegacy:dueTodayFsrs6:dueNext7Legacy:dueNext7Fsrs6:backlogLegacy:backlogFsrs6:avgRecallLegacy:avgRecallFsrs6:"
+      },
+      {
+        "offset": 11882975,
+        "text": "doCopyReviewAt:rating:elapsedDays:legacy:fsrs6:causes:"
+      },
+      {
+        "offset": 11890177,
+        "text": "dueNext7Fsrs6"
+      },
+      {
+        "offset": 11890215,
+        "text": "dueTodayFsrs6"
+      },
+      {
+        "offset": 11896276,
+        "text": "fsrs6"
+      },
+      {
+        "offset": 11896282,
+        "text": "fsrs6Group"
+      },
+      {
+        "offset": 11896293,
+        "text": "fsrs6NextDays"
+      },
+      {
+        "offset": 11896307,
+        "text": "fsrs6Recall"
+      },
+      {
+        "offset": 11896319,
+        "text": "fsrsLogger"
+      },
+      {
+        "offset": 11896330,
+        "text": "fsrsParams:"
+      },
+      {
+        "offset": 11896342,
+        "text": "fsrsRequest_retention:maximum_interval:w:enable_fuzz:enable_short_term:learning_steps:relearning_steps:"
+      },
+      {
+        "offset": 11907377,
+        "text": "initWithFsrs:"
+      },
+      {
+        "offset": 11912138,
+        "text": "initWithIndex:field:legacy:fsrs6:"
+      },
+      {
+        "offset": 11914161,
+        "text": "initWithPageId:divergence:causes:legacyGroup:fsrs6Group:dueDeltaDays:legacyNextDays:fsrs6NextDays:legacyRecall:fsrs6Recall:reviews:"
+      },
+      {
+        "offset": 11914436,
+        "text": "initWithPagesWithHistory:changedPages:byCause:groupChanges:dueEarlier:dueLater:dueTodayLegacy:dueTodayFsrs6:dueNext7Legacy:dueNext7Fsrs6:backlogLegacy:backlogFsrs6:avgRecallLegacy:avgRecallFsrs6:"
+      },
+      {
+        "offset": 11915470,
+        "text": "initWithReviewAt:rating:elapsedDays:legacy:fsrs6:causes:"
+      },
+      {
+        "offset": 11918821,
+        "text": "initializeMaximumIntervalDays:targetRetention:weights:enableFuzz:enableShortTerm:gradeRubricJson:rememorizeLogJson:memorizedAyahs:useFsrs6:error:"
+      },
+      {
+        "offset": 11960598,
+        "text": "setFsrsLogger:"
+      },
+      {
+        "offset": 11969843,
+        "text": "srsAlgorithmVersionUseFsrs6:"
+      },
+      {
+        "offset": 11995475,
+        "text": "SharedFSRS"
+      },
+      {
+        "offset": 11995486,
+        "text": "SharedFSRSAlgorithm"
+      },
+      {
+        "offset": 11995506,
+        "text": "SharedFSRSError"
+      },
+      {
+        "offset": 11995522,
+        "text": "SharedFSRSHistory"
+      },
+      {
+        "offset": 11995540,
+        "text": "SharedFSRSOperationError"
+      },
+      {
+        "offset": 11995565,
+        "text": "SharedFSRSParameters"
+      },
+      {
+        "offset": 11995586,
+        "text": "SharedFSRSReview"
+      },
+      {
+        "offset": 11995603,
+        "text": "SharedFSRSState"
+      },
+      {
+        "offset": 11995619,
+        "text": "SharedFSRSValidationError"
+      },
+      {
+        "offset": 11996116,
+        "text": "SharedFSRS_"
+      }
+    ],
+    "audio": [
+      {
+        "offset": 3960,
+        "text": "/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox"
+      },
+      {
+        "offset": 11371584,
+        "text": "doInitSqlDriverFactory:audioRecorderFactory:lifecycleScope:"
+      },
+      {
+        "offset": 11378639,
+        "text": "hasAudio"
+      },
+      {
+        "offset": 11380272,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11383520,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11388224,
+        "text": "doCopySessionId:timestamp:hasAudio:"
+      },
+      {
+        "offset": 11388448,
+        "text": "startRecordingOnAudioData:"
+      },
+      {
+        "offset": 11388608,
+        "text": "AUDIO_RECORD_INITIALIZATION_ERROR"
+      },
+      {
+        "offset": 11389096,
+        "text": "audioConfig"
+      },
+      {
+        "offset": 11389280,
+        "text": "shouldCollectAudio"
+      },
+      {
+        "offset": 11389312,
+        "text": "shouldLabelAudio"
+      },
+      {
+        "offset": 11389824,
+        "text": "initializeApiUrl:clientConfig:audioOptions:"
+      },
+      {
+        "offset": 11401136,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11431280,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11436448,
+        "text": "initWithSessionId:timestamp:hasAudio:"
+      },
+      {
+        "offset": 11436592,
+        "text": "audioDebugManager"
+      },
+      {
+        "offset": 11436624,
+        "text": "SharedAudioDebugManager"
+      },
+      {
+        "offset": 11436656,
+        "text": "failAudioSessionSetup"
+      },
+      {
+        "offset": 11436688,
+        "text": "failAudioQueueCreation"
+      },
+      {
+        "offset": 11436800,
+        "text": "SharedAudioDebugManagerFailureMode"
+      },
+      {
+        "offset": 11436960,
+        "text": "SharedAudioDebugManagerFailureModeCompanion"
+      },
+      {
+        "offset": 11437456,
+        "text": "SharedSharedAudioConfig"
+      },
+      {
+        "offset": 11437488,
+        "text": "SharedSharedAudioConfigCompanion"
+      },
+      {
+        "offset": 11452304,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11473152,
+        "text": "mapSessionId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11476736,
+        "text": "SharedAudioDebugManager_iosKt"
+      },
+      {
+        "offset": 11839970,
+        "text": "T{AVAudio3DPoint=fff},N"
+      },
+      {
+        "offset": 11841133,
+        "text": "AUDIO_RECORD_INITIALIZATION_ERROR"
+      },
+      {
+        "offset": 11842024,
+        "text": "audioRecorderBeginInterruption:"
+      },
+      {
+        "offset": 11856900,
+        "text": "audioConfig"
+      },
+      {
+        "offset": 11856912,
+        "text": "audioDebugManager"
+      },
+      {
+        "offset": 11856930,
+        "text": "audioPlayerBeginInterruption:"
+      },
+      {
+        "offset": 11856960,
+        "text": "audioPlayerDecodeErrorDidOccur:error:"
+      },
+      {
+        "offset": 11856998,
+        "text": "audioPlayerDidFinishPlaying:successfully:"
+      },
+      {
+        "offset": 11857040,
+        "text": "audioPlayerEndInterruption:"
+      },
+      {
+        "offset": 11857068,
+        "text": "audioPlayerEndInterruption:withFlags:"
+      },
+      {
+        "offset": 11857106,
+        "text": "audioPlayerEndInterruption:withOptions:"
+      },
+      {
+        "offset": 11857146,
+        "text": "audioRecorderDidFinishRecording:successfully:"
+      },
+      {
+        "offset": 11857192,
+        "text": "audioRecorderEncodeErrorDidOccur:error:"
+      },
+      {
+        "offset": 11857232,
+        "text": "audioRecorderEndInterruption:"
+      },
+      {
+        "offset": 11857262,
+        "text": "audioRecorderEndInterruption:withFlags:"
+      },
+      {
+        "offset": 11857302,
+        "text": "audioRecorderEndInterruption:withOptions:"
+      },
+      {
+        "offset": 11860232,
+        "text": "callAudioUnit:"
+      },
+      {
+        "offset": 11870259,
+        "text": "createAudioUnitWithComponentDescription:error:"
+      },
+      {
+        "offset": 11877374,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11878390,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11883528,
+        "text": "doCopySessionId:timestamp:hasAudio:"
+      },
+      {
+        "offset": 11885355,
+        "text": "doInitSqlDriverFactory:audioRecorderFactory:lifecycleScope:"
+      },
+      {
+        "offset": 11893582,
+        "text": "failAudioQueueCreation"
+      },
+      {
+        "offset": 11893605,
+        "text": "failAudioSessionSetup"
+      },
+      {
+        "offset": 11901850,
+        "text": "hasAudio"
+      },
+      {
+        "offset": 11908251,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11909273,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11916088,
+        "text": "initWithSessionId:timestamp:hasAudio:"
+      },
+      {
+        "offset": 11918759,
+        "text": "initializeApiUrl:clientConfig:audioOptions:"
+      },
+      {
+        "offset": 11919977,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11927910,
+        "text": "mapSessionId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11967522,
+        "text": "shouldCollectAudio"
+      },
+      {
+        "offset": 11967609,
+        "text": "shouldLabelAudio"
+      },
+      {
+        "offset": 11970451,
+        "text": "startRecordingOnAudioData:"
+      },
+      {
+        "offset": 11988968,
+        "text": "SharedAudioDebugManager"
+      },
+      {
+        "offset": 11988992,
+        "text": "SharedAudioDebugManagerFailureMode"
+      },
+      {
+        "offset": 11989044,
+        "text": "SharedAudioDebugManagerFailureModeCompanion"
+      },
+      {
+        "offset": 11989318,
+        "text": "SharedSharedAudioConfig"
+      },
+      {
+        "offset": 11989342,
+        "text": "SharedSharedAudioConfigCompanion"
+      },
+      {
+        "offset": 12000911,
+        "text": "SharedAudioDebugManager_iosKt"
+      },
+      {
+        "offset": 12008755,
+        "text": "UIInputViewAudioFeedback"
+      },
+      {
+        "offset": 12012880,
+        "text": "AUAudioUnitFactory"
+      },
+      {
+        "offset": 12012899,
+        "text": "AVAudioMixing"
+      },
+      {
+        "offset": 12012913,
+        "text": "AVAudioStereoMixing"
+      },
+      {
+        "offset": 12012933,
+        "text": "AVAudio3DMixing"
+      },
+      {
+        "offset": 12012949,
+        "text": "AVAudioSessionDelegate"
+      },
+      {
+        "offset": 12012972,
+        "text": "AVAudioPlayerDelegate"
+      },
+      {
+        "offset": 12012994,
+        "text": "AVAudioRecorderDelegate"
+      },
+      {
+        "offset": 12021409,
+        "text": "v24@0:8@\"SharedSharedAudioConfig\"16"
+      },
+      {
+        "offset": 12086611,
+        "text": "@44@0:8{AudioComponentDescription=IIIII}16^@36"
+      },
+      {
+        "offset": 12086658,
+        "text": "@\"AUAudioUnit\"44@0:8{AudioComponentDescription=IIIII}16^@36"
+      },
+      {
+        "offset": 12086718,
+        "text": "{AVAudio3DPoint=fff}16@0:8"
+      },
+      {
+        "offset": 12086745,
+        "text": "v28@0:8{AVAudio3DPoint=fff}16"
+      },
+      {
+        "offset": 12086775,
+        "text": "@\"AVAudioMixingDestination\"32@0:8@\"AVAudioNode\"16Q24"
+      }
+    ],
+    "voice": [],
+    "memor": [
+      {
+        "offset": 11372377,
+        "text": "memorizedAt"
+      },
+      {
+        "offset": 11377920,
+        "text": "doCopyId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378208,
+        "text": "insertOrReplaceId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378526,
+        "text": "isMemorization"
+      },
+      {
+        "offset": 11380272,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11381008,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirstMapper:"
+      },
+      {
+        "offset": 11381072,
+        "text": "selectMemorizationSessionsWithMistakesNewestFirst"
+      },
+      {
+        "offset": 11381136,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirstMapper:"
+      },
+      {
+        "offset": 11381200,
+        "text": "selectMmdMemorizationSessionsWithMistakesOldestFirst"
+      },
+      {
+        "offset": 11381264,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:mapper:"
+      },
+      {
+        "offset": 11381360,
+        "text": "selectMmdMemorizationSessionsWithMistakesAfterStartedAtBoundaryStartedAt:"
+      },
+      {
+        "offset": 11383136,
+        "text": "selectLatestMemorizationSessionUpdatedAtMapper:"
+      },
+      {
+        "offset": 11383184,
+        "text": "selectLatestMemorizationSessionUpdatedAt"
+      },
+      {
+        "offset": 11383424,
+        "text": "selectMemorizationStatsFingerprintMapper:"
+      },
+      {
+        "offset": 11383472,
+        "text": "selectMemorizationStatsFingerprint"
+      },
+      {
+        "offset": 11383520,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11385408,
+        "text": "memorizedAyahsHash"
+      },
+      {
+        "offset": 11385440,
+        "text": "rememorizeLogHash"
+      },
+      {
+        "offset": 11385472,
+        "text": "rememorizeLogSource"
+      },
+      {
+        "offset": 11385600,
+        "text": "rememorizeLogLength"
+      },
+      {
+        "offset": 11385920,
+        "text": "rememorizeLogLengthAdapter"
+      },
+      {
+        "offset": 11387861,
+        "text": "isMemorized"
+      },
+      {
+        "offset": 11387888,
+        "text": "doCopyIsMemorized:timestamp:"
+      },
+      {
+        "offset": 11388112,
+        "text": "calculateMemorizationStatsManualEntries:"
+      },
+      {
+        "offset": 11392672,
+        "text": "getMemorizationStatsDatabaseFingerprintAndReturnError:"
+      },
+      {
+        "offset": 11392736,
+        "text": "calculateMemorizationStatsManualEntriesJson:error:"
+      },
+      {
+        "offset": 11393408,
+        "text": "recordOffPlatformSessionStartSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:dateStr:duration:isMemorization:error:"
+      },
+      {
+        "offset": 11395072,
+        "text": "memorizedRatio"
+      },
+      {
+        "offset": 11395088,
+        "text": "memorizedAyahIds"
+      },
+      {
+        "offset": 11395136,
+        "text": "doCopyAttemptMode:baseProgress:baseWindowMistakes:dedupAyahIds:memorizedRatio:memorizedAyahIds:card:bands:freshAttemptAt:"
+      },
+      {
+        "offset": 11395808,
+        "text": "initializeMaximumIntervalDays:targetRetention:weights:enableFuzz:enableShortTerm:gradeRubricJson:rememorizeLogJson:memorizedAyahs:useFsrs6:error:"
+      },
+      {
+        "offset": 11396784,
+        "text": "doCopyPageIds:pages:coldStartPageIds:rememorizeLogLength:"
+      },
+      {
+        "offset": 11397184,
+        "text": "doCopyByPage:byAyah:coldStartPages:maxSessionUpdatedAt:maxDate:rememorizeLogLength:createdAt:updatedAt:todayInProgressCoverage:"
+      },
+      {
+        "offset": 11397536,
+        "text": "MANUAL_REMEMORIZE"
+      },
+      {
+        "offset": 11397968,
+        "text": "setMemorizedAt:"
+      },
+      {
+        "offset": 11399072,
+        "text": "getMaxMemorizationSessionUpdatedAt"
+      },
+      {
+        "offset": 11401136,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11405104,
+        "text": "next_stateMemory_state:t:g:r:"
+      },
+      {
+        "offset": 11406448,
+        "text": "calculateManualRecordCurrent_card:now:record_log_item:update_memory:"
+      },
+      {
+        "offset": 11406576,
+        "text": "update_memory_state"
+      },
+      {
+        "offset": 11406624,
+        "text": "doCopyRecordLogHandler:reviewsOrderBy:skipManual:update_memory_state:now:first_card:"
+      },
+      {
+        "offset": 11407472,
+        "text": "next_stateMemory_state:t:g:"
+      },
+      {
+        "offset": 11407696,
+        "text": "createRecordLogHandler:reviewsOrderBy:skipManual:update_memory_state:now:first_card:"
+      },
+      {
+        "offset": 11416582,
+        "text": "memory"
+      },
+      {
+        "offset": 11427936,
+        "text": "initWithId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11429568,
+        "text": "SharedSelectLatestMemorizationSessionUpdatedAt"
+      },
+      {
+        "offset": 11430144,
+        "text": "SharedSelectMemorizationSessionsWithMistakesNewestFirst"
+      },
+      {
+        "offset": 11430320,
+        "text": "SharedSelectMemorizationStatsFingerprint"
+      },
+      {
+        "offset": 11430560,
+        "text": "SharedSelectMmdMemorizationSessionsWithMistakesAfterStartedAt"
+      },
+      {
+        "offset": 11430624,
+        "text": "SharedSelectMmdMemorizationSessionsWithMistakesOldestFirst"
+      },
+      {
+        "offset": 11431280,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11433696,
+        "text": "initWithSchemaVersionAdapter:sessionsCountAdapter:rememorizeLogLengthAdapter:"
+      },
+      {
+        "offset": 11435952,
+        "text": "initWithIsMemorized:timestamp:"
+      },
+      {
+        "offset": 11436000,
+        "text": "SharedMemorizationEntry"
+      },
+      {
+        "offset": 11436032,
+        "text": "SharedMemorizationEntryCompanion"
+      },
+      {
+        "offset": 11436176,
+        "text": "SharedMemorizationStats"
+      },
+      {
+        "offset": 11436208,
+        "text": "SharedMemorizationStatsCompanion"
+      },
+      {
+        "offset": 11436256,
+        "text": "SharedMemorizationStatsCalculator"
+      },
+      {
+        "offset": 11443088,
+        "text": "initWithAttemptMode:baseProgress:baseWindowMistakes:dedupAyahIds:memorizedRatio:memorizedAyahIds:card:bands:freshAttemptAt:"
+      },
+      {
+        "offset": 11443568,
+        "text": "SharedRememorizeLog"
+      },
+      {
+        "offset": 11443600,
+        "text": "SharedRememorizeLogCompanion"
+      },
+      {
+        "offset": 11443632,
+        "text": "SharedRememorizeLogSource"
+      },
+      {
+        "offset": 11445088,
+        "text": "initWithPageIds:pages:coldStartPageIds:rememorizeLogLength:"
+      },
+      {
+        "offset": 11445760,
+        "text": "initWithByPage:byAyah:coldStartPages:maxSessionUpdatedAt:maxDate:rememorizeLogLength:createdAt:updatedAt:todayInProgressCoverage:"
+      },
+      {
+        "offset": 11447798,
+        "text": "memorize"
+      },
+      {
+        "offset": 11452304,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:mistakes:states:hasAudio:"
+      },
+      {
+        "offset": 11458480,
+        "text": "initWithRecordLogHandler:reviewsOrderBy:skipManual:update_memory_state:now:first_card:"
+      },
+      {
+        "offset": 11467344,
+        "text": "SharedKtor_ioMemory"
+      },
+      {
+        "offset": 11467376,
+        "text": "initWithMemory:origin:parentPool:"
+      },
+      {
+        "offset": 11467449,
+        "text": "initWithMemory:"
+      },
+      {
+        "offset": 11469824,
+        "text": "SharedKtor_ioMemoryCompanion"
+      },
+      {
+        "offset": 11473152,
+        "text": "mapSessionId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11474784,
+        "text": "getMemorizationSessionsWithMistakesNewestFirst:"
+      },
+      {
+        "offset": 11474832,
+        "text": "getMmdMemorizationSessionsAfterStartedAt:boundaryStartedAt:"
+      },
+      {
+        "offset": 11474896,
+        "text": "getMmdMemorizationSessionsWithMistakesOldestFirst:"
+      },
+      {
+        "offset": 11477488,
+        "text": "computeMemorizedAyahsHashMemorizedAyahs:"
+      },
+      {
+        "offset": 11477536,
+        "text": "computeRememorizeLogHashRememorizeLog:"
+      },
+      {
+        "offset": 11478128,
+        "text": "isSrsStateValid:scope:settingsHash:algorithmVersion:memorizedAyahsHash:rememorizeLogHash:timezoneId:"
+      },
+      {
+        "offset": 11478304,
+        "text": "upsertSrsMeta:scope:schemaVersion:algorithmVersion:settingsHash:memorizedAyahsHash:rememorizeLogHash:rememorizeLogSource:timezoneId:sessionsCount:sessionsMaxUpdatedAt:sessionsMaxStartedAt:sessionsBoundaryId:maxDate:rememorizeLogLength:status:"
+      },
+      {
+        "offset": 11835115,
+        "text": "MANUAL_REMEMORIZE"
+      }
+    ],
+    "goal": [],
+    "review": [
+      {
+        "offset": 11372400,
+        "text": "lastReviewedAt"
+      },
+      {
+        "offset": 11372425,
+        "text": "reviewCount"
+      },
+      {
+        "offset": 11372544,
+        "text": "reviewGapDaysAvg"
+      },
+      {
+        "offset": 11372561,
+        "text": "reviewDates"
+      },
+      {
+        "offset": 11372573,
+        "text": "reviewTimes"
+      },
+      {
+        "offset": 11372626,
+        "text": "reviewGapsDays"
+      },
+      {
+        "offset": 11373072,
+        "text": "reviewCountAdapter"
+      },
+      {
+        "offset": 11373168,
+        "text": "reviewDatesAdapter"
+      },
+      {
+        "offset": 11373200,
+        "text": "reviewTimesAdapter"
+      },
+      {
+        "offset": 11373296,
+        "text": "reviewGapsDaysAdapter"
+      },
+      {
+        "offset": 11376368,
+        "text": "srsReviewLogQueries"
+      },
+      {
+        "offset": 11376416,
+        "text": "invokeDriver:ayahStatsAdapter:ayahStatsCheckpointAdapter:cachedWirdIterationAdapter:cachedWirdSessionAdapter:mistakeAdapter:quranIdStatsAdapter:sessionAdapter:spotTestAdapter:srsItemStateAdapter:srsMetaDataAdapter:srsReviewLogAdapter:wirdAdapter:"
+      },
+      {
+        "offset": 11377920,
+        "text": "doCopyId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11378208,
+        "text": "insertOrReplaceId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11379115,
+        "text": "reviewAt"
+      },
+      {
+        "offset": 11379152,
+        "text": "doCopyReviewAt:cardJson:logJson:"
+      },
+      {
+        "offset": 11379256,
+        "text": "lastReviewAt"
+      },
+      {
+        "offset": 11379280,
+        "text": "doCopyState:dueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:cardJson:"
+      },
+      {
+        "offset": 11384672,
+        "text": "doCopyItemType:itemId:dueAt:state:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:lastRating:isColdStart:pageFraction:todayProgress:progressDate:updatedAt:cardJson:"
+      },
+      {
+        "offset": 11385104,
+        "text": "insertOrReplaceItemType:itemId:dueAt:state:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:lastRating:isColdStart:pageFraction:todayProgress:progressDate:updatedAt:cardJson:"
+      },
+      {
+        "offset": 11386416,
+        "text": "doCopyId:itemType:itemId:reviewAt:ordinal:rating:previousState:nextState:previousDueAt:nextDueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:sourceType:sourceId:logJson:cardJson:"
+      },
+      {
+        "offset": 11386784,
+        "text": "insertOrReplaceId:itemType:itemId:reviewAt:ordinal:rating:previousState:nextState:previousDueAt:nextDueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:sourceType:sourceId:logJson:cardJson:"
+      },
+      {
+        "offset": 11386992,
+        "text": "deleteByItemFromReviewAtItemType:itemId:fromReviewAt:"
+      },
+      {
+        "offset": 11391312,
+        "text": "getBalancedRevisionResultReviewWindowDays:baseCycleDays:advanceThreshold:stayThreshold:againThreshold:requiredConsecutiveSuccesses:error:"
+      },
+      {
+        "offset": 11391840,
+        "text": "originalNextReviewDate"
+      },
+      {
+        "offset": 11391888,
+        "text": "doCopyDate:mppScore:action:settings:originalNextReviewDate:"
+      },
+      {
+        "offset": 11391959,
+        "text": "nextReviewDate"
+      },
+      {
+        "offset": 11392048,
+        "text": "processReviewDate:mppScore:settings:completionTime:"
+      },
+      {
+        "offset": 11392112,
+        "text": "doCopySurahNumber:bucketType:nextReviewDate:consecutiveSuccesses:history:"
+      },
+      {
+        "offset": 11394675,
+        "text": "reviews"
+      },
+      {
+        "offset": 11394688,
+        "text": "doCopyPageId:divergence:causes:legacyGroup:fsrs6Group:dueDeltaDays:legacyNextDays:fsrs6NextDays:legacyRecall:fsrs6Recall:reviews:"
+      },
+      {
+        "offset": 11394832,
+        "text": "doCopyReviewAt:rating:elapsedDays:legacy:fsrs6:causes:"
+      },
+      {
+        "offset": 11395398,
+        "text": "reviewLog"
+      },
+      {
+        "offset": 11395456,
+        "text": "doCopyComparedAt:latestCard:reviewLog:groups:dueToday:upcomingDays:backlogItems:"
+      },
+      {
+        "offset": 11395616,
+        "text": "doCopyItemId:dueAt:state:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:lastRating:isColdStart:pageFraction:todayProgress:progressDate:cardJson:"
+      },
+      {
+        "offset": 11396064,
+        "text": "getRecallabilityState:stability:lastReview:now:error:"
+      },
+      {
+        "offset": 11396128,
+        "text": "getPageReviewPreviewPageId:attemptStartedAt:attemptStartAyahId:error:"
+      },
+      {
+        "offset": 11396640,
+        "text": "doCopyStateInt:dueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:ratingInt:reviewAt:"
+      },
+      {
+        "offset": 11396862,
+        "text": "lastReview"
+      },
+      {
+        "offset": 11396880,
+        "text": "doCopyState:due:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReview:learningSteps:"
+      },
+      {
+        "offset": 11396997,
+        "text": "review"
+      },
+      {
+        "offset": 11397008,
+        "text": "doCopyState:rating:due:stability:difficulty:elapsedDays:lastElapsedDays:scheduledDays:review:learningSteps:"
+      },
+      {
+        "offset": 11397312,
+        "text": "doCopyId:itemId:reviewAt:ordinal:rating:previousState:nextState:previousDueAt:nextDueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:sourceType:sourceId:logJson:cardJson:"
+      },
+      {
+        "offset": 11397504,
+        "text": "SESSION_PAGE_REVIEW"
+      },
+      {
+        "offset": 11397680,
+        "text": "compareReviewLogsOld:new:epsilon:"
+      },
+      {
+        "offset": 11398000,
+        "text": "setLastReviewedAt:"
+      },
+      {
+        "offset": 11398033,
+        "text": "setReviewCount:"
+      },
+      {
+        "offset": 11398224,
+        "text": "setReviewGapDaysAvg:"
+      },
+      {
+        "offset": 11398245,
+        "text": "setReviewDates:"
+      },
+      {
+        "offset": 11398261,
+        "text": "setReviewTimes:"
+      },
+      {
+        "offset": 11398352,
+        "text": "setReviewGapsDays:"
+      },
+      {
+        "offset": 11403865,
+        "text": "preview"
+      },
+      {
+        "offset": 11403873,
+        "text": "reviewState:"
+      },
+      {
+        "offset": 11404000,
+        "text": "reviewStateGrade:"
+      },
+      {
+        "offset": 11404305,
+        "text": "last_review"
+      },
+      {
+        "offset": 11404317,
+        "text": "setLast_review:"
+      },
+      {
+        "offset": 11404336,
+        "text": "doCopyDue:stability:difficulty:elapsed_days:scheduled_days:learning_steps:reps:lapses:state:last_review:"
+      },
+      {
+        "offset": 11405520,
+        "text": "rescheduleCurrent_card:reviews:options:"
+      },
+      {
+        "offset": 11405568,
+        "text": "rescheduleCurrent_card:reviews:"
+      },
+      {
+        "offset": 11405600,
+        "text": "doCopyRating:review:state:due:stability:difficulty:scheduled_days:learning_steps:"
+      },
+      {
+        "offset": 11406336,
+        "text": "replayCard:reviewed:rating:"
+      },
+      {
+        "offset": 11406368,
+        "text": "handleManualRatingCard:state:reviewed:elapsed_days:stability:difficulty:due:"
+      },
+      {
+        "offset": 11406545,
+        "text": "reviewsOrderBy"
+      },
+      {
+        "offset": 11406624,
+        "text": "doCopyRecordLogHandler:reviewsOrderBy:skipManual:update_memory_state:now:first_card:"
+      },
+      {
+        "offset": 11406774,
+        "text": "setReview:"
+      },
+      {
+        "offset": 11406800,
+        "text": "doCopyRating:state:due:stability:difficulty:elapsed_days:last_elapsed_days:scheduled_days:learning_steps:review:"
+      },
+      {
+        "offset": 11406959,
+        "text": "review_logLog:"
+      },
+      {
+        "offset": 11407123,
+        "text": "reviewState_:"
+      },
+      {
+        "offset": 11407162,
+        "text": "review_time"
+      },
+      {
+        "offset": 11407174,
+        "text": "getReviewTime"
+      },
+      {
+        "offset": 11407552,
+        "text": "doCopyStability:difficulty:due:state:scheduled_days:last_elapsed_days:rating:review:"
+      },
+      {
+        "offset": 11407696,
+        "text": "createRecordLogHandler:reviewsOrderBy:skipManual:update_memory_state:now:first_card:"
+      },
+      {
+        "offset": 11424816,
+        "text": "initWithIdAdapter:wordCountAdapter:readCountAdapter:reviewCountAdapter:mistakeCountAdapter:mistakeWordCountAdapter:reviewDatesAdapter:reviewTimesAdapter:mistakeCountsAdapter:mistakeWordCountsAdapter:reviewGapsDaysAdapter:"
+      },
+      {
+        "offset": 11427936,
+        "text": "initWithId:type:memorizedAt:lastReadAt:lastReviewedAt:readCount:reviewCount:mistakeCount:mistakeWordCount:ayahAccuracyAvg:mistakeCountAvg:wordAccuracyAvg:mppAvg:reviewGapDaysAvg:maxSessionUpdatedAt:updatedAt:"
+      },
+      {
+        "offset": 11428256,
+        "text": "initWithIdAdapter:typeAdapter:readCountAdapter:reviewCountAdapter:mistakeCountAdapter:mistakeWordCountAdapter:"
+      },
+      {
+        "offset": 11429248,
+        "text": "initWithReviewAt:cardJson:logJson:"
+      },
+      {
+        "offset": 11429360,
+        "text": "initWithState:dueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:cardJson:"
+      },
+      {
+        "offset": 11432672,
+        "text": "initWithItemType:itemId:dueAt:state:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:lastReviewAt:lastRating:isColdStart:pageFraction:todayProgress:progressDate:updatedAt:cardJson:"
+      },
+      {
+        "offset": 11434000,
+        "text": "initWithId:itemType:itemId:reviewAt:ordinal:rating:previousState:nextState:previousDueAt:nextDueAt:stability:difficulty:elapsedDays:scheduledDays:reps:lapses:sourceType:sourceId:logJson:cardJson:"
+      },
+      {
+        "offset": 11434288,
+        "text": "SharedSrsReviewLog"
+      }
+    ],
+    "sync": [
+      {
+        "offset": 11371904,
+        "text": "isInsertingSyncedSessions"
+      },
+      {
+        "offset": 11371936,
+        "text": "isInsertingSyncedSpotTests"
+      },
+      {
+        "offset": 11376986,
+        "text": "syncedAt"
+      },
+      {
+        "offset": 11377008,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377520,
+        "text": "insertOrReplaceId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11377792,
+        "text": "updateSyncedAtSyncedAt:sessionId:updatedAt:"
+      },
+      {
+        "offset": 11378674,
+        "text": "syncedAt_"
+      },
+      {
+        "offset": 11380272,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11380768,
+        "text": "selectUnsyncedWithMistakesMapper:"
+      },
+      {
+        "offset": 11380816,
+        "text": "selectUnsyncedWithMistakes"
+      },
+      {
+        "offset": 11382624,
+        "text": "selectLatestSyncedUpdatedAtMapper:"
+      },
+      {
+        "offset": 11382672,
+        "text": "selectLatestSyncedUpdatedAt"
+      },
+      {
+        "offset": 11382768,
+        "text": "selectLastUpdatedUnsyncedQuranSessionMapper:"
+      },
+      {
+        "offset": 11382816,
+        "text": "selectLastUpdatedUnsyncedQuranSession"
+      },
+      {
+        "offset": 11383520,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11383776,
+        "text": "updateSyncedAtSyncedAt:id:updatedAt:"
+      },
+      {
+        "offset": 11384064,
+        "text": "applySessionSyncingCorrectionUpdatedAt:"
+      },
+      {
+        "offset": 11384144,
+        "text": "doCopyId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      },
+      {
+        "offset": 11384320,
+        "text": "selectUnsyncedMapper:"
+      },
+      {
+        "offset": 11384342,
+        "text": "selectUnsynced"
+      },
+      {
+        "offset": 11384368,
+        "text": "insertOrReplaceId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      },
+      {
+        "offset": 11387120,
+        "text": "doCopyId:name:action:quantity:range:schedule:settings:isArchived:isDeleted:createdAt:updatedAt:iterations:editHistory:syncedAt:"
+      },
+      {
+        "offset": 11387472,
+        "text": "insertOrReplaceId:name:action:quantity:range:schedule:settings:isArchived:isDeleted:createdAt:updatedAt:iterations:editHistory:syncedAt:"
+      },
+      {
+        "offset": 11392512,
+        "text": "insertOrUpdateWirdsWirdsJson:syncedAt:error:"
+      },
+      {
+        "offset": 11392608,
+        "text": "syncSessionsAsync:error:"
+      },
+      {
+        "offset": 11392640,
+        "text": "syncWirdsAsync:error:"
+      },
+      {
+        "offset": 11393632,
+        "text": "applySessionSyncingCorrectionAndReturnError:"
+      },
+      {
+        "offset": 11393680,
+        "text": "getLastUpdatedUnsyncedQuranSessionAndReturnError:"
+      },
+      {
+        "offset": 11399248,
+        "text": "syncSpotTestsAsync:"
+      },
+      {
+        "offset": 11402336,
+        "text": "stopProcessingAsync:error:"
+      },
+      {
+        "offset": 11402432,
+        "text": "cacheAllCurrentWirdIterationsAsyncIncludeArchived:error:"
+      },
+      {
+        "offset": 11402608,
+        "text": "cacheWirdIterationAsyncWirdId:iterationId:error:"
+      },
+      {
+        "offset": 11427200,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11431168,
+        "text": "SharedSelectUnsyncedWithMistakes"
+      },
+      {
+        "offset": 11431280,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11432240,
+        "text": "initWithId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      },
+      {
+        "offset": 11434672,
+        "text": "initWithId:name:action:quantity:range:schedule:settings:isArchived:isDeleted:createdAt:updatedAt:iterations:editHistory:syncedAt:"
+      },
+      {
+        "offset": 11435200,
+        "text": "SharedSelectLatestSyncedUpdatedAt"
+      },
+      {
+        "offset": 11435280,
+        "text": "SharedSelectLatestSyncedUpdatedAt_"
+      },
+      {
+        "offset": 11435536,
+        "text": "SharedLeaderBoardStatsSyncError"
+      },
+      {
+        "offset": 11435568,
+        "text": "SharedLeaderBoardStatsSyncErrorCompanion"
+      },
+      {
+        "offset": 11440288,
+        "text": "SharedEntitySyncError"
+      },
+      {
+        "offset": 11440320,
+        "text": "SharedEntitySyncErrorCompanion"
+      },
+      {
+        "offset": 11440432,
+        "text": "SharedEntitySyncResult"
+      },
+      {
+        "offset": 11440464,
+        "text": "SharedEntitySyncResultCompanion"
+      },
+      {
+        "offset": 11441600,
+        "text": "SharedUnsyncedEntityUploadResult"
+      },
+      {
+        "offset": 11473152,
+        "text": "mapSessionId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11474688,
+        "text": "getLastUpdatedUnsyncedQuranSession:"
+      },
+      {
+        "offset": 11475088,
+        "text": "getUnsyncedSessionsWithMistakes:"
+      },
+      {
+        "offset": 11475136,
+        "text": "getUnsyncedSpotTests:"
+      },
+      {
+        "offset": 11475168,
+        "text": "getUnsyncedWirds:"
+      },
+      {
+        "offset": 11475424,
+        "text": "insertSessions:sessions:syncedAt:"
+      },
+      {
+        "offset": 11475472,
+        "text": "insertSessionsAndMistakes:sessions:mistakes:syncedAt:"
+      },
+      {
+        "offset": 11475536,
+        "text": "insertSpotTests:spotTests:syncedAt:"
+      },
+      {
+        "offset": 11475584,
+        "text": "insertWirds:wirds:syncedAt:"
+      },
+      {
+        "offset": 11475616,
+        "text": "latestSyncedSessionUpdatedAt:"
+      },
+      {
+        "offset": 11475648,
+        "text": "latestSyncedSpotTestUpdatedAt:"
+      },
+      {
+        "offset": 11475824,
+        "text": "updateSessionSyncedAt:sessionIds:syncedAt:maxUpdatedAt:"
+      },
+      {
+        "offset": 11475920,
+        "text": "updateSpotTestSyncedAt:spotTestIds:syncedAt:maxUpdatedAt:"
+      },
+      {
+        "offset": 11475984,
+        "text": "updateWirdSyncedAt:wirdIds:syncedAt:maxUpdatedAt:"
+      },
+      {
+        "offset": 11835350,
+        "text": "doCopyId:name:action:quantity:range:schedule:settings:isArchived:isDeleted:createdAt:updatedAt:iterations:editHistory:syncedAt:"
+      },
+      {
+        "offset": 11840203,
+        "text": "synchronizeTexture:slice:level:"
+      },
+      {
+        "offset": 11856107,
+        "text": "applySessionSyncingCorrectionAndReturnError:"
+      },
+      {
+        "offset": 11856152,
+        "text": "applySessionSyncingCorrectionUpdatedAt:"
+      },
+      {
+        "offset": 11858978,
+        "text": "cacheAllCurrentWirdIterationsAsyncIncludeArchived:error:"
+      },
+      {
+        "offset": 11859087,
+        "text": "cacheWirdIterationAsyncWirdId:iterationId:error:"
+      },
+      {
+        "offset": 11877374,
+        "text": "doCopyId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11878709,
+        "text": "doCopyId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      },
+      {
+        "offset": 11880217,
+        "text": "doCopyId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11899189,
+        "text": "getLastUpdatedUnsyncedQuranSession:"
+      },
+      {
+        "offset": 11899225,
+        "text": "getLastUpdatedUnsyncedQuranSessionAndReturnError:"
+      },
+      {
+        "offset": 11900740,
+        "text": "getUnsyncedSessionsWithMistakes:"
+      },
+      {
+        "offset": 11900773,
+        "text": "getUnsyncedSpotTests:"
+      },
+      {
+        "offset": 11900795,
+        "text": "getUnsyncedWirds:"
+      },
+      {
+        "offset": 11908251,
+        "text": "initWithId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11909596,
+        "text": "initWithId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      },
+      {
+        "offset": 11910909,
+        "text": "initWithId:name:action:quantity:range:schedule:settings:isArchived:isDeleted:createdAt:updatedAt:iterations:editHistory:syncedAt:"
+      },
+      {
+        "offset": 11911252,
+        "text": "initWithId:sessionId:mistakeType:expectedTranscript:receivedTranscript:positions:ayah:correctedUpToWordNumber:stateIndexStart:stateIndexEnd:startTimeMs:endTimeMs:createdAt:updatedAt:removedAt:createdBy:removedBy:syncedAt:"
+      },
+      {
+        "offset": 11919977,
+        "text": "insertOrReplaceId:groupId:sessionType:createdAt:startedAt:endedAt:updatedAt:date:duration:isMemorization:startSurahNumber:startAyahNumber:endSurahNumber:endAyahNumber:hasanat:isDeleted:recitationMode:hasAudio:syncedAt:"
+      },
+      {
+        "offset": 11920196,
+        "text": "insertOrReplaceId:groupId:settings:state:score:roundScores:createdAt:startedAt:endedAt:updatedAt:date:version:syncedAt:"
+      }
+    ],
+    "sqlite": [
+      {
+        "offset": 3464,
+        "text": "/usr/lib/libsqlite3.dylib"
+      },
+      {
+        "offset": 11395375,
+        "text": "SQLITE_ROWS"
+      },
+      {
+        "offset": 11843449,
+        "text": "SQLITE_ROWS"
+      },
+      {
+        "offset": 16878880,
+        "text": "@_sqlite3_bind_blob"
+      },
+      {
+        "offset": 16878906,
+        "text": "@_sqlite3_bind_double"
+      },
+      {
+        "offset": 16878934,
+        "text": "@_sqlite3_bind_int64"
+      },
+      {
+        "offset": 16878961,
+        "text": "@_sqlite3_bind_null"
+      },
+      {
+        "offset": 16878987,
+        "text": "@_sqlite3_bind_parameter_index"
+      },
+      {
+        "offset": 16879024,
+        "text": "@_sqlite3_bind_text"
+      },
+      {
+        "offset": 16879050,
+        "text": "@_sqlite3_bind_zeroblob"
+      },
+      {
+        "offset": 16879080,
+        "text": "@_sqlite3_busy_timeout"
+      },
+      {
+        "offset": 16879109,
+        "text": "@_sqlite3_changes"
+      },
+      {
+        "offset": 16879133,
+        "text": "@_sqlite3_clear_bindings"
+      },
+      {
+        "offset": 16879164,
+        "text": "@_sqlite3_close"
+      },
+      {
+        "offset": 16879186,
+        "text": "@_sqlite3_close_v2"
+      },
+      {
+        "offset": 16879211,
+        "text": "@_sqlite3_column_blob"
+      },
+      {
+        "offset": 16879239,
+        "text": "@_sqlite3_column_bytes"
+      },
+      {
+        "offset": 16879268,
+        "text": "@_sqlite3_column_count"
+      },
+      {
+        "offset": 16879297,
+        "text": "@_sqlite3_column_double"
+      },
+      {
+        "offset": 16879327,
+        "text": "@_sqlite3_column_int64"
+      },
+      {
+        "offset": 16879356,
+        "text": "@_sqlite3_column_name"
+      },
+      {
+        "offset": 16879384,
+        "text": "@_sqlite3_column_text"
+      },
+      {
+        "offset": 16879412,
+        "text": "@_sqlite3_column_type"
+      },
+      {
+        "offset": 16879440,
+        "text": "@_sqlite3_db_config"
+      },
+      {
+        "offset": 16879466,
+        "text": "@_sqlite3_db_readonly"
+      },
+      {
+        "offset": 16879494,
+        "text": "@_sqlite3_errmsg"
+      },
+      {
+        "offset": 16879517,
+        "text": "@_sqlite3_exec"
+      },
+      {
+        "offset": 16879538,
+        "text": "@_sqlite3_finalize"
+      },
+      {
+        "offset": 16879563,
+        "text": "@_sqlite3_last_insert_rowid"
+      },
+      {
+        "offset": 16879597,
+        "text": "@_sqlite3_open_v2"
+      },
+      {
+        "offset": 16879621,
+        "text": "@_sqlite3_prepare16_v2"
+      },
+      {
+        "offset": 16879650,
+        "text": "@_sqlite3_reset"
+      },
+      {
+        "offset": 16879672,
+        "text": "@_sqlite3_step"
+      },
+      {
+        "offset": 17970867,
+        "text": "_sqlite3_bind_blob"
+      },
+      {
+        "offset": 17970886,
+        "text": "_sqlite3_bind_double"
+      },
+      {
+        "offset": 17970907,
+        "text": "_sqlite3_bind_int64"
+      },
+      {
+        "offset": 17970927,
+        "text": "_sqlite3_bind_null"
+      },
+      {
+        "offset": 17970946,
+        "text": "_sqlite3_bind_parameter_index"
+      },
+      {
+        "offset": 17970976,
+        "text": "_sqlite3_bind_text"
+      },
+      {
+        "offset": 17970995,
+        "text": "_sqlite3_bind_zeroblob"
+      },
+      {
+        "offset": 17971018,
+        "text": "_sqlite3_busy_timeout"
+      },
+      {
+        "offset": 17971040,
+        "text": "_sqlite3_changes"
+      },
+      {
+        "offset": 17971057,
+        "text": "_sqlite3_clear_bindings"
+      },
+      {
+        "offset": 17971081,
+        "text": "_sqlite3_close"
+      },
+      {
+        "offset": 17971096,
+        "text": "_sqlite3_close_v2"
+      },
+      {
+        "offset": 17971114,
+        "text": "_sqlite3_column_blob"
+      },
+      {
+        "offset": 17971135,
+        "text": "_sqlite3_column_bytes"
+      },
+      {
+        "offset": 17971157,
+        "text": "_sqlite3_column_count"
+      },
+      {
+        "offset": 17971179,
+        "text": "_sqlite3_column_double"
+      },
+      {
+        "offset": 17971202,
+        "text": "_sqlite3_column_int64"
+      },
+      {
+        "offset": 17971224,
+        "text": "_sqlite3_column_name"
+      },
+      {
+        "offset": 17971245,
+        "text": "_sqlite3_column_text"
+      },
+      {
+        "offset": 17971266,
+        "text": "_sqlite3_column_type"
+      },
+      {
+        "offset": 17971287,
+        "text": "_sqlite3_db_config"
+      },
+      {
+        "offset": 17971306,
+        "text": "_sqlite3_db_readonly"
+      },
+      {
+        "offset": 17971327,
+        "text": "_sqlite3_errmsg"
+      },
+      {
+        "offset": 17971343,
+        "text": "_sqlite3_exec"
+      },
+      {
+        "offset": 17971357,
+        "text": "_sqlite3_finalize"
+      },
+      {
+        "offset": 17971375,
+        "text": "_sqlite3_last_insert_rowid"
+      },
+      {
+        "offset": 17971402,
+        "text": "_sqlite3_open_v2"
+      },
+      {
+        "offset": 17971419,
+        "text": "_sqlite3_prepare16_v2"
+      },
+      {
+        "offset": 17971441,
+        "text": "_sqlite3_reset"
+      },
+      {
+        "offset": 17971456,
+        "text": "_sqlite3_step"
+      },
+      {
+        "offset": 18194945,
+        "text": "_kfun:co.touchlab.sqliter.concurrency.Lock#<init>(){}"
+      },
+      {
+        "offset": 18194999,
+        "text": "_kfun:co.touchlab.sqliter.concurrency.Lock#lock(){}"
+      },
+      {
+        "offset": 18195051,
+        "text": "_kfun:co.touchlab.sqliter.concurrency.Lock#unlock(){}"
+      },
+      {
+        "offset": 18195105,
+        "text": "_kfun:co.touchlab.sqliter.internal.File.$init_global#internal"
+      },
+      {
+        "offset": 18195167,
+        "text": "_kfun:co.touchlab.sqliter.internal.File.fixSlashes#internal"
+      },
+      {
+        "offset": 18195227,
+        "text": "_kfun:co.touchlab.sqliter.internal.File#toString(){}kotlin.String"
+      },
+      {
+        "offset": 18195293,
+        "text": "_kfun:co.touchlab.sqliter#getLongOrNull__at__co.touchlab.sqliter.Cursor(kotlin.Int){}kotlin.Long?"
+      },
+      {
+        "offset": 18195391,
+        "text": "_kfun:co.touchlab.sqliter.FieldType.$init_global#internal"
+      },
+      {
+        "offset": 18195449,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Extended#toString(){}kotlin.String"
+      },
+      {
+        "offset": 18195532,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Extended#hashCode(){}kotlin.Int"
+      },
+      {
+        "offset": 18195612,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Extended#equals(kotlin.Any?){}kotlin.Boolean"
+      },
+      {
+        "offset": 18195705,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Logging#toString(){}kotlin.String"
+      },
+      {
+        "offset": 18195787,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Logging#hashCode(){}kotlin.Int"
+      },
+      {
+        "offset": 18195866,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Logging#equals(kotlin.Any?){}kotlin.Boolean"
+      },
+      {
+        "offset": 18195958,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Lifecycle#toString(){}kotlin.String"
+      },
+      {
+        "offset": 18196042,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Lifecycle#hashCode(){}kotlin.Int"
+      },
+      {
+        "offset": 18196123,
+        "text": "_kfun:co.touchlab.sqliter.DatabaseConfiguration.Lifecycle#equals(kotlin.Any?){}kotlin.Boolean"
+      }
+    ],
+    "kotlin": [
+      {
+        "offset": 11416234,
+        "text": "kotlinType"
+      },
+      {
+        "offset": 11416256,
+        "text": "doCopyType:reifiedType:kotlinType:"
+      },
+      {
+        "offset": 11424160,
+        "text": "SharedKotlinException"
+      },
+      {
+        "offset": 11424208,
+        "text": "SharedKotlinThrowable"
+      },
+      {
+        "offset": 11436896,
+        "text": "SharedKotlinEnum"
+      },
+      {
+        "offset": 11436928,
+        "text": "SharedKotlinComparable"
+      },
+      {
+        "offset": 11443360,
+        "text": "SharedKotlinx_serialization_coreKSerializer"
+      },
+      {
+        "offset": 11443408,
+        "text": "SharedKotlinx_serialization_coreSerializationStrategy"
+      },
+      {
+        "offset": 11443472,
+        "text": "SharedKotlinx_serialization_coreDeserializationStrategy"
+      },
+      {
+        "offset": 11451152,
+        "text": "SharedKotlinx_serialization_jsonJsonContentPolymorphicSerializer"
+      },
+      {
+        "offset": 11452032,
+        "text": "SharedKotlinIterable"
+      },
+      {
+        "offset": 11460608,
+        "text": "SharedKotlinx_coroutines_coreCoroutineScope"
+      },
+      {
+        "offset": 11461200,
+        "text": "SharedKotlinx_datetimeInstant"
+      },
+      {
+        "offset": 11461344,
+        "text": "SharedKotlinx_datetimeLocalDate"
+      },
+      {
+        "offset": 11461520,
+        "text": "SharedKotlinx_coroutines_coreMutableStateFlow"
+      },
+      {
+        "offset": 11461568,
+        "text": "SharedKotlinx_coroutines_coreStateFlow"
+      },
+      {
+        "offset": 11461616,
+        "text": "SharedKotlinx_coroutines_coreSharedFlow"
+      },
+      {
+        "offset": 11461664,
+        "text": "SharedKotlinx_coroutines_coreFlow"
+      },
+      {
+        "offset": 11461712,
+        "text": "SharedKotlinx_coroutines_coreMutableSharedFlow"
+      },
+      {
+        "offset": 11461760,
+        "text": "SharedKotlinx_coroutines_coreFlowCollector"
+      },
+      {
+        "offset": 11461824,
+        "text": "SharedKotlinx_serialization_jsonJsonElement"
+      },
+      {
+        "offset": 11461904,
+        "text": "SharedKotlinArray"
+      },
+      {
+        "offset": 11461968,
+        "text": "SharedKotlinUnit"
+      },
+      {
+        "offset": 11462480,
+        "text": "SharedKotlinEnumCompanion"
+      },
+      {
+        "offset": 11462672,
+        "text": "SharedKotlinByteArray"
+      },
+      {
+        "offset": 11462704,
+        "text": "SharedKotlinCancellationException"
+      },
+      {
+        "offset": 11462752,
+        "text": "SharedKotlinIllegalStateException"
+      },
+      {
+        "offset": 11462800,
+        "text": "SharedKotlinRuntimeException"
+      },
+      {
+        "offset": 11462832,
+        "text": "SharedKotlinx_serialization_coreSerializationException"
+      },
+      {
+        "offset": 11462896,
+        "text": "SharedKotlinIllegalArgumentException"
+      },
+      {
+        "offset": 11462992,
+        "text": "SharedKotlinx_serialization_coreEncoder"
+      },
+      {
+        "offset": 11463040,
+        "text": "SharedKotlinx_serialization_coreSerialDescriptor"
+      },
+      {
+        "offset": 11463120,
+        "text": "SharedKotlinx_serialization_coreDecoder"
+      },
+      {
+        "offset": 11463168,
+        "text": "SharedKotlinKClass"
+      },
+      {
+        "offset": 11463200,
+        "text": "SharedKotlinKDeclarationContainer"
+      },
+      {
+        "offset": 11463248,
+        "text": "SharedKotlinKAnnotatedElement"
+      },
+      {
+        "offset": 11463280,
+        "text": "SharedKotlinKClassifier"
+      },
+      {
+        "offset": 11463312,
+        "text": "SharedKotlinIterator"
+      },
+      {
+        "offset": 11463408,
+        "text": "SharedKotlinCoroutineContext"
+      },
+      {
+        "offset": 11464016,
+        "text": "SharedKotlinx_serialization_jsonJson"
+      },
+      {
+        "offset": 11464064,
+        "text": "SharedKotlinx_serialization_coreStringFormat"
+      },
+      {
+        "offset": 11464112,
+        "text": "SharedKotlinx_serialization_coreSerialFormat"
+      },
+      {
+        "offset": 11464176,
+        "text": "SharedKotlinx_datetimeInstantCompanion"
+      },
+      {
+        "offset": 11464224,
+        "text": "SharedKotlinx_datetimeTimeZone"
+      },
+      {
+        "offset": 11464496,
+        "text": "SharedKotlinx_datetimeLocalDateTime"
+      },
+      {
+        "offset": 11464624,
+        "text": "SharedKotlinx_datetimeMonth"
+      },
+      {
+        "offset": 11464656,
+        "text": "SharedKotlinx_datetimeLocalDateCompanion"
+      },
+      {
+        "offset": 11464704,
+        "text": "SharedKotlinx_datetimeDayOfWeek"
+      },
+      {
+        "offset": 11464752,
+        "text": "SharedKotlinIntArray"
+      },
+      {
+        "offset": 11464816,
+        "text": "SharedKotlinPair"
+      },
+      {
+        "offset": 11464880,
+        "text": "SharedKotlinTriple"
+      },
+      {
+        "offset": 11464928,
+        "text": "SharedKotlinx_serialization_coreSerializersModule"
+      },
+      {
+        "offset": 11465136,
+        "text": "SharedKotlinx_serialization_jsonJsonElementCompanion"
+      },
+      {
+        "offset": 11466048,
+        "text": "SharedKotlinByteIterator"
+      },
+      {
+        "offset": 11466304,
+        "text": "SharedKotlinx_serialization_coreCompositeEncoder"
+      },
+      {
+        "offset": 11466368,
+        "text": "SharedKotlinAnnotation"
+      },
+      {
+        "offset": 11466416,
+        "text": "SharedKotlinx_serialization_coreSerialKind"
+      },
+      {
+        "offset": 11466592,
+        "text": "SharedKotlinx_serialization_coreCompositeDecoder"
+      },
+      {
+        "offset": 11466656,
+        "text": "SharedKotlinNothing"
+      },
+      {
+        "offset": 11466688,
+        "text": "SharedKotlinMapEntry"
+      },
+      {
+        "offset": 11466720,
+        "text": "SharedKotlinCoroutineContextElement"
+      },
+      {
+        "offset": 11466768,
+        "text": "SharedKotlinCoroutineContextKey"
+      },
+      {
+        "offset": 11467088,
+        "text": "initWithType:reifiedType:kotlinType:"
+      },
+      {
+        "offset": 11467744,
+        "text": "SharedKotlinSuspendFunction1"
+      },
+      {
+        "offset": 11467776,
+        "text": "SharedKotlinFunction"
+      },
+      {
+        "offset": 11467808,
+        "text": "SharedKotlinAppendable"
+      },
+      {
+        "offset": 11468064,
+        "text": "SharedKotlinx_serialization_jsonJsonDefault"
+      },
+      {
+        "offset": 11468112,
+        "text": "SharedKotlinx_serialization_jsonJsonConfiguration"
+      },
+      {
+        "offset": 11468176,
+        "text": "SharedKotlinx_datetimeDateTimeFormat"
+      },
+      {
+        "offset": 11468224,
+        "text": "SharedKotlinx_datetimeTimeZoneCompanion"
+      },
+      {
+        "offset": 11468352,
+        "text": "SharedKotlinx_datetimeLocalTime"
+      },
+      {
+        "offset": 11468384,
+        "text": "SharedKotlinx_datetimeLocalDateTimeCompanion"
+      },
+      {
+        "offset": 11468432,
+        "text": "SharedKotlinx_datetimeDateTimeFormatBuilderWithDate"
+      },
+      {
+        "offset": 11468496,
+        "text": "SharedKotlinx_datetimeDateTimeFormatBuilder"
+      },
+      {
+        "offset": 11468544,
+        "text": "SharedKotlinIntIterator"
+      },
+      {
+        "offset": 11468576,
+        "text": "SharedKotlinx_serialization_coreSerializersModuleCollector"
+      },
+      {
+        "offset": 11468640,
+        "text": "SharedKotlinx_coroutines_coreCoroutineDispatcher"
+      },
+      {
+        "offset": 11468704,
+        "text": "SharedKotlinAbstractCoroutineContextElement"
+      },
+      {
+        "offset": 11468752,
+        "text": "SharedKotlinContinuationInterceptor"
+      },
+      {
+        "offset": 11469008,
+        "text": "SharedKotlinx_coroutines_coreDisposableHandle"
+      }
+    ]
+  }
+}

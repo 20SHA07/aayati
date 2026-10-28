@@ -1,0 +1,10 @@
+[
+  {
+    "InputObject": "            A: http://schemas.android.com/apk/res/android:value(0x01010024)=2",
+    "SideIndicator": "=>"
+  },
+  {
+    "InputObject": "            A: http://schemas.android.com/apk/res/android:value(0x01010024)=3",
+    "SideIndicator": "<="
+  }
+]

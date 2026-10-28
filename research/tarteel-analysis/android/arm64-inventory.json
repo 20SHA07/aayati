@@ -1,0 +1,198 @@
+[
+  {
+    "FullName": "AndroidManifest.xml",
+    "Length": 1032
+  },
+  {
+    "FullName": "lib/arm64-v8a/libNitroHaptics.so",
+    "Length": 176568
+  },
+  {
+    "FullName": "lib/arm64-v8a/libNitroMmkv.so",
+    "Length": 463208
+  },
+  {
+    "FullName": "lib/arm64-v8a/libNitroModules.so",
+    "Length": 981320
+  },
+  {
+    "FullName": "lib/arm64-v8a/libNitroTarteel.so",
+    "Length": 2371216
+  },
+  {
+    "FullName": "lib/arm64-v8a/libRNNitroSQLite.so",
+    "Length": 2115248
+  },
+  {
+    "FullName": "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "Length": 10096
+  },
+  {
+    "FullName": "lib/arm64-v8a/libappmodules.so",
+    "Length": 3100416
+  },
+  {
+    "FullName": "lib/arm64-v8a/libavcodec.so",
+    "Length": 615552
+  },
+  {
+    "FullName": "lib/arm64-v8a/libavformat.so",
+    "Length": 5597240
+  },
+  {
+    "FullName": "lib/arm64-v8a/libavutil.so",
+    "Length": 572896
+  },
+  {
+    "FullName": "lib/arm64-v8a/libc++_shared.so",
+    "Length": 1292904
+  },
+  {
+    "FullName": "lib/arm64-v8a/libdatastore_shared_counter.so",
+    "Length": 7784
+  },
+  {
+    "FullName": "lib/arm64-v8a/libfbjni.so",
+    "Length": 177000
+  },
+  {
+    "FullName": "lib/arm64-v8a/libgesturehandler.so",
+    "Length": 38640
+  },
+  {
+    "FullName": "lib/arm64-v8a/libhermestooling.so",
+    "Length": 141432
+  },
+  {
+    "FullName": "lib/arm64-v8a/libhermesvm.so",
+    "Length": 2477320
+  },
+  {
+    "FullName": "lib/arm64-v8a/libimagepipeline.so",
+    "Length": 8760
+  },
+  {
+    "FullName": "lib/arm64-v8a/libjsi.so",
+    "Length": 412696
+  },
+  {
+    "FullName": "lib/arm64-v8a/libmmkv.so",
+    "Length": 358160
+  },
+  {
+    "FullName": "lib/arm64-v8a/libnative-filters.so",
+    "Length": 23712
+  },
+  {
+    "FullName": "lib/arm64-v8a/libnative-imagetranscoder.so",
+    "Length": 585376
+  },
+  {
+    "FullName": "lib/arm64-v8a/libnitrodeviceinfo.so",
+    "Length": 588784
+  },
+  {
+    "FullName": "lib/arm64-v8a/liboboe.so",
+    "Length": 296080
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact-native-audio-api.so",
+    "Length": 2504400
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_JBAnimatedText.so",
+    "Length": 124216
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_RNCSlider.so",
+    "Length": 236864
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_RNKC.so",
+    "Length": 147368
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_TeleportViewSpec.so",
+    "Length": 67400
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_TrueSheetSpec.so",
+    "Length": 411008
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_rnpicker.so",
+    "Length": 338608
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_rnscreens.so",
+    "Length": 1228312
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_rnsvg.so",
+    "Length": 789216
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+    "Length": 159392
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreactnative.so",
+    "Length": 6985168
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreactnativerandomvaluesjsihelper.so",
+    "Length": 102760
+  },
+  {
+    "FullName": "lib/arm64-v8a/libreanimated.so",
+    "Length": 1508984
+  },
+  {
+    "FullName": "lib/arm64-v8a/librnscreens.so",
+    "Length": 104112
+  },
+  {
+    "FullName": "lib/arm64-v8a/librnskia.so",
+    "Length": 14562368
+  },
+  {
+    "FullName": "lib/arm64-v8a/libsentry-android.so",
+    "Length": 19928
+  },
+  {
+    "FullName": "lib/arm64-v8a/libsentry-tm-perf-logger.so",
+    "Length": 55048
+  },
+  {
+    "FullName": "lib/arm64-v8a/libsentry.so",
+    "Length": 871000
+  },
+  {
+    "FullName": "lib/arm64-v8a/libswresample.so",
+    "Length": 74840
+  },
+  {
+    "FullName": "lib/arm64-v8a/libunistyles.so",
+    "Length": 1386456
+  },
+  {
+    "FullName": "lib/arm64-v8a/libworklets.so",
+    "Length": 1101304
+  },
+  {
+    "FullName": "stamp-cert-sha256",
+    "Length": 32
+  },
+  {
+    "FullName": "META-INF/BNDLTOOL.SF",
+    "Length": 4124
+  },
+  {
+    "FullName": "META-INF/BNDLTOOL.RSA",
+    "Length": 1115
+  },
+  {
+    "FullName": "META-INF/MANIFEST.MF",
+    "Length": 4016
+  }
+]

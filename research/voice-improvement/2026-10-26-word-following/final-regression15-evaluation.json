@@ -1,0 +1,473 @@
+{
+  "workerSha256": "aa7b8254925c2f3feddb8bf7a425d0200e3a71329c4e5c5d22fec885b0351249",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "note": "Canonical tracking replay, not human-rated pronunciation accuracy. Timing is offline benchmark work, not browser latency. Recording labels derived from the visible passage require acoustic review.",
+  "scenarios": [
+    {
+      "name": "Alafasy_128kbps-112001",
+      "referenceWords": 4,
+      "spokenUniqueWords": 4,
+      "confirmedWords": 4,
+      "correctConfirmedWords": 4,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2,
+      "firstFinalAudioSeconds": 3.2,
+      "processingCpuMs": 5641,
+      "processingWallMs": 4054.746,
+      "decodeCount": 4,
+      "rawTranscriptCoverage": {
+        "expectedWords": 4,
+        "predictedWords": 4,
+        "matchedWordOccurrences": 4,
+        "canonicalWordCoverage": 4,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Alafasy_128kbps-112002",
+      "referenceWords": 2,
+      "spokenUniqueWords": 2,
+      "confirmedWords": 2,
+      "correctConfirmedWords": 2,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.2,
+      "firstFinalAudioSeconds": 2.6,
+      "processingCpuMs": 3812,
+      "processingWallMs": 3892.84,
+      "decodeCount": 4,
+      "rawTranscriptCoverage": {
+        "expectedWords": 2,
+        "predictedWords": 2,
+        "matchedWordOccurrences": 2,
+        "canonicalWordCoverage": 2,
+        "canonicalWordTotal": 2,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Alafasy_128kbps-112003",
+      "referenceWords": 4,
+      "spokenUniqueWords": 4,
+      "confirmedWords": 4,
+      "correctConfirmedWords": 4,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 3.4,
+      "processingCpuMs": 4968,
+      "processingWallMs": 4976.922,
+      "decodeCount": 4,
+      "rawTranscriptCoverage": {
+        "expectedWords": 4,
+        "predictedWords": 4,
+        "matchedWordOccurrences": 4,
+        "canonicalWordCoverage": 4,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Alafasy_128kbps-112004",
+      "referenceWords": 5,
+      "spokenUniqueWords": 5,
+      "confirmedWords": 5,
+      "correctConfirmedWords": 5,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2.6,
+      "firstFinalAudioSeconds": 4,
+      "processingCpuMs": 5516,
+      "processingWallMs": 5545.42,
+      "decodeCount": 4,
+      "rawTranscriptCoverage": {
+        "expectedWords": 5,
+        "predictedWords": 5,
+        "matchedWordOccurrences": 5,
+        "canonicalWordCoverage": 5,
+        "canonicalWordTotal": 5,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Alafasy_128kbps-112-complete",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 5.2,
+      "processingCpuMs": 20985,
+      "processingWallMs": 22123.28,
+      "decodeCount": 13,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 15,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Husary_128kbps-112001",
+      "referenceWords": 4,
+      "spokenUniqueWords": 4,
+      "confirmedWords": 4,
+      "correctConfirmedWords": 4,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2.2,
+      "firstFinalAudioSeconds": 5,
+      "processingCpuMs": 5094,
+      "processingWallMs": 5356.924,
+      "decodeCount": 5,
+      "rawTranscriptCoverage": {
+        "expectedWords": 4,
+        "predictedWords": 4,
+        "matchedWordOccurrences": 4,
+        "canonicalWordCoverage": 4,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Husary_128kbps-112002",
+      "referenceWords": 2,
+      "spokenUniqueWords": 2,
+      "confirmedWords": 2,
+      "correctConfirmedWords": 2,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 4,
+      "firstFinalAudioSeconds": 4,
+      "processingCpuMs": 4610,
+      "processingWallMs": 5478.156,
+      "decodeCount": 4,
+      "rawTranscriptCoverage": {
+        "expectedWords": 2,
+        "predictedWords": 2,
+        "matchedWordOccurrences": 2,
+        "canonicalWordCoverage": 2,
+        "canonicalWordTotal": 2,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Husary_128kbps-112003",
+      "referenceWords": 4,
+      "spokenUniqueWords": 4,
+      "confirmedWords": 4,
+      "correctConfirmedWords": 4,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2.2,
+      "firstFinalAudioSeconds": 5.2,
+      "processingCpuMs": 7172,
+      "processingWallMs": 7484.954,
+      "decodeCount": 5,
+      "rawTranscriptCoverage": {
+        "expectedWords": 4,
+        "predictedWords": 4,
+        "matchedWordOccurrences": 4,
+        "canonicalWordCoverage": 4,
+        "canonicalWordTotal": 4,
+        "sequenceRecall": 1,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0
+      }
+    },
+    {
+      "name": "Husary_128kbps-112004",
+      "referenceWords": 5,
+      "spokenUniqueWords": 5,
+      "confirmedWords": 5,
+      "correctConfirmedWords": 5,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 5.2,
+      "processingCpuMs": 8609,
+      "processingWallMs": 9819.541,
+      "decodeCount": 6,
+      "rawTranscriptCoverage": {
+        "expectedWords": 5,
+        "predictedWords": 6,
+        "matchedWordOccurrences": 5,
+        "canonicalWordCoverage": 5,
+        "canonicalWordTotal": 5,
+        "sequenceRecall": 1,
+        "sequencePrecision": 0.833,
+        "wordErrorRate": 0.2
+      }
+    },
+    {
+      "name": "Husary_128kbps-112-complete",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 3,
+      "firstFinalAudioSeconds": 5,
+      "processingCpuMs": 26438,
+      "processingWallMs": 35375.87,
+      "decodeCount": 17,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 16,
+        "matchedWordOccurrences": 15,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 1,
+        "sequencePrecision": 0.938,
+        "wordErrorRate": 0.067
+      }
+    },
+    {
+      "name": "Alafasy_112_nopause",
+      "referenceWords": 15,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 12,
+      "correctConfirmedWords": 12,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [
+        "112:4:1",
+        "112:4:2",
+        "112:4:3"
+      ],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "112:4:1",
+          "heardText": "كفوا"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "112:4:2",
+          "heardText": "كفوا"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "112:4:3",
+          "heardText": "كفوا"
+        }
+      ],
+      "firstTextAudioSeconds": 1.6,
+      "firstFinalAudioSeconds": 5,
+      "processingCpuMs": 12860,
+      "processingWallMs": 18664.824,
+      "decodeCount": 10,
+      "rawTranscriptCoverage": {
+        "expectedWords": 15,
+        "predictedWords": 12,
+        "matchedWordOccurrences": 12,
+        "canonicalWordCoverage": 12,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.8,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0.2
+      }
+    },
+    {
+      "name": "Alafasy_112x3_nopause",
+      "referenceWords": 45,
+      "spokenUniqueWords": 15,
+      "confirmedWords": 15,
+      "correctConfirmedWords": 15,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2,
+      "firstFinalAudioSeconds": 5,
+      "processingCpuMs": 49500,
+      "processingWallMs": 51621.883,
+      "decodeCount": 34,
+      "rawTranscriptCoverage": {
+        "expectedWords": 45,
+        "predictedWords": 42,
+        "matchedWordOccurrences": 42,
+        "canonicalWordCoverage": 15,
+        "canonicalWordTotal": 15,
+        "sequenceRecall": 0.933,
+        "sequencePrecision": 1,
+        "wordErrorRate": 0.067
+      }
+    },
+    {
+      "name": "diag-ibrahim-0930",
+      "referenceWords": 97,
+      "spokenUniqueWords": 97,
+      "confirmedWords": 97,
+      "correctConfirmedWords": 97,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [],
+      "unresolvedIssues": [],
+      "firstTextAudioSeconds": 2.6,
+      "firstFinalAudioSeconds": 8.2,
+      "processingCpuMs": 309547,
+      "processingWallMs": 3130087.525,
+      "decodeCount": 147,
+      "rawTranscriptCoverage": {
+        "expectedWords": 97,
+        "predictedWords": 140,
+        "matchedWordOccurrences": 94,
+        "canonicalWordCoverage": 94,
+        "canonicalWordTotal": 97,
+        "sequenceRecall": 0.969,
+        "sequencePrecision": 0.671,
+        "wordErrorRate": 0.474
+      }
+    },
+    {
+      "name": "diag-hud-1515",
+      "referenceWords": 59,
+      "spokenUniqueWords": 59,
+      "confirmedWords": 49,
+      "correctConfirmedWords": 49,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [
+        "11:43:16",
+        "11:43:17",
+        "11:44:10",
+        "11:44:11",
+        "11:44:12",
+        "11:44:13",
+        "11:44:14",
+        "11:44:15",
+        "11:44:16",
+        "11:44:17"
+      ],
+      "unresolvedIssues": [
+        {
+          "kind": "skipped",
+          "wordKey": "11:43:16",
+          "heardText": "وحال"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "11:43:17",
+          "heardText": "وحال"
+        }
+      ],
+      "firstTextAudioSeconds": 4.2,
+      "firstFinalAudioSeconds": 8.6,
+      "processingCpuMs": 297484,
+      "processingWallMs": 303409.685,
+      "decodeCount": 115,
+      "rawTranscriptCoverage": {
+        "expectedWords": 59,
+        "predictedWords": 103,
+        "matchedWordOccurrences": 41,
+        "canonicalWordCoverage": 41,
+        "canonicalWordTotal": 59,
+        "sequenceRecall": 0.695,
+        "sequencePrecision": 0.398,
+        "wordErrorRate": 1.102
+      }
+    },
+    {
+      "name": "diag-ibrahim-1905",
+      "referenceWords": 97,
+      "spokenUniqueWords": 97,
+      "confirmedWords": 80,
+      "correctConfirmedWords": 80,
+      "falseConfirmedWordKeys": [],
+      "missedSpokenWordKeys": [
+        "14:21:6",
+        "14:22:9",
+        "14:22:10",
+        "14:22:11",
+        "14:22:14",
+        "14:22:15",
+        "14:22:34",
+        "14:22:35",
+        "14:22:36",
+        "14:22:37",
+        "14:22:38",
+        "14:22:39",
+        "14:22:40",
+        "14:22:41",
+        "14:22:42",
+        "14:22:43",
+        "14:22:44"
+      ],
+      "unresolvedIssues": [
+        {
+          "kind": "different",
+          "wordKey": "14:21:6",
+          "heardText": "الذين"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "14:22:9",
+          "heardText": "فاخلفتكم"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "14:22:10",
+          "heardText": "فاخلفتكم"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "14:22:11",
+          "heardText": "فاخلفتكم"
+        },
+        {
+          "kind": "different",
+          "wordKey": "14:22:14",
+          "heardText": "كانني"
+        },
+        {
+          "kind": "skipped",
+          "wordKey": "14:22:15",
+          "heardText": "كانني"
+        }
+      ],
+      "firstTextAudioSeconds": 1.4,
+      "firstFinalAudioSeconds": 7,
+      "processingCpuMs": 404672,
+      "processingWallMs": 422287.75,
+      "decodeCount": 141,
+      "rawTranscriptCoverage": {
+        "expectedWords": 97,
+        "predictedWords": 106,
+        "matchedWordOccurrences": 72,
+        "canonicalWordCoverage": 72,
+        "canonicalWordTotal": 97,
+        "sequenceRecall": 0.742,
+        "sequencePrecision": 0.679,
+        "wordErrorRate": 0.485
+      }
+    }
+  ]
+}
