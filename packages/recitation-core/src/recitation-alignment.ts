@@ -451,6 +451,30 @@ export class QuranTranscriptAligner {
     return this.getSnapshot();
   }
 
+  /** The reciter chose to reveal the held word and move on. Release the hold
+   * without crediting that word: the position moves past it, later speech is
+   * followed again from the next word, and any review flag the journal already
+   * holds for it stays. Does nothing when nothing is held. */
+  skipHeldWord(): AlignmentSnapshot {
+    const issueIndex = this.committedIssue && !this.continuePast ? this.keys.get(this.committedIssue.wordKey) : undefined;
+    const held = this.attempt?.blockedIndex ?? this.blockedIndex ?? issueIndex ?? null;
+    if (held === null) return this.getSnapshot();
+    this.blockedIndex = null;
+    this.committedIssue = null;
+    this.cursor = Math.max(this.cursor, held + 1);
+    this.committedActiveIndex = held;
+    this.attempt = null;
+    if (this.current && !this.current.final) {
+      // The open utterance keeps going: re-align its cumulative text from the next word.
+      this.current.baseCursor = this.cursor;
+      this.current.signature = '';
+      this.partialMatches = new Set();
+      this.partialStreaks = new Map();
+      this.stableMatches = new Set();
+    }
+    return this.getSnapshot();
+  }
+
   /** One distinct partial: extend the run of each matched word, drop words the
    * partial no longer matches, and settle those held long enough and early
    * enough in the matched run. Once settled a word stays until the final. */

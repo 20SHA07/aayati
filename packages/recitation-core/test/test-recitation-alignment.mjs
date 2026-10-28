@@ -1397,6 +1397,46 @@ test('the hold-back is configurable and the options are validated', () => {
   assert.throws(() => stableFlow(words, { stablePartialUpdates: 9 }), RangeError);
 });
 
+test('hold mode: revealing the held word releases it without crediting it and later words follow again', () => {
+  const words = allFatihah();
+  const aligner = new QuranTranscriptAligner(words);
+  const held = update(aligner, `${say(words, 0, 2)} ${say(words, 3, 5)}`, true, 'u1');
+  assert.equal(held.blockedWordKey, '1:1:3');
+  assert.deepEqual(held.confirmedWordKeys, keys(words.slice(0, 2)));
+  const released = aligner.skipHeldWord();
+  assert.equal(released.blockedWordKey, null);
+  assert.equal(released.issue, null);
+  assert.equal(released.nextWordKey, '1:1:4');
+  assert.ok(!released.confirmedWordKeys.includes('1:1:3'), 'the revealed word earns no credit');
+  const next = update(aligner, say(words, 3, 6), true, 'u2');
+  assert.deepEqual(next.confirmedWordKeys, keys([...words.slice(0, 2), ...words.slice(3, 6)]));
+  assert.equal(next.blockedWordKey, null);
+});
+
+test('hold mode: a partial block is released too, and the open phrase keeps following', () => {
+  const words = allFatihah();
+  const aligner = new QuranTranscriptAligner(words);
+  const partial = update(aligner, `${say(words, 0, 2)} ${say(words, 3, 5)}`, false, 'u1');
+  assert.equal(partial.blockedWordKey, '1:1:3');
+  const released = aligner.skipHeldWord();
+  assert.equal(released.blockedWordKey, null);
+  assert.equal(released.nextWordKey, '1:1:4');
+  const final = update(aligner, `${say(words, 0, 2)} ${say(words, 3, 6)}`, true, 'u1');
+  assert.ok(keys(words.slice(3, 6)).every((key) => final.confirmedWordKeys.includes(key)));
+  assert.ok(!final.confirmedWordKeys.includes('1:1:3'));
+  assert.equal(final.blockedWordKey, null);
+});
+
+test('skipHeldWord does nothing when no word is held, including in keep-following mode', () => {
+  const words = allFatihah();
+  const aligner = flow(words);
+  update(aligner, say(words, 0, 3), true, 'u1');
+  const before = aligner.getSnapshot();
+  assert.deepEqual(aligner.skipHeldWord(), before);
+  const idle = new QuranTranscriptAligner(words);
+  assert.equal(idle.skipHeldWord().nextWordKey, '1:1:1');
+});
+
 const confusionWords = () => verse(11, 44);
 const confusionHeard = (heard) => [...confusionWords().slice(0, 5).map((word) => word.text), heard, ...confusionWords().slice(6, 9).map((word) => word.text)].join(' ');
 const confusionKnown = () => new Set(confusionWords().flatMap((word) => [...orthographicForms(word.text)]));

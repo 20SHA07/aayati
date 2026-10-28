@@ -127,7 +127,7 @@ function wrap(klass, className, methods) {
   }
 }
 
-wrap(alignment.QuranTranscriptAligner, 'QuranTranscriptAligner', ['update', 'addReferenceWords', 'getSnapshot']);
+wrap(alignment.QuranTranscriptAligner, 'QuranTranscriptAligner', ['update', 'addReferenceWords', 'getSnapshot', 'skipHeldWord']);
 wrap(reference.RecitationReferenceWindow, 'RecitationReferenceWindow', ['take']);
 wrap(locator.QuranRecitationLocator, 'QuranRecitationLocator', ['accept', 'getSnapshot']);
 wrap(journal.ReaderSessionJournal, 'ReaderSessionJournal',

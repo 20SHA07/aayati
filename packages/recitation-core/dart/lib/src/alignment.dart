@@ -482,7 +482,7 @@ int _compareWords(RecitationReferenceWord a, RecitationReferenceWord b) {
 
 class _Current {
   final String id;
-  final int baseCursor;
+  int baseCursor;
   String signature;
   bool final_;
   _Current(this.id, this.baseCursor, this.signature, this.final_);
@@ -739,6 +739,33 @@ class QuranTranscriptAligner {
       if (_stableUpdates > 0) {
         _trackStableWords(_attempt!.matches.toList()..sort());
       }
+    }
+    return getSnapshot();
+  }
+
+  /// The reciter chose to reveal the held word and move on. Release the hold
+  /// without crediting that word: the position moves past it, later speech is
+  /// followed again from the next word, and any review flag the journal already
+  /// holds for it stays. Does nothing when nothing is held.
+  AlignmentSnapshot skipHeldWord() {
+    final issueIndex = _committedIssue != null && !_continuePast
+        ? _keys[_committedIssue!.wordKey]
+        : null;
+    final held = _attempt?.blockedIndex ?? _blockedIndex ?? issueIndex;
+    if (held == null) return getSnapshot();
+    _blockedIndex = null;
+    _committedIssue = null;
+    if (held + 1 > _cursor) _cursor = held + 1;
+    _committedActiveIndex = held;
+    _attempt = null;
+    final current = _current;
+    if (current != null && !current.final_) {
+      // The open utterance keeps going: re-align its cumulative text from the next word.
+      current.baseCursor = _cursor;
+      current.signature = '';
+      _partialMatches = {};
+      _partialStreaks = {};
+      _stableMatches = {};
     }
     return getSnapshot();
   }

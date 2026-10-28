@@ -392,6 +392,8 @@ Object? _invoke(Object instance, String method, List<dynamic> args) {
         return null;
       case 'getSnapshot':
         return instance.getSnapshot();
+      case 'skipHeldWord':
+        return instance.skipHeldWord();
     }
   }
   if (instance is RecitationReferenceWindow) {
