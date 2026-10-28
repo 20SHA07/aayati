@@ -285,14 +285,9 @@ class ReaderSessionJournal {
       flag(item['wordKey'] as String,
           item['kind'] == 'skipped' ? 'skipped' : 'uncertain', item);
     }
-    // A final that matched a phrase but could not identify its next word
-    // leaves that exact forward position for review. Unrelated speech flags
-    // nothing.
-    if ((snapshot['ignoredTokenCount'] as num) > 0 &&
-        matched.isNotEmpty &&
-        snapshot['nextWordKey'] is String) {
-      flag(snapshot['nextWordKey'] as String, 'uncertain');
-    }
+    // Unexplained tokens alone flag nothing: a forced phrase cut often ends
+    // mid-word, and a genuine phrase-end substitution already arrives as an
+    // issue from the aligner.
     current['reviewWords'] = review.values.toList()
       ..sort((a, b) => _order(a['key'] as String, b['key'] as String));
     if (blocked != null) {

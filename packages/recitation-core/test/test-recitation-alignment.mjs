@@ -1211,6 +1211,119 @@ test('follow mode does not jump on fewer than three exact words or beyond the bo
   assert.equal(far.ignoredTokenCount, 4);
 });
 
+const texts = (words, ...tokens) => tokens.map((token) => typeof token === 'number' ? words[token].text : token).join(' ');
+const range = (from, to) => Array.from({ length: to - from }, (_, index) => from + index);
+
+test('a final with adjacent garbled words re-anchors later in the same utterance', () => {
+  const words = verse(14, 21);
+  const final = update(flow(words), texts(words, 0, 1, 2, 3, 'كتاب', 'قلم', ...range(6, 12)), true);
+  assert.deepEqual(final.confirmedWordKeys, keys([...words.slice(0, 4), ...words.slice(6, 12)]));
+  assert.deepEqual(final.issues.map((item) => `${item.kind}:${item.wordKey}`), ['different:14:21:5', 'skipped:14:21:6']);
+  assert.equal(final.ignoredTokenCount, 2);
+  assert.equal(final.nextWordKey, '14:21:13');
+});
+
+test('a final opening with an unexplained token re-anchors when the cursor is far behind', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1, 2), true);
+  const final = update(aligner, texts(words, 'فاستكبروا', ...range(7, 11)), true, 'u2');
+  assert.ok(keys(words.slice(7, 11)).every((key) => final.confirmedWordKeys.includes(key)));
+  assert.deepEqual(final.issues.map((item) => item.wordKey), keys(words.slice(3, 7)));
+  assert.equal(final.ignoredTokenCount, 1);
+});
+
+test('two inserted tokens that cross no word are reported as an added word', () => {
+  const words = verse(14, 21);
+  const final = update(flow(words), texts(words, 0, 1, 2, 3, 'كتاب', 'قلم', 'باب', 4, 5, 6), true);
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 7)));
+  assert.deepEqual(final.issues, [{ kind: 'extra', wordKey: '14:21:5', heardText: 'كتاب' }]);
+});
+
+test('a later re-anchor needs three consecutive exact words', () => {
+  const words = verse(14, 21);
+  const final = update(flow(words), texts(words, 0, 1, 2, 3, 'كتاب', 'قلم', 6, 7), true);
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 4)));
+  assert.equal(final.ignoredTokenCount, 4);
+});
+
+test('the later re-anchor applies to finals in follow mode only', () => {
+  const words = verse(14, 21);
+  const heard = texts(words, 0, 1, 2, 3, 'كتاب', 'قلم', ...range(6, 12));
+  const partial = update(flow(words), heard);
+  assert.deepEqual(partial.tentativeWordKeys, keys(words.slice(0, 4)));
+  const hold = update(new QuranTranscriptAligner(words), heard, true);
+  assert.deepEqual(hold.confirmedWordKeys, keys(words.slice(0, 4)));
+});
+
+test('a final that stops early keeps later words its own partials heard', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1), true);
+  update(aligner, texts(words, ...range(2, 10)), false, 'u2');
+  const final = update(aligner, texts(words, 2, 3, 'كتاب', 'قلم', 6, 7), true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 10)));
+  assert.deepEqual(final.issues, []);
+  assert.equal(final.nextWordKey, '14:21:11');
+});
+
+test('early-stop adoption ends at the first word the partials did not hear', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1), true);
+  const partial = update(aligner, texts(words, 2, 3, 4, 5, 8, 9, 10), false, 'u2');
+  assert.deepEqual(partial.tentativeWordKeys, keys([...words.slice(2, 6), ...words.slice(8, 11)]));
+  const final = update(aligner, texts(words, 2, 3, 'كتاب', 'قلم'), true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 6)));
+  assert.deepEqual(final.issues, []);
+  // The unheard words stay ahead of the cursor for the overlapping next utterance.
+  assert.equal(final.nextWordKey, '14:21:7');
+  const next = update(aligner, texts(words, 5, 6, 7, 8), true, 'u3');
+  assert.ok(keys(words.slice(6, 9)).every((key) => next.confirmedWordKeys.includes(key)));
+  assert.deepEqual(next.issues, []);
+});
+
+test('carried-over junk before the expected words is stepped over without a report', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1), true);
+  const final = update(aligner, texts(words, 'كتاب', 'قلم', 'باب', 'دار', 2, 3, 4), true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 5)));
+  assert.deepEqual(final.issues, []);
+  assert.equal(final.ignoredTokenCount, 4);
+});
+
+test('a final that stops early does not adopt a single partial word', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1), true);
+  update(aligner, texts(words, 2, 3, 4), false, 'u2');
+  const final = update(aligner, texts(words, 2, 3, 'كتاب', 'قلم'), true, 'u2');
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 4)));
+  assert.equal(final.nextWordKey, '14:21:5');
+});
+
+test('a final hamza on waw before a silent alif also matches its modern spelling', () => {
+  const forms = (text) => [...orthographicForms(text)];
+  assert.ok(forms('ٱلضُّعَفَٰٓؤُاْ').includes(normalizeArabic('الضُّعَفَاءُ')));
+  assert.ok(forms('شُرَكَٰٓؤُاْ').includes(normalizeArabic('شركاء')));
+  assert.ok(forms('ٱلۡمَلَؤُاْ').includes(normalizeArabic('الملأ')));
+  assert.ok(forms('يَبۡدَؤُاْ').includes(normalizeArabic('يبدأ')));
+  // The written forms remain, and a damma keeps the waw seat.
+  assert.ok(forms('ٱلضُّعَفَٰٓؤُاْ').includes('الضعفؤا'));
+  assert.deepEqual(forms('ٱمۡرُؤٌاْ'), ['امرؤا']);
+  assert.deepEqual(forms('لُؤۡلُؤٗا'), ['لؤلؤا']);
+});
+
+test('a modern-spelled hamza word anchors re-alignment like any exact word', () => {
+  const words = verse(14, 21);
+  const aligner = flow(words);
+  update(aligner, texts(words, 0, 1, 2), true);
+  const final = update(aligner, texts(words, 'فخارض', 'الضُّعَفَاءُ', 5, 6, 7), true, 'u2');
+  assert.ok(keys(words.slice(4, 8)).every((key) => final.confirmedWordKeys.includes(key)));
+  assert.deepEqual(final.issues.map((item) => `${item.kind}:${item.wordKey}`), ['different:14:21:4']);
+});
+
 const confusionWords = () => verse(11, 44);
 const confusionHeard = (heard) => [...confusionWords().slice(0, 5).map((word) => word.text), heard, ...confusionWords().slice(6, 9).map((word) => word.text)].join(' ');
 const confusionKnown = () => new Set(confusionWords().flatMap((word) => [...orthographicForms(word.text)]));

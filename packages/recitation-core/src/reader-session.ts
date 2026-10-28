@@ -131,9 +131,9 @@ export class ReaderSessionJournal {
     for (const key of snapshot.skippedWordKeys) if (!issueKeys.has(key)) flag(key, 'skipped');
     if (snapshot.blockedWordKey && !issueKeys.has(snapshot.blockedWordKey)) flag(snapshot.blockedWordKey, 'skipped');
     for (const item of issueList) flag(item.wordKey, item.kind === 'skipped' ? 'skipped' : 'uncertain', item);
-    // A final that matched a phrase but could not identify its next word leaves
-    // that exact forward position for review. Unrelated speech flags nothing.
-    if (snapshot.ignoredTokenCount > 0 && matched.length > 0 && snapshot.nextWordKey) flag(snapshot.nextWordKey, 'uncertain');
+    // Unexplained tokens alone flag nothing: a forced phrase cut often ends
+    // mid-word, and a genuine phrase-end substitution already arrives as an
+    // issue from the aligner.
     current.reviewWords = [...review.values()].sort((a, b) => order(a.key, b.key));
     if (blocked) {
       current.resumeWordKey = blocked;
