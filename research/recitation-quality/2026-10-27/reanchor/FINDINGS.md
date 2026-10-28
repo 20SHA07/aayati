@@ -46,3 +46,40 @@ aligner cannot recover those without acoustic evidence.
 The live diagnostic also showed browser inference at 39.1 s for 54.6 s of audio
 (≈0.72× real time, max queue 1.5 s) on this laptop in Edge, so throughput was
 not the limiting factor there. All labels remain provisional single runs.
+
+## Real per-word latency from QUL word timestamps
+
+`qul-word-timing.mjs` turns QUL's Alafasy word timings (api.quran.com recitation 7,
+already in `packages/quran-data/assets/recitation-segments/alafasy.json`) into spoken
+times for the three Al-Ikhlas fixtures. Each ayah is located in the joined audio by an
+exact sample match (`clip-offsets.json`); QUL onsets agree with the audio within
+20-60 ms and word ends within about 0.1-0.3 s. Delay is measured from the moment the
+reciter finished each word to (a) the word first appearing, tentative or confirmed, and
+(b) a final transcript confirming it. Real-clock replay, frozen worker and pack, one run
+each on this laptop (single run; not a population measure).
+
+| Fixture | Shown after word end (p50 / p90) | Credited after word end (p50 / p90) |
+| --- | --- | --- |
+| ikhlas-control | 0.7 s / 1.4 s | 2.3 s / 3.9 s |
+| ikhlas-repeat-verse2 | 1.5 s / 2.8 s | 3.9 s / 6.0 s |
+| ikhlas-skip-verse2 | 3.0 s / 4.3 s | 5.2 s / 6.4 s |
+| **All 43 words** | **1.4 s / 3.7 s** | **3.8 s / 6.0 s** |
+
+No word was shown before the reciter finished it, so nothing is following live yet.
+The slow clip makes only 8 long decodes (10.0 s of compute, up to 3.2 s of audio
+queued); the fast one makes 23 short decodes (5.3 s). Latency tracks the length of the
+phrase window being decoded. The first run of the skip clip overlapped other CPU work and
+is kept as `paced-skip-overlapped.json` only to show how sensitive timing is.
+
+### Experiment: commit phrases sooner (3 s / 4.5 s instead of 5 s / 7 s)
+
+Scratch worker copy in `exp/` (frozen worker untouched). Credit stayed correct (no false
+credit, 2/2 omissions) but latency got worse overall: shown p50 1.4 s -> 2.3 s, credited
+p50 3.8 s -> 4.2 s. Only the already-slow skip clip improved slightly. Committing
+earlier adds decodes and overlap re-decoding faster than it shortens windows, so the
+bottleneck is decode throughput, not the cut point. Not adopted.
+
+### Next (not started)
+
+Confirm words from stable partials while the phrase is still open, and cut decode cost
+(shorter re-decode windows or incremental decoding), then re-measure with this script.

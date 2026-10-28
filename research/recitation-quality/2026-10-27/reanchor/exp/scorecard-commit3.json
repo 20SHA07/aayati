@@ -1,0 +1,3068 @@
+{
+  "version": 1,
+  "workerSha256": "41c964b094eb8567b8426793330d3a7116fa7cc6974d5d8cc8ff78f88fac2d21",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "model": "dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-sherpa",
+  "environment": {
+    "node": "v24.15.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-1355U"
+  },
+  "bias": {
+    "window": 40,
+    "score": 1.2
+  },
+  "method": "Production aligner and ReaderSessionJournal replay, continue-past-issues mode, selected start and growing reference; no automatic locator or UI rendering. Unique canonical credit is separate from spoken transcript occurrence WER. No pronunciation assessment.",
+  "summary": {
+    "status": "pass",
+    "evaluatedScenarios": 5,
+    "trustedScenarios": 4,
+    "provisionalScenarios": 1,
+    "missingFixtures": [],
+    "trustedCounts": {
+      "spokenUniqueWords": 43,
+      "correctlyConfirmedUniqueWords": 43,
+      "falseCredit": 0,
+      "missedSpoken": 0,
+      "falseFlaggedUniqueWordsEver": 0,
+      "falseFlaggedUniqueWordsUnresolved": 0,
+      "labeledOmissions": 2,
+      "detectedOmissions": 2
+    }
+  },
+  "scenarios": [
+    {
+      "name": "tarteel-recording",
+      "clockKind": "simulated-worker",
+      "truth": "provisional",
+      "labelNote": "User-provided screen recording; reference inferred from visible passage, not manually verified acoustic labels.",
+      "status": "provisional",
+      "failures": [],
+      "audioSha256": "e27043706feb656afb1e1977cc51f22b3dc28adca374e2cd74b23617800f78fc",
+      "counts": {
+        "targetWords": 53,
+        "spokenUniqueWords": 53,
+        "confirmedUniqueWords": 51,
+        "correctlyConfirmedUniqueWords": 51,
+        "falseCredit": 0,
+        "missedSpoken": 2,
+        "falseFlaggedUniqueWordsEver": 2,
+        "falseFlaggedUniqueWordsUnresolved": 2,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [
+          "14:21:2",
+          "14:21:6"
+        ],
+        "falseFlagsEver": [
+          "14:21:2",
+          "14:21:6"
+        ],
+        "falseFlagsUnresolved": [
+          "14:21:2",
+          "14:21:6"
+        ],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": [
+          {
+            "key": "14:21:2",
+            "reason": "uncertain",
+            "issueKind": "different"
+          },
+          {
+            "key": "14:21:6",
+            "reason": "uncertain",
+            "issueKind": "different"
+          }
+        ]
+      },
+      "transcript": {
+        "expectedOccurrences": 53,
+        "predictedOccurrences": 63,
+        "matches": 44,
+        "substitutions": 9,
+        "deletions": 0,
+        "insertions": 10,
+        "wordErrorRate": 0.358
+      },
+      "timing": {
+        "clockKind": "simulated-worker",
+        "firstTextAvailableMs": 2676.595,
+        "firstFinalAvailableMs": 7608.366,
+        "firstCreditAvailableMs": 7608.366,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 45,
+          "p50": 57115.511,
+          "p95": 128548.325,
+          "max": 133704.544
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": 159263.263,
+        "computeToAudioRatio": 5.812,
+        "maxVirtualChunkDelayMs": 133713.637,
+        "pacedMaxQueuedSeconds": null,
+        "pacedMaxAcknowledgementMs": null
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [
+        {
+          "key": "14:21:2",
+          "reason": "uncertain",
+          "flaggedAt": "2026-01-01T00:01:07.873Z",
+          "issueKind": "different",
+          "heardText": "الا"
+        },
+        {
+          "key": "14:21:6",
+          "reason": "uncertain",
+          "flaggedAt": "2026-01-01T00:01:36.732Z",
+          "issueKind": "different",
+          "heardText": "الذين"
+        }
+      ],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 1.6,
+          "availableMs": 2676.595,
+          "matchedWordKeys": [
+            "14:19:1",
+            "14:19:2"
+          ],
+          "tentativeWordKeys": [
+            "14:19:1",
+            "14:19:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 3,
+          "availableMs": 4860.647,
+          "matchedWordKeys": [
+            "14:19:1",
+            "14:19:2",
+            "14:19:3",
+            "14:19:4",
+            "14:19:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:1",
+            "14:19:2",
+            "14:19:3",
+            "14:19:4",
+            "14:19:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": 5.4,
+          "availableMs": 7608.366,
+          "matchedWordKeys": [
+            "14:19:1",
+            "14:19:2",
+            "14:19:3",
+            "14:19:4",
+            "14:19:5",
+            "14:19:6",
+            "14:19:7",
+            "14:19:8"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 5.4,
+          "availableMs": 9190.579,
+          "matchedWordKeys": [
+            "14:19:7"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 7.4,
+          "availableMs": 11636.248,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10,
+          "availableMs": 15276.058,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10.2,
+          "availableMs": 19372.911,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10.4,
+          "availableMs": 23076.58,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10.6,
+          "availableMs": 27212.464,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10.8,
+          "availableMs": 31352.736,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 11,
+          "availableMs": 35775.064,
+          "matchedWordKeys": [
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "tentativeWordKeys": [
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": 11.2,
+          "availableMs": 37300.345,
+          "matchedWordKeys": [
+            "14:19:7",
+            "14:19:8",
+            "14:19:9",
+            "14:19:10",
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:19:14",
+            "14:20:1"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 11.2,
+          "availableMs": 40476.727,
+          "matchedWordKeys": [
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:20:1",
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1"
+          ],
+          "tentativeWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 11.6,
+          "availableMs": 44268.912,
+          "matchedWordKeys": [
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:20:1",
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4"
+          ],
+          "tentativeWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 11.8,
+          "availableMs": 48077.792,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 12,
+          "availableMs": 52077.992,
+          "matchedWordKeys": [
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:20:1",
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 12.2,
+          "availableMs": 56010.701,
+          "matchedWordKeys": [
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:20:1",
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 12.4,
+          "availableMs": 59996.654,
+          "matchedWordKeys": [
+            "14:19:13",
+            "14:19:14",
+            "14:20:1",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 12.6,
+          "availableMs": 64194.958,
+          "matchedWordKeys": [
+            "14:19:11",
+            "14:19:12",
+            "14:19:13",
+            "14:20:1",
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4",
+            "14:21:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": 12.8,
+          "availableMs": 67873.671,
+          "matchedWordKeys": [
+            "14:20:2",
+            "14:20:3",
+            "14:20:4",
+            "14:20:5",
+            "14:21:1",
+            "14:21:3",
+            "14:21:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": [
+            "14:21:2"
+          ]
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 12.8,
+          "availableMs": 69285.487,
+          "matchedWordKeys": [
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [
+            "14:21:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 14.6,
+          "availableMs": 71715.511,
+          "matchedWordKeys": [
+            "14:21:5",
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10"
+          ],
+          "tentativeWordKeys": [
+            "14:21:5",
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": true,
+          "audioFedSeconds": 17.4,
+          "availableMs": 73399.929,
+          "matchedWordKeys": [
+            "14:21:4",
+            "14:21:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": 17.4,
+          "availableMs": 76119.041,
+          "matchedWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:16",
+            "14:21:17"
+          ],
+          "tentativeWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:16",
+            "14:21:17"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": 18.8,
+          "availableMs": 79483.923,
+          "matchedWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "tentativeWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": 19,
+          "availableMs": 83291.402,
+          "matchedWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "tentativeWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": 19.2,
+          "availableMs": 87023.246,
+          "matchedWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "tentativeWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": true,
+          "audioFedSeconds": 19.8,
+          "availableMs": 96732.908,
+          "matchedWordKeys": [
+            "14:21:7",
+            "14:21:8",
+            "14:21:9"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": [
+            "14:21:6"
+          ]
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": 19.8,
+          "availableMs": 99667.779,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "tentativeWordKeys": [
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": 20,
+          "availableMs": 101896.393,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24"
+          ],
+          "tentativeWordKeys": [
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": 20.2,
+          "availableMs": 104361.24,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24"
+          ],
+          "tentativeWordKeys": [
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": 20.8,
+          "availableMs": 115234.547,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "tentativeWordKeys": [
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": 21,
+          "availableMs": 119554.459,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "tentativeWordKeys": [
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": true,
+          "audioFedSeconds": 21.2,
+          "availableMs": 122552.776,
+          "matchedWordKeys": [
+            "14:21:8",
+            "14:21:9",
+            "14:21:10",
+            "14:21:11",
+            "14:21:12",
+            "14:21:13",
+            "14:21:14",
+            "14:21:15",
+            "14:21:16",
+            "14:21:17",
+            "14:21:18",
+            "14:21:19",
+            "14:21:20"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 21.2,
+          "availableMs": 124641.776,
+          "matchedWordKeys": [
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 23.8,
+          "availableMs": 128214.526,
+          "matchedWordKeys": [
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 24.8,
+          "availableMs": 132046.686,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 25,
+          "availableMs": 136049.018,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 25.2,
+          "availableMs": 140088.605,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 25.4,
+          "availableMs": 144411.576,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 25.6,
+          "availableMs": 148477.844,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": false,
+          "audioFedSeconds": 25.8,
+          "availableMs": 152662.339,
+          "matchedWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "tentativeWordKeys": [
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24",
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "6",
+          "isFinal": true,
+          "audioFedSeconds": 26,
+          "availableMs": 154548.325,
+          "matchedWordKeys": [
+            "14:21:19",
+            "14:21:20",
+            "14:21:21",
+            "14:21:22",
+            "14:21:23",
+            "14:21:24"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "7",
+          "isFinal": false,
+          "audioFedSeconds": 26,
+          "availableMs": 157285.029,
+          "matchedWordKeys": [
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "tentativeWordKeys": [
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "7",
+          "isFinal": true,
+          "audioFedSeconds": 26.6,
+          "availableMs": 160304.544,
+          "matchedWordKeys": [
+            "14:21:25",
+            "14:21:26",
+            "14:21:27",
+            "14:21:28",
+            "14:21:29",
+            "14:21:30",
+            "14:21:31",
+            "14:21:32",
+            "14:21:33",
+            "14:21:34"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "ikhlas-control",
+      "clockKind": "simulated-worker",
+      "truth": "constructed-control",
+      "labelNote": "Existing Alafasy fixtures joined with 250 ms gaps.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "2ab0fe7020f2f6e7067f7df1085b0ef91d024a6c06db1de46601c39dd11c298f",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 15,
+        "confirmedUniqueWords": 15,
+        "correctlyConfirmedUniqueWords": 15,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": []
+      },
+      "transcript": {
+        "expectedOccurrences": 15,
+        "predictedOccurrences": 15,
+        "matches": 15,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "wordErrorRate": 0
+      },
+      "timing": {
+        "clockKind": "simulated-worker",
+        "firstTextAvailableMs": 2388.221,
+        "firstFinalAvailableMs": 5402.169,
+        "firstCreditAvailableMs": 5402.169,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 12,
+          "p50": 3346.011,
+          "p95": 6567.022,
+          "max": 6567.022
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": 19077.785,
+        "computeToAudioRatio": 1.351,
+        "maxVirtualChunkDelayMs": 6580.723,
+        "pacedMaxQueuedSeconds": null,
+        "pacedMaxAcknowledgementMs": null
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 1.4,
+          "availableMs": 2388.221,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 2.6,
+          "availableMs": 3985.574,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": 3.2,
+          "availableMs": 5402.169,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 4.4,
+          "availableMs": 6650.212,
+          "matchedWordKeys": [
+            "112:2:1"
+          ],
+          "tentativeWordKeys": [
+            "112:2:1"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 5.4,
+          "availableMs": 7501.95,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": 5.8,
+          "availableMs": 9146.011,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 7.4,
+          "availableMs": 11141.626,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 9,
+          "availableMs": 13115.732,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": 9.2,
+          "availableMs": 14980.941,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 10.6,
+          "availableMs": 16508.243,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 11.8,
+          "availableMs": 17779.962,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": true,
+          "audioFedSeconds": 13.2,
+          "availableMs": 19767.022,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "ikhlas-skip-verse2",
+      "clockKind": "simulated-worker",
+      "truth": "constructed-control",
+      "labelNote": "Verse 2 deliberately absent; its words must not earn credit.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "351b84f4a8ac83b3909cf0a0613b9b644bd695e4696fe67319764f4ffa982b38",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 13,
+        "confirmedUniqueWords": 13,
+        "correctlyConfirmedUniqueWords": 13,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 2,
+        "detectedOmissions": 2
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [
+          "112:2:1",
+          "112:2:2"
+        ],
+        "missedOmissions": [],
+        "unresolved": [
+          {
+            "key": "112:2:1",
+            "reason": "skipped",
+            "issueKind": "skipped"
+          },
+          {
+            "key": "112:2:2",
+            "reason": "skipped",
+            "issueKind": "skipped"
+          }
+        ]
+      },
+      "transcript": {
+        "expectedOccurrences": 13,
+        "predictedOccurrences": 10,
+        "matches": 10,
+        "substitutions": 0,
+        "deletions": 3,
+        "insertions": 0,
+        "wordErrorRate": 0.231
+      },
+      "timing": {
+        "clockKind": "simulated-worker",
+        "firstTextAvailableMs": 2281.651,
+        "firstFinalAvailableMs": 5639.948,
+        "firstCreditAvailableMs": 5639.948,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 9,
+          "p50": 2670.841,
+          "p95": 7134.081,
+          "max": 7134.081
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": 16712.224,
+        "computeToAudioRatio": 1.467,
+        "maxVirtualChunkDelayMs": 7144.77,
+        "pacedMaxQueuedSeconds": null,
+        "pacedMaxAcknowledgementMs": null
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [
+        {
+          "key": "112:2:1",
+          "reason": "skipped",
+          "flaggedAt": "2026-01-01T00:00:10.829Z",
+          "issueKind": "skipped",
+          "heardText": "لم"
+        },
+        {
+          "key": "112:2:2",
+          "reason": "skipped",
+          "flaggedAt": "2026-01-01T00:00:10.829Z",
+          "issueKind": "skipped",
+          "heardText": "لم"
+        }
+      ],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 1.4,
+          "availableMs": 2281.651,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 2.6,
+          "availableMs": 3924.611,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": 3.2,
+          "availableMs": 5639.948,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 4.8,
+          "availableMs": 7470.841,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 6.2,
+          "availableMs": 9151.772,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": 8.2,
+          "availableMs": 10829.342,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ]
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 8.2,
+          "availableMs": 12406.527,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 10.2,
+          "availableMs": 14944.939,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": 10.4,
+          "availableMs": 17534.081,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "ikhlas-repeat-verse2",
+      "clockKind": "simulated-worker",
+      "truth": "constructed-control",
+      "labelNote": "Verse 2 repeats; canonical credit must stay unique.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "6c699d5cc2f18e64a5427365dc56ee75776d3fb93a5b5e1eb14fea40e236395b",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 15,
+        "confirmedUniqueWords": 15,
+        "correctlyConfirmedUniqueWords": 15,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": []
+      },
+      "transcript": {
+        "expectedOccurrences": 17,
+        "predictedOccurrences": 19,
+        "matches": 17,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 2,
+        "wordErrorRate": 0.118
+      },
+      "timing": {
+        "clockKind": "simulated-worker",
+        "firstTextAvailableMs": 2348.782,
+        "firstFinalAvailableMs": 5672.756,
+        "firstCreditAvailableMs": 5672.756,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 14,
+          "p50": 3546.887,
+          "p95": 10043.675,
+          "max": 10043.675
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": 25029.609,
+        "computeToAudioRatio": 1.485,
+        "maxVirtualChunkDelayMs": 10047.803,
+        "pacedMaxQueuedSeconds": null,
+        "pacedMaxAcknowledgementMs": null
+      },
+      "recoveryAfterRepeat": {
+        "resultIndex": 11,
+        "audioFedSeconds": 15.6,
+        "availableMs": 20405.766,
+        "fromRepeatEndMs": 11767.141
+      },
+      "recoveryMeasurable": true,
+      "finalReviewWords": [],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 1.4,
+          "availableMs": 2348.782,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 2.6,
+          "availableMs": 4031.511,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": 3.2,
+          "availableMs": 5672.756,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 4.8,
+          "availableMs": 7530.584,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": 5.8,
+          "availableMs": 9063.626,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 7.2,
+          "availableMs": 10703.622,
+          "matchedWordKeys": [
+            "112:2:1"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 8.4,
+          "availableMs": 11946.887,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": 8.6,
+          "availableMs": 13182.853,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 10,
+          "availableMs": 14733.374,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 11.2,
+          "availableMs": 16202.687,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": 13,
+          "availableMs": 18556.799,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4",
+            "112:4:1",
+            "112:4:2"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4",
+            "112:4:1",
+            "112:4:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": true,
+          "audioFedSeconds": 15.6,
+          "availableMs": 20405.766,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": 15.6,
+          "availableMs": 23145.275,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": true,
+          "audioFedSeconds": 15.8,
+          "availableMs": 25843.675,
+          "matchedWordKeys": [
+            "112:3:3",
+            "112:3:4",
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "unrelated-fatiha",
+      "clockKind": "simulated-worker",
+      "truth": "constructed-control",
+      "labelNote": "Al-Fatihah audio with Al-Ikhlas selected: no canonical word may earn credit.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 0,
+        "confirmedUniqueWords": 0,
+        "correctlyConfirmedUniqueWords": 0,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": []
+      },
+      "transcript": {
+        "expectedOccurrences": 10,
+        "predictedOccurrences": 8,
+        "matches": 7,
+        "substitutions": 1,
+        "deletions": 2,
+        "insertions": 0,
+        "wordErrorRate": 0.3
+      },
+      "timing": {
+        "clockKind": "simulated-worker",
+        "firstTextAvailableMs": 1243.458,
+        "firstFinalAvailableMs": 9903.408,
+        "firstCreditAvailableMs": null,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 10,
+          "p50": 4490.691,
+          "p95": 8736.269,
+          "max": 8736.269
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": 23644.756,
+        "computeToAudioRatio": 1.465,
+        "maxVirtualChunkDelayMs": 8746.44,
+        "pacedMaxQueuedSeconds": null,
+        "pacedMaxAcknowledgementMs": null
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 0.6,
+          "availableMs": 1243.458,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 1.4,
+          "availableMs": 2311.811,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": 4.4,
+          "availableMs": 6691.646,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": 7,
+          "availableMs": 9903.408,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 8.4,
+          "availableMs": 12890.691,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": 10.6,
+          "availableMs": 15767.88,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": 11.6,
+          "availableMs": 19179.919,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 13,
+          "availableMs": 20868.474,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": 14.4,
+          "availableMs": 22498.55,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": 16.2,
+          "availableMs": 24936.269,
+          "matchedWordKeys": [],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    }
+  ],
+  "pacedScenarios": [
+    {
+      "name": "ikhlas-control",
+      "clockKind": "paced-worker",
+      "truth": "constructed-control",
+      "labelNote": "Existing Alafasy fixtures joined with 250 ms gaps.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "2ab0fe7020f2f6e7067f7df1085b0ef91d024a6c06db1de46601c39dd11c298f",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 15,
+        "confirmedUniqueWords": 15,
+        "correctlyConfirmedUniqueWords": 15,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": []
+      },
+      "transcript": {
+        "expectedOccurrences": 15,
+        "predictedOccurrences": 15,
+        "matches": 15,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 0,
+        "wordErrorRate": 0
+      },
+      "timing": {
+        "clockKind": "paced-worker",
+        "firstTextAvailableMs": 2649,
+        "firstFinalAvailableMs": 5733,
+        "firstCreditAvailableMs": 5733,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": null,
+        "computeToAudioRatio": null,
+        "maxVirtualChunkDelayMs": null,
+        "pacedMaxQueuedSeconds": 2.6,
+        "pacedMaxAcknowledgementMs": 2537
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 2649,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 4290,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 5733,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 6994,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 7633,
+          "matchedWordKeys": [
+            "112:3:1"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 8920,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 10844,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 11847,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 13524,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 15414,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "ikhlas-repeat-verse2",
+      "clockKind": "paced-worker",
+      "truth": "constructed-control",
+      "labelNote": "Verse 2 repeats; canonical credit must stay unique.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "6c699d5cc2f18e64a5427365dc56ee75776d3fb93a5b5e1eb14fea40e236395b",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 15,
+        "confirmedUniqueWords": 15,
+        "correctlyConfirmedUniqueWords": 15,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 0,
+        "detectedOmissions": 0
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [],
+        "missedOmissions": [],
+        "unresolved": []
+      },
+      "transcript": {
+        "expectedOccurrences": 17,
+        "predictedOccurrences": 20,
+        "matches": 17,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 3,
+        "wordErrorRate": 0.176
+      },
+      "timing": {
+        "clockKind": "paced-worker",
+        "firstTextAvailableMs": 2238,
+        "firstFinalAvailableMs": 6140,
+        "firstCreditAvailableMs": 6140,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": null,
+        "computeToAudioRatio": null,
+        "maxVirtualChunkDelayMs": null,
+        "pacedMaxQueuedSeconds": 3.2601875,
+        "pacedMaxAcknowledgementMs": 4261
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": false,
+      "finalReviewWords": [],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 2238,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 3835,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 6140,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 8346,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 9981,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 11441,
+          "matchedWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 12883,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "3",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 13713,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 14777,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "4",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 16221,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 18048,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4"
+          ],
+          "tentativeWordKeys": [
+            "112:4:3",
+            "112:4:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "5",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 20121,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    },
+    {
+      "name": "ikhlas-skip-verse2",
+      "clockKind": "paced-worker",
+      "truth": "constructed-control",
+      "labelNote": "Verse 2 deliberately absent; its words must not earn credit.",
+      "status": "pass",
+      "failures": [],
+      "audioSha256": "351b84f4a8ac83b3909cf0a0613b9b644bd695e4696fe67319764f4ffa982b38",
+      "counts": {
+        "targetWords": 15,
+        "spokenUniqueWords": 13,
+        "confirmedUniqueWords": 13,
+        "correctlyConfirmedUniqueWords": 13,
+        "falseCredit": 0,
+        "missedSpoken": 0,
+        "falseFlaggedUniqueWordsEver": 0,
+        "falseFlaggedUniqueWordsUnresolved": 0,
+        "labeledOmissions": 2,
+        "detectedOmissions": 2
+      },
+      "wordKeys": {
+        "falseCredit": [],
+        "missedSpoken": [],
+        "falseFlagsEver": [],
+        "falseFlagsUnresolved": [],
+        "detectedOmissions": [
+          "112:2:1",
+          "112:2:2"
+        ],
+        "missedOmissions": [],
+        "unresolved": [
+          {
+            "key": "112:2:1",
+            "reason": "skipped",
+            "issueKind": "skipped"
+          },
+          {
+            "key": "112:2:2",
+            "reason": "skipped",
+            "issueKind": "skipped"
+          }
+        ]
+      },
+      "transcript": {
+        "expectedOccurrences": 13,
+        "predictedOccurrences": 15,
+        "matches": 13,
+        "substitutions": 0,
+        "deletions": 0,
+        "insertions": 2,
+        "wordErrorRate": 0.154
+      },
+      "timing": {
+        "clockKind": "paced-worker",
+        "firstTextAvailableMs": 2653,
+        "firstFinalAvailableMs": 6143,
+        "firstCreditAvailableMs": 6143,
+        "resultDelayFromLatestFedAudioMs": {
+          "samples": 0,
+          "p50": null,
+          "p95": null,
+          "max": null
+        },
+        "wordEndToAlignmentAvailableMs": null,
+        "processingWallMs": null,
+        "computeToAudioRatio": null,
+        "maxVirtualChunkDelayMs": null,
+        "pacedMaxQueuedSeconds": 3,
+        "pacedMaxAcknowledgementMs": 2943
+      },
+      "recoveryAfterRepeat": null,
+      "recoveryMeasurable": null,
+      "finalReviewWords": [
+        {
+          "key": "112:2:1",
+          "reason": "skipped",
+          "flaggedAt": "2026-01-01T00:00:09.660Z",
+          "issueKind": "skipped",
+          "heardText": "لم"
+        },
+        {
+          "key": "112:2:2",
+          "reason": "skipped",
+          "flaggedAt": "2026-01-01T00:00:09.660Z",
+          "issueKind": "skipped",
+          "heardText": "لم"
+        }
+      ],
+      "resultEvents": [
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 2653,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 4567,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "0",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 6143,
+          "matchedWordKeys": [
+            "112:1:1",
+            "112:1:2",
+            "112:1:3",
+            "112:1:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 7930,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "1",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 9660,
+          "matchedWordKeys": [
+            "112:3:1",
+            "112:3:2",
+            "112:3:3",
+            "112:3:4"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": [
+            "112:2:1",
+            "112:2:2"
+          ]
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": false,
+          "audioFedSeconds": null,
+          "availableMs": 10948,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "tentativeWordKeys": [
+            "112:4:1",
+            "112:4:2"
+          ],
+          "issueWordKeys": []
+        },
+        {
+          "utteranceId": "2",
+          "isFinal": true,
+          "audioFedSeconds": null,
+          "availableMs": 12604,
+          "matchedWordKeys": [
+            "112:4:1",
+            "112:4:2",
+            "112:4:3",
+            "112:4:4",
+            "112:4:5"
+          ],
+          "tentativeWordKeys": [],
+          "issueWordKeys": []
+        }
+      ]
+    }
+  ],
+  "pacedSummary": {
+    "status": "pass",
+    "trustedScenarios": 3,
+    "provisionalScenarios": 0
+  },
+  "limitations": [
+    "Constructed controls test the known audio assembly; they are not human pronunciation labels or population accuracy.",
+    "Provisional recordings are excluded from pass/fail quality totals.",
+    "Without independent word-end timestamps, acoustic word-highlight delay is unavailable, not zero.",
+    "Simulated worker result/chunk delay is not measured live browser latency. Paced Node replay excludes microphone capture, browser rendering and physical-phone performance.",
+    "Offline and paced harnesses have different partial scheduling and bias-feedback paths (last confirmed cursor versus next-word cursor). Their difference is not an isolated scheduling-only experiment.",
+    "Worker transcript WER reported by the original harness may use the selected passage; this scorecard recomputes against explicit spoken occurrence labels.",
+    "False review flags are durable final-transcript journal entries; tentative UI holds and sounds are not reproduced.",
+    "Unique coverage does not count repeated recitation as new memorized words; occurrence WER separately evaluates repeats."
+  ],
+  "createdAt": "2026-10-28T08:20:35.229Z",
+  "inputs": {
+    "report": {
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\worker-benchmark-frozen.json",
+      "sha256": "3124c090fe1867e4a86204ddb2037dbd0b1a4dc35807f713667715c663022890"
+    },
+    "fixtures": {
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\frozen\\fixtures\\manifest.json",
+      "sha256": "92d588c78fe8388df3f7cca6441557f715cb3dbe3e6b3de270add42572d86243"
+    },
+    "annotations": {
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\annotations.json",
+      "sha256": "02f9d272c9b3e4b38fd0c90eda5a04b10a6511e694038e3587f63921f07b329e"
+    }
+  },
+  "pacedInputs": [
+    {
+      "fixtureId": "ikhlas-control",
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\reanchor\\exp\\paced-control-commit3.json",
+      "sha256": "0468b93702590edc8894b1d18c14ad96218031c6cabf68ef867fec3d670bc51c"
+    },
+    {
+      "fixtureId": "ikhlas-repeat-verse2",
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\reanchor\\exp\\paced-repeat-commit3.json",
+      "sha256": "1c726c88c8aeb6ab2481dfc72da009f7337aef319a731863543e8b07b2ff8186"
+    },
+    {
+      "fixtureId": "ikhlas-skip-verse2",
+      "path": "C:\\Users\\shaha\\Quran-app-build\\research\\recitation-quality\\2026-10-27\\reanchor\\exp\\paced-skip-commit3.json",
+      "sha256": "bd582e20761e7f9c7766e9adf0c9f6f10ee191c2fb57db9aefbf9de4aa53711e"
+    }
+  ],
+  "evaluatorSha256": "652e79f1cbf2832242d7d1b3ad79182bfbb1a301ed53d004be75b053445039a8"
+}

@@ -1,0 +1,476 @@
+{
+  "source": "QUL/api.quran.com Alafasy word timings; clips located by exact sample match",
+  "fixtures": {
+    "ikhlas-control": {
+      "spokenWords": 15,
+      "shownCount": 15,
+      "creditedCount": 15,
+      "shownAfterEndMs": {
+        "n": 15,
+        "p10": 396.0000000000009,
+        "p50": 716,
+        "p90": 1386,
+        "max": 1737
+      },
+      "creditAfterEndMs": {
+        "n": 15,
+        "p10": 1424,
+        "p50": 2251.000000000001,
+        "p90": 3931,
+        "max": 4411
+      },
+      "shownBeforeWordEnd": 0,
+      "words": [
+        {
+          "key": "112:1:1",
+          "spokenMs": 30,
+          "endMs": 390,
+          "shownMs": 2127,
+          "creditMs": 3724,
+          "shownAfterEndMs": 1737,
+          "creditAfterEndMs": 3334
+        },
+        {
+          "key": "112:1:2",
+          "spokenMs": 400,
+          "endMs": 790,
+          "shownMs": 2127,
+          "creditMs": 3724,
+          "shownAfterEndMs": 1337,
+          "creditAfterEndMs": 2934
+        },
+        {
+          "key": "112:1:3",
+          "spokenMs": 800,
+          "endMs": 1640,
+          "shownMs": 2127,
+          "creditMs": 3724,
+          "shownAfterEndMs": 487,
+          "creditAfterEndMs": 2084
+        },
+        {
+          "key": "112:1:4",
+          "spokenMs": 1650,
+          "endMs": 2300,
+          "shownMs": 2730,
+          "creditMs": 3724,
+          "shownAfterEndMs": 430,
+          "creditAfterEndMs": 1424
+        },
+        {
+          "key": "112:2:1",
+          "spokenMs": 3207,
+          "endMs": 4147,
+          "shownMs": 4730,
+          "creditMs": 6360,
+          "shownAfterEndMs": 583,
+          "creditAfterEndMs": 2213
+        },
+        {
+          "key": "112:2:2",
+          "spokenMs": 4157,
+          "endMs": 5017,
+          "shownMs": 5413,
+          "creditMs": 6360,
+          "shownAfterEndMs": 396,
+          "creditAfterEndMs": 1343
+        },
+        {
+          "key": "112:3:1",
+          "spokenMs": 5963,
+          "endMs": 6293,
+          "shownMs": 7378,
+          "creditMs": 9874,
+          "shownAfterEndMs": 1085,
+          "creditAfterEndMs": 3581
+        },
+        {
+          "key": "112:3:2",
+          "spokenMs": 6303,
+          "endMs": 6903,
+          "shownMs": 8086,
+          "creditMs": 9874,
+          "shownAfterEndMs": 1183,
+          "creditAfterEndMs": 2971
+        },
+        {
+          "key": "112:3:3",
+          "spokenMs": 6913,
+          "endMs": 7623,
+          "shownMs": 8086,
+          "creditMs": 9874,
+          "shownAfterEndMs": 463,
+          "creditAfterEndMs": 2251
+        },
+        {
+          "key": "112:3:4",
+          "spokenMs": 7633,
+          "endMs": 8393,
+          "shownMs": 8751,
+          "creditMs": 9874,
+          "shownAfterEndMs": 358,
+          "creditAfterEndMs": 1481
+        },
+        {
+          "key": "112:4:1",
+          "spokenMs": 9100,
+          "endMs": 9720,
+          "shownMs": 10916,
+          "creditMs": 14131,
+          "shownAfterEndMs": 1196,
+          "creditAfterEndMs": 4411
+        },
+        {
+          "key": "112:4:2",
+          "spokenMs": 9730,
+          "endMs": 10200,
+          "shownMs": 10916,
+          "creditMs": 14131,
+          "shownAfterEndMs": 716,
+          "creditAfterEndMs": 3931
+        },
+        {
+          "key": "112:4:3",
+          "spokenMs": 10210,
+          "endMs": 11110,
+          "shownMs": 11620,
+          "creditMs": 14131,
+          "shownAfterEndMs": 510,
+          "creditAfterEndMs": 3021
+        },
+        {
+          "key": "112:4:4",
+          "spokenMs": 11120,
+          "endMs": 12020,
+          "shownMs": 13406,
+          "creditMs": 14131,
+          "shownAfterEndMs": 1386,
+          "creditAfterEndMs": 2111
+        },
+        {
+          "key": "112:4:5",
+          "spokenMs": 12030,
+          "endMs": 12640,
+          "shownMs": 13406,
+          "creditMs": 14131,
+          "shownAfterEndMs": 766,
+          "creditAfterEndMs": 1491
+        }
+      ]
+    },
+    "ikhlas-repeat-verse2": {
+      "spokenWords": 15,
+      "shownCount": 15,
+      "creditedCount": 15,
+      "shownAfterEndMs": {
+        "n": 15,
+        "p10": 685.0000000000009,
+        "p50": 1489,
+        "p90": 2849,
+        "max": 3469
+      },
+      "creditAfterEndMs": {
+        "n": 15,
+        "p10": 1952,
+        "p50": 3862,
+        "p90": 5997,
+        "max": 6607
+      },
+      "shownBeforeWordEnd": 0,
+      "words": [
+        {
+          "key": "112:1:1",
+          "spokenMs": 30,
+          "endMs": 390,
+          "shownMs": 2526,
+          "creditMs": 4252,
+          "shownAfterEndMs": 2136,
+          "creditAfterEndMs": 3862
+        },
+        {
+          "key": "112:1:2",
+          "spokenMs": 400,
+          "endMs": 790,
+          "shownMs": 2526,
+          "creditMs": 4252,
+          "shownAfterEndMs": 1736,
+          "creditAfterEndMs": 3462
+        },
+        {
+          "key": "112:1:3",
+          "spokenMs": 800,
+          "endMs": 1640,
+          "shownMs": 2526,
+          "creditMs": 4252,
+          "shownAfterEndMs": 886,
+          "creditAfterEndMs": 2612
+        },
+        {
+          "key": "112:1:4",
+          "spokenMs": 1650,
+          "endMs": 2300,
+          "shownMs": 3499,
+          "creditMs": 4252,
+          "shownAfterEndMs": 1199,
+          "creditAfterEndMs": 1952
+        },
+        {
+          "key": "112:2:1",
+          "spokenMs": 3207,
+          "endMs": 4147,
+          "shownMs": 5187,
+          "creditMs": 6385,
+          "shownAfterEndMs": 1040,
+          "creditAfterEndMs": 2238
+        },
+        {
+          "key": "112:2:2",
+          "spokenMs": 4157,
+          "endMs": 5017,
+          "shownMs": 5702,
+          "creditMs": 6385,
+          "shownAfterEndMs": 685,
+          "creditAfterEndMs": 1368
+        },
+        {
+          "key": "112:3:1",
+          "spokenMs": 8699,
+          "endMs": 9029,
+          "shownMs": 10777,
+          "creditMs": 15636,
+          "shownAfterEndMs": 1748,
+          "creditAfterEndMs": 6607
+        },
+        {
+          "key": "112:3:2",
+          "spokenMs": 9039,
+          "endMs": 9639,
+          "shownMs": 10777,
+          "creditMs": 15636,
+          "shownAfterEndMs": 1138,
+          "creditAfterEndMs": 5997
+        },
+        {
+          "key": "112:3:3",
+          "spokenMs": 9649,
+          "endMs": 10359,
+          "shownMs": 11736,
+          "creditMs": 15636,
+          "shownAfterEndMs": 1377,
+          "creditAfterEndMs": 5277
+        },
+        {
+          "key": "112:3:4",
+          "spokenMs": 10369,
+          "endMs": 11129,
+          "shownMs": 11736,
+          "creditMs": 15636,
+          "shownAfterEndMs": 607,
+          "creditAfterEndMs": 4507
+        },
+        {
+          "key": "112:4:1",
+          "spokenMs": 11836,
+          "endMs": 12456,
+          "shownMs": 14425,
+          "creditMs": 18225,
+          "shownAfterEndMs": 1969,
+          "creditAfterEndMs": 5769
+        },
+        {
+          "key": "112:4:2",
+          "spokenMs": 12466,
+          "endMs": 12936,
+          "shownMs": 14425,
+          "creditMs": 18225,
+          "shownAfterEndMs": 1489,
+          "creditAfterEndMs": 5289
+        },
+        {
+          "key": "112:4:3",
+          "spokenMs": 12946,
+          "endMs": 13846,
+          "shownMs": 16681,
+          "creditMs": 18225,
+          "shownAfterEndMs": 2835,
+          "creditAfterEndMs": 4379
+        },
+        {
+          "key": "112:4:4",
+          "spokenMs": 13856,
+          "endMs": 14756,
+          "shownMs": 18225,
+          "creditMs": 18225,
+          "shownAfterEndMs": 3469,
+          "creditAfterEndMs": 3469
+        },
+        {
+          "key": "112:4:5",
+          "spokenMs": 14766,
+          "endMs": 15376,
+          "shownMs": 18225,
+          "creditMs": 18225,
+          "shownAfterEndMs": 2849,
+          "creditAfterEndMs": 2849
+        }
+      ]
+    },
+    "ikhlas-skip-verse2": {
+      "spokenWords": 13,
+      "shownCount": 13,
+      "creditedCount": 13,
+      "shownAfterEndMs": {
+        "n": 13,
+        "p10": 1948,
+        "p50": 2977.000000000002,
+        "p90": 4303,
+        "max": 4367
+      },
+      "creditAfterEndMs": {
+        "n": 13,
+        "p10": 3763,
+        "p50": 5206.000000000002,
+        "p90": 6362,
+        "max": 6596
+      },
+      "shownBeforeWordEnd": 0,
+      "words": [
+        {
+          "key": "112:1:1",
+          "spokenMs": 30,
+          "endMs": 390,
+          "shownMs": 2738,
+          "creditMs": 6063,
+          "shownAfterEndMs": 2348,
+          "creditAfterEndMs": 5673
+        },
+        {
+          "key": "112:1:2",
+          "spokenMs": 400,
+          "endMs": 790,
+          "shownMs": 2738,
+          "creditMs": 6063,
+          "shownAfterEndMs": 1948,
+          "creditAfterEndMs": 5273
+        },
+        {
+          "key": "112:1:3",
+          "spokenMs": 800,
+          "endMs": 1640,
+          "shownMs": 2738,
+          "creditMs": 6063,
+          "shownAfterEndMs": 1098,
+          "creditAfterEndMs": 4423
+        },
+        {
+          "key": "112:1:4",
+          "spokenMs": 1650,
+          "endMs": 2300,
+          "shownMs": 4533,
+          "creditMs": 6063,
+          "shownAfterEndMs": 2233,
+          "creditAfterEndMs": 3763
+        },
+        {
+          "key": "112:3:1",
+          "spokenMs": 3227,
+          "endMs": 3557,
+          "shownMs": 7860,
+          "creditMs": 9919,
+          "shownAfterEndMs": 4303,
+          "creditAfterEndMs": 6362
+        },
+        {
+          "key": "112:3:2",
+          "spokenMs": 3567,
+          "endMs": 4167,
+          "shownMs": 7860,
+          "creditMs": 9919,
+          "shownAfterEndMs": 3693,
+          "creditAfterEndMs": 5752
+        },
+        {
+          "key": "112:3:3",
+          "spokenMs": 4177,
+          "endMs": 4887,
+          "shownMs": 7860,
+          "creditMs": 9919,
+          "shownAfterEndMs": 2973,
+          "creditAfterEndMs": 5032
+        },
+        {
+          "key": "112:3:4",
+          "spokenMs": 4897,
+          "endMs": 5657,
+          "shownMs": 7860,
+          "creditMs": 9919,
+          "shownAfterEndMs": 2203,
+          "creditAfterEndMs": 4262
+        },
+        {
+          "key": "112:4:1",
+          "spokenMs": 6364,
+          "endMs": 6984,
+          "shownMs": 11351,
+          "creditMs": 13580,
+          "shownAfterEndMs": 4367,
+          "creditAfterEndMs": 6596
+        },
+        {
+          "key": "112:4:2",
+          "spokenMs": 6994,
+          "endMs": 7464,
+          "shownMs": 11351,
+          "creditMs": 13580,
+          "shownAfterEndMs": 3887,
+          "creditAfterEndMs": 6116
+        },
+        {
+          "key": "112:4:3",
+          "spokenMs": 7474,
+          "endMs": 8374,
+          "shownMs": 11351,
+          "creditMs": 13580,
+          "shownAfterEndMs": 2977,
+          "creditAfterEndMs": 5206
+        },
+        {
+          "key": "112:4:4",
+          "spokenMs": 8384,
+          "endMs": 9284,
+          "shownMs": 13580,
+          "creditMs": 13580,
+          "shownAfterEndMs": 4296,
+          "creditAfterEndMs": 4296
+        },
+        {
+          "key": "112:4:5",
+          "spokenMs": 9294,
+          "endMs": 9904,
+          "shownMs": 13580,
+          "creditMs": 13580,
+          "shownAfterEndMs": 3676,
+          "creditAfterEndMs": 3676
+        }
+      ]
+    }
+  },
+  "overall": {
+    "shownAfterEndMs": {
+      "n": 43,
+      "p10": 487,
+      "p50": 1386,
+      "p90": 3693,
+      "max": 4367
+    },
+    "creditAfterEndMs": {
+      "n": 43,
+      "p10": 1491,
+      "p50": 3763,
+      "p90": 5997,
+      "max": 6607
+    },
+    "shownBeforeWordEnd": 0,
+    "total": 43
+  }
+}
