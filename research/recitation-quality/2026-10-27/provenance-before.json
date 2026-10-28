@@ -1,0 +1,96 @@
+{
+  "capturedAt": "2026-10-27T08:29:29.8503271Z",
+  "files": [
+    {
+      "path": "apps/web/public/offline-recitation/model-manifest.json",
+      "bytes": 4184,
+      "sha256": "3c7acc753be14b3c557484e392041e6e4133ac4fd81be641c78d81cddfa419a2"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/bpe.vocab",
+      "bytes": 29200,
+      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/decoder.onnx",
+      "bytes": 15753086,
+      "sha256": "3939240c2ae6e8eddcc63b76654e346287abcf3671722f0761275b11bd3c96ca"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/encoder.onnx",
+      "bytes": 174291641,
+      "sha256": "28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/joiner.onnx",
+      "bytes": 5584034,
+      "sha256": "be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/silero_vad.onnx",
+      "bytes": 2327524,
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/models/tokens.txt",
+      "bytes": 13883,
+      "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/runtime/sherpa-onnx-asr.js",
+      "bytes": 49192,
+      "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/runtime/sherpa-onnx-vad.js",
+      "bytes": 8095,
+      "sha256": "26040d18210c92c76010c176a2bbff676d4897814642764d9485b6343df7f04b"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/runtime/sherpa-onnx-wasm-main-asr.js",
+      "bytes": 90847,
+      "sha256": "c34b13064bc17755b91621d4023ecb70b1ca4db743b50eec7936dcf1d5855fb7"
+    },
+    {
+      "path": "apps/web/public/offline-recitation/runtime/sherpa-onnx-wasm-main-asr.wasm",
+      "bytes": 11723707,
+      "sha256": "893059fc0c135106167ef335947799e388a261b18ba616aeaa58e6efa3b76e42"
+    },
+    {
+      "path": "apps/web/scripts/benchmark-recitation-worker.cjs",
+      "bytes": 25785,
+      "sha256": "ec11a4e4dbadde7c00fb733e1f8d39fcc00021fb7b934ea50d3ea20765dbd07a"
+    },
+    {
+      "path": "apps/web/scripts/replay-recitation-realtime.cjs",
+      "bytes": 7043,
+      "sha256": "097c3e5f3cb4b7c26a6ef463c66ffbf55d2470c658141aed4ebddee35e7beeab"
+    },
+    {
+      "path": "packages/quran-data/assets/quran-reference-v1.json",
+      "bytes": 1488443,
+      "sha256": "7a83b8b90292b288ecb06e4c597f5de79fb6620c15955524661ed044455a2196"
+    },
+    {
+      "path": "packages/recitation-core/src/reader-session.ts",
+      "bytes": 12196,
+      "sha256": "5303df2e71b19c600aa3fdbfa3d5911a471f5eeaba28b5075cede37dc5747d50"
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-alignment.ts",
+      "bytes": 43680,
+      "sha256": "369eccd0c388fe9a93fcabefd166a090edf93ddbdb4f06bacddf175bea552f93"
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-reference.ts",
+      "bytes": 3729,
+      "sha256": "62d6f55a1e56df40a9fb836dde0011369cd6c57aa1c363575d886b998843749e"
+    },
+    {
+      "path": "research/voice-improvement/2026-10-26-word-following/manifest.json",
+      "bytes": 6470,
+      "sha256": "92d588c78fe8388df3f7cca6441557f715cb3dbe3e6b3de270add42572d86243"
+    }
+  ],
+  "workerSha256": "4dc4e16a0f914ed760a9f8426a9d749da3e86d1634cc550d87471b72cb5c3822"
+}

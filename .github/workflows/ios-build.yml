@@ -11,9 +11,12 @@
 #   APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_BASE64
 #
 # The app fetches its voice pack + Quran resources over HTTP at runtime, so
-# both URLs must be reachable from the phone. For device testing on your LAN
-# use http://<your-pc-lan-ip>:3000/... with `npm run dev` running; for
-# TestFlight users they must point at the hosted resources bucket.
+# both URLs must be reachable from the PHONE (10.0.2.2 is the Android
+# emulator's alias and means nothing on an iPhone). For testing on your LAN
+# run `npm run dev:lan` on the PC and pass http://<pc-lan-ip>:3000/... below
+# (the Info.plist allows plain HTTP to local-network hosts only); for
+# TestFlight users they must point at an HTTPS bucket/CDN.
+# Leave both inputs empty to keep the app's built-in defaults.
 
 name: iOS Build
 
@@ -21,13 +24,13 @@ on:
   workflow_dispatch:
     inputs:
       voice_pack_url:
-        description: 'Base URL the app downloads the offline voice pack from'
+        description: 'Voice pack base URL, e.g. http://192.168.1.20:3000/offline-recitation/ (empty = app default)'
         required: false
-        default: 'http://10.0.2.2:3000/offline-recitation/'
+        default: ''
       quran_resources_url:
-        description: 'Base URL for translations/tafsir/word-by-word resources'
+        description: 'Quran resources base URL, e.g. http://192.168.1.20:3000/ (empty = app default)'
         required: false
-        default: 'http://10.0.2.2:3000/'
+        default: ''
   push:
     branches: [main]
     paths:
@@ -61,10 +64,14 @@ jobs:
         run: flutter test
 
       - name: Build iOS (unsigned release)
-        run: >-
-          flutter build ios --release --no-codesign
-          --dart-define=VOICE_PACK_URL="${{ github.event.inputs.voice_pack_url || 'http://10.0.2.2:3000/offline-recitation/' }}"
-          --dart-define=QURAN_RESOURCES_URL="${{ github.event.inputs.quran_resources_url || 'http://10.0.2.2:3000/' }}"
+        env:
+          VOICE_PACK_URL: ${{ github.event.inputs.voice_pack_url }}
+          QURAN_RESOURCES_URL: ${{ github.event.inputs.quran_resources_url }}
+        run: |
+          defines=()
+          [ -n "$VOICE_PACK_URL" ] && defines+=("--dart-define=VOICE_PACK_URL=$VOICE_PACK_URL")
+          [ -n "$QURAN_RESOURCES_URL" ] && defines+=("--dart-define=QURAN_RESOURCES_URL=$QURAN_RESOURCES_URL")
+          flutter build ios --release --no-codesign "${defines[@]}"
 
       - name: Package unsigned .ipa
         run: |

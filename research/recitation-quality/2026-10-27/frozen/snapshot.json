@@ -1,0 +1,143 @@
+{
+  "capturedAt": "2026-10-27T08:43:13.716Z",
+  "records": [
+    {
+      "path": "pack/model-manifest.json",
+      "source": "apps/web/public/offline-recitation/model-manifest.json",
+      "sha256": "97466146cecaf20e6c6e3a277f7b141afc3805ebbbb630f7d2a16fa732346a88",
+      "bytes": 4184
+    },
+    {
+      "path": "pack/models/bpe.vocab",
+      "source": "apps\\web\\public\\offline-recitation\\models\\bpe.vocab",
+      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495",
+      "bytes": 29200
+    },
+    {
+      "path": "pack/models/decoder.onnx",
+      "source": "apps\\web\\public\\offline-recitation\\models\\decoder.onnx",
+      "sha256": "3939240c2ae6e8eddcc63b76654e346287abcf3671722f0761275b11bd3c96ca",
+      "bytes": 15753086
+    },
+    {
+      "path": "pack/models/encoder.onnx",
+      "source": "apps\\web\\public\\offline-recitation\\models\\encoder.onnx",
+      "sha256": "28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a",
+      "bytes": 174291641
+    },
+    {
+      "path": "pack/models/joiner.onnx",
+      "source": "apps\\web\\public\\offline-recitation\\models\\joiner.onnx",
+      "sha256": "be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440",
+      "bytes": 5584034
+    },
+    {
+      "path": "pack/models/silero_vad.onnx",
+      "source": "apps\\web\\public\\offline-recitation\\models\\silero_vad.onnx",
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "bytes": 2327524
+    },
+    {
+      "path": "pack/models/tokens.txt",
+      "source": "apps\\web\\public\\offline-recitation\\models\\tokens.txt",
+      "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb",
+      "bytes": 13883
+    },
+    {
+      "path": "pack/runtime/sherpa-onnx-asr.js",
+      "source": "apps\\web\\public\\offline-recitation\\runtime\\sherpa-onnx-asr.js",
+      "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968",
+      "bytes": 49192
+    },
+    {
+      "path": "pack/runtime/sherpa-onnx-vad.js",
+      "source": "apps\\web\\public\\offline-recitation\\runtime\\sherpa-onnx-vad.js",
+      "sha256": "26040d18210c92c76010c176a2bbff676d4897814642764d9485b6343df7f04b",
+      "bytes": 8095
+    },
+    {
+      "path": "pack/runtime/sherpa-onnx-wasm-main-asr.js",
+      "source": "apps\\web\\public\\offline-recitation\\runtime\\sherpa-onnx-wasm-main-asr.js",
+      "sha256": "c34b13064bc17755b91621d4023ecb70b1ca4db743b50eec7936dcf1d5855fb7",
+      "bytes": 90847
+    },
+    {
+      "path": "pack/runtime/sherpa-onnx-wasm-main-asr.wasm",
+      "source": "apps\\web\\public\\offline-recitation\\runtime\\sherpa-onnx-wasm-main-asr.wasm",
+      "sha256": "893059fc0c135106167ef335947799e388a261b18ba616aeaa58e6efa3b76e42",
+      "bytes": 11723707
+    },
+    {
+      "path": "pack/sample.wav",
+      "source": "apps\\web\\public\\offline-recitation\\sample.wav",
+      "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "bytes": 516440
+    },
+    {
+      "path": "worker.js",
+      "source": "apps/web/public/offline-recitation/recognizer-worker.js",
+      "sha256": "41c964b094eb8567b8426793330d3a7116fa7cc6974d5d8cc8ff78f88fac2d21",
+      "bytes": 41627
+    },
+    {
+      "path": "benchmark-recitation-worker.cjs",
+      "source": "apps\\web\\scripts\\benchmark-recitation-worker.cjs",
+      "sha256": "01cd13dd83ea4624bc7997bbd3529c5bf23315057777cdf1693c3cf61d4f73dd",
+      "bytes": 27859
+    },
+    {
+      "path": "replay-recitation-realtime.cjs",
+      "source": "apps\\web\\scripts\\replay-recitation-realtime.cjs",
+      "sha256": "7281edd4fb775ade924cefa67f46c1ae8f2c16d83eeb6ed18449cad644bcda13",
+      "bytes": 7046
+    },
+    {
+      "path": "fixtures/manifest.json",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\manifest.json",
+      "sha256": "92d588c78fe8388df3f7cca6441557f715cb3dbe3e6b3de270add42572d86243",
+      "bytes": 6470
+    },
+    {
+      "path": "fixtures/audio/tarteel-recording.wav",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\audio\\tarteel-recording.wav",
+      "sha256": "e27043706feb656afb1e1977cc51f22b3dc28adca374e2cd74b23617800f78fc",
+      "bytes": 876898
+    },
+    {
+      "path": "fixtures/audio/ikhlas-control.wav",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\audio\\ikhlas-control.wav",
+      "sha256": "2ab0fe7020f2f6e7067f7df1085b0ef91d024a6c06db1de46601c39dd11c298f",
+      "bytes": 452024
+    },
+    {
+      "path": "fixtures/audio/ikhlas-skip-verse2.wav",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\audio\\ikhlas-skip-verse2.wav",
+      "sha256": "351b84f4a8ac83b3909cf0a0613b9b644bd695e4696fe67319764f4ffa982b38",
+      "bytes": 364478
+    },
+    {
+      "path": "fixtures/audio/ikhlas-repeat-verse2.wav",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\audio\\ikhlas-repeat-verse2.wav",
+      "sha256": "6c699d5cc2f18e64a5427365dc56ee75776d3fb93a5b5e1eb14fea40e236395b",
+      "bytes": 539570
+    },
+    {
+      "path": "fixtures/audio/unrelated-fatiha.wav",
+      "source": "research\\voice-improvement\\2026-10-26-word-following\\audio\\unrelated-fatiha.wav",
+      "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "bytes": 516440
+    }
+  ],
+  "adjustments": [
+    {
+      "file": "benchmark-recitation-worker.cjs",
+      "originalSha256": "af1fc8355c870b337a0b4179932d9b568d64076312301e4ae97d9562ac5cc9c2",
+      "adjustment": "Only app/root/asset path constants relocated; measurement and worker scheduling code retained."
+    },
+    {
+      "file": "replay-recitation-realtime.cjs",
+      "originalSha256": "097c3e5f3cb4b7c26a6ef463c66ffbf55d2470c658141aed4ebddee35e7beeab",
+      "adjustment": "Only app/root/asset path constants relocated; measurement and worker scheduling code retained."
+    }
+  ]
+}

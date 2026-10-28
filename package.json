@@ -10,12 +10,15 @@
   },
   "scripts": {
     "dev": "npm run dev -w @hifz/web",
+    "dev:lan": "npm run dev:lan -w @hifz/web",
     "build": "npm run build -w @hifz/web",
     "start": "npm run start -w @hifz/web",
     "lint": "npm run lint -w @hifz/web",
     "typecheck": "npm run typecheck -w @hifz/web",
     "test": "npm run test -ws --if-present",
     "test:core": "npm test -w @hifz/recitation-core",
+    "test:quality": "node --experimental-strip-types --test apps/web/scripts/test-recitation-quality-scorecard.mjs",
+    "scorecard:recitation": "node --experimental-strip-types apps/web/scripts/recitation-quality-scorecard.mjs",
     "validate:quran": "npm run validate:quran -w @hifz/quran-data",
     "verify": "npm run lint && npm run typecheck && npm test && npm run validate:quran && npm run build"
   }

@@ -1,0 +1,20 @@
+// Labels follow the known fixture assembly. The natural recording is provisional.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { readWav } = require('../../../apps/web/scripts/benchmark-recitation-worker.cjs');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../../..');
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'research/voice-improvement/2026-10-26-word-following/manifest.json'), 'utf8'));
+const ikhlas = verse => Array.from({ length: [4, 2, 4, 5][verse - 1] }, (_, i) => `112:${verse}:${i + 1}`);
+const fixtures = {};
+for (const fixture of manifest.fixtures) fixtures[fixture.id] = { truth: fixture.id === 'tarteel-recording' ? 'provisional' : 'constructed-control', note: fixture.note, spokenWordSequence: fixture.spokenWordKeys };
+fixtures['ikhlas-skip-verse2'].omittedWordKeys = ikhlas(2);
+fixtures['ikhlas-repeat-verse2'].spokenWordSequence = [1, 2, 2, 3, 4].flatMap(ikhlas);
+const duration = verse => readWav(path.join(root, `research/voice-improvement/fixtures/Alafasy_128kbps-11200${verse}.wav`)).length / 16000;
+fixtures['ikhlas-repeat-verse2'].recovery = { afterAudioSeconds: duration(1) + duration(2) * 2 + .75, targetWordKeys: ikhlas(3) };
+fixtures['unrelated-fatiha'].spokenWordSequence = [4, 4, 2].flatMap((count, i) => Array.from({ length: count }, (_, word) => `1:${i + 1}:${word + 1}`));
+fs.writeFileSync(path.join(here, 'annotations.json'), JSON.stringify({ version: 1, note: 'Known clip assembly, not human-rated pronunciation. No independent per-word acoustic timestamps available.', fixtures }, null, 2) + '\n', { flag: 'wx' });
+console.log('Prepared explicit control/provisional labels and spoken occurrence sequences.');

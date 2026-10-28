@@ -1,0 +1,184 @@
+{
+  "capturedAt": "2026-10-27T19:44:45.640Z",
+  "workerSha256": "41c964b094eb8567b8426793330d3a7116fa7cc6974d5d8cc8ff78f88fac2d21",
+  "files": [
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/model-manifest.json",
+      "sha256": "97466146cecaf20e6c6e3a277f7b141afc3805ebbbb630f7d2a16fa732346a88",
+      "bytes": 4184
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/bpe.vocab",
+      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495",
+      "bytes": 29200
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/decoder.onnx",
+      "sha256": "3939240c2ae6e8eddcc63b76654e346287abcf3671722f0761275b11bd3c96ca",
+      "bytes": 15753086
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/encoder.onnx",
+      "sha256": "28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a",
+      "bytes": 174291641
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/joiner.onnx",
+      "sha256": "be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440",
+      "bytes": 5584034
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/silero_vad.onnx",
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "bytes": 2327524
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/models/tokens.txt",
+      "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb",
+      "bytes": 13883
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/runtime/sherpa-onnx-asr.js",
+      "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968",
+      "bytes": 49192
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/runtime/sherpa-onnx-vad.js",
+      "sha256": "26040d18210c92c76010c176a2bbff676d4897814642764d9485b6343df7f04b",
+      "bytes": 8095
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/runtime/sherpa-onnx-wasm-main-asr.js",
+      "sha256": "c34b13064bc17755b91621d4023ecb70b1ca4db743b50eec7936dcf1d5855fb7",
+      "bytes": 90847
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/runtime/sherpa-onnx-wasm-main-asr.wasm",
+      "sha256": "893059fc0c135106167ef335947799e388a261b18ba616aeaa58e6efa3b76e42",
+      "bytes": 11723707
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/pack/sample.wav",
+      "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "bytes": 516440
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/worker.js",
+      "sha256": "41c964b094eb8567b8426793330d3a7116fa7cc6974d5d8cc8ff78f88fac2d21",
+      "bytes": 41627
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/benchmark-recitation-worker.cjs",
+      "sha256": "01cd13dd83ea4624bc7997bbd3529c5bf23315057777cdf1693c3cf61d4f73dd",
+      "bytes": 27859
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/replay-recitation-realtime.cjs",
+      "sha256": "7281edd4fb775ade924cefa67f46c1ae8f2c16d83eeb6ed18449cad644bcda13",
+      "bytes": 7046
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/manifest.json",
+      "sha256": "92d588c78fe8388df3f7cca6441557f715cb3dbe3e6b3de270add42572d86243",
+      "bytes": 6470
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/audio/tarteel-recording.wav",
+      "sha256": "e27043706feb656afb1e1977cc51f22b3dc28adca374e2cd74b23617800f78fc",
+      "bytes": 876898
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/audio/ikhlas-control.wav",
+      "sha256": "2ab0fe7020f2f6e7067f7df1085b0ef91d024a6c06db1de46601c39dd11c298f",
+      "bytes": 452024
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/audio/ikhlas-skip-verse2.wav",
+      "sha256": "351b84f4a8ac83b3909cf0a0613b9b644bd695e4696fe67319764f4ffa982b38",
+      "bytes": 364478
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/audio/ikhlas-repeat-verse2.wav",
+      "sha256": "6c699d5cc2f18e64a5427365dc56ee75776d3fb93a5b5e1eb14fea40e236395b",
+      "bytes": 539570
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/fixtures/audio/unrelated-fatiha.wav",
+      "sha256": "c8230d756679bdfe4396ef84b13d774fabb7ceb1bd0f14e71b45f546b0d6e93e",
+      "bytes": 516440
+    },
+    {
+      "path": "packages/recitation-core/src/goals.ts",
+      "sha256": "1ad4cbf6ed4f299d1061d12b0363c7d6551f1388d515d825f3ef14f2ac86ac8b",
+      "bytes": 1533
+    },
+    {
+      "path": "packages/recitation-core/src/index.ts",
+      "sha256": "eb79476a21afd1a41ec6aaf655f448fc767692decd5f772f845251a7e30c9b26",
+      "bytes": 394
+    },
+    {
+      "path": "packages/recitation-core/src/practice.ts",
+      "sha256": "f11d908f91be171eb2444344079fc3d786fdd9ab9093f83c5cb32d74f1650521",
+      "bytes": 4756
+    },
+    {
+      "path": "packages/recitation-core/src/quran-word-index.js",
+      "sha256": "8cbeadaf964983b5dec7174e9a6db947cec2869e6b9dd31f53ffcdefc87f648f",
+      "bytes": 19798
+    },
+    {
+      "path": "packages/recitation-core/src/reader-session.ts",
+      "sha256": "d5b623212108d074c6ebedba5eef3ada56c864a902e90e859532baff0c06d070",
+      "bytes": 12094,
+      "previousSha256": "5303df2e71b19c600aa3fdbfa3d5911a471f5eeaba28b5075cede37dc5747d50"
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-alignment.ts",
+      "sha256": "1817fb218535c8cc1816e0bd37d0669630c34038f1b091ed9f92005858ae1fc9",
+      "bytes": 47824,
+      "previousSha256": "369eccd0c388fe9a93fcabefd166a090edf93ddbdb4f06bacddf175bea552f93"
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-locator.ts",
+      "sha256": "2107e9827be5798cffcbd3be2f8afdd49aa2b4627dc82b6656e08dae46ba237c",
+      "bytes": 15130
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-reference.ts",
+      "sha256": "62d6f55a1e56df40a9fb836dde0011369cd6c57aa1c363575d886b998843749e",
+      "bytes": 3729
+    },
+    {
+      "path": "packages/recitation-core/src/recitation-sessions.ts",
+      "sha256": "36e98b4cc10434cb39f39f7676a549c07f342394556485b10dca81ff6e37160f",
+      "bytes": 41162
+    },
+    {
+      "path": "packages/recitation-core/src/review.ts",
+      "sha256": "1f17b8839e38373f9eb7aabd425a6a840eaba05407d83775b428a1200a81cdb7",
+      "bytes": 4978
+    },
+    {
+      "path": "packages/recitation-core/src/tajweed.ts",
+      "sha256": "a5e7450753fabbb0457a1a0041888854836ca9afbbbcfff69fd9070c436296d6",
+      "bytes": 15185
+    },
+    {
+      "path": "packages/recitation-core/src/tashkeel.ts",
+      "sha256": "95825d7b6a27fd049a41c00165c5c522cbe676d9e69c4db2f3a8198358f44137",
+      "bytes": 6846
+    },
+    {
+      "path": "packages/quran-data/assets/quran-reference-v1.json",
+      "sha256": "7a83b8b90292b288ecb06e4c597f5de79fb6620c15955524661ed044455a2196",
+      "bytes": 1488443
+    },
+    {
+      "path": "research/recitation-quality/2026-10-27/frozen/snapshot.json",
+      "sha256": "7640affd2e8fb0415de61da606a803313b672189379f1fbbe7bfe2f4aa84426e",
+      "bytes": 5905
+    }
+  ],
+  "candidate": "Frozen 2026-10-27 worker, pack and fixtures; only the aligner and session journal changed: later re-anchor, early-stop rescue, modern final-hamza spelling, no review flag from unexplained tokens alone."
+}
