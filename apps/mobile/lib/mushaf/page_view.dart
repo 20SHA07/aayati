@@ -182,26 +182,17 @@ class MushafPageView extends StatelessWidget {
           const ['Noto Nastaliq Urdu', 'Noto Naskh Arabic'],
       fontSize: 22 * textScale,
       height: 1.0,
+      // A mistake is red text only; nothing is underlined while reciting.
       color: listening
           ? const Color(0xFF9FD8FF)
           : switch (state) {
               RecitationWordState.confirmed => const Color(0xFF166534),
-              RecitationWordState.issue => baseColor,
+              RecitationWordState.issue ||
+              RecitationWordState.waiting =>
+                const Color(0xFFDC2626),
               _ => baseColor,
             },
-      backgroundColor: switch (state) {
-        _ when listening => const Color(0x552E5A76),
-        RecitationWordState.waiting => const Color(0xFFFCD34D),
-        _ => null,
-      },
-      decoration: state == RecitationWordState.issue ||
-              state == RecitationWordState.tashkeel
-          ? TextDecoration.underline
-          : TextDecoration.none,
-      decorationColor: state == RecitationWordState.tashkeel
-          ? const Color(0xFF7C3AED)
-          : const Color(0xFFDC2626),
-      decorationThickness: 2,
+      backgroundColor: listening ? const Color(0x552E5A76) : null,
       shadows: state == RecitationWordState.tentative
           ? const [Shadow(color: Color(0xFF94A3B8), blurRadius: 0)]
           : null,

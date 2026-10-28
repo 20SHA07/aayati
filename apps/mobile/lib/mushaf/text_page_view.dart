@@ -18,14 +18,15 @@ Future<String> _loadChapterName(int chapterId) async {
   return (jsonDecode(data) as Map<String, dynamic>)['name'] as String;
 }
 
-/// Recitation-state background tints for text mode (tajweed-safe).
+/// Recitation-state background tints for text mode (tajweed-safe). Only a
+/// mistake is marked, in red; nothing is underlined while reciting.
 Color? textWordTint(RecitationWordState state) => switch (state) {
       RecitationWordState.confirmed => const Color(0x4416A34A),
-      RecitationWordState.waiting => const Color(0x66F59E0B),
-      RecitationWordState.issue => const Color(0x55DC2626),
-      RecitationWordState.tashkeel => const Color(0x557C3AED),
+      RecitationWordState.waiting ||
+      RecitationWordState.issue =>
+        const Color(0x55DC2626),
       RecitationWordState.tentative => const Color(0x3394A3B8),
-      RecitationWordState.none => null,
+      RecitationWordState.tashkeel || RecitationWordState.none => null,
     };
 
 class MushafTextPage extends StatelessWidget {
@@ -217,15 +218,6 @@ class MushafTextPage extends StatelessWidget {
         decoration: BoxDecoration(
           color: tint,
           borderRadius: BorderRadius.circular(4),
-          border: state == RecitationWordState.issue ||
-                  state == RecitationWordState.tashkeel
-              ? Border(
-                  bottom: BorderSide(
-                      color: state == RecitationWordState.tashkeel
-                          ? const Color(0xFF7C3AED)
-                          : const Color(0xFFDC2626),
-                      width: 2))
-              : null,
         ),
         child: RichText(
           textDirection: TextDirection.rtl,
