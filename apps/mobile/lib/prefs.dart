@@ -23,7 +23,7 @@ class AppPrefs extends ChangeNotifier {
   bool detectTashkeel = true;
   bool saveAudio = false;
   bool pauseOnMistake = false;
-  bool followPastMistakes = true;
+  bool followPastMistakes = false;
   bool correctedHighlight = true;
   bool resumableSessions = false;
 

@@ -1027,6 +1027,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   label: const Text('Practise rule'),
                   onPressed: () => _practiseTajweed(key),
                 ),
+              // Stop-and-wait: reveal the held word and carry on without credit.
+              FilledButton.icon(
+                icon: const Icon(Icons.skip_next, size: 18),
+                label: const Text('Skip word'),
+                onPressed: () {
+                  session.skipHeldWord();
+                  final target = wordPage(key);
+                  if (target != null && _pageController.hasClients) {
+                    _pageController.jumpToPage(target - 1);
+                    setState(() => _page = target);
+                  }
+                },
+              ),
               TextButton.icon(
                 icon: const Icon(Icons.visibility, size: 18),
                 label: const Text('Show word'),

@@ -36,6 +36,12 @@ class _RecitationModeSheetState extends State<RecitationModeSheet> {
     Navigator.of(context).pop(mode);
   }
 
+  void _setFollow(bool follow) {
+    widget.prefs.followPastMistakes = follow;
+    widget.prefs.save();
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final prefs = widget.prefs;
@@ -64,6 +70,26 @@ class _RecitationModeSheetState extends State<RecitationModeSheet> {
                   'Also show the tajweed rules on each word I need to repeat, and offer tajweed practice for them',
               selected: prefs.recitationMode == 'tajweed',
               onTap: () => _choose('tajweed'),
+            ),
+            const SizedBox(height: 16),
+            Text('When I make a mistake',
+                style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            _option(
+              icon: Icons.front_hand_outlined,
+              title: 'Stop and wait',
+              subtitle:
+                  'Play a sound and hold at the word until I say it correctly, or I tap Skip word',
+              selected: !prefs.followPastMistakes,
+              onTap: () => _setFollow(false),
+            ),
+            const SizedBox(height: 8),
+            _option(
+              icon: Icons.skip_next_outlined,
+              title: 'Keep going',
+              subtitle: 'Mark the word in red for review and keep following me',
+              selected: prefs.followPastMistakes,
+              onTap: () => _setFollow(true),
             ),
             CheckboxListTile(
               value: prefs.askRecitationMode,

@@ -179,6 +179,27 @@ class SessionController extends ChangeNotifier {
     _persistSession();
   }
 
+  /// Stop-and-wait: the reciter revealed the held word and moves on. The word
+  /// is recorded as a hint (no unaided-memory credit), keeps its review flag,
+  /// and following resumes from the next word. Does nothing when no word is held.
+  void skipHeldWord() {
+    final aligner = _aligner;
+    final key = _waitingKey ?? _issueKey;
+    if (aligner == null || key == null) return;
+    recordHint(key);
+    final snapshot = aligner.skipHeldWord();
+    _snapshot = snapshot;
+    _waitingKey = null;
+    _issueKey = null;
+    _held = {};
+    _confirmed = {...snapshot.confirmedWordKeys, ...snapshot.stableWordKeys};
+    _tentative = snapshot.tentativeWordKeys.toSet()..removeAll(_confirmed);
+    if (_status == SessionStatus.holdingAtIssue) {
+      _status = SessionStatus.listening;
+    }
+    notifyListeners();
+  }
+
   /// Parses `quran-reference-v1.json` text off the UI isolate.
   static Future<List<String>> loadReference(String json) =>
       compute(loadRecitationReference, json);

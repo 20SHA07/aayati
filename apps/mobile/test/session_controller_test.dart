@@ -52,6 +52,39 @@ void main() {
     expect(controller.status, SessionStatus.holdingAtIssue);
   });
 
+  test('skipHeldWord reveals the held word, earns no credit and carries on', () {
+    final controller = SessionController(referenceText: reference)
+      ..followPastMistakes = false;
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قل هو أحد الله الصمد'));
+    expect(controller.status, SessionStatus.holdingAtIssue);
+    expect(controller.waitingKey, '112:1:3');
+
+    controller.skipHeldWord();
+    expect(controller.status, SessionStatus.listening);
+    expect(controller.waitingKey, isNull);
+    expect(controller.issueKey, isNull);
+    expect(controller.confirmed, isNot(contains('112:1:3')),
+        reason: 'the revealed word earns no credit');
+    expect(controller.confirmed, containsAll(['112:1:1', '112:1:2']));
+
+    // Speech after the skip is followed again from the next word.
+    controller.accept(_final('u2', 'أحد الله الصمد'));
+    expect(controller.confirmed, containsAll(['112:1:4', '112:2:1', '112:2:2']));
+    expect(controller.confirmed, isNot(contains('112:1:3')));
+    expect(controller.status, SessionStatus.listening);
+  });
+
+  test('skipHeldWord does nothing when no word is held', () {
+    final controller = SessionController(referenceText: reference);
+    controller.start(startKey: '112:1:1');
+    controller.accept(_final('u1', 'قل هو الله'));
+    final before = controller.confirmed.toSet();
+    controller.skipHeldWord();
+    expect(controller.confirmed, before);
+    expect(controller.status, SessionStatus.listening);
+  });
+
   test('followPastMistakes flags the missed word while later words confirm',
       () {
     // App default: the word is review evidence, not a hold.
