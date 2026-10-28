@@ -44,8 +44,8 @@ Pins: sherpa-onnx **v1.12.28**, emsdk **3.1.53** (the version upstream's own
 - **Device Guard / Application Control**: emsdk's `upstream/bin/llvm-ar.exe`
   and `llvm-ranlib.exe` may be blocked (`OSError: [WinError 4551] An
   Application Control policy has blocked this file`). The build script
-  test-runs `llvm-ar` and, if it fails, overwrites both binaries with the
-  Android NDK's LLVM tools from
+  test-runs `llvm-ar` and, if it fails, uses archive commands pointing directly
+  to the installed Android NDK tools from
   `$ANDROID_HOME/ndk/<ver>/toolchains/llvm/prebuilt/windows-x86_64/bin`.
   Override the source dir with `HIFZ_LLVM_BIN` if your NDK lives elsewhere.
 - **python**: emscripten `.bat` wrappers exec `python` from PATH /
@@ -74,3 +74,14 @@ To use with the benchmark harness, assemble a pack dir (model files +
 `apps/web/scripts/benchmark-recitation-worker.cjs` overrides pack assets by
 relative path. See `research/voice-improvement/model-experiments/` for the
 experiment packs used.
+
+## Shared-model decoder experiment
+
+`nemo-shared-decoders.patch` adds `greedy_search_with_hotwords` to the NeMo
+offline transducer implementation. Plain streams use a greedy decoder; streams
+with context graphs use the existing beam decoder. Both hold the same model
+pointer, so the encoder/decoder/joiner ONNX sessions are not duplicated. The
+worker opts into this mode only for a manifest declaring
+`recognitionDecoder: "greedy-with-context-verification-v1"`; default packs use
+`greedy-v1`. Contextual verification remains experimental because it did not
+improve the supplied recording's canonical tracking score.

@@ -1,0 +1,55 @@
+diff --git a/sherpa-onnx/csrc/offline-recognizer-transducer-nemo-impl.h b/sherpa-onnx/csrc/offline-recognizer-transducer-nemo-impl.h
+index f80b6dc..c294cd1 100644
+--- a/sherpa-onnx/csrc/offline-recognizer-transducer-nemo-impl.h
++++ b/sherpa-onnx/csrc/offline-recognizer-transducer-nemo-impl.h
+@@ -51,7 +51,12 @@ class OfflineRecognizerTransducerNeMoImpl : public OfflineRecognizerImpl {
+     if (config_.decoding_method == "greedy_search") {
+       decoder_ = std::make_unique<OfflineTransducerGreedySearchNeMoDecoder>(
+           model_.get(), config_.blank_penalty, model_->IsTDT());
+-    } else if (config_.decoding_method == "modified_beam_search") {
++    } else if ((config_.decoding_method == "modified_beam_search" ||
++               config_.decoding_method == "greedy_search_with_hotwords")) {
++      if (config_.decoding_method == "greedy_search_with_hotwords") {
++        fast_decoder_ = std::make_unique<OfflineTransducerGreedySearchNeMoDecoder>(
++            model_.get(), config_.blank_penalty, model_->IsTDT());
++      }
+       // Initialize BPE encoder if provided
+       if (!config_.model_config.bpe_vocab.empty()) {
+         bpe_encoder_ = std::make_unique<ssentencepiece::Ssentencepiece>(
+@@ -90,7 +95,12 @@ class OfflineRecognizerTransducerNeMoImpl : public OfflineRecognizerImpl {
+     if (config_.decoding_method == "greedy_search") {
+       decoder_ = std::make_unique<OfflineTransducerGreedySearchNeMoDecoder>(
+           model_.get(), config_.blank_penalty, model_->IsTDT());
+-    } else if (config_.decoding_method == "modified_beam_search") {
++    } else if ((config_.decoding_method == "modified_beam_search" ||
++               config_.decoding_method == "greedy_search_with_hotwords")) {
++      if (config_.decoding_method == "greedy_search_with_hotwords") {
++        fast_decoder_ = std::make_unique<OfflineTransducerGreedySearchNeMoDecoder>(
++            model_.get(), config_.blank_penalty, model_->IsTDT());
++      }
+       // Initialize BPE encoder if provided
+       if (!config_.model_config.bpe_vocab.empty()) {
+         auto buf = ReadFile(mgr, config_.model_config.bpe_vocab);
+@@ -202,7 +212,13 @@ class OfflineRecognizerTransducerNeMoImpl : public OfflineRecognizerImpl {
+ 
+     Ort::Value encoder_out = Transpose12(model_->Allocator(), &t[0]);
+ 
+-    auto results = decoder_->Decode(std::move(encoder_out), std::move(t[1]),
++    bool has_context = false;
++    for (int32_t i = 0; i != n; ++i) {
++      has_context = has_context || static_cast<bool>(ss[i]->GetContextGraph());
++    }
++    auto *decoder = fast_decoder_ && !has_context ? fast_decoder_.get()
++                                                 : decoder_.get();
++    auto results = decoder->Decode(std::move(encoder_out), std::move(t[1]),
+                                     ss, n);
+ 
+     int32_t frame_shift_ms = 10;
+@@ -323,6 +339,7 @@ class OfflineRecognizerTransducerNeMoImpl : public OfflineRecognizerImpl {
+   std::unique_ptr<ssentencepiece::Ssentencepiece> bpe_encoder_;
+   std::unique_ptr<OfflineTransducerNeMoModel> model_;
+   std::unique_ptr<OfflineTransducerDecoder> decoder_;
++  std::unique_ptr<OfflineTransducerDecoder> fast_decoder_;
+   int32_t unk_id_ = -1;
+ };
+ 

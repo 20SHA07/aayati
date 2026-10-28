@@ -8,10 +8,20 @@
     "commit": "86d3d00",
     "emsdk": "3.1.53",
     "build": "packages/voice-pack/scripts/wasm-runtime/build.sh",
-    "onnxRuntime": "1.17.1"
+    "onnxRuntime": "1.17.1",
+    "patches": [
+      "vad-asr-cmakelists.patch",
+      "ssentencepiece-emscripten-threadpool.patch",
+      "nemo-shared-decoders.patch"
+    ]
   },
   "license": "CC-BY-4.0",
   "files": [
+    {
+      "path": "models/bpe.vocab",
+      "size": 29200,
+      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495"
+    },
     {
       "path": "models/decoder.onnx",
       "size": 15753086,
@@ -38,11 +48,6 @@
       "sha256": "b898c463321ce45c76a6bccdbf98e5332c814d413afa47ae6ecaf2c7e67f4ddb"
     },
     {
-      "path": "models/bpe.vocab",
-      "size": 29200,
-      "sha256": "43a368ff2a461d2c2088f2ed9df2e7d6c46fb314ff8487386deda03f39745495"
-    },
-    {
       "path": "runtime/sherpa-onnx-asr.js",
       "size": 49192,
       "sha256": "9a0a35079f60ddbba189032b614555e7a528b009d875b1586e88052928ffa968"
@@ -55,15 +60,15 @@
     {
       "path": "runtime/sherpa-onnx-wasm-main-asr.js",
       "size": 90847,
-      "sha256": "e8b49e8118740b68fe0edfe234183f4a9e7d6f164ef099af6b43e1a16f687252"
+      "sha256": "c34b13064bc17755b91621d4023ecb70b1ca4db743b50eec7936dcf1d5855fb7"
     },
     {
       "path": "runtime/sherpa-onnx-wasm-main-asr.wasm",
-      "size": 11723387,
-      "sha256": "2d4102e302abadeb6ad4ddc05742fac62dbfb4d96c9be5c85b3647e8d1bb0424"
+      "size": 11723707,
+      "sha256": "893059fc0c135106167ef335947799e388a261b18ba616aeaa58e6efa3b76e42"
     }
   ],
-  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-4",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
   "mode": "offline-phrase-cumulative",
   "recognitionTuning": {
     "partialMinSeconds": 0.6,
@@ -79,7 +84,7 @@
     "commitGatedWindowSeconds": 0.12,
     "commitMinLeadSeconds": 1,
     "commitTailSeconds": 0.8,
-    "commitOverlapSeconds": 0.8,
+    "commitOverlapSeconds": 1,
     "hotwordsScore": 0.8,
     "maxActivePaths": 2
   },
@@ -117,13 +122,13 @@
           1
         ],
         "to": [
-          9223372036854775807
+          9223372036854776000
         ]
       },
       {
         "node": "/Constant_100",
         "from": 1,
-        "to": 9223372036854775807
+        "to": 9223372036854776000
       }
     ],
     "portableOps": "Boolean Trilu replaced by equivalent coordinate comparison and And",
@@ -132,5 +137,6 @@
   "quantization": {
     "encoder": "dynamic-quint8-matmul",
     "source": "4bd6e36b20ee32e59f71bdca5909b8b518e4724e5f83f42620d92a1f9343683c"
-  }
+  },
+  "recognitionDecoder": "greedy-v1"
 }

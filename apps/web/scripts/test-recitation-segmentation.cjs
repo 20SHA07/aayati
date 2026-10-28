@@ -9,16 +9,19 @@ const source = fs.readFileSync(path.join(__dirname, '../public/offline-recitatio
 // speechProbability(block) -> 0..1 turns the test double into the VAD path:
 // every fed block reports speech/silence instantly and never queues a finished
 // segment, so phrase endpoints still come from the shared state machine.
-function fixture(inferenceMs = 0, { speechProbability = null, results = null } = {}) {
-  const messages = [], decodes = [], timers = new Map();
+function fixture(inferenceMs = 0, { speechProbability = null, results = null, hybrid = false, contextual = false } = {}) {
+  const messages = [], decodes = [], decodeKinds = [], timers = new Map();
   let timerId = 0, now = 0;
+  const makeStream = (contextual = false) => ({ handle: 1, contextual, acceptWaveform(_rate, pcm) { this.pcm = Float32Array.from(pcm); }, free() {} });
   const sandbox = { URL, Float32Array, performance: { now: () => now }, console,
     location: { href: 'https://hifz.test/offline-recitation/recognizer-worker.js' },
     postMessage: message => messages.push(message),
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
+    OfflineStream: function () { return makeStream(true); },
+    fakeRuntime: { lengthBytesUTF8: text => text.length * 4, _malloc: () => 1, stringToUTF8() {}, _free() {}, _SherpaOnnxCreateOfflineStreamWithHotwords: () => 1 },
     fakeRecognizer: {
-      createStream: () => ({ handle: 1, acceptWaveform(_rate, pcm) { this.pcm = Float32Array.from(pcm); }, free() {} }),
-      decode(stream) { now += inferenceMs; decodes.push(stream.pcm); },
+      createStream: makeStream,
+      decode(stream) { now += inferenceMs; decodes.push(stream.pcm); decodeKinds.push(stream.contextual); },
       getResult: () => (results ? results(decodes.length) : { text: 'recognized' }),
     },
     fakeVad: speechProbability === null ? null : {
@@ -31,10 +34,16 @@ function fixture(inferenceMs = 0, { speechProbability = null, results = null } =
   };
   sandbox.self = sandbox;
   const context = vm.createContext(sandbox);
-  vm.runInContext(source + '\nrecognizer = fakeRecognizer;\nif (fakeVad) vad = fakeVad;', context);
+  vm.runInContext(source + '\nrecognizer = fakeRecognizer;\nruntime = fakeRuntime;\nif (fakeVad) vad = fakeVad;', context);
+  vm.runInContext(`supportsHotwords = ${hybrid || contextual}; hybridDecoder = ${hybrid};`, context);
   const send = data => context.onmessage({ data });
   let sequence = 0;
-  return { messages, decodes, timers, send,
+  return { messages, decodes, decodeKinds, timers, send,
+    bias: () => vm.runInContext('biasText', context),
+    normalize(pcm) {
+      context.pcmForNormalization = pcm;
+      return vm.runInContext('phrase.set(pcmForNormalization); recognitionPcm(0, pcmForNormalization.length)', context);
+    },
     start: id => send({ type: 'start', sessionId: id }),
     audio: (samples, id = 'test') => send({ type: 'audio', sessionId: id, sequence: ++sequence, sampleRate: 16000, samples }),
     stop: (id = 'test') => send({ type: 'stop', sessionId: id }),
@@ -53,7 +62,7 @@ test('worker TUNING matches the bounds these tests encode', () => {
     .split(',').map(entry => entry.trim().split(':').map(part => part.trim())));
   const expected = { silenceEndpointSeconds: '0.5', longPhraseSeconds: '4', longPhraseSilenceEndpointSeconds: '0.28',
     forcedCommitSeconds: '5', forcedCommitHardSeconds: '7', commitWindowSeconds: '0.2', commitGatedWindowSeconds: '0.12',
-    commitMinLeadSeconds: '1.0', commitTailSeconds: '0.8', commitOverlapSeconds: '0.8', partialMinSeconds: '0.6', partialMaxSeconds: '5' };
+    commitMinLeadSeconds: '1.0', commitTailSeconds: '0.8', commitOverlapSeconds: '1.0', partialMinSeconds: '0.6', partialMaxSeconds: '5' };
   for (const [key, value] of Object.entries(expected))
     assert.equal(tuning[key], value, `TUNING.${key} changed to ${tuning[key]} — update the timing fixtures in this file to match`);
 });
@@ -310,7 +319,7 @@ test('a phrase past forcedCommitSeconds commits at its quietest window', async (
   assert.equal(results[1].text, 'tail');
   assert.equal(results[1].utteranceId, 1);
   assert.equal(f.decodes[0].length, Math.round(commits[0].cutSeconds * 16000));
-  assert.ok(f.decodes[1].length < 16000 * 6);
+  assert.equal(f.decodes[0].length + f.decodes[1].length, audio.length + 16000 * 1.0);
 });
 
 test('a prefix that decodes to empty text is dropped without a final', async () => {
@@ -324,7 +333,7 @@ test('a prefix that decodes to empty text is dropped without a final', async () 
   assert.equal(results.at(-1).isFinal, false);
   assert.equal(results.at(-1).utteranceId, 0);
   // The tail keeps commitOverlapSeconds of already-committed audio for context.
-  assert.ok(f.decodes[0].length + f.decodes[1].length <= 16000 * 10.5 + Math.round(16000 * 0.8));
+  assert.ok(f.decodes[0].length + f.decodes[1].length <= 16000 * 10.5 + Math.round(16000 * 1.0));
   assert.ok(f.decodes[1].length < 16000 * 10.5);
 });
 
@@ -361,4 +370,110 @@ test('the forced commit fires within one chunk of crossing forcedCommitHardSecon
   // After the shift the phrase is below the bound again: no commit storm.
   await f.audio(tone(0.5)); f.flush();
   assert.equal(f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit').length, 1);
+});
+
+
+test('isolated handling impulses cannot suppress normalization of quiet speech', async () => {
+  const quiet = tone(1.2, 0.002);
+  quiet[4000] = 0.8; quiet[4001] = -0.8;
+  const original = Float32Array.from(quiet);
+  const f = fixture();
+  const decoded = f.normalize(quiet);
+  // The quiet voiced samples still receive the bounded 32x amplification.
+  assert.ok(Math.abs(decoded[200]) > 0.05);
+  assert.equal(decoded[4000], 1); assert.equal(decoded[4001], -1);
+  assert.ok(decoded.every(value => Number.isFinite(value) && Math.abs(value) <= 1));
+  assert.deepEqual(quiet, original, 'captured PCM must remain unchanged');
+  const again = f.normalize(quiet);
+  assert.ok(again.every((value, i) => value === decoded[i]), 'normalization cannot compound');
+});
+
+test('sustained loud speech remains in the gain estimate', async () => {
+  const pcm = tone(1.2, 0.002);
+  pcm.set(tone(0.1, 0.8), 3000);
+  const f = fixture();
+  const decoded = f.normalize(pcm);
+  assert.ok(decoded.every((value, i) => value === pcm[i]), 'a voiced burst must not be mistaken for an isolated impulse');
+});
+
+
+test('context is session-scoped, bounded, and malformed updates cannot poison a running phrase', async () => {
+  const f = fixture();
+  await f.send({ type: 'bias', sessionId: 'test', words: ['الله'] });
+  assert.equal(f.bias(), '');
+  await f.start('test');
+  await f.send({ type: 'bias', sessionId: 'test', words: ['بسم', 'الله'] });
+  assert.equal(f.bias(), 'بسم/الله');
+  for (const words of [null, 'الرحمن', Array(41).fill('الله'), ['الله/الرحمن'], [null]]) {
+    await f.send({ type: 'bias', sessionId: 'test', words });
+    assert.equal(f.bias(), 'بسم/الله');
+  }
+  await f.send({ type: 'bias', sessionId: 'old-session', words: ['الرحمن'] });
+  assert.equal(f.bias(), 'بسم/الله');
+  await f.start('next');
+  await f.send({ type: 'bias', sessionId: 'test', words: ['الرحمن'] });
+  assert.equal(f.bias(), '');
+});
+
+test('stop recomputes a provisional result when its expected-word context changed', async () => {
+  const f = fixture(0, { contextual: true, results: count => ({ text: count === 1 ? 'old hypothesis' : 'new context result' }) });
+  await f.start('test'); await f.audio(tone(0.8)); f.flush();
+  assert.equal(f.decodes.length, 1);
+  await f.send({ type: 'bias', sessionId: 'test', words: ['بسم', 'الله'] });
+  await f.stop();
+  assert.equal(f.decodes.length, 2);
+  assert.equal(f.messages.find(message => message.type === 'result' && message.isFinal).text, 'new context result');
+});
+
+test('hybrid decoding follows without context and verifies the same PCM before finalizing', async () => {
+  const f = fixture(0, { hybrid: true });
+  await f.start('test'); await f.send({ type: 'bias', sessionId: 'test', words: ['بسم', 'الله'] });
+  await f.audio(tone(1)); f.flush();
+  assert.deepEqual(f.decodeKinds, [false]);
+  assert.ok(f.messages.some(message => message.type === 'result' && !message.isFinal));
+  await f.stop();
+  assert.deepEqual(f.decodeKinds, [false, true], 'A cached greedy partial is not a verified contextual final');
+  assert.deepEqual(f.decodes[0], f.decodes[1]);
+  assert.ok(f.messages.some(message => message.type === 'result' && message.isFinal));
+});
+
+test('without expected words the hybrid decoder can reuse its exact plain partial on stop', async () => {
+  const f = fixture(0, { hybrid: true });
+  await f.start('test'); await f.audio(tone(1)); f.flush(); await f.stop();
+  assert.deepEqual(f.decodeKinds, [false]);
+});
+
+test('a forced hybrid commit uses verification while its provisional tail uses the fast decoder', async () => {
+  const f = fixture(0, { hybrid: true });
+  await f.start('test'); await f.send({ type: 'bias', sessionId: 'test', words: ['بسم', 'الله'] });
+  for (let index = 0; index < 36; index++) await f.audio(tone(.2));
+  f.flush();
+  assert.deepEqual(f.decodeKinds, [true, false]);
+  await f.stop(); assert.equal(f.decodeKinds.at(-1), true);
+});
+
+test('an unbiased decoder reuses the same PCM result when unused reference context changes', async () => {
+  const f = fixture(); await f.start('test'); await f.audio(tone(.8)); f.flush();
+  await f.send({ type: 'bias', sessionId: 'test', words: ['بسم', 'الله'] }); await f.stop();
+  assert.equal(f.decodes.length, 1);
+  assert.ok(f.messages.some(message => message.type === 'result' && message.isFinal));
+});
+
+test('carried overlap cannot bypass adaptive decoding before uncommitted audio reaches the hard limit', async () => {
+  const f = fixture(3000);
+  await f.send({ type: 'start', sessionId: 'test', diagnostics: true });
+  const audio = tone(11);
+  for (let i = 16000 * 6; i < 16000 * 6.2; i++) audio[i] *= 0.4;
+  await f.audio(audio); f.flush();
+  const commits = () => f.messages.filter(m => m.type === 'diagnostic' && m.event === 'commit');
+  assert.equal(commits().length, 1);
+  assert.equal(f.decodes.length, 2);
+  const initialDecodes = f.decodes.length;
+  // The retained prefix plus new audio exceeds seven seconds, but fewer than
+  // seven seconds are uncommitted. Respect the measured 3.6-second cadence.
+  await f.audio(tone(1.2)); f.flush();
+  assert.equal(f.decodes.length, initialDecodes, 'Already committed context must not trigger another expensive decode');
+  // The real hard bound still bypasses the interval when enough NEW audio arrives.
+  await f.audio(tone(1.2)); f.flush();
+  assert.ok(commits().length >= 2, 'Seven seconds of uncommitted PCM must still commit promptly');
 });

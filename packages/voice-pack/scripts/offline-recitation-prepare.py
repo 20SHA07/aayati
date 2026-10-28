@@ -126,20 +126,20 @@ def main():
         text = text[:start] + text[end:]
         runtime.write_text(text, encoding='utf-8')
     manifest = json.loads((OUT / 'model-manifest.json').read_text(encoding='utf-8'))
-    manifest['packVersion'] = 'arabic-fastconformer-v1.1-offline-phrase-4'
+    manifest['recognitionDecoder'] = 'greedy-v1'
     manifest['quantization'] = {'encoder': 'dynamic-quint8-matmul',
                                 'source': converted_sha}
     manifest['mode'] = 'offline-phrase-cumulative'
     for obsolete in ('partialIntervalSeconds', 'maxPhraseSeconds', 'silenceEndpointSeconds'):
         manifest.pop(obsolete, None)
     manifest['recognitionTuning'] = {
-        'partialMinSeconds': 0.6, 'partialMaxSeconds': 8, 'maxPhraseSeconds': 30,
-        'silenceEndpointSeconds': 0.64, 'longPhraseSeconds': 4,
+        'partialMinSeconds': 0.6, 'partialMaxSeconds': 5, 'maxPhraseSeconds': 30,
+        'silenceEndpointSeconds': 0.5, 'longPhraseSeconds': 4,
         'longPhraseSilenceEndpointSeconds': 0.28, 'speechDetector': 'silero',
-        'forcedCommitSeconds': 6, 'forcedCommitHardSeconds': 10,
+        'forcedCommitSeconds': 5, 'forcedCommitHardSeconds': 7,
         'commitWindowSeconds': 0.2, 'commitGatedWindowSeconds': 0.12,
         'commitMinLeadSeconds': 1.0, 'commitTailSeconds': 0.8,
-        'commitOverlapSeconds': 0.8,
+        'commitOverlapSeconds': 1.0, 'hotwordsScore': 0.8, 'maxActivePaths': 2,
     }
     manifest['adaptation'] = {'metadata': metadata, 'graphConstants': changes,
                               'portableOps': 'Boolean Trilu replaced by equivalent coordinate comparison and And',
@@ -147,6 +147,11 @@ def main():
     manifest['files'] = [dict(path=p.relative_to(OUT).as_posix(), size=p.stat().st_size,
                               sha256=hashlib.sha256(p.read_bytes()).hexdigest())
                          for folder in ('models', 'runtime') for p in sorted((OUT / folder).glob('*'))]
+    # Any changed model/runtime bytes must get a distinct cache namespace.
+    fingerprint = hashlib.sha256(json.dumps(manifest['files'], sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:12]
+    manifest['packVersion'] = f'arabic-fastconformer-v1.1-offline-phrase-6-{fingerprint}'
+    if b'greedy_search_with_hotwords' in (OUT / 'runtime' / 'sherpa-onnx-wasm-main-asr.wasm').read_bytes():
+        manifest['runtimeSource']['patches'] = ['vad-asr-cmakelists.patch', 'ssentencepiece-emscripten-threadpool.patch', 'nemo-shared-decoders.patch']
     (OUT / 'model-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     print('Prepared whole-utterance model and local runtime')
 

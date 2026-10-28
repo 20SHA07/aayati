@@ -16,6 +16,8 @@ const args = process.argv.slice(2);
 function option(name, fallback) { const index = args.indexOf(name); return index < 0 ? fallback : args[index + 1]; }
 const workerPath = path.resolve(option('--worker', path.join(assets, 'recognizer-worker.js')));
 const outputPath = path.resolve(option('--output', path.join(app, '../../research/voice-improvement/worker-benchmark.json')));
+const desktopServer = option('--server', null);
+if (desktopServer) assert.ok(/^http:\/\/(?:127\.0\.0\.1|localhost):\d+\/$/.test(desktopServer), 'Only loopback desktop servers are permitted');
 const fixtureManifestPath = option('--fixtures', null);
 const wavPath = option('--wav', null);
 const expectedRange = option('--expected', null);
@@ -47,7 +49,20 @@ class MemoryCacheStorage {
   async delete(name) { return this.entries.delete(name); }
 }
 
-function createHarness() {
+// This test-only adapter adds Node process startup time per request. Browser
+// workers use XMLHttpRequest directly; do not treat these timings as browser latency.
+class DesktopRequest {
+  open(method, url, async) { assert.equal(method, 'POST'); assert.equal(async, false); assert.equal(url, new URL('recognize', desktopServer).href); this.url=url; }
+  setRequestHeader() {}
+  send(samples) {
+    const code = "const http=require('http');const chunks=[];process.stdin.on('data',c=>chunks.push(c));process.stdin.on('end',()=>{const body=Buffer.concat(chunks);const r=http.request(process.argv[1],{method:'POST',headers:{'Content-Type':'application/octet-stream','Content-Length':body.length}},res=>{let text='';res.on('data',c=>text+=c);res.on('end',()=>process.stdout.write(JSON.stringify({status:res.statusCode,text})));});r.on('error',()=>process.exit(1));r.end(body);});";
+    const result = require('node:child_process').spawnSync(process.execPath, ['-e',code,this.url], {input:Buffer.from(samples.buffer,samples.byteOffset,samples.byteLength),maxBuffer:131072,timeout:20000,windowsHide:true});
+    if(result.status!==0) throw new Error('Desktop engine request failed');
+    const response=JSON.parse(result.stdout.toString());this.status=response.status;this.responseText=response.text;
+  }
+}
+
+function createHarness({ onMessage = null, drainPartials = true } = {}) {
   const blobs = new Map();
   let nextBlob = 0;
   let closed = false;
@@ -60,7 +75,7 @@ function createHarness() {
   const messages = [];
   const rawExamples = [];
   const queuedTimers = [];
-  function scheduleTimer(callback, delay, ...values) { if (!run || delay > 0) return setTimeout(callback, delay, ...values); const timer = { callback: () => callback(...values), cancelled: false }; queuedTimers.push(timer); return timer; }
+  function scheduleTimer(callback, delay, ...values) { if (!drainPartials || !run || delay > 0) return setTimeout(callback, delay, ...values); const timer = { callback: () => callback(...values), cancelled: false }; queuedTimers.push(timer); return timer; }
   function cancelTimer(timer) { if (timer && typeof timer === 'object' && 'cancelled' in timer) timer.cancelled = true; else clearTimeout(timer); }
   class ScriptBlob { constructor(parts) { this.parts = parts; } }
   class WorkerURL extends URL {
@@ -68,7 +83,7 @@ function createHarness() {
     static revokeObjectURL(url) { blobs.delete(url); }
   }
   const sandbox = {
-    console, performance, WebAssembly, crypto: webcrypto, caches: new MemoryCacheStorage(),
+    console, performance, WebAssembly, XMLHttpRequest: DesktopRequest, crypto: webcrypto, caches: new MemoryCacheStorage(),
     BIAS_HOTWORD_SCORE: biasScore,
     URL: WorkerURL, Blob: ScriptBlob, Response, Request, Headers, AbortController, DOMException,
     TextEncoder, TextDecoder, ArrayBuffer, Uint8Array, Uint8ClampedArray, Int8Array, Int16Array,
@@ -77,6 +92,7 @@ function createHarness() {
     close: () => { closed = true; },
     postMessage: message => {
       messages.push(message);
+      onMessage?.(message);
       if (!run) return;
       if (message.type === 'error') run.errors.push(message.message);
       if (message.type === 'consumed') run.acknowledgements++;
@@ -98,6 +114,7 @@ function createHarness() {
     },
     fetch: async (input, options = {}) => {
       const url = String(input);
+      if (desktopServer && url === new URL('health', desktopServer).href) return fetch(url, options);
       assert.ok(url.startsWith(base), 'No external requests permitted');
       if (options.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
       const relative = url.slice(base.length);
@@ -128,18 +145,24 @@ function createHarness() {
     messages, rawExamples,
     async load() {
       const start = performance.now(); const cpu = process.cpuUsage();
-      await context.onmessage({ data: { type: 'load' } });
+      await context.onmessage({ data: { type: 'load', ...(desktopServer ? {serverUrl:desktopServer} : {}) } });
       assert.ok(messages.some(message => message.type === 'ready'), JSON.stringify(messages.filter(message => message.type === 'error')));
       const duration = { wallMs: round(performance.now() - start), cpuMs: round(cpuMs(process.cpuUsage(cpu))) };
       // Observe the native boundary without changing PCM, decode scheduling, or returned results.
       vm.runInContext(`{
         const lengths = new WeakMap();
-        const create = recognizer.createStream;
-        recognizer.createStream = function(...args) {
-          const stream = create.apply(this, args); const accept = stream.acceptWaveform;
-          stream.acceptWaveform = function(rate, samples) { lengths.set(stream, samples.length); return accept.call(this, rate, samples); };
-          return stream;
-        };
+        // Contextual streams bypass recognizer.createStream; instrument the
+        // common prototype so their window lengths are measured as well.
+        if (typeof OfflineStream !== 'undefined') {
+          const accept = OfflineStream.prototype.acceptWaveform;
+          OfflineStream.prototype.acceptWaveform = function(rate, samples) { lengths.set(this,samples.length);return accept.call(this,rate,samples); };
+        } else {
+          const create=recognizer.createStream;
+          recognizer.createStream=function(...args) {
+            const stream=create.apply(this,args), accept=stream.acceptWaveform;
+            stream.acceptWaveform=function(rate,samples) {lengths.set(this,samples.length);return accept.call(this,rate,samples);};return stream;
+          };
+        }
         const decode = recognizer.decode;
         recognizer.decode = function(stream, ...args) {
           const start = performance.now(); const cpu = __benchmarkCpu();
@@ -279,7 +302,7 @@ async function main() {
     fs.writeFileSync(target, JSON.stringify(report, null, 2)); console.log(`Rescored ${target}`); return;
   }
   const worker = createHarness();
-  const report = { label: option('--label', 'worker'), createdAt: new Date().toISOString(), workerPath, workerSha256: createHash('sha256').update(workerSource).digest('hex'), sampleSha256: createHash('sha256').update(fs.readFileSync(samplePath)).digest('hex'), model: pack.model, revision: pack.revision, environment: { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0]?.model }, method: 'Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.', load: await worker.load(), scenarios: [], rawResultExamples: worker.rawExamples };
+  const report = { label: option('--label', 'worker'), createdAt: new Date().toISOString(), workerPath, workerSha256: createHash('sha256').update(workerSource).digest('hex'), sampleSha256: createHash('sha256').update(fs.readFileSync(samplePath)).digest('hex'), model: pack.model, revision: pack.revision, packVersion: pack.packVersion, recognitionDecoder: pack.recognitionDecoder ?? null, runtimeSha256: pack.files.find(file => file.path.endsWith('.wasm'))?.sha256, environment: { node: process.version, platform: process.platform, arch: process.arch, cpu: os.cpus()[0]?.model }, method: 'Actual worker and vendored WASM in Node VM. Sequential 200 ms PCM chunks without sleeps; deferred zero-delay work drains between chunks. Virtual backlog assumes chunks arriving every 200 ms on this measured host; it is not browser microphone latency. Coverage is normalized exact-word LCS against this fixture only, not pronunciation grading or population accuracy.', load: await worker.load(), scenarios: [], rawResultExamples: worker.rawExamples };
   // Per-stream expected-word biasing (--bias): replay results through the real
   // aligner so each decode gets the next N reference words past the cursor.
   let biasLib = null;
@@ -333,4 +356,5 @@ async function main() {
   await worker.dispose();
   console.log(`Saved ${outputPath}`);
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { createHarness, readWav };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -11,8 +11,9 @@ const base = 'https://voice-cache.test/offline-recitation/';
 const manifestUrl = base + 'model-manifest.json';
 const prefix = 'hifz-offline-recitation-';
 const sha = value => createHash('sha256').update(value).digest('hex');
-function fixturePack(version, suffix = '') {
+function fixturePack(version, suffix = '', withVocabulary = false) {
   const paths = ['models/encoder.onnx', 'models/decoder.onnx', 'models/joiner.onnx', 'models/tokens.txt', 'runtime/sherpa-onnx-asr.js', 'runtime/sherpa-onnx-wasm-main-asr.js', 'runtime/sherpa-onnx-wasm-main-asr.wasm'];
+  if (withVocabulary) paths.push('models/bpe.vocab');
   const data = new Map(paths.map(name => [base + name, Buffer.from(name + suffix)]));
   return { manifest: { packVersion: version, files: paths.map(name => ({ path: name, size: data.get(base + name).length, sha256: sha(data.get(base + name)) })) }, data };
 }
@@ -40,20 +41,22 @@ async function savedVersion(storage) {
   const response = await (await storage.open(prefix + 'bootstrap')).match(manifestUrl);
   return response ? (await response.json()).packVersion : null;
 }
-function worker(storage, fetcher, { failInit = false, locks = false } = {}) {
-  const messages = [], requests = [], lockNames = [];
+function worker(storage, fetcher, { failInit = false, locks = false, hotwords = true } = {}) {
+  const messages = [], requests = [], lockNames = [], configs = [];
   const sandbox = { URL, Response, Uint8Array, Float32Array, AbortController, DOMException, crypto: webcrypto, console, performance, setTimeout, clearTimeout,
     location: { href: base + 'recognizer-worker.js' }, caches: storage,
     postMessage: message => messages.push(message), close() {},
     fetch: async (url, options) => { requests.push(url); return fetcher(url, options); },
-    fakeRuntime: { FS_unlink() {}, FS_createDataFile() {} },
-    OfflineRecognizer: class { constructor() { if (failInit) throw new Error('Initialization failed'); this.handle = 1; } free() {} },
+    fakeRuntime: { FS_unlink() {}, FS_createDataFile() {}, ...(hotwords ? { _SherpaOnnxCreateOfflineStreamWithHotwords() {} } : {}) },
+    OfflineRecognizer: class { constructor(config) { configs.push(config); if (config.modelConfig.bpeVocab && !sandbox.hasVocabulary) throw new Error('Missing BPE vocabulary'); if (failInit) throw new Error('Initialization failed'); this.handle = 1; } free() {} },
     ...(locks ? { navigator: { locks: { request: async (name, callback) => { lockNames.push(name); return callback(); } } } } : {}),
   };
+  sandbox.hasVocabulary = false;
+  sandbox.fakeRuntime.FS_createDataFile = (_root, name) => { if (name === 'bpe.vocab') sandbox.hasVocabulary = true; };
   sandbox.self = sandbox;
   const context = vm.createContext(sandbox);
   vm.runInContext(source + '\nruntime = fakeRuntime;', context);
-  return { context, sandbox, messages, requests, lockNames, load: () => context.onmessage({ data: { type: 'load' } }) };
+  return { context, sandbox, messages, requests, lockNames, configs, load: () => context.onmessage({ data: { type: 'load' } }) };
 }
 const network = pack => async url => url === manifestUrl ? new Response(JSON.stringify(pack.manifest)) : pack.data.has(url) ? new Response(pack.data.get(url)) : new Response('', { status: 404 });
 
@@ -159,4 +162,75 @@ test('published recognition tuning matches actual worker constants', () => {
   const f = worker(memoryStorage(), async () => { throw new Error('unused'); });
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/offline-recitation/model-manifest.json'), 'utf8'));
   assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(TUNING)', f.context)), manifest.recognitionTuning);
+});
+
+
+test('legacy saved packs load offline without BPE settings and ignore unsupported word bias', async () => {
+  const storage = memoryStorage(); await seed(storage, fixturePack('legacy'));
+  const f = worker(storage, async () => { throw new Error('Offline'); }); await f.load();
+  assert.ok(f.messages.some(m => m.type === 'ready'));
+  assert.equal(f.configs[0].decodingMethod, 'greedy_search');
+  assert.equal(f.configs[0].modelConfig.bpeVocab, undefined);
+  f.sandbox.plainStream = {};
+  vm.runInContext("recognizer.createStream = () => plainStream; biasText = 'الله';", f.context);
+  assert.equal(vm.runInContext('newStream()', f.context), f.sandbox.plainStream);
+});
+
+test('a separately versioned update enables BPE only with both vocabulary and runtime support', async () => {
+  for (const hotwords of [true, false]) {
+    const storage = memoryStorage(); await seed(storage, fixturePack('legacy'));
+    const next = fixturePack('updated', 'new', true); next.manifest.recognitionDecoder = 'contextual-beam-v1';
+    const f = worker(storage, network(next), { hotwords }); await f.load();
+    assert.ok(f.messages.some(m => m.type === 'ready'));
+    assert.equal(await savedVersion(storage), 'updated');
+    assert.equal(f.configs[0].decodingMethod, hotwords ? 'modified_beam_search' : 'greedy_search');
+    assert.equal(f.configs[0].modelConfig.bpeVocab, hotwords ? '/bpe.vocab' : undefined);
+  }
+});
+
+test('a versioned runtime update reuses verified unchanged assets without downloading models again', async () => {
+  const storage = memoryStorage(), old = fixturePack('old'), next = fixturePack('next');
+  await seed(storage, old);
+  const f = worker(storage, async url => {
+    if (url === manifestUrl) return new Response(JSON.stringify(next.manifest));
+    throw new Error('Assets are offline');
+  });
+  await f.load();
+  assert.ok(f.messages.some(message => message.type === 'ready' && message.saved));
+  assert.equal(await savedVersion(storage), 'next');
+  assert.deepEqual(f.requests, [manifestUrl]);
+  for (const [url, bytes] of next.data) {
+    const cached = await (await storage.open(prefix + 'next')).match(url);
+    assert.deepEqual(Buffer.from(await cached.arrayBuffer()), bytes);
+  }
+});
+
+test('corrupt previous assets are repaired in the new cache and failed reuse persistence keeps the old bootstrap', async () => {
+  const old = fixturePack('old'), next = fixturePack('next');
+  const storage = memoryStorage(); await seed(storage, old);
+  await (await storage.open(prefix + 'old')).put(base + 'models/encoder.onnx', new Response('bad'));
+  const f = worker(storage, network(next)); await f.load();
+  assert.deepEqual(f.requests, [manifestUrl, base + 'models/encoder.onnx']);
+  assert.ok(f.messages.some(message => message.type === 'ready'));
+  const quotaStorage = memoryStorage(); await seed(quotaStorage, old);
+  quotaStorage.setRejectPut(name => name === prefix + 'next');
+  const quota = worker(quotaStorage, network(next)); await quota.load();
+  assert.ok(quota.messages.some(message => message.type === 'ready' && !message.saved));
+  assert.equal(await savedVersion(quotaStorage), 'old');
+});
+
+test('hybrid decoding is enabled only by a compatible pack and runtime capability', async () => {
+  for (const hotwords of [true, false]) {
+    const next = fixturePack('hybrid', '', true); next.manifest.recognitionDecoder = 'greedy-with-context-verification-v1';
+    const f = worker(memoryStorage(), network(next), { hotwords }); await f.load();
+    assert.ok(f.messages.some(message => message.type === 'ready'));
+    assert.equal(f.configs[0].decodingMethod, hotwords ? 'greedy_search_with_hotwords' : 'greedy_search');
+  }
+});
+
+test('the default decoder stays unbiased even when a pack contains BPE and hotword support', async () => {
+  const pack = fixturePack('default', '', true);
+  const f = worker(memoryStorage(), network(pack)); await f.load();
+  assert.equal(f.configs[0].decodingMethod, 'greedy_search');
+  assert.equal(f.configs[0].modelConfig.bpeVocab, undefined);
 });

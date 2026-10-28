@@ -133,7 +133,7 @@ function environment() {
   }
   const globals = {
     console, Float32Array, ArrayBuffer, Number, Map, Set, JSON, Promise, Date, Error, DOMException,
-    crypto: webcrypto, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
+    crypto: webcrypto, AbortController, queueMicrotask, URL, setTimeout, clearTimeout, setInterval, clearInterval,
     caches: { keys: async () => { if (state.cacheFailure) throw new Error('Site storage is unavailable'); return [...state.cacheNames]; }, delete: async key => state.cacheNames.delete(key) },
     AudioContext: Context, AudioWorkletNode: CaptureNode, Worker: ProtocolWorker,
     window: { isSecureContext: true, Worker: ProtocolWorker, WebAssembly, AudioWorkletNode: CaptureNode, addEventListener: (name, fn) => windowEvents.set(name, fn), removeEventListener: (name) => windowEvents.delete(name) },
@@ -346,4 +346,38 @@ test('pack removal cannot interrupt an active microphone session', async () => {
   assert.ok(env.state.cacheNames.has('hifz-offline-recitation-pack'));
   const stopped = api.stop(); await tick(); worker.finish(); await stopped;
   host.unmount(); await tick();
+});
+
+
+test('expected-word updates carry the active capture session and stop after cancellation', async () => {
+  const { host, api, worker } = await listening();
+  const session = worker.messages.find(message => message.type === 'start').sessionId;
+  api.sendBias(['بسم', 'الله']);
+  const sent = worker.messages.filter(message => message.type === 'bias');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].sessionId, session);
+  assert.deepEqual(sent[0].words, ['بسم', 'الله']);
+  api.cancel();
+  api.sendBias(['الرحمن']);
+  assert.equal(worker.messages.filter(message => message.type === 'bias').length, 1);
+  host.unmount(); await tick();
+});
+
+test('desktop selection uses loopback only and switching engines retires the old worker', async () => {
+  const env = environment(), results = [];
+  env.globals.window.location = { hostname: 'localhost', href: 'http://localhost:3000/?voice=desktop' };
+  const host = hookHost(env, results);host.render();await tick();
+  let api=host.render();assert.equal(api.desktopAvailable,true);assert.equal(api.desktopMode,true);
+  api.load();await tick();api=host.render();
+  assert.equal(env.workers[0].messages.find(m=>m.type==='load').serverUrl,'http://127.0.0.1:8765/');
+  api.useBrowserEngine();api=host.render();assert.equal(api.desktopMode,false);assert.equal(env.workers[0].terminated,true);
+  api.load();await tick();
+  assert.equal(env.workers[1].messages.find(m=>m.type==='load').serverUrl,undefined);
+  host.unmount();await tick();
+});
+
+test('remote web origins cannot select the desktop engine through a query flag', async () => {
+  const env=environment();env.globals.window.location={hostname:'example.com',href:'https://example.com/?voice=desktop'};
+  const host=hookHost(env,[]);host.render();await tick();const api=host.render();
+  assert.equal(api.desktopAvailable,false);assert.equal(api.desktopMode,false);host.unmount();await tick();
 });

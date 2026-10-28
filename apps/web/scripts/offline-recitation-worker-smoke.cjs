@@ -147,9 +147,30 @@ async function main() {
   checks.push('Exact sample traverses worker PCM protocol; every chunk acknowledged; final result precedes stopped');
   checks.push('Stale session audio produces no result, error, or acknowledgement');
   checks.push('Stop after automatic finalization does not erase the transcript with an empty silent phrase');
+  await first.send({ type: 'start', sessionId: 'biased-fixture', diagnostics: true });
+  const beforeBias = first.messages.length;
+  await first.send({ type: 'bias', sessionId: 'fixture', words: ['unrelated'] });
+  await first.send({ type: 'bias', sessionId: 'biased-fixture', words: ['invalid/phrase'] });
+  assert.equal(first.messages.length, beforeBias, 'Stale and malformed context updates must be ignored');
+  await first.send({ type: 'bias', sessionId: 'biased-fixture', words: ['بسم', 'الله', 'الرحمن', 'الرحيم', 'الحمد', 'لله', 'رب', 'العالمين'] });
+  assert.ok(first.messages.some(message => message.type === 'diagnostic' && message.event === 'bias' && message.words === 8));
+  let biasSequence = 0;
+  for (let i = 0; i < audio.length; i += 3200) {
+    await first.send({ type: 'audio', sessionId: 'biased-fixture', sampleRate: 16000, sequence: ++biasSequence, samples: audio.slice(i, i + 3200) });
+  }
+  await first.send({ type: 'stop', sessionId: 'biased-fixture' });
+  const biasedText = first.messages.filter(message => message.type === 'result' && message.isFinal && message.sessionId === 'biased-fixture')
+    .map(message => message.text).join(' ').normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(biasedText, text);
+  assert.ok(!first.messages.some(message => message.type === 'error' && message.sessionId === 'biased-fixture'));
+  checks.push('Session-scoped expected words run through real WASM; stale/malformed contexts are ignored and the full sample is retained');
   await first.dispose(); first = null;
   if (global.gc) global.gc();
 
+  // Replay a pre-BPE cached pack with the current worker and real runtime.
+  const legacy = { ...pack, packVersion: 'legacy-before-bpe', files: pack.files.filter(file => file.path !== 'models/bpe.vocab') };
+  storage.entries.set('hifz-offline-recitation-' + legacy.packVersion, storage.entries.get('hifz-offline-recitation-' + pack.packVersion));
+  await (await storage.open('hifz-offline-recitation-bootstrap')).put(base + 'model-manifest.json', new Response(JSON.stringify(legacy)));
   let second = harness(storage, { offline: true });
   await second.send({ type: 'load' });
   assert.ok(second.messages.some(message => message.type === 'ready'), JSON.stringify(second.messages.filter(message => message.type === 'error')));
@@ -157,7 +178,8 @@ async function main() {
   const secondDownload = second.messages.filter(message => message.type === 'progress' && message.phase === 'downloading');
   assert.ok(secondDownload.length > 0 && secondDownload.every(message => message.source === 'cache'), 'offline reload progress reports source "cache"');
   assert.equal(second.messages.find(message => message.type === 'ready').saved, true, 'offline ready reports the saved pack');
-  checks.push('Fresh worker initializes entirely from Cache Storage when every network fetch throws');
+  assert.equal(second.messages.find(message => message.type === 'ready').packVersion, legacy.packVersion);
+  checks.push('Legacy pack without BPE initializes with real WASM entirely offline');
   checks.push('Offline reload progress reports source "cache" and ready reports saved');
   await second.send({ type: 'start', sessionId: 'silence' });
   await second.send({ type: 'audio', sessionId: 'silence', sampleRate: 16000, sequence: 1, samples: new Float32Array(16000 * 8) });
@@ -168,6 +190,14 @@ async function main() {
   await second.send({ type: 'audio', sessionId: 'invalid', sampleRate: 16000, sequence: 1, samples: new Float32Array([Infinity]) });
   assert.ok(second.messages.some(message => message.type === 'error' && message.sessionId === 'invalid' && message.message.includes('invalid audio')));
   checks.push('Non-finite PCM is rejected with the matching session error');
+  await second.dispose(); second = null;
+  if (global.gc) global.gc();
+  second = harness(storage);
+  await second.send({ type: 'load' });
+  assert.equal(second.messages.find(message => message.type === 'ready')?.packVersion, pack.packVersion);
+  const promoted = await (await storage.open('hifz-offline-recitation-bootstrap')).match(base + 'model-manifest.json');
+  assert.equal((await promoted.json()).packVersion, pack.packVersion);
+  checks.push('Versioned update initializes and promotes over the legacy bootstrap without deleting user data');
   await second.send({ type: 'clear-cache' });
   assert.ok(second.messages.some(message => message.type === 'cleared'));
   assert.deepEqual(await storage.keys(), ['unrelated-application-cache']);

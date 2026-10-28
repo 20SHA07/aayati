@@ -79,8 +79,9 @@ ninja --version
 # --- Device Guard workaround --------------------------------------------------
 # Some Windows Application Control policies block emsdk's upstream/bin
 # llvm-ar.exe / llvm-ranlib.exe (WinError 4551) while permitting the Android
-# NDK's LLVM tools. If the emsdk tools fail to exec, overwrite them with the
-# NDK copies (override source via HIFZ_LLVM_BIN).
+# NDK's installed LLVM tools. Use those directly for archive commands
+# (override the install directory via HIFZ_LLVM_BIN).
+ARCHIVE_ARGS=()
 if ! "$BUILD_ROOT/emsdk/upstream/bin/llvm-ar.exe" --version >/dev/null 2>&1; then
   LLVM_BIN="${HIFZ_LLVM_BIN:-}"
   if [ -z "$LLVM_BIN" ]; then
@@ -89,9 +90,17 @@ if ! "$BUILD_ROOT/emsdk/upstream/bin/llvm-ar.exe" --version >/dev/null 2>&1; the
     done
   fi
   [ -n "$LLVM_BIN" ] || { echo "ERROR: emsdk llvm-ar blocked and no NDK llvm found (set HIFZ_LLVM_BIN)"; exit 1; }
-  say "Device Guard workaround: using $LLVM_BIN for llvm-ar/llvm-ranlib"
-  cp -f "$LLVM_BIN/llvm-ar.exe"     "$BUILD_ROOT/emsdk/upstream/bin/llvm-ar.exe"
-  cp -f "$LLVM_BIN/llvm-ranlib.exe" "$BUILD_ROOT/emsdk/upstream/bin/llvm-ranlib.exe"
+  say "using Android LLVM archive tools at $LLVM_BIN"
+  # Executable policies can depend on the install path: invoke the installed
+  # tools directly rather than copying them into the emsdk directory.
+  NATIVE_AR="$(cygpath -m "$LLVM_BIN/llvm-ar.exe")"
+  NATIVE_RANLIB="$(cygpath -m "$LLVM_BIN/llvm-ranlib.exe")"
+  ARCHIVE_ARGS=(
+    "-DCMAKE_C_ARCHIVE_CREATE=<CMAKE_COMMAND> -E rm -f <TARGET>;\"$NATIVE_AR\" qc <TARGET> <LINK_FLAGS> <OBJECTS>"
+    "-DCMAKE_C_ARCHIVE_FINISH=\"$NATIVE_RANLIB\" <TARGET>"
+    "-DCMAKE_CXX_ARCHIVE_CREATE=<CMAKE_COMMAND> -E rm -f <TARGET>;\"$NATIVE_AR\" qc <TARGET> <LINK_FLAGS> <OBJECTS>"
+    "-DCMAKE_CXX_ARCHIVE_FINISH=\"$NATIVE_RANLIB\" <TARGET>"
+  )
 fi
 
 # ---------------------------------------------------------------- source
@@ -105,6 +114,7 @@ cd "$SHERPA_SRC"
 
 say "applying wasm patches"
 git apply "$SCRIPT_DIR/patches/vad-asr-cmakelists.patch"
+git apply "$SCRIPT_DIR/patches/nemo-shared-decoders.patch"
 
 # ---------------------------------------------------------------- configure
 say "cmake configure"
@@ -113,6 +123,7 @@ export EMSCRIPTEN="$BUILD_ROOT/emsdk/upstream/emscripten"
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR"
 cmake -G Ninja \
+  "${ARCHIVE_ARGS[@]}" \
   -DCMAKE_INSTALL_PREFIX=./install \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE="$EMSCRIPTEN/cmake/Modules/Platform/Emscripten.cmake" \

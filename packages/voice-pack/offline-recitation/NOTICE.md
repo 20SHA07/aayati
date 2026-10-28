@@ -78,12 +78,13 @@ respective owners. This attribution does not assert a new license for the record
 
 This pack uses **whole-phrase inference with replaceable partial transcripts**.
 It is not a cache-streaming model. The first provisional decode is eligible after
-0.8 seconds of buffered speech; later intervals adapt to inference cost between
-0.8 and 8 seconds. A phrase finalizes when the VAD ends a speech segment
+0.6 seconds of buffered speech; later intervals adapt to inference cost between
+0.6 and 5 seconds. A phrase finalizes when the VAD ends a speech segment
 (about 500 ms of quiet), on an energy pause when the VAD is unavailable, or at a
 280 ms relative energy valley after four seconds of context. Unbroken phrases
-older than six seconds are committed at recognized word gaps while keeping a
-one-second tail for context. A 30-second safety bound limits PCM.
+older than five seconds may commit at a quiet window; at seven seconds they
+commit at the quietest available window, retaining up to 1.0 second of overlap
+for context. A 30-second safety bound limits PCM.
 Early partials can predict words that were not
 spoken yet or change after more audio; they must not count as confirmed recitation.
 Phrase boundaries use the Silero VAD segment detector with DC-removed energy,
@@ -108,8 +109,14 @@ phone benchmark. Native checks also covered each Surah Al-Ikhlas verse, combined
 recitations by Alafasy and Husary, and silence. Reports are retained alongside
 the build scripts; the browser worker is tested separately through the app.
 
-The model pack is approximately 480 MB before the runtime. Initial download,
+The downloadable pack is approximately 210 MB including the runtime. Initial download,
 load time, memory use, recitation accuracy and inference speed depend on the
 device. This is speech transcription and Quran text matching, not tajwid scoring
 or certification. A successful sample check does not establish accuracy for
 unseen reciters, microphones, accents or noisy rooms.
+
+The current default uses unbiased greedy decoding. Contextual beam search and
+the shared-model live/verification decoder remain explicit experimental pack
+modes. The latter is implemented by `nemo-shared-decoders.patch`; both decoders
+share one set of model sessions. Token scores affected by hotword boosts are
+not calibrated probabilities of correct recitation.

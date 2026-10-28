@@ -6,10 +6,12 @@ const BASE = new URL('./', self.location.href).href;
 const CACHE_PREFIX = 'hifz-offline-recitation-';
 const BOOTSTRAP_CACHE = CACHE_PREFIX + 'bootstrap';
 const PACK_LOCK = 'hifz-voice-pack';
-const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.5, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 5, forcedCommitHardSeconds: 7, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 0.8, hotwordsScore: 0.8, maxActivePaths: 2 });
+const TUNING = Object.freeze({ partialMinSeconds: 0.6, partialMaxSeconds: 5, maxPhraseSeconds: 30, silenceEndpointSeconds: 0.5, longPhraseSeconds: 4, longPhraseSilenceEndpointSeconds: 0.28, speechDetector: 'silero', forcedCommitSeconds: 5, forcedCommitHardSeconds: 7, commitWindowSeconds: 0.2, commitGatedWindowSeconds: 0.12, commitMinLeadSeconds: 1.0, commitTailSeconds: 0.8, commitOverlapSeconds: 1.0, hotwordsScore: 0.8, maxActivePaths: 2 });
 let manifest;
 let runtime;
 let recognizer;
+let supportsHotwords = false;
+let hybridDecoder = false;
 let vad;
 let stream;
 let sessionId = null;
@@ -27,6 +29,7 @@ const phrase = new Float32Array(MAX_PHRASE_SAMPLES);
 const blockRms = new Float32Array(Math.floor(MAX_PHRASE_SAMPLES / 320) + 1);
 let phraseLength = 0;
 let lastDecodeLength = 0;
+let lastDecodeBias = null;
 let trailingSilence = 0;
 let speechRun = 0;
 let hasSpeech = false;
@@ -71,6 +74,7 @@ function resetPhrase() {
   cancelPartial();
   phraseLength = 0;
   lastDecodeLength = 0;
+  lastDecodeBias = null;
   trailingSilence = 0;
   speechRun = 0;
   blockRms.fill(0);
@@ -90,11 +94,10 @@ function resetPhrase() {
 }
 
 function send(message) { self.postMessage(message); }
-// Per-stream expected-word biasing: the plain path is unchanged; when the
-// reader has supplied upcoming reference words, the raw export creates a
-// hotword-biased stream (this wrapper build exposes no per-stream method).
-function newStream() {
-  if (!biasText) return recognizer.createStream();
+// Experimental contextual packs may request a biased stream. Default packs
+// stay unbiased even when the reader supplies reference context.
+function newStream(useContext = true) {
+  if (!useContext || !biasText || !supportsHotwords) return recognizer.createStream();
   const len = runtime.lengthBytesUTF8(biasText) + 1;
   const buf = runtime._malloc(len);
   runtime.stringToUTF8(biasText, buf, len);
@@ -217,7 +220,7 @@ function validManifest(value) {
   return value;
 }
 
-async function readAsset(file, cache, progress, signal, storage = { complete: Boolean(cache) }) {
+async function readAsset(file, cache, progress, signal, storage = { complete: Boolean(cache) }, previousCache = null) {
   const url = new URL(file.path, BASE).href;
   async function readVerified(response) {
     if (!response?.ok || response.status === 206 || !response.body) throw new Error(`Could not download the complete voice pack (${response?.status ?? 'empty response'}). Please retry.`);
@@ -257,15 +260,24 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
       try { await cache.delete(url); } catch { storage.complete = false; }
     }
   }
-  storage.fetched = true;
-  // Up to three tries per file with a short backoff: dropped connections on a
-  // 170 MB model should not fail the whole first-run download on flaky wifi.
   let data;
-  for (let attempt = 0; ; attempt++) {
-    try { data = await readVerified(await fetch(url, { signal, cache: 'no-cache' })); break; }
-    catch (error) {
-      if (attempt >= 2 || signal.aborted) throw error;
-      await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+  if (previousCache) {
+    // Reuse unchanged assets across versioned runtime updates. Verify against
+    // the NEW manifest and copy durably before promoting its bootstrap.
+    try {
+      const previous = await previousCache.match(url);
+      if (previous) data = await readVerified(previous);
+    } catch (error) { if (signal.aborted) throw error; }
+  }
+  if (!data) {
+    storage.fetched = true;
+    // At most three tries per file; never cache an incomplete response.
+    for (let attempt = 0; ; attempt++) {
+      try { data = await readVerified(await fetch(url, { signal, cache: 'no-cache' })); break; }
+      catch (error) {
+        if (attempt >= 2 || signal.aborted) throw error;
+        await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1)));
+      }
     }
   }
   if (cache) {
@@ -273,6 +285,52 @@ async function readAsset(file, cache, progress, signal, storage = { complete: Bo
     catch { storage.complete = false; }
   } else storage.complete = false;
   return data;
+}
+
+// A synchronous loopback request is confined to this worker, like WASM
+// inference. It preserves serialized phrase/session handling and never blocks
+// the reader UI. Cancellation terminates the worker; capture retains its
+// existing bounded-backlog watchdog. No remote server URLs are accepted.
+async function loadDesktop(serverUrl) {
+  const url = new URL(serverUrl);
+  if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+    || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+    throw new Error('The desktop engine must run on this computer.');
+  }
+  if (recognizer) { send({ type: 'ready', packVersion: manifest?.packVersion }); return; }
+  const currentGeneration = generation;
+  abortController = new AbortController();
+  const signal = abortController.signal;
+  send({ type: 'progress', phase: 'loading', loaded: 0, total: 1 });
+  try {
+    const response = await fetch(new URL('health', url), { signal, cache: 'no-store' });
+    if (!response.ok) throw new Error('Desktop engine unavailable');
+    const health = await response.json();
+    if (signal.aborted || currentGeneration !== generation) return;
+    if (health.ready !== true || health.sampleRate !== SAMPLE_RATE || typeof health.packVersion !== 'string') throw new Error('Desktop engine is incompatible');
+    supportsHotwords = false; hybridDecoder = false; vad = null;
+    manifest = { packVersion: health.packVersion };
+    recognizer = {
+      handle: 1,
+      createStream() { return { handle: 1, acceptWaveform(_rate, pcm) { this.pcm = pcm; }, free() { this.pcm = null; } }; },
+      decode(value) {
+        const request = new XMLHttpRequest();
+        request.open('POST', new URL('recognize', url).href, false);
+        request.setRequestHeader('Content-Type', 'application/octet-stream');
+        request.send(value.pcm);
+        if (request.status !== 200) throw new Error('The desktop engine stopped responding. Restart it or switch to the browser engine.');
+        const result = JSON.parse(request.responseText);
+        if (typeof result.text !== 'string' || result.text.length > 20000) throw new Error('The desktop engine returned an invalid phrase.');
+        value.result = result;
+      },
+      getResult(value) { return value.result; },
+      free() {},
+    };
+    send({ type: 'ready', packVersion: health.packVersion, saved: false, backend: 'desktop' });
+  } catch {
+    if (signal.aborted) return;
+    throw new Error('Start the desktop engine on this computer, then retry. You can also switch to the browser engine.');
+  } finally { if (generation === currentGeneration) abortController = null; }
 }
 
 async function load() {
@@ -315,6 +373,10 @@ async function load() {
       try { cache = await caches.open(CACHE_PREFIX + manifest.packVersion); } catch { /* Online loading still works. */ }
       storage = { complete: Boolean(cache), fetched: false };
       const update = Boolean(previous && !samePack(previous, manifest));
+      let previousCache;
+      if (update && previous.packVersion !== manifest.packVersion) {
+        try { previousCache = await caches.open(CACHE_PREFIX + previous.packVersion); } catch { /* Download normally. */ }
+      }
       const source = () => (storage.fetched ? 'network' : 'cache');
       const total = manifest.files.reduce((sum, file) => sum + file.size, 0);
       let loaded = 0, lastProgress = 0;
@@ -325,7 +387,7 @@ async function load() {
           if (amount < 0 || performance.now() - lastProgress >= 100 || loaded === total) {
             lastProgress = performance.now(); send({ type: 'progress', phase: 'downloading', loaded, total, source: source(), update });
           }
-        }, signal, storage));
+        }, signal, storage, previousCache && previous.files.some(saved => saved.path === file.path && saved.size === file.size && saved.sha256 === file.sha256) ? previousCache : null));
       }
     }
     try { await loadAssets(); }
@@ -352,6 +414,7 @@ async function load() {
         runtimeImported = true;
         // Execute exactly the SHA-256-verified bytes, also on offline reload.
         for (const name of ['sherpa-onnx-wasm-main-asr.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js']) {
+          if (name === 'sherpa-onnx-vad.js' && !assets.has('runtime/' + name)) continue;
           const scriptUrl = URL.createObjectURL(new Blob([assets.get('runtime/' + name)], { type: 'text/javascript' }));
           try { importScripts(scriptUrl); } finally { URL.revokeObjectURL(scriptUrl); }
         }
@@ -364,16 +427,25 @@ async function load() {
       runtime.FS_createDataFile('/', name, assets.get(file.path), true, false, true);
       assets.delete(file.path);
     }
+    // Older saved packs have no BPE vocabulary or hotword runtime export.
+    // Keep them usable offline with the decoder they originally shipped with.
+    const contextualMode = ['contextual-beam-v1', 'greedy-with-context-verification-v1'].includes(manifest.recognitionDecoder);
+    supportsHotwords = contextualMode && manifest.files.some(file => file.path === 'models/bpe.vocab')
+      && typeof runtime._SherpaOnnxCreateOfflineStreamWithHotwords === 'function';
+    // This mode shares one model between greedy live following and a
+    // contextual beam decoder used only for completed phrases.
+    hybridDecoder = supportsHotwords && manifest.recognitionDecoder === 'greedy-with-context-verification-v1';
     recognizer = new OfflineRecognizer({
       featConfig: { sampleRate: 16000, featureDim: 80 },
       modelConfig: {
         transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
         tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0,
-        modelType: 'nemo_transducer', modelingUnit: 'bpe', bpeVocab: '/bpe.vocab',
+        modelType: 'nemo_transducer',
+        ...(supportsHotwords ? { modelingUnit: 'bpe', bpeVocab: '/bpe.vocab' } : {}),
       },
-      // modified_beam_search is measured neutral vs greedy (beam2-control);
-      // hotwordsScore only applies when the app sends expected words to bias.
-      decodingMethod: 'modified_beam_search', maxActivePaths: TUNING.maxActivePaths, hotwordsScore: TUNING.hotwordsScore,
+      // Greedy is the measured default. Context modes require an explicit
+      // experimental manifest; their boosted scores are not probabilities.
+      decodingMethod: hybridDecoder ? 'greedy_search_with_hotwords' : supportsHotwords ? 'modified_beam_search' : 'greedy_search', maxActivePaths: TUNING.maxActivePaths, hotwordsScore: TUNING.hotwordsScore,
     }, runtime);
     if (!recognizer.handle) { recognizer = null; throw new Error('The voice engine could not load this model. Please retry.'); }
     // Silero VAD supplies segment boundaries; a load failure keeps the
@@ -454,9 +526,29 @@ function recognitionPcm(start, end) {
   // The model is not fully gain-invariant at low microphone levels. Normalize
   // only a phrase already classified as voiced, and bound amplification. Keep
   // the captured PCM unchanged so repeated decodes never compound the gain.
-  lastGain = peak > 0 ? Math.min(32, Math.max(1, 0.5 / peak)) : 1;
+  // A handling click must not set the gain for seconds of quiet speech.
+  // Disregard at most 0.1% isolated high samples, and only when their peak is
+  // over four times the remaining signal. Ordinary speech keeps peak gain.
+  // Histogram upper bounds avoid overstating gain at a quantized boundary.
+  let gainPeak = peak;
+  const outlierBudget = Math.floor(samples.length * 0.001);
+  if (peak > 0.5 / 32 && outlierBudget > 0) {
+    const bins = new Uint32Array(2048);
+    for (const sample of samples) bins[Math.min(2047, Math.floor(Math.abs(sample - mean) / peak * 2048))]++;
+    let discarded = 0;
+    for (let bin = 2047; bin >= 0; bin--) {
+      if (discarded + bins[bin] > outlierBudget) {
+        const retainedPeak = Math.min(peak, (bin + 1) / 2048 * peak);
+        if (peak > retainedPeak * 4) gainPeak = retainedPeak;
+        break;
+      }
+      discarded += bins[bin];
+    }
+  }
+  lastGain = gainPeak > 0 ? Math.min(32, Math.max(1, 0.5 / gainPeak)) : 1;
   if (lastGain === 1 && mean === 0) return samples;
-  return Float32Array.from(samples, sample => (sample - mean) * lastGain);
+  // Bound the exceptional impulses after amplification, never the stored PCM.
+  return Float32Array.from(samples, sample => Math.max(-1, Math.min(1, (sample - mean) * lastGain)));
 }
 
 function decodePhrase(isFinal) {
@@ -484,7 +576,7 @@ function decodePhrase(isFinal) {
   // Stop can arrive immediately after a partial, with no new captured PCM.
   // Its already computed transcript is the result for this exact waveform;
   // promoting it avoids another full CPU decode without reusing older audio.
-  if (isFinal && lastDecodeLength === phraseLength && hasSpeech) {
+  if (isFinal && lastDecodeLength === phraseLength && (!supportsHotwords || lastDecodeBias === biasText) && hasSpeech && (!hybridDecoder || !biasText)) {
     emitResult(lastText, true);
     utteranceId += 1;
     resetPhrase();
@@ -516,7 +608,7 @@ function decodePhrase(isFinal) {
     // The quietest window can still land inside a word — a sukun or held
     // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
     // the split word whole; the aligner treats the repeat like a re-read.
-    const overlap = Math.min(cut, Math.round(SAMPLE_RATE * TUNING.commitOverlapSeconds));
+    const overlap = Math.min(Math.max(0, cut - Math.round(SAMPLE_RATE * TUNING.commitWindowSeconds)), Math.round(SAMPLE_RATE * TUNING.commitOverlapSeconds));
     const tailStart = cut - overlap;
     const tailBlocks = Math.floor(tailStart / 320);
     phrase.copyWithin(0, tailStart, phraseLength);
@@ -532,7 +624,7 @@ function decodePhrase(isFinal) {
   let text = '';
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
   if (hasSpeech && phraseLength >= SAMPLE_RATE * 0.35) {
-    stream = newStream();
+    stream = newStream(!hybridDecoder || isFinal);
     if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
     const began = performance.now();
     try {
@@ -541,13 +633,14 @@ function decodePhrase(isFinal) {
       text = ((recognizer.getResult(stream).text) || '').trim();
     } finally { stream.free(); stream = null; }
     lastInferenceMs = performance.now() - began;
-    diag('decode', { isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, dcOffset: Math.round(lastDcOffset * 1000000) / 1000000, text });
+    diag('decode', { decoder: hybridDecoder ? (isFinal && biasText ? 'contextual-beam' : 'greedy') : supportsHotwords ? 'beam' : 'greedy', contextual: Boolean(supportsHotwords && biasText && (!hybridDecoder || isFinal)), isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, dcOffset: Math.round(lastDcOffset * 1000000) / 1000000, text });
     // Leave headroom for capture and final decoding on slower devices. Never
     // repeatedly decode obsolete prefixes faster than this CPU can consume them.
     decodeInterval = Math.max(SAMPLE_RATE * TUNING.partialMinSeconds, Math.min(SAMPLE_RATE * TUNING.partialMaxSeconds, Math.ceil(lastInferenceMs * SAMPLE_RATE / 1000 * 1.2)));
   }
   emitResult(text, isFinal);
   lastDecodeLength = phraseLength;
+  lastDecodeBias = biasText;
   if (isFinal) { utteranceId += 1; resetPhrase(); }
 }
 
@@ -557,7 +650,10 @@ function schedulePartial() {
   // the ungated commit must run promptly. Between the soft and hard bounds the
   // gated check simply rides the normal decode cadence — one attempt per
   // decodeInterval of new audio, so a deferred cut cannot spin.
-  if (phraseLength - lastDecodeLength < decodeInterval && phraseLength < SAMPLE_RATE * TUNING.forcedCommitHardSeconds) return;
+  // Carried context was already committed. Use the same hard-bound clock as
+  // decodePhrase; otherwise overlap alone can force a decode on every packet.
+  const uncommittedLength = phraseLength - overlapCarried;
+  if (phraseLength - lastDecodeLength < decodeInterval && uncommittedLength < SAMPLE_RATE * TUNING.forcedCommitHardSeconds) return;
   const expectedSession = sessionId;
   const expectedUtterance = utteranceId;
   // Yield to already queued PCM messages. One current prefix is more useful
@@ -631,7 +727,7 @@ function acceptAudio(samples) {
 self.onmessage = async ({ data }) => {
   try {
     switch (data.type) {
-      case 'load': await load(); break;
+      case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else await load(); break;
       case 'start':
         if (!recognizer) throw new Error('Download the voice pack before starting recitation.');
         freeStream();
@@ -648,10 +744,13 @@ self.onmessage = async ({ data }) => {
         if (!vad) diag('vad-fallback', {});
         break;
       case 'bias':
+        if (!sessionId || data.sessionId !== sessionId) return;
+        if (!Array.isArray(data.words) || data.words.length > 40
+          || data.words.some(word => typeof word !== 'string' || !word.length || word.length >= 200 || /[\/\0\r\n]/.test(word))) return;
         // Expected-word biasing: the reader sends the upcoming reference words
         // after each final; every new decode stream is created biased toward them.
         biasText = (data.words || []).join('/');
-        diag('bias', { words: (data.words || []).length });
+        diag('bias', { words: (data.words || []).length, applied: supportsHotwords, verificationOnly: hybridDecoder });
         break;
       case 'audio':
         if (data.sessionId !== sessionId || !recognizer) return;
