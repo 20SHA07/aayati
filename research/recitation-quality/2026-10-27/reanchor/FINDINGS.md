@@ -83,3 +83,32 @@ bottleneck is decode throughput, not the cut point. Not adopted.
 
 Confirm words from stable partials while the phrase is still open, and cut decode cost
 (shorter re-decode windows or incremental decoding), then re-measure with this script.
+
+## Words settle before the phrase ends (stablePartialUpdates)
+
+New opt-in aligner option `stablePartialUpdates: 2` (hold-back 1): a word that stayed
+matched through two consecutive distinct partials of one utterance, and is not the newest
+word of the matched run, is reported in `stableWordKeys`. The web reader and the Flutter
+session controller count and colour those words as followed at once and reveal them in
+hidden mode; saved credit and review flags still come only from the final transcript.
+
+Before building it, a prototype replayed 7 recordings (three live Edge sessions plus four
+real-clock replays, about 330 words): no word settled from partials was ever rejected by the
+final, for every setting tried (1-3 partials, hold-back 0-3). 400 randomized fuzz sessions
+(inserted garbage, skipped words, double garbles; checked on every partial and final) also
+produced no settled word that was absent from the transcript. Neither test can detect a
+recognizer that invents an expected word, which equally affects finals.
+
+Per-word delay against QUL timestamps (real-clock replay, one run each, this laptop):
+
+| Fixture | Followed after word end, p50 | Saved credit, p50 |
+| --- | --- | --- |
+| ikhlas-control | 1.5 s | 2.3 s |
+| ikhlas-repeat-verse2 | 2.8 s | 3.9 s |
+| ikhlas-skip-verse2 | 4.3 s | 5.2 s |
+| **All 43 words** | **2.7 s** | **3.8 s** |
+
+The live browser sessions settled words 3-4 s ahead of their finals (the Node replay decodes
+slower than the browser). The remaining delay is how late partial text arrives (words first
+appear 1.4 s after they end), so the next gain has to come from decode speed, not from the
+settle rule.
