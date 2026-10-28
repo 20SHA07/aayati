@@ -136,3 +136,26 @@ without crediting it; the position moves past it and the open phrase keeps follo
 shows a "Say the highlighted word again / Skip word" bar while it waits, records the word as a hint
 and keeps its review flag. `followPastMistakes` now defaults to false (stop and wait), and the
 recitation start sheet offers "When I make a mistake: Stop and wait / Keep going".
+
+## Decode cadence experiment (partialMinSeconds 0.6 → 0.3), 2026-10-29
+
+Why: diagnostics show each partial re-decodes the whole phrase, so inference
+grows ~100 ms per second of phrase (190 ms at 0 s, 570 ms at 5 s, 755 ms at 7 s;
+real-time factor p50 0.11) and partials land roughly every 0.7 s. The WASM
+runtime has no pthreads (`numThreads: 1`), so more threads would need a rebuild.
+A shorter cadence was the only cheap lever, so the three Ikhlas clips were
+replayed on the real clock with a scratch worker (frozen worker untouched).
+
+| clip | shown p50 | followed p50 | saved credit p50 |
+| --- | --- | --- | --- |
+| control (0.6 s → 0.3 s) | 716 → 782 ms | 1491 → 1798 ms | 2251 → 3248 ms |
+| repeat | 1489 → 725 ms | 2849 → 2185 ms | 3862 → 4095 ms |
+| skip | 2977 → 979 ms | 4296 → 2320 ms | 5206 → 4916 ms |
+| overall | 1386 → 810 ms | 2709 → 2034 ms | 3763 → 3735 ms |
+
+Result: not adopted. The clean control clip got slower, saved credit did not
+move, and the repeat/skip gains come from single runs whose baselines vary a lot
+run to run (the skip baseline was measured under load earlier). A shorter
+cadence also doubles decode work on phones. Real gains need a cheaper decode
+(tail-window partials with a cached prefix, or a streaming model), not a timer
+change. Raw runs: `exp/paced-*-fast.json`.
