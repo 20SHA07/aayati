@@ -838,6 +838,22 @@ test('Book layout exposes canonical Arabic only for revealed words and hides dec
   assert.equal(host.text(canonical[0]),pageWords(1)[0].text);
 });
 
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: words held steady across partials count as followed before the phrase ends, but are saved only on the final`, async () => {
+  const host = readerHost({ layout }); await host.ready(); await host.click('Start recitation');
+  await host.emit('بسم الله', false, 'phrase');
+  assert.equal(host.count(), '0 words', 'one partial proves nothing');
+  await host.emit('بسم الله الرحمن', false, 'phrase');
+  await host.emit('بسم الله الرحمن الرحيم', false, 'phrase');
+  assert.equal(host.count(), '3 words', 'three words stayed matched; the newest is held back');
+  const first = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:1');
+  assert.equal(first.props['data-recitation-evidence'], 'confirmed');
+  assert.doesNotMatch(first.props.className, /hidden-(?:flow-)?word/, 'a settled word is revealed in hidden mode');
+  assert.deepEqual(host.current()?.confirmedWordKeys ?? [], [], 'nothing is saved before the final');
+  await host.emit('بسم الله الرحمن الرحيم', true, 'phrase');
+  assert.equal(host.count(), '4 words');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1', '1:1:2', '1:1:3', '1:1:4']);
+});
+
 for (const layout of ['Book', 'Quran Text']) test(`${layout}: unexplained trailing tokens neither mark, reveal nor hint the next word`, async () => {
   const host = readerHost({ layout, preferences: { followPastMistakes: true } });
   await host.ready(); await host.click('Start recitation');

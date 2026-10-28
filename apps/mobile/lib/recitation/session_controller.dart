@@ -323,7 +323,9 @@ class SessionController extends ChangeNotifier {
       _aligner = QuranTranscriptAligner(
           const [],
           AlignmentOptions(
-              continuePastIssues: followPastMistakes, knownWords: knownWords));
+              continuePastIssues: followPastMistakes,
+              knownWords: knownWords,
+              stablePartialUpdates: 2));
       _status = SessionStatus.listening;
       // The web loads the start word's page before listening.
       _currentPage = wordPage(effective) ?? _currentPage;
@@ -391,7 +393,9 @@ class SessionController extends ChangeNotifier {
       _aligner = QuranTranscriptAligner(
           const [],
           AlignmentOptions(
-              continuePastIssues: followPastMistakes, knownWords: knownWords));
+              continuePastIssues: followPastMistakes,
+              knownWords: knownWords,
+              stablePartialUpdates: 2));
       _startWordKey = match.wordKey;
       _status = SessionStatus.listening;
       _extendWindow();
@@ -496,8 +500,12 @@ class SessionController extends ChangeNotifier {
     held.removeWhere(
         (key) => confirmedNow.contains(key) || tentativeNow.contains(key));
     _held = held;
-    _confirmed = confirmedNow;
-    _tentative = tentativeNow..addAll(held);
+    // Words that stayed matched through several partials count as followed at
+    // once; saved credit still waits for the final transcript.
+    _confirmed = {...confirmedNow, ...snapshot.stableWordKeys};
+    _tentative = tentativeNow
+      ..addAll(held)
+      ..removeAll(_confirmed);
     _waitingKey = snapshot.blockedWordKey;
     _issueKey = snapshot.issue?.wordKey;
     // In continue mode an issue is review evidence, not a hold (web:

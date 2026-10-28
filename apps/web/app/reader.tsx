@@ -417,7 +417,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     return lines;
   }, [mushafPage]);
   const specialLines = useMemo(() => new Map((mushafPage?.specialLines ?? []).map((line) => [line.lineNumber, line])), [mushafPage]);
-  const followedKeys = useMemo(() => new Set([...(currentSession?.confirmedWordKeys ?? []), ...(alignment?.confirmedWordKeys ?? [])]), [alignment, currentSession]);
+  // Words that stayed matched through several partials count as followed at once. Saved credit still waits for the final transcript.
+  const followedKeys = useMemo(() => new Set([...(currentSession?.confirmedWordKeys ?? []), ...(alignment?.confirmedWordKeys ?? []), ...(alignment?.stableWordKeys ?? [])]), [alignment, currentSession]);
   // Live hypotheses may reveal words immediately, but never enter the saved
   // count. Replace the entire tentative set on each ASR revision or stop.
   const tentativeKeys = useMemo(() => new Set(recitation === 'idle' ? [] : [...(alignment?.tentativeWordKeys ?? []), ...(carried?.tentative ?? [])].filter((key) => !followedKeys.has(key))), [alignment, carried, followedKeys, recitation]);
@@ -876,7 +877,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setFindingStart(findStart ? 'listening' : null);
     referenceWindowRef.current = findStart ? null : new RecitationReferenceWindow(referenceText, wordKey, practiceRangeRef.current ? practiceEndWordKey(practiceRangeRef.current) : undefined);
     referenceTextRef.current = referenceText;
-    alignerRef.current = findStart ? null : new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes, knownWords: knownQuranWords(referenceText) });
+    alignerRef.current = findStart ? null : new QuranTranscriptAligner([], { continuePastIssues: preferences.followPastMistakes, knownWords: knownQuranWords(referenceText), stablePartialUpdates: 2 });
     lastSnapshotRef.current = null; clearCarriedAlignment();
     wordPagesRef.current.clear(); wordTextRef.current.clear(); extendTrackingReference();
     setSelectedWordKey(wordKey); setSelectedReference(reference);
@@ -1022,7 +1023,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     referenceWindowRef.current = null;
     referenceTextRef.current = referenceText;
     startLocatorRef.current = null; locatedFinalIdsRef.current.clear(); setFindingStart(null);
-    alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes, knownWords: referenceText ? knownQuranWords(referenceText) : undefined });
+    alignerRef.current = new QuranTranscriptAligner(words, { continuePastIssues: preferences.followPastMistakes, knownWords: referenceText ? knownQuranWords(referenceText) : undefined, stablePartialUpdates: 2 });
     wordPagesRef.current = new Map(words.map((word) => [referenceWordKey(word), 1]));
     wordTextRef.current = new Map(words.map((word) => [referenceWordKey(word), word.text]));
     lastSnapshotRef.current = null; clearCarriedAlignment();
@@ -1363,7 +1364,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X aria-hidden="true" size={16} /></button></div> : null}
       <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of {mushafScript.pages}. {chapterMeta.transliteration}.</span>
       <section className="reader-deck">
-        <div className="reader-metrics"><span className="voice-word-count" title="Confirmed words only. Highlighted live words remain pending until the phrase is complete; this is not a pronunciation score."><Mic aria-hidden="true" size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
+        <div className="reader-metrics"><span className="voice-word-count" title="Words followed so far: those held steady while you speak count at once, and are saved when the phrase ends. This is not a pronunciation score."><Mic aria-hidden="true" size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
         <div className="reader-actions">
           <button type="button" onClick={() => setOverlay('layout')} aria-label="Mushaf layout"><BookOpen aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Layout</span></button>
           <div className={`hidden-verse-controls ${hiddenLive ? 'enabled' : ''}`}><button type="button" aria-pressed={hiddenLive} onClick={() => { void toggleHiddenVerses(); }} aria-label="Toggle hidden verses"><EyeOff aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Hide</span></button>{hiddenLive ? <><button type="button" disabled={!nextHint.length} onClick={revealNextWord} aria-label="Reveal next word"><ChevronLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Word</span></button><button type="button" disabled={!nextHint.length} onClick={revealNextVerse} aria-label="Reveal next verse"><ChevronsLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Verse</span></button></> : null}</div>
