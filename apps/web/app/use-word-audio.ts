@@ -7,9 +7,11 @@
 // The reciter picker is catalog-driven: built-in quran.com packs plus
 // whatever assets/recitation-segments/catalog.json lists.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startAudioPlayback } from './audio-playback';
 import { isPracticeReciter, practiceReciters, recitationAudioUrl } from './practice-tools';
 
 const PADDING_MS = 100;
+const createBrowserAudio = () => new Audio();
 
 /** practice-tools reciter name → generated segments file (quran.com ids). */
 export const SEGMENT_RECITERS: Record<string, { slug: string; reciterId: number }> = {
@@ -28,13 +30,15 @@ const packs = new Map<string, Promise<SegmentPack | null>>();
 
 export function loadSegments(slug: string): Promise<SegmentPack | null> {
   if (!packs.has(slug)) {
-    packs.set(slug, fetch(`/recitation-segments/${slug}.json`)
+    const request = fetch(`/recitation-segments/${slug}.json`)
       .then(async (response) => {
         if (!response.ok) return null;
         const data = (await response.json()) as SegmentPack;
         return data && typeof data.audioBase === 'string' && data.ayahs ? data : null;
       })
-      .catch(() => null));
+      .catch(() => null);
+    packs.set(slug, request);
+    void request.then(value => { if (!value && packs.get(slug) === request) packs.delete(slug); });
   }
   return packs.get(slug)!;
 }
@@ -94,9 +98,9 @@ export async function resolveAyahAudio(reciter: string, chapterId: number, verse
 /** Computes the clip window; returns null when no segment fits the word. */
 export function wordWindow(ayah: SegmentAyah | undefined, position: number): { startSeconds: number; endSeconds: number } | null {
   const segment = ayah?.segments.find(([word]) => word === position);
-  if (!segment) return null;
+  if (!segment || !Number.isFinite(segment[1]) || !Number.isFinite(segment[2]) || segment[2] <= segment[1]) return null;
   const [, start, end] = segment;
-  return { startSeconds: Math.max(0, (start - PADDING_MS) / 1000), endSeconds: (end + PADDING_MS) / 1000 };
+  return { startSeconds: Math.max(ayah?.startMs ?? 0, start - PADDING_MS) / 1000, endSeconds: Math.min(ayah?.endMs ?? Infinity, end + PADDING_MS) / 1000 };
 }
 
 /** Word position whose [startMs, endMs] contains `ms`, or null. */
@@ -105,9 +109,10 @@ export function wordPositionAt(ayah: SegmentAyah | undefined, ms: number): numbe
   return hit ? hit[0] : null;
 }
 
-export function useWordAudio(reciter: string, createAudio: () => HTMLAudioElement = () => new Audio()) {
+export function useWordAudio(reciter: string, createAudio: () => HTMLAudioElement = createBrowserAudio) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const frameRef = useRef<number>(0);
+  const clipRef = useRef<ReturnType<typeof startAudioPlayback> | null>(null);
+  const generationRef = useRef(0);
   const catalogRef = useRef<SegmentCatalog | null>(null);
   const [, refresh] = useState(0);
 
@@ -122,33 +127,29 @@ export function useWordAudio(reciter: string, createAudio: () => HTMLAudioElemen
   }, []);
 
   const stop = useCallback(() => {
-    if (frameRef.current) cancelAnimationFrame(frameRef.current);
-    frameRef.current = 0;
+    generationRef.current++;
+    clipRef.current?.stop(); clipRef.current = null;
     if (audioRef.current) {
-      audioRef.current.ontimeupdate = null;
-      audioRef.current.onended = null;
-      audioRef.current.onerror = null;
-      audioRef.current.onloadedmetadata = null;
-      audioRef.current.pause();
-      audioRef.current.removeAttribute('src');
-      audioRef.current.load?.();
+      audioRef.current.pause(); audioRef.current.removeAttribute('src'); audioRef.current.load?.();
     }
     audioRef.current = null;
   }, []);
 
-  useEffect(() => stop, [stop]);
+  useEffect(() => stop, [reciter, createAudio, stop]);
 
   /** Plays one ayah (or one word segment). Resolves when playback ends,
    * rejects on error; callers decide how to handle mic pause/resume. */
   const play = useCallback(async ({ chapterId, verseId, position, from }: { chapterId: number; verseId: number; position?: number; from?: boolean }) => {
     stop();
+    const generation = generationRef.current;
     const resolved = await resolveAyahAudio(reciter, chapterId, verseId, catalogRef.current);
+    if (generation !== generationRef.current) return false;
     const { ayah } = resolved;
     // `from` plays the ayah from the word's segment to the end; otherwise a
     // position plays just that word's clip.
-    const wordClip = position != null ? (wordWindow(ayah, position) ?? null) : null;
+    const wordClip = !from && position != null ? (wordWindow(ayah, position) ?? null) : null;
     const fromSeconds = from && position != null && ayah
-      ? Math.max(0, ((ayah.segments.find(([word]) => word === position)?.[1] ?? 0) - PADDING_MS) / 1000)
+      ? Math.max((ayah.startMs ?? 0) / 1000, ((ayah.segments.find(([word]) => word === position)?.[1] ?? ayah.startMs ?? 0) - PADDING_MS) / 1000)
       : null;
     // Surah packs: whole-ayah playback seeks to the ayah's offset inside the
     // surah file and stops at its end; `from` mode ends there too.
@@ -156,35 +157,10 @@ export function useWordAudio(reciter: string, createAudio: () => HTMLAudioElemen
     const endSeconds = wordClip?.endSeconds ?? (ayah?.endMs != null ? ayah.endMs / 1000 : null);
     const audio = createAudio();
     audioRef.current = audio;
-    return new Promise<void>((resolve, reject) => {
-      let done = false;
-      const finish = (failed?: boolean) => {
-        if (done) return;
-        done = true;
-        if (frameRef.current) cancelAnimationFrame(frameRef.current);
-        frameRef.current = 0;
-        audio.ontimeupdate = null; audio.onended = null; audio.onerror = null;
-        audio.pause();
-        if (failed) reject(new Error('word audio failed')); else resolve();
-      };
-      audio.onerror = () => finish(true);
-      if (endSeconds != null) {
-        const guard = () => {
-          if (audioRef.current !== audio) return;
-          if (audio.currentTime >= endSeconds) { finish(); return; }
-          frameRef.current = requestAnimationFrame(guard);
-        };
-        if (seekSeconds != null) audio.onloadedmetadata = () => { audio.currentTime = seekSeconds; };
-        audio.ontimeupdate = () => { if (audio.currentTime >= endSeconds) finish(); };
-        audio.onended = () => finish();
-        frameRef.current = requestAnimationFrame(guard);
-      } else {
-        if (seekSeconds != null) audio.onloadedmetadata = () => { audio.currentTime = seekSeconds; };
-        audio.onended = () => finish();
-      }
-      audio.src = resolved.url;
-      void audio.play().catch(() => finish(true));
-    });
+    const clip = startAudioPlayback(audio, { url: resolved.url, startSeconds: seekSeconds, endSeconds });
+    clipRef.current = clip;
+    try { return await clip.completion; }
+    finally { if (clipRef.current === clip) { clipRef.current = null; audioRef.current = null; } }
   }, [reciter, createAudio, stop]);
 
   return useMemo(() => ({ play, stop, get hasSegments() { return resolveSegmentReciter(reciter, catalogRef.current) != null; } }), [play, stop, reciter]);

@@ -6,9 +6,10 @@ import { chapters } from './data';
 import type { Preferences } from './app-model';
 import { Sheet } from './ui';
 import { buildListeningQueue, createSpotTestBag, isPracticeSpeed, practiceSpeeds, validPracticeRange, type ListeningStep, type PracticeRange } from './practice-tools';
+import { startAudioPlayback } from './audio-playback';
 import { fetchSegmentCatalog, isKnownReciter, reciterNames, resolveAyahAudio, wordPositionAt, type SegmentCatalog } from './use-word-audio';
 
-export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose, onListeningWord, onTajweedQuiz, onTajweedDrill }: {
+export function ReaderPracticeSheet({ reference, preferences, updatePreferences, onPractice, onTest, onClose, onListeningWord, onListeningVerse, onTajweedQuiz, onTajweedDrill }: {
   reference: { chapterId: number; verseId: number };
   preferences: Preferences;
   updatePreferences: (patch: Partial<Preferences>) => void;
@@ -16,6 +17,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   onTest: (range: PracticeRange, signal?: AbortSignal) => Promise<void>;
   onClose: () => void;
   onListeningWord?: (key: string | null) => void;
+  onListeningVerse?: (key: string) => void;
   onTajweedQuiz?: () => void;
   onTajweedDrill?: () => void;
 }) {
@@ -32,6 +34,8 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
   const [error, setError] = useState('');
   const [segmentCatalog, setSegmentCatalog] = useState<SegmentCatalog | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const clipRef = useRef<ReturnType<typeof startAudioPlayback> | null>(null);
+  const lastListeningWordRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const runRef = useRef(0);
   const mountedRef = useRef(true);
@@ -43,14 +47,15 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
 
   function clearPlayback() {
     runRef.current++;
+    clipRef.current?.stop(); clipRef.current = null;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     if (audioRef.current) {
-      audioRef.current.onended = null; audioRef.current.onerror = null; audioRef.current.ontimeupdate = null;
+      audioRef.current.onended = null; audioRef.current.onerror = null; audioRef.current.ontimeupdate = null; audioRef.current.onloadedmetadata = null;
       audioRef.current.pause(); audioRef.current.removeAttribute('src'); audioRef.current.load();
     }
     audioRef.current = null;
-    onListeningWord?.(null);
+    lastListeningWordRef.current = null; onListeningWord?.(null);
   }
   function stop() { clearPlayback(); setListening(false); setMessage('Listening stopped.'); }
   useEffect(() => {
@@ -85,29 +90,34 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
       if (run !== runRef.current || !mountedRef.current) return;
       if (!resolved) { failed(); return; }
       const entry = resolved.ayah;
-      audio.src = resolved.url;
-      if (resolved.startMs != null) audio.onloadedmetadata = () => { audio.currentTime = resolved.startMs! / 1000; };
-      audio.ontimeupdate = () => {
-        if (resolved.endMs != null && audio.currentTime >= resolved.endMs / 1000) {
-          // Surah pack: the ayah is a slice of a longer file — end it here.
-          audio.ontimeupdate = null;
-          audio.pause();
-          audio.onended?.(new Event('ended'));
-          return;
-        }
-        const position = entry ? wordPositionAt(entry, audio.currentTime * 1000) : null;
-        onListeningWord?.(position != null ? `${next.chapterId}:${next.verseId}:${position}` : null);
-      };
-      if (!entry) onListeningWord?.(null);
-      audio.playbackRate = speed;
-      audio.onerror = failed;
-      audio.onended = () => {
-        if (run !== runRef.current) return;
+      let versePreviewed = false;
+      if (!entry?.segments.length) setMessage(`Verse ${next.verseId} · repeat ${next.repeat} of ${verseRepeats} · round ${next.round} of ${rangeRepeats}. Word highlighting is unavailable for this recording.`);
+      clipRef.current?.stop();
+      lastListeningWordRef.current = null; onListeningWord?.(null);
+      const clip = startAudioPlayback(audio, {
+        url: resolved.url,
+        startSeconds: resolved.startMs != null ? resolved.startMs / 1000 : 0,
+        endSeconds: resolved.endMs != null ? resolved.endMs / 1000 : null,
+        rate: speed,
+        onTime(seconds) {
+          if (!entry?.segments.length && !versePreviewed) { versePreviewed = true; onListeningVerse?.(`${next.chapterId}:${next.verseId}`); }
+          const position = entry ? wordPositionAt(entry, seconds * 1000) : null;
+          // Natural gaps between segments keep the last word lit until the
+          // next word begins; they are not a reason to hide the text again.
+          if (position == null) return;
+          const key = `${next.chapterId}:${next.verseId}:${position}`;
+          if (lastListeningWordRef.current !== key) {
+            lastListeningWordRef.current = key; onListeningWord?.(key);
+          }
+        },
+      });
+      clipRef.current = clip;
+      void clip.completion.then(completed => {
+        if (!completed || run !== runRef.current || !mountedRef.current) return;
         if (index + 1 >= queue.length) { void play(index + 1); return; }
         if (gapSeconds) setMessage(`Your turn · ${gapSeconds} seconds to repeat`);
-        timerRef.current = setTimeout(() => { void play(index + 1); }, gapSeconds * 1000);
-      };
-      void audio.play().catch(failed);
+        timerRef.current = setTimeout(() => { timerRef.current = null; void play(index + 1); }, gapSeconds * 1000);
+      }).catch(failed);
     }
     void play(0);
   }

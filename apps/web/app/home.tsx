@@ -24,7 +24,7 @@ export type HomePageProps = {
   onStreak: () => void;
   onAddSession: () => void;
   onReader: () => void;
-  onReaderAt?: (chapter: number, verse: number) => void;
+  onReaderAt?: (chapter: number, verse: number, recitePrompt?: boolean) => void;
   onResumeSession: (id: string) => void;
   onSessionOpen: (id: string) => void;
   onSettings: () => void;
@@ -87,7 +87,7 @@ function ContinueHero(props: HomePageProps) {
       </section>
     );
   }
-  const openAt = () => props.onReaderAt ? props.onReaderAt(chapterId, verseId) : props.onReader();
+  const openAt = (recitePrompt = false) => props.onReaderAt ? props.onReaderAt(chapterId, verseId, recitePrompt) : props.onReader();
   return (
     <section className="framed-card girih-wash continue-hero" aria-label="Continue reading">
       <span className="overline">{latest || lastManual ? 'Continue' : 'Begin reading'}</span>
@@ -97,8 +97,8 @@ function ContinueHero(props: HomePageProps) {
       </div>
       <p className={`continue-verse ${preview ? 'loaded' : ''}`} dir="rtl" lang="ar" aria-hidden={preview ? undefined : true}>{preview}</p>
       <div className="continue-actions">
-        <button className="primary-action" type="button" onClick={openAt}>Continue reading</button>
-        <button className="secondary-action" type="button" onClick={openAt}><Mic2 aria-hidden="true" size={17} /> Recite</button>
+        <button className="primary-action" type="button" onClick={() => openAt(true)}><Mic2 aria-hidden="true" size={17} /> Recite</button>
+        <button className="secondary-action" type="button" onClick={() => openAt()}>Continue reading</button>
       </div>
     </section>
   );

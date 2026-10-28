@@ -62,6 +62,20 @@ export class RecitationResultGate {
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
 export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
+  const [desktopMode, setDesktopMode] = useState(false);
+  const [desktopAvailable, setDesktopAvailable] = useState(false);
+  useEffect(() => {
+    // Read the client URL after hydration; server markup keeps browser defaults.
+    let disposed = false;
+    queueMicrotask(() => {
+      if (disposed) return;
+      const location = window.location;
+      const available = Boolean(location && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
+      setDesktopAvailable(available);
+      if (available && new URL(location.href).searchParams.get('voice') === 'desktop') setDesktopMode(true);
+    });
+    return () => { disposed = true; };
+  }, []);
   const [progress, setProgress] = useState({ loaded: 0, total: 0 });
   const [error, setError] = useState<string | null>(null);
   const [cacheWarning, setCacheWarning] = useState<string | null>(null);
@@ -189,12 +203,12 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         setPackUpdate(message.update === true);
         setProgress({ loaded: message.loaded ?? 0, total: message.total ?? 0 });
       }
-      armWatchdog(180000, 'The voice engine stopped responding. Try loading it again.');
+      armWatchdog(desktopMode ? 15000 : 180000, desktopMode ? 'Start the desktop engine on this computer, then retry or use the browser engine.' : 'The voice engine stopped responding. Try loading it again.');
     } else if (message.type === 'ready') {
       packVersionRef.current = typeof message.packVersion === 'string' ? message.packVersion : null;
       if (message.saved && packVersionRef.current) {
         setSavedPack({ version: packVersionRef.current });
-        void navigator.storage?.persist?.().catch(() => false);
+        if (!desktopMode) void navigator.storage?.persist?.().catch(() => false);
       }
       if (sessionRef.current || startingRef.current) return;
       clearWatchdog(); if (mountedRef.current) { setStatus('ready'); setError(null); setPackUpdate(false); }
@@ -226,11 +240,11 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       cancel();
       if (mountedRef.current) setSavedPack(null);
     }
-  }, [armWatchdog, clearWatchdog, fail, cancel, finishStopRequest, persistBugReport]);
+  }, [armWatchdog, clearWatchdog, fail, cancel, finishStopRequest, persistBugReport, desktopMode]);
 
   const load = useCallback(() => {
     if (workerRef.current) return;
-    if (!window.isSecureContext || !window.Worker || !window.WebAssembly) {
+    if (!window.isSecureContext || !window.Worker || (!desktopMode && !window.WebAssembly)) {
       setError('Offline recognition needs a browser with microphone and WebAssembly support, opened over HTTPS or localhost.'); setStatus('error'); return;
     }
     setError(null); setCacheWarning(null); setPackUpdate(false); setStatus('loading'); setProgress({ loaded: 0, total: 0 });
@@ -240,11 +254,11 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       worker.onmessage = ({ data }: MessageEvent<RuntimeMessage>) => { if (workerRef.current === worker) handleMessage(data); };
       worker.onerror = () => { if (workerRef.current === worker) fail('The voice engine could not run in this browser. Reload the pack or try a device with more available memory.'); };
       worker.onmessageerror = () => { if (workerRef.current === worker) fail('The voice engine returned an unreadable response. Please reload it.'); };
-      worker.postMessage({ type: 'load' });
-      armWatchdog(180000, 'The voice engine took too long to load. Check your connection and available storage, then retry.');
+      worker.postMessage({ type: 'load', ...(desktopMode ? { serverUrl: 'http://127.0.0.1:8765/' } : {}) });
+      armWatchdog(desktopMode ? 15000 : 180000, desktopMode ? 'Start the desktop engine on this computer, then retry or switch to the browser engine.' : 'The voice engine took too long to load. Check your connection and available storage, then retry.');
       void navigator.storage?.persist?.().catch(() => false);
     } catch { fail('The voice engine could not be loaded. Please try again.'); }
-  }, [fail, armWatchdog, handleMessage]);
+  }, [fail, armWatchdog, handleMessage, desktopMode]);
 
   const prepareAudio = useCallback(() => {
     if (preparedAudioRef.current && preparedAudioRef.current.context.state !== 'closed') return;
@@ -573,7 +587,10 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   }, []);
   const recording: VoiceRecording = { active: recordingActive, noteFlag: noteRecordingFlag, takeWav: takeRecording };
   const sendBias = useCallback((words: readonly string[]) => {
-    workerRef.current?.postMessage({ type: 'bias', words: [...words] });
+    const sessionId = sessionRef.current;
+    if (sessionId) workerRef.current?.postMessage({ type: 'bias', sessionId, words: [...words] });
   }, []);
-  return { status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias };
+  const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
+  const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias };
 }

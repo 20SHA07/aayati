@@ -20,10 +20,16 @@ const deferred = () => { let resolve; let reject; const promise = new Promise((y
 function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = async () => {}, playResults = [], storageData = new Map() } = {}) {
   let cursor = 0; let effects = []; let dirty = true; let mounted = true; let tree; let nextTimer = 0; let afterUnmountWrites = 0;
   const slots = []; const audios = []; const plays = []; const timers = new Map(); const allTimers = new Map();
+  const frames = new Map(); let nextFrame = 0;
+  const requestAnimationFrame = callback => {frames.set(++nextFrame, callback); return nextFrame;};
+  const cancelAnimationFrame = id => frames.delete(id);
+  const playback = {};
+  vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../app/audio-playback.ts', import.meta.url), 'utf8'), {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText, {exports:playback,requestAnimationFrame,cancelAnimationFrame});
   const documentEvents = new Map(); const stored = storageData; const writes = []; const practiceCalls = []; const testCalls = []; const preferenceChanges = [];
   const document = { hidden: false, addEventListener: (name, callback) => documentEvents.set(name, callback), removeEventListener: (name) => documentEvents.delete(name) };
   const storage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => { writes.push([key, value]); stored.set(key, String(value)); } };
   class MockAudio {
+    readyState = 1; currentTime = 0; muted = false;
     src = ''; playbackRate = 1; preload = ''; onended = null; onerror = null; pauses = 0; loads = 0;
     constructor() { audios.push(this); }
     play() { plays.push({ src: this.src, speed: this.playbackRate }); return playResults.shift() ?? Promise.resolve(); }
@@ -43,7 +49,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
     },
   };
   const jsx = (type, props, key) => ({ type, props: props ?? {}, key });
-  const listeningWords = [];
+  const listeningWords = []; const listeningVerses = [];
   const segmentPack = { audioBase: 'https://verses.test/', ayahs: { '1:1': { url: '001001.mp3', segments: [[1, 0, 900], [2, 1000, 1600]] } } };
   const segmentCatalog = { version: 1, reciters: [] };
   const wordAudio = {
@@ -60,7 +66,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
     },
     wordPositionAt: (ayah, ms) => ayah?.segments.find(([, start, end]) => ms >= start && ms < end)?.[0] ?? null,
   };
-  const dependencies = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Sheet: 'Sheet' }, './practice-tools': practiceTools, './use-word-audio': wordAudio };
+  const dependencies = { react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'lucide-react': new Proxy({}, { get: (_target, name) => `Icon:${String(name)}` }), './data': { chapters }, './ui': { Sheet: 'Sheet' }, './practice-tools': practiceTools, './use-word-audio': wordAudio, './audio-playback': playback };
   const exports = {};
   const setTimeout = (callback, delay) => { const id = ++nextTimer; const timer = { callback, delay }; timers.set(id, timer); allTimers.set(id, timer); return id; };
   const clearTimeout = (id) => timers.delete(id);
@@ -70,6 +76,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
     updatePreferences(patch) { preferenceChanges.push(patch); props.preferences = { ...props.preferences, ...patch }; dirty = true; },
     onPractice(...args) { practiceCalls.push(args); return onPractice(...args); },
     onTest(...args) { testCalls.push(args); return onTest(...args); },
+    onListeningVerse(key) { listeningVerses.push(key); },
     onListeningWord(key) { listeningWords.push(key); },
     onClose() { unmount(); },
   };
@@ -85,7 +92,7 @@ function practiceHost({ preferences = {}, onPractice = async () => {}, onTest = 
   const button = (label) => one((node) => node.type === 'button' && text(node) === label);
   function unmount() { if (!mounted) return; mounted = false; for (const slot of slots) slot?.cleanup?.(); }
   return {
-    audios, plays, timers, allTimers, documentEvents, stored, writes, practiceCalls, testCalls, preferenceChanges, settle, unmount, listeningWords,
+    segmentPack, frames, audios, plays, timers, allTimers, documentEvents, stored, writes, practiceCalls, testCalls, preferenceChanges, settle, unmount, listeningWords, listeningVerses,
     async ready() { render(); await settle(); },
     async click(label) { const control = button(label); assert.ok(!control.props.disabled, `${label} must be enabled`); control.props.onClick(); await settle(); },
     button, text: () => text(tree), afterUnmountWrites: () => afterUnmountWrites, mounted: () => mounted,
@@ -314,4 +321,30 @@ test('a reciter with word segments reports the spoken word for highlighting', as
   assert.deepEqual(host.listeningWords.at(-1), '1:1:1');
   await host.click('Stop listening');
   assert.equal(host.listeningWords.at(-1), null, 'stopping clears the highlight');
+});
+
+test('listening holds the last word through a segment gap and uses frame updates between timeupdate events', async () => {
+  const h=practiceHost({preferences:{reciter:'Mishari Al-Afasy'}});await h.ready();await h.click('Listen and repeat');
+  const audio=h.audios[0];audio.currentTime=.5;audio.ontimeupdate();assert.equal(h.listeningWords.at(-1),'1:1:1');
+  audio.currentTime=.95;audio.ontimeupdate();assert.equal(h.listeningWords.at(-1),'1:1:1');
+  audio.currentTime=1.2;
+  for(const [id,callback] of [...h.frames]){h.frames.delete(id);callback();}
+  assert.equal(h.listeningWords.at(-1),'1:1:2');await h.close();assert.equal(h.frames.size,0);
+});
+
+test('surah playback seeks each verse and a duplicate ended callback advances the queue only once', async () => {
+  const h=practiceHost({preferences:{reciter:'Mishari Al-Afasy'}});h.segmentPack.ayahs['1:1']={url:'surah.mp3',startMs:10000,endMs:12000,segments:[[1,10000,11000],[2,11000,12000]]};
+  h.segmentPack.ayahs['1:2']={url:'surah.mp3',startMs:12000,endMs:15000,segments:[]};
+  await h.ready();await h.field('To verse',2);await h.field('Each verse',1);await h.click('Listen and repeat');
+  const audio=h.audios[0];assert.equal(audio.currentTime,10);const ended=audio.onended;
+  audio.currentTime=12;audio.ontimeupdate();ended();await h.settle();assert.equal(h.timers.size,1);
+  await h.fireNextTimer();assert.equal(audio.currentTime,12);assert.equal(h.plays.length,2);
+  audio.currentTime=15;audio.ontimeupdate();await h.settle();assert.equal(h.timers.size,0);assert.match(h.text(),/Listening complete/);
+});
+
+test('untimed recordings reveal a whole verse preview instead of inventing word positions', async () => {
+  const h=practiceHost({preferences:{reciter:'Mahmoud Husary (Mujawwad)'}});await h.ready();await h.click('Listen and repeat');
+  assert.match(h.text(),/Word highlighting is unavailable/);
+  assert.equal(h.listeningVerses.at(-1),'1:1');assert.equal(h.listeningWords.at(-1),null);
+  await h.close();
 });

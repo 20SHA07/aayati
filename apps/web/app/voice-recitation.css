@@ -1,40 +1,61 @@
-.voice-pack-sheet { width: min(100%,520px); padding: 28px 24px max(24px,env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto; }
-.voice-pack-icon { width: 58px; height: 58px; margin: 0 0 18px; border-radius: 18px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); }
-.voice-pack-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 560; line-height: 1.2; margin: 0 32px 14px 0; }
-.voice-pack-sheet p { color: var(--text-2); font-size: 14px; line-height: 1.6; margin: 12px 0; }
-.voice-pack-details { display: grid; gap: 11px; padding: 18px 0; border-block: 1px solid var(--line); margin: 20px 0; color: var(--text); font-size: 13px; }
-.voice-pack-details > span { display: flex; align-items: center; gap: 10px; }
-.voice-pack-details svg { color: var(--accent); }
+.voice-pack-sheet { width: min(100%,500px); padding: 28px 24px max(24px,env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto; }
+.voice-pack-heading { display: flex; gap: 15px; align-items: center; padding-right: 24px; }
+.voice-pack-icon { width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb,var(--accent) 18%,transparent); }
+.voice-pack-eyebrow { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .13em; }
+.voice-pack-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 25px; font-weight: 560; line-height: 1.2; margin: 5px 0 0; }
+.voice-pack-sheet p { color: var(--text-2); font-size: 14px; line-height: 1.6; margin: 14px 0; }
+.voice-pack-sheet .voice-pack-intro { margin: 18px 0 20px; max-width: 39ch; }
+.voice-pack-steps { display: flex; justify-content: space-between; gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+.voice-pack-steps li { display: flex; align-items: center; gap: 7px; }
+.voice-pack-steps li > span { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid var(--line); border-radius: 50%; font-size: 11px; }
+.voice-pack-steps .current { color: var(--text); font-weight: 600; }
+.voice-pack-steps .current > span, .voice-pack-steps .complete > span { color: var(--accent); border-color: color-mix(in srgb,var(--accent) 40%,transparent); background: var(--accent-soft); }
+.voice-pack-state { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); }
+.voice-pack-state > svg { flex-shrink: 0; color: var(--accent); margin-top: 1px; }
+.voice-pack-state b { font-size: 13px; font-weight: 600; color: var(--text); }
+.voice-pack-state small { display: block; margin-top: 6px; color: var(--text-2); font-size: 12px; line-height: 1.55; }
+.voice-pack-state.is-ready { border-color: color-mix(in srgb,var(--accent) 28%,var(--line)); }
+.voice-pack-meter { display: block; width: 100%; height: 6px; margin: 12px 0; border: 0; border-radius: 999px; overflow: hidden; appearance: none; background: var(--surface-3); accent-color: var(--accent); }
+.voice-pack-meter::-webkit-progress-bar { background: var(--surface-3); border-radius: 999px; }
+.voice-pack-meter::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.voice-pack-meter::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .voice-pack-sheet .voice-pack-note { font-size: 12px; color: var(--muted); }
 .voice-pack-sheet .voice-pack-error { color: var(--danger); padding: 12px; border: 1px solid var(--danger-soft); background: var(--danger-soft); border-radius: 9px; }
-.voice-pack-progress { display: grid; gap: 10px; font-size: 13px; padding: 14px 0; }
-.voice-pack-progress progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; appearance: none; background: var(--surface-3); accent-color: var(--accent); }
-.voice-pack-progress progress::-webkit-progress-bar { background: var(--surface-3); border-radius: 999px; }
-.voice-pack-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
-.voice-pack-progress progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
-.voice-pack-progress small { font-size: 11px; color: var(--muted); }
-.voice-pack-sheet .voice-pack-ready { color: var(--accent); }
-.voice-pack-sheet .primary-action { width: 100%; min-height: 48px; margin-top: 14px; }
+.voice-pack-actions { display: grid; gap: 10px; margin: 18px 0; }
+.voice-pack-sheet .primary-action { width: 100%; min-height: 48px; margin: 0; }
+.voice-pack-sample { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); background: transparent; text-align: left; }
+.voice-pack-sample:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+.voice-pack-sample svg { color: var(--accent); flex-shrink: 0; }
+.voice-pack-sample b { font-size: 13px; font-weight: 500; }
+.voice-pack-sample small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+.voice-pack-sample:disabled { opacity: .55; cursor: not-allowed; }
 .voice-pack-secondary { display: block; width: 100%; min-height: 44px; margin-top: 9px; background: transparent; color: var(--text-2); font-size: 12px; }
+.voice-pack-secondary small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
 .voice-pack-credit { display: block; text-align: center; margin: 17px 0 0; color: var(--muted); font-size: 11px; text-decoration: underline; }
-.voice-pack-transcript { padding: 12px 0; color: var(--muted); font-size: 12px; }
-.voice-pack-transcript summary { cursor: pointer; }
+.voice-pack-help, .voice-pack-storage, .voice-pack-transcript { border-top: 1px solid var(--line); padding: 15px 0; color: var(--text-2); font-size: 12px; }
+.voice-pack-sheet summary { min-height: 24px; cursor: pointer; line-height: 1.6; }
+.voice-pack-sheet summary:focus-visible, .voice-pack-sample:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.voice-pack-help ul { padding-left: 18px; margin: 12px 0; }
+.voice-pack-help li { margin: 8px 0; line-height: 1.6; }
+.voice-pack-help p { font-size: 12px; color: var(--muted); }
+.voice-pack-storage summary > span { float: right; color: var(--muted); font-size: 11px; }
 .voice-pack-transcript p { font: 22px/1.9 var(--font-quran); }
+.voice-pack-privacy { display: flex; align-items: center; justify-content: center; gap: 6px; padding-top: 8px; color: var(--muted); font-size: 11px; }
+@media (max-width: 380px) { .voice-pack-sheet { padding-inline: 18px; } .voice-pack-sheet h1 { font-size: 23px; } .voice-pack-storage summary > span { float: none; display: block; padding-left: 14px; } }
 .reader-voice-status { position: absolute; left: 14px; right: calc(var(--reader-mic) + 30px); bottom: 8px; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 10px 12px; background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.3); backdrop-filter: blur(var(--glass-blur)) saturate(1.3); border: 1px solid var(--glass-edge); border-radius: var(--r-lg); box-shadow: var(--glass-shadow); color: var(--muted); font-size: 13px; text-align: left; }
 .reader-voice-status.has-error { color: var(--danger); }
 .reader-voice-status svg { flex-shrink: 0; }
 .flow-arabic .active-word { background: var(--accent-soft); color: var(--text); border-radius: 4px; }
 .flow-arabic .hidden-flow-word.active-word { color: transparent; }
 .mushaf-token.hidden-word.active-word { background: color-mix(in srgb, var(--surface-3) 40%, transparent); box-shadow: none; }
-.mushaf-token.review-word, .flow-arabic .review-word { text-decoration: underline wavy var(--danger); text-underline-offset: .16em; }
-.mushaf-token.tashkeel-word, .flow-arabic .tashkeel-word { text-decoration: underline wavy var(--gold); text-underline-offset: .16em; }
-.mushaf-token.review-word.tashkeel-word, .flow-arabic .review-word.tashkeel-word { text-decoration: underline wavy var(--danger); }
-/* Graded mistake history: the wash deepens and the underline firms up the more
-   often a word was flagged; resolved flags score half, dismissed are omitted. */
+/* A mistake is red text only: nothing on the page is underlined while reciting.
+   The extra classes outrank hint/practice colours; hidden words stay hidden. */
+.mushaf-token.quran-word.review-word:not(.hidden-word), .flow-arabic .review-word:not(.hidden-flow-word) { color: var(--danger); text-decoration: none; }
+/* Graded mistake history (shown only while not reciting): the wash deepens the
+   more often a word was flagged; resolved flags score half, dismissed are omitted. */
 .mushaf-token.history-heat-1, .flow-arabic .history-heat-1, .heat-swatch.history-heat-1 { background: color-mix(in srgb, var(--danger-soft) 35%, transparent); border-radius: 3px; }
-.mushaf-token.review-word.history-heat-1, .flow-arabic .review-word.history-heat-1 { text-decoration: none; }
-.mushaf-token.history-heat-2, .flow-arabic .history-heat-2, .heat-swatch.history-heat-2 { background: color-mix(in srgb, var(--danger-soft) 65%, transparent); border-radius: 3px; text-decoration: underline 1px solid color-mix(in srgb, var(--danger) 50%, transparent); text-underline-offset: .16em; }
-.mushaf-token.history-heat-3, .flow-arabic .history-heat-3, .heat-swatch.history-heat-3 { background: var(--danger-soft); border-radius: 3px; text-decoration: underline 2px solid var(--danger); text-underline-offset: .16em; }
+.mushaf-token.history-heat-2, .flow-arabic .history-heat-2, .heat-swatch.history-heat-2 { background: color-mix(in srgb, var(--danger-soft) 65%, transparent); border-radius: 3px; }
+.mushaf-token.history-heat-3, .flow-arabic .history-heat-3, .heat-swatch.history-heat-3 { background: var(--danger-soft); border-radius: 3px; }
 /* Hidden-verse words must not reveal their heat. */
 .mushaf-token.hidden-word.history-heat-1, .mushaf-token.hidden-word.history-heat-2, .mushaf-token.hidden-word.history-heat-3, .hidden-flow-word.history-heat-1, .hidden-flow-word.history-heat-2, .hidden-flow-word.history-heat-3 { background: transparent; text-decoration: none; }
 .reader-metrics .voice-word-count { gap: 5px; }
@@ -57,3 +78,10 @@
   }
 }
 
+/* Phone deck: the status banner sits beneath the tool icons instead of on top
+   of them, and the deck grows to fit so the Quran page keeps the rest. */
+@media (max-width: 679px) {
+  .reader-deck { height: auto; flex: 0 0 auto; min-height: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .reader-deck > .reader-voice-status,
+  .reader-deck > .reader-session-strip { position: relative; left: auto; right: auto; bottom: auto; margin: 8px 0 0; width: 100%; box-sizing: border-box; }
+}

@@ -23,7 +23,7 @@
 .reader-practice-strip > button { padding: 6px 8px; min-height: 33px; background: var(--surface); color: var(--text); border-radius: var(--r-sm); }
 .reader-practice-strip.complete { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .mushaf-token.corrected-word:not(.hidden-word), .flow-arabic .corrected-word:not(.hidden-flow-word) { color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 53%, transparent); text-decoration: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface-3) 20%, transparent); }
-.mushaf-token.hinted-word:not(.hidden-word), .flow-arabic .hinted-word:not(.hidden-flow-word) { color: var(--gold); text-decoration: underline dotted var(--gold); text-underline-offset: .15em; }
+.mushaf-token.hinted-word:not(.hidden-word), .flow-arabic .hinted-word:not(.hidden-flow-word) { color: var(--gold); }
 .theme-light .reader-practice-sheet > p, .theme-light .practice-fields label { color: var(--muted); }
 .theme-light .practice-start-actions button { color: var(--muted); border-color: var(--line); }
  @media (max-width: 400px) {.reader-practice-sheet { padding-inline: 18px; }

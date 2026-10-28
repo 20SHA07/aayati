@@ -29,7 +29,7 @@ export type Page =
   | { kind: 'account' }
   | { kind: 'settings' }
   | { kind: 'setting'; key: SettingKey }
-  | { kind: 'reader'; chapterId?: number; verseId?: number; resumeSessionId?: string; reviewWordKey?: string; initialPracticeOpen?: boolean };
+  | { kind: 'reader'; chapterId?: number; verseId?: number; resumeSessionId?: string; reviewWordKey?: string; initialPracticeOpen?: boolean; recitePrompt?: boolean };
 
 export type ManualSession = {
   id: string;

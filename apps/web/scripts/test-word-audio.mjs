@@ -19,7 +19,7 @@ const pack = {
 
 function fakeAudio(events) {
   const audio = {
-    src: '', currentTime: 0, playbackRate: 1,
+    src: '', currentTime: 0, playbackRate: 1, readyState: 1, muted: false,
     onloadedmetadata: null, ontimeupdate: null, onended: null, onerror: null,
     async play() { events.push(['play', this.src]); },
     pause() { events.push(['pause']); },
@@ -33,6 +33,9 @@ function loadModule() {
   const events = [];
   const audios = [];
   const slots = [];
+  let fetchOverride = null;
+  const frames = new Map(); let frame = 0;
+  const controller = {};
   let cursor = 0;
   const sameDeps = (a, b) => a && b && a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
   const react = {
@@ -55,21 +58,23 @@ function loadModule() {
   const sandbox = {
     exports: {},
     require(name) {
+      if (name === './audio-playback') return controller;
       if (name === 'react') return react;
       if (name === './practice-tools') return practiceTools;
       throw new Error(`Unexpected dependency: ${name}`);
     },
-    fetch: async (path) => path === '/recitation-segments/alafasy.json'
+    fetch: async (path) => fetchOverride ? fetchOverride(path) : path === '/recitation-segments/alafasy.json'
       ? { ok: true, json: async () => pack }
       : { ok: false, json: async () => ({}) },
-    requestAnimationFrame: () => 0,
-    cancelAnimationFrame: () => {},
+    requestAnimationFrame: callback => {frames.set(++frame, callback);return frame;},
+    cancelAnimationFrame: id => frames.delete(id),
   };
+  vm.runInNewContext(source('../app/audio-playback.ts'), { ...sandbox, exports: controller });
   vm.runInNewContext(source('../app/use-word-audio.ts'), sandbox);
   const flush = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
   // Simulates one component instance re-rendering with different args.
   const render = (...args) => { cursor = 0; return sandbox.exports.useWordAudio(...args); };
-  return { api: sandbox.exports, events, flush, render, createAudio: () => { const audio = fakeAudio(events); audios.push(audio); return audio; }, audios };
+  return { api: sandbox.exports, events, flush, render, createAudio: () => { const audio = fakeAudio(events); audios.push(audio); return audio; }, audios, controller, frames, setFetch: value => {fetchOverride = value;} };
 }
 
 test('wordWindow pads the segment by 100 ms on both sides', () => {
@@ -162,4 +167,49 @@ test('reciter lists merge catalog entries that re-serve a built-in reciter', () 
   const resolved = api.resolveSegmentReciter('Mishari Al-Afasy', catalog); // vm-realm object: compare fields
   assert.equal(resolved.slug, 'alafasy', 'stored preference still resolves to its pack');
   assert.equal(api.isKnownReciter('Mishari Al-Afasy', catalog), true);
+});
+
+test('play-from-word does not finish at the end of the individual word', async () => {
+  const h=loadModule(), api=h.render('Mishari Al-Afasy',h.createAudio);
+  let completed=false;const done=api.play({chapterId:1,verseId:1,position:2,from:true}).then(value=>{completed=value;});
+  await h.flush();const element=h.audios[0];element.currentTime=1.8;element.ontimeupdate?.();await h.flush();
+  assert.equal(completed,false);assert.ok(element.onended,'The rest of the verse must still be playable');
+  element.onended();await done;assert.equal(completed,true);
+});
+
+test('stop settles active playback and cancels a segment request that resolves late', async () => {
+  const h=loadModule();let release;
+  h.setFetch(()=>new Promise(resolve=>{release=resolve;}));
+  const api=h.render('Mishari Al-Afasy',h.createAudio);
+  const pending=api.play({chapterId:1,verseId:1,position:2});api.stop();
+  release({ok:true,json:async()=>pack});assert.equal(await pending,false);assert.equal(h.audios.length,0);
+  const active=api.play({chapterId:1,verseId:1,position:2});await h.flush();api.stop();
+  assert.equal(await active,false);assert.equal(h.frames.size,0);
+});
+
+test('late callbacks from a cancelled clip cannot stop or seek the replacement', async () => {
+  const h=loadModule(),api=h.render('Mishari Al-Afasy',h.createAudio);
+  const old=api.play({chapterId:1,verseId:1,position:1});await h.flush();
+  const staleEnd=h.audios[0].onended,staleMetadata=h.audios[0].onloadedmetadata;
+  const current=api.play({chapterId:1,verseId:1,position:2});await h.flush();assert.equal(await old,false);
+  staleEnd();staleMetadata();assert.equal(h.audios[1].currentTime,.9);assert.ok(h.audios[1].onended);
+  h.audios[1].onended();assert.equal(await current,true);
+});
+
+test('surah clip ignores old media time until metadata and seek complete, then stops on a frame', async () => {
+  const h=loadModule(),audio=h.createAudio();audio.readyState=0;audio.currentTime=200;audio.seeking=true;
+  let times=[];const clip=h.controller.startAudioPlayback(audio,{url:'surah.mp3',startSeconds:10,endSeconds:12,rate:.75,onTime:value=>times.push(value)});
+  audio.ontimeupdate();assert.equal(audio.muted,true);assert.deepEqual(times,[]);
+  audio.onloadedmetadata();audio.ontimeupdate();assert.ok(audio.onended);assert.deepEqual(times,[]);
+  audio.seeking=false;audio.onseeked();assert.equal(audio.muted,false);assert.deepEqual(times,[10]);
+  audio.currentTime=12;const frame=h.frames.values().next().value;frame();
+  assert.equal(await clip.completion,true);assert.equal(audio.onloadedmetadata,null);
+});
+
+test('word padding stays inside surah ayah bounds and missing from-word timings use the ayah start', async () => {
+  const h=loadModule();const ayah={url:'surah.mp3',startMs:10000,endMs:12000,segments:[[1,10000,11000],[2,11000,12000]]};
+  assert.equal(h.api.wordWindow(ayah,1).startSeconds,10);assert.equal(h.api.wordWindow(ayah,2).endSeconds,12);
+  h.setFetch(async()=>({ok:true,json:async()=>({audioBase:'https://audio.example/',ayahs:{'1:1':ayah}})}));
+  const api=h.render('Mishari Al-Afasy',h.createAudio);const done=api.play({chapterId:1,verseId:1,position:99,from:true});await h.flush();
+  assert.equal(h.audios[0].currentTime,10);api.stop();assert.equal(await done,false);
 });

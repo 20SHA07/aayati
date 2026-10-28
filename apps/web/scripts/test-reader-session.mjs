@@ -279,18 +279,20 @@ test('legacy forward evidence remains intact while continuation returns to the m
 test('a confirmed skipped-word blocker upgrades an uncertain review without losing its original flag time', () => {
   const journal = new ReaderSessionJournal();
   journal.begin(options(), clock(0));
-  journal.recordFinal(snapshot(['1:1:1', '1:1:2'], { ignoredTokenCount: 1 }), clock(2));
+  journal.recordFinal(snapshot(['1:1:1', '1:1:2'], { issue: { kind: 'different', wordKey: '1:1:3', heardText: 'خطا' }, nextWordKey: '1:1:3' }), clock(2));
   const blocked = valid(journal.recordFinal(snapshot([], { blockedWordKey: '1:1:3', nextWordKey: '1:1:3', skippedWordKeys: ['1:1:3'] }), clock(4)));
-  assert.deepEqual(blocked.reviewWords, [{ key: '1:1:3', reason: 'skipped', flaggedAt: clock(2).iso }]);
+  assert.deepEqual(blocked.reviewWords, [{ key: '1:1:3', reason: 'skipped', flaggedAt: clock(2).iso, issueKind: 'different', heardText: 'خطا' }]);
   assert.equal(blocked.resumeWordKey, '1:1:3');
 });
 
-test('unrelated speech does not invent a review item, but an uncertain forward word is recorded precisely', () => {
+test('unrelated speech or unexplained trailing tokens never invent a review item', () => {
   const journal = new ReaderSessionJournal();
   journal.begin(options(), clock(0));
   assert.deepEqual(journal.recordFinal(snapshot([], { ignoredTokenCount: 3 }), clock(1)).reviewWords, []);
-  const uncertain = journal.recordFinal(snapshot(['1:1:1', '1:1:2'], { ignoredTokenCount: 1 }), clock(3));
-  assert.deepEqual(uncertain.reviewWords, [{ key: '1:1:3', reason: 'uncertain', flaggedAt: clock(3).iso }]);
+  // A phrase cut mid-word leaves a fragment; the reciter made no mistake.
+  const clipped = journal.recordFinal(snapshot(['1:1:1', '1:1:2'], { ignoredTokenCount: 1 }), clock(3));
+  assert.deepEqual(clipped.reviewWords, []);
+  assert.equal(clipped.resumeWordKey, '1:1:3');
 });
 
 test('midnight splits continuous listening and attributes each subsequent final to its new local day', () => {

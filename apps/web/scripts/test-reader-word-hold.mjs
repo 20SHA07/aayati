@@ -55,9 +55,9 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
       effects.push(() => { slots[index].cleanup?.(); slots[index].cleanup = callback(); });
     }
   };
-  const wordAudioCalls = []; let wordAudioGate = null;
+  const wordAudioCalls = []; const wordAudioLiveStates = []; let wordAudioGate = null;
   const wordAudioStub = { hasSegments: true,
-    play(options) { wordAudioCalls.push(options); return wordAudioGate ? wordAudioGate.promise : Promise.resolve(); },
+    play(options) { wordAudioCalls.push(options); wordAudioLiveStates.push(voiceStatus); return wordAudioGate ? wordAudioGate.promise : Promise.resolve(true); },
     stop() {} };
   const react = {
     Fragment: 'Fragment',
@@ -168,9 +168,9 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async unmount() { for (const slot of slots) slot?.cleanup?.(); await settle(); },
     current() { return store.getSnapshot().sessions[0] ?? null; },
     voiceStatus() { return voiceStatus; },
-    wordAudioCalls,
+    wordAudioCalls, wordAudioLiveStates,
     holdWordAudio() { let release; wordAudioGate = { promise: new Promise((resolve) => { release = resolve; }), release }; },
-    releaseWordAudio() { wordAudioGate?.release(); wordAudioGate = null; },
+    releaseWordAudio() { wordAudioGate?.release(true); wordAudioGate = null; },
     currentWords() { return nodes((node) => node.props['data-reader-page'] && !node.props['data-neighbor']).flatMap((surface) => nodes((node) => node.props['data-word-key'], surface)); },
     hold() { return nodes((node) => node.props.className === 'reader-word-hold'); },
     devReport() { return nodes((node) => node.props.className === 'reader-dev-report'); },
@@ -838,6 +838,21 @@ test('Book layout exposes canonical Arabic only for revealed words and hides dec
   assert.equal(host.text(canonical[0]),pageWords(1)[0].text);
 });
 
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: unexplained trailing tokens neither mark, reveal nor hint the next word`, async () => {
+  const host = readerHost({ layout, preferences: { followPastMistakes: true } });
+  await host.ready(); await host.click('Start recitation');
+  // A forced phrase cut can end on fragments that match nothing.
+  await host.emit('بسم الله كتاب قلم');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1', '1:1:2']);
+  assert.deepEqual(host.current().reviewWords, []);
+  assert.deepEqual(host.notifications(), []);
+  const next = host.currentWords().find((node) => node.props['data-word-key'] === '1:1:3');
+  assert.equal(next.props['data-recitation-waiting'], undefined);
+  assert.notEqual(next.props['data-recitation-evidence'], 'hint');
+  assert.doesNotMatch(next.props.className, /review-word/);
+  assert.match(next.props.className, /hidden-(?:flow-)?word/);
+});
+
 for (const layout of ['Book', 'Quran Text']) test(`${layout}: keep-following marks the missed word for review while later words still confirm`, async () => {
   const host = readerHost({ layout, preferences: { followPastMistakes: true } });
   await host.ready(); await host.click('Start recitation');
@@ -940,4 +955,100 @@ test('the Go-to field lists matching surahs and rejects bad references', async (
   assert.match(host.text(drawer()), /No such verse/);
   await gotoEnter(host, drawer);
   assert.match(host.text(drawer()), /No such verse/); // still in the drawer — no navigation happened
+});
+
+
+test('tentative progress cannot steer expected words away from the confirmed starting place', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation');
+  assert.ok(host.biasCalls.length > 0, 'a selected place primes context before the first transcript');
+  const initial = host.biasCalls.at(-1);
+  const reference = json('/quran-reference-v1.json').words;
+  assert.equal(initial[0], reference[0]);
+  await host.emit('بسم الله الرحمن الرحيم', false, 'provisional');
+  assert.equal(host.count(), '0 words');
+  assert.deepEqual(host.biasCalls.at(-1), initial);
+  const count = host.biasCalls.length;
+  await host.emit('بسم الله الرحمن الرحيم الحمد لله', false, 'provisional');
+  assert.equal(host.biasCalls.length, count, 'another tentative guess cannot change decoder context');
+  await host.emit('بسم الله الرحمن الرحيم', true, 'provisional');
+  assert.equal(host.count(), '4 words');
+  assert.equal(host.biasCalls.at(-1)[0], reference[4]);
+  await host.unmount();
+});
+
+
+for (const layout of ['Book', 'Quran Text']) test(`${layout}: microphone revisions never rehide already displayed words or award them credit`, async () => {
+  const host = readerHost({ layout }); await host.ready(); await host.click('Start recitation');
+  await host.emit('بسم الله الرحمن الرحيم', false, 'changing');
+  await host.emit('بسم الله', false, 'changing');
+  await host.emit('بسم الله الرحمن', false, 'changing');
+  const word = (key) => host.currentWords().find((node) => node.props['data-word-key'] === key);
+  assert.match(word('1:1:3').props.className, /active-word/, 'the current hypothesis moves the cursor despite an older held word');
+  await host.emit('بسم الله', true, 'changing');
+  await host.emit('', true, 'silence');
+  assert.equal(host.count(), '2 words');
+  assert.deepEqual(host.current().confirmedWordKeys, ['1:1:1', '1:1:2']);
+  for (const key of ['1:1:3', '1:1:4']) {
+    assert.doesNotMatch(word(key).props.className, /hidden-(?:flow-)?word/);
+    assert.equal(word(key).props['data-recitation-evidence'], 'unconfirmed');
+  }
+  assert.match(word('1:2:1').props.className, /hidden-(?:flow-)?word/, 'unheard words stay hidden');
+  await host.click('Stop recitation');
+  assert.doesNotMatch(word('1:1:4').props.className, /hidden-(?:flow-)?word/, 'pause retains the visual preview');
+  await host.click('Start recitation');
+  assert.match(word('1:1:4').props.className, /hidden-(?:flow-)?word/, 'a fresh attempt clears unconfirmed previews');
+  assert.equal(host.count(), '2 words');
+  await host.unmount();
+});
+
+test('practice context contains only words inside the chosen verse range', async () => {
+  const host = readerHost(); await host.ready();
+  await host.practice({ chapterId: 1, firstVerse: 1, lastVerse: 1 });
+  await host.click('Start recitation');
+  const reference = json('/quran-reference-v1.json').words;
+  assert.deepEqual(host.biasCalls.at(-1), [...new Set(reference.slice(0, 4))]);
+  await host.emit('بسم الله الرحمن الرحيم', true, 'practice-final');
+  assert.deepEqual(host.biasCalls.at(-1), []);
+  await host.unmount();
+});
+
+for (const layout of ['Book','Quran Text']) test(`${layout}: listening reveals words across gaps without awarding progress or rehiding them on Stop`, async () => {
+  const h=readerHost({layout});await h.ready();await h.click('Listen and practise');
+  let sheet=h.nodes(n=>n.type==='ReaderPracticeSheet')[0];
+  sheet.props.onListeningWord('1:1:1');await h.settle();
+  sheet=h.nodes(n=>n.type==='ReaderPracticeSheet')[0];sheet.props.onListeningWord(null);await h.settle();
+  const word=h.currentWords().find(n=>n.props['data-word-key']==='1:1:1');
+  assert.doesNotMatch(word.props.className,/hidden-(?:flow-)?word/);
+  assert.equal(word.props['data-recitation-evidence'],'listening');assert.equal(h.count(),'0 words');
+  h.nodes(n=>n.type==='ReaderPracticeSheet')[0].props.onClose();await h.settle();
+  assert.doesNotMatch(h.currentWords().find(n=>n.props['data-word-key']==='1:1:1').props.className,/hidden-(?:flow-)?word/);
+  await h.click('Start recitation');
+  assert.match(h.currentWords().find(n=>n.props['data-word-key']==='1:1:1').props.className,/hidden-(?:flow-)?word/,'A memory attempt resets the listening preview');
+  await h.emit('بسم الله الرحمن الرحيم');await h.click('Stop recitation');
+  assert.equal(h.count(),'4 words');
+  assert.doesNotMatch(h.currentWords().find(n=>n.props['data-word-key']==='1:1:1').props.className,/hidden-(?:flow-)?word/);
+  await h.unmount();
+});
+
+test('word playback releases the microphone before sound and cannot resume after leaving', async () => {
+  const h=readerHost();await h.ready();await h.click('Start recitation');await h.emit('بسم الرحمن الرحيم');
+  h.holdWordAudio();h.currentWords().find(n=>n.props['data-word-key']==='1:1:2').props.onClick();await h.settle();
+  assert.equal(h.wordAudioCalls.length,1);assert.equal(h.wordAudioLiveStates[0],'ready');
+  await h.active(false);h.releaseWordAudio();await h.settle();assert.equal(h.voiceStatus(),'ready');
+  await h.active(true);assert.equal(h.voiceStatus(),'ready');await h.unmount();
+});
+
+test('a completed word clip resumes the same recitation only while its request remains current', async () => {
+  const h=readerHost();await h.ready();await h.click('Start recitation');await h.emit('بسم الرحمن الرحيم');
+  const id=h.current().id;h.holdWordAudio();h.currentWords().find(n=>n.props['data-word-key']==='1:1:2').props.onClick();await h.settle();
+  h.releaseWordAudio();await h.settle();assert.equal(h.voiceStatus(),'listening');assert.equal(h.current().id,id);await h.unmount();
+});
+
+test('untimed listening reveals the verse without a false current-word marker or reading credit', async () => {
+  const h=readerHost();await h.ready();await h.click('Listen and practise');
+  const sheet=h.nodes(n=>n.type==='ReaderPracticeSheet')[0];sheet.props.onListeningVerse('1:1');await h.settle();
+  const words=h.currentWords().filter(n=>n.props['data-word-key']?.startsWith('1:1:'));
+  assert.equal(words.length,4);assert.ok(words.every(n=>!n.props.className.includes('hidden-word')));
+  assert.ok(words.every(n=>!n.props['data-listening-word']));assert.equal(h.count(),'0 words');
+  await h.unmount();
 });

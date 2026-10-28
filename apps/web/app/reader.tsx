@@ -48,7 +48,7 @@ import { VoicePackSheet } from './voice-pack-sheet';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
 import { getRecitationResumeWordKey, ReaderSessionJournal } from './reader-session';
-import { getWordPage, parseWordKey, type RecitationSession } from './recitation-sessions';
+import { getVerseWordKeys, getWordPage, parseWordKey, type RecitationSession } from './recitation-sessions';
 import { mistakeHeat } from './mistake-heat';
 import { deleteSessionRecordings, saveRecording } from './session-recordings';
 import { useRecitationSessions } from './use-recitation-sessions';
@@ -244,7 +244,7 @@ function useReaderDialogFocus(dialogRef: React.RefObject<HTMLElement | null>, on
   }, [dialogRef]);
 }
 
-export function ReaderPage({ preferences, updatePreferences, onBack, onSettings, initialChapterId, initialVerseId, resumeSessionId, reviewWordKey, onSessionSaved, onReview, initialPracticeOpen = false, isActive = true }: { preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onBack: () => void; onSettings: () => void; initialChapterId?: number; initialVerseId?: number; resumeSessionId?: string; reviewWordKey?: string; onSessionSaved?: (id: string) => void; onReview?: () => void; isActive?: boolean; initialPracticeOpen?: boolean }) {
+export function ReaderPage({ preferences, updatePreferences, onBack, onSettings, initialChapterId, initialVerseId, resumeSessionId, reviewWordKey, onSessionSaved, onReview, initialPracticeOpen = false, recitePrompt = false, isActive = true }: { preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void; onBack: () => void; onSettings: () => void; initialChapterId?: number; initialVerseId?: number; resumeSessionId?: string; reviewWordKey?: string; onSessionSaved?: (id: string) => void; onReview?: () => void; isActive?: boolean; initialPracticeOpen?: boolean; recitePrompt?: boolean }) {
   const [chapterId, setChapterId] = useState(1);
   const [pageNumber, setPageNumber] = useState(1);
   const [mushafManifest, setMushafManifest] = useState<MushafManifest>(fallbackMushafManifest);
@@ -269,7 +269,6 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const [testMode, setTestMode] = useState(false);
   const [correctedKeys, setCorrectedKeys] = useState<string[]>([]);
   const [pausedForWord, setPausedForWord] = useState<string | null>(null);
-  const [unclearWordKey, setUnclearWordKey] = useState<string | null>(null);
   const referenceWindowRef = useRef<RecitationReferenceWindow | null>(null);
   const referenceTextRef = useRef<readonly string[] | null>(null);
   const startLocatorRef = useRef<{ locator: QuranRecitationLocator; text: readonly string[]; intent: number } | null>(null);
@@ -300,7 +299,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const [wordGlossChapter, setWordGlossChapter] = useState<{ key: string; data: WordTranslationChapter | null } | null>(null);
   const [wordGlossPage, setWordGlossPage] = useState<{ id: string; chapters: Record<number, WordTranslationChapter | null> } | null>(null);
   const [tajweedWords, setTajweedWords] = useState<Record<string, string> | null>(null);
+  const [listeningVerseStartKey, setListeningVerseStartKey] = useState<string | null>(null);
   const [listeningWordKey, setListeningWordKey] = useState<string | null>(null);
+  const [listeningRevealedKeys, setListeningRevealedKeys] = useState<Set<string>>(() => new Set());
+  const wordPlaybackRef = useRef(0);
+  const audioResumeForRef = useRef<{ request: number; intent: number } | null>(null);
   const wordAudio = useWordAudio(preferences.reciter);
   // Word-by-word translations: one fetch for the context dialog's verse and
   // one per chapter on the current page (Translation / Transliteration view).
@@ -333,6 +336,9 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const [voicePackOpen, setVoicePackOpen] = useState(false);
   const [alignment, setAlignment] = useState<AlignmentSnapshot | null>(null);
   const [carried, setCarried] = useState<{ tentative: string[]; active: string | null } | null>(null);
+  // Display history only: revising a transcript must not hide words the reader
+  // has already seen. These keys never enter the journal's confirmed progress.
+  const [recitationPreviewKeys, setRecitationPreviewKeys] = useState<Set<string>>(() => new Set());
   const [confirmedReviewKeys, setConfirmedReviewKeys] = useState<string[]>([]);
   const [confirmedPage, setConfirmedPage] = useState<number | null>(null);
   const [recentReads, setRecentReads] = useState<VerseReference[]>(initialRecentReads);
@@ -374,7 +380,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const { elapsed, micLevel } = voice;
   const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';
   // eslint-disable-next-line -- clearCarriedAlignment is a hoisted function declared below
-  useEffect(() => { if (recitation === 'idle') clearCarriedAlignment(); }, [recitation]);
+  useEffect(() => { if (recitation === 'idle') clearCarriedAlignment(false); }, [recitation]);
   const chapterRequestRef = useRef(0);
   const toastTimerRef = useRef<number | null>(null);
   useEffect(() => {
@@ -417,28 +423,54 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const tentativeKeys = useMemo(() => new Set(recitation === 'idle' ? [] : [...(alignment?.tentativeWordKeys ?? []), ...(carried?.tentative ?? [])].filter((key) => !followedKeys.has(key))), [alignment, carried, followedKeys, recitation]);
   const reviewKeys = useMemo(() => new Set([...(currentSession?.reviewWords.filter((word) => !word.resolvedAt && !word.dismissedAt).map((word) => word.key) ?? []), ...confirmedReviewKeys]), [confirmedReviewKeys, currentSession]);
   const tashkeelKeys = useMemo(() => new Set(preferences.detectTashkeel ? (currentSession?.reviewWords.filter((word) => word.reason === 'tashkeel' && !word.resolvedAt && !word.dismissedAt).map((word) => word.key) ?? []) : []), [currentSession, preferences.detectTashkeel]);
-  const historyHeat = useMemo(() => (preferences.mistakeHistory ? mistakeHeat(sessions) : new Map<string, 1 | 2 | 3>()), [preferences.mistakeHistory, sessions]);
+  // Past sessions' mistakes are a reading aid. While reciting, only this
+  // session's mistakes are marked, so an old flag never looks like a new one.
+  const historyHeat = useMemo(() => (preferences.mistakeHistory && recitation === 'idle' ? mistakeHeat(sessions) : new Map<string, 1 | 2 | 3>()), [preferences.mistakeHistory, recitation, sessions]);
   const hintedKeys = useMemo(() => new Set(hintedWordKeys), [hintedWordKeys]);
   const blockedWordKey = alignment?.blockedWordKey ?? null;
   // In continue mode an issue is review evidence, not a hold: only a real
   // blocked position or a prompt pause shows the waiting banner.
-  const waitingWordKey = (recitation !== 'idle' ? (alignment?.continuesPastIssues ? undefined : alignment?.issue?.wordKey) ?? blockedWordKey : pausedForWord) ?? unclearWordKey;
+  const waitingWordKey = (recitation !== 'idle' ? (alignment?.continuesPastIssues ? undefined : alignment?.issue?.wordKey) ?? blockedWordKey : pausedForWord);
   useEffect(() => {
     if (!preferences.tajweedColors && !waitingWordKey) return;
     let active = true;
     void loadTajweedWords().then((words) => { if (active) setTajweedWords(words); });
     return () => { active = false; };
   }, [preferences.tajweedColors, waitingWordKey]);
+  function showListeningWord(key: string | null) {
+    if (!readerMountedRef.current) return;
+    setListeningWordKey(key); setListeningVerseStartKey(null);
+    if (key) setListeningRevealedKeys(current => current.has(key) ? current : new Set([...current, key]));
+  }
+  function showListeningVerse(key: string) {
+    if (!readerMountedRef.current) return;
+    const keys = getVerseWordKeys(key);
+    setListeningVerseStartKey(keys[0] ?? null);
+    setListeningRevealedKeys(current => new Set([...current, ...keys]));
+  }
+  function cancelWordPlayback() {
+    wordPlaybackRef.current++; audioResumeForRef.current = null; wordAudio.stop();
+  }
   function playWordAudio(key: string, fromWord = false) {
-    const [chapterId, verseId, position] = key.split(':').map((part) => Number(part));
+    const [chapterId, verseId, position] = key.split(':').map(Number);
     if (!chapterId || !verseId) return;
     const wasLive = recitation === 'live';
-    const resume = () => { if (wasLive) setAudioResumeAt((count) => count + 1); };
-    if (position) void wordAudio.play({ chapterId, verseId, position, from: fromWord }).then(resume, resume);
-    else void wordAudio.play({ chapterId, verseId }).then(resume, resume);
-    if (wasLive) void stopRecitation();
+    const resumeAfter = wasLive || audioResumeForRef.current?.request === wordPlaybackRef.current;
+    const stopped = wasLive ? stopRecitation() : Promise.resolve();
+    const request = ++wordPlaybackRef.current;
+    const intent = recordingIntentRef.current;
+    audioResumeForRef.current = resumeAfter ? { request, intent } : null;
+    const current = () => request === wordPlaybackRef.current && intent === recordingIntentRef.current && readerMountedRef.current && isActive && !document.hidden;
+    void stopped.then(async () => {
+      if (!current()) return false;
+      return wordAudio.play({ chapterId, verseId, ...(position ? { position, from: fromWord } : {}) });
+    }).then(completed => {
+      if (completed && resumeAfter && current()) { audioResumeForRef.current = { request, intent }; setAudioResumeAt(count => count + 1); }
+    }).catch(() => { if (current()) flash('The recording could not play. Please try again.'); });
   }
-  const activeWordKey = carried?.active ?? alignment?.activeWordKey ?? selectedWordKey;
+  const liveActiveWordKey = alignment?.tentativeWordKeys.length || alignment?.issue || alignment?.blockedWordKey
+    ? alignment?.activeWordKey : carried?.active ?? alignment?.activeWordKey;
+  const activeWordKey = listeningWordKey ?? listeningVerseStartKey ?? liveActiveWordKey ?? selectedWordKey;
   const activeGlobalWord = activeWordKey ? allWords.findIndex((word) => referenceWordKey(word) === activeWordKey) : -1;
   const activeReference = activeGlobalWord >= 0 ? allWords[activeGlobalWord] ?? null : null;
   const displayReference = activeReference ?? selectedReference ?? { chapterId: pageMeta.first[0], verseId: pageMeta.first[1] };
@@ -457,7 +489,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const ayahMeta = getAyahMeta(findAyahIdBySurah(surah(displayReference.chapterId), ayah(displayReference.verseId)));
   const hintStartKey = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : null);
   const availableHintKeys = allWords.filter((word) => !practiceRange || wordInPracticeRange(word, practiceRange)).map(referenceWordKey);
-  const visibleHintKeys = new Set([...followedKeys, ...tentativeKeys, ...hintedKeys, ...(waitingWordKey ? [waitingWordKey] : [])]);
+  const visibleHintKeys = new Set([...followedKeys, ...tentativeKeys, ...recitationPreviewKeys, ...hintedKeys, ...(waitingWordKey ? [waitingWordKey] : [])]);
   const nextHint = nextHintWordKeys(availableHintKeys, visibleHintKeys, hintStartKey, false);
 
   function flash(message: string) { if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current); setToast(message); toastTimerRef.current = window.setTimeout(() => setToast(null), 1700); }
@@ -534,6 +566,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const requestId = ++chapterRequestRef.current;
     if (!beforeDisplay) cancelPageSwipe();
     if (!preserveRecitation) {
+      setListeningRevealedKeys(new Set()); setListeningWordKey(null); setListeningVerseStartKey(null);
       locationPageRetryRef.current = null;
       manualNavigationRef.current = requestId;
       try {
@@ -541,7 +574,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
         if (requestId !== chapterRequestRef.current || signal?.aborted) return false;
         alignerRef.current = null; trackingGenerationRef.current++;
         lastSnapshotRef.current = null; clearCarriedAlignment();
-        practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null); setUnclearWordKey(null);
+        practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null);
         sessionAttachedRef.current = false; explicitResumeRef.current = false;
         setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
         setSelectedWordKey(null);
@@ -590,12 +623,13 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }, [mushafScript]);
   // Word-highlighted listening: follow the spoken word across page turns.
   useEffect(() => {
-    if (!listeningWordKey) return;
-    const page = getWordPage(listeningWordKey);
-    const reference = parseWordKey(listeningWordKey);
-    if (page && reference && page !== pageNumber && !pageLoading && view === 'reader') void loadPage(page, reference);
+    const listeningKey = listeningWordKey ?? listeningVerseStartKey;
+    if (!listeningKey) return;
+    const page = getWordPage(listeningKey);
+    const reference = parseWordKey(listeningKey);
+    if (page && reference && page !== pageNumber && !pageLoading && pageError !== page && view === 'reader') void loadPage(page, reference, undefined, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- react to the highlighted word only; loadPage/pageNumber are read at fire time.
-  }, [listeningWordKey]);
+  }, [listeningWordKey, listeningVerseStartKey, pageNumber, pageLoading, pageError, view]);
 
   function extendTrackingReference() {
     const aligner = alignerRef.current;
@@ -673,14 +707,32 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (locatedFinalIdsRef.current.has(result.utteranceId)) return;
     applyTranscript(result);
   }
-  function clearCarriedAlignment() {
+  function clearCarriedAlignment(resetPreview = true) {
     carriedKeysRef.current = null;
     setCarried(null);
+    if (resetPreview) setRecitationPreviewKeys(new Set());
+  }
+  function updateVoiceBias(wordKey: string | null, force = false) {
+    const ref = referenceTextRef.current;
+    try {
+      const idx = ref && wordKey ? referenceOrdinal(wordKey) : -1;
+      const range = practiceRangeRef.current;
+      const end = range ? referenceOrdinal(practiceEndWordKey(range)) + 1 : ref?.length ?? 0;
+      if (force || idx !== biasOrdinalRef.current) {
+        biasOrdinalRef.current = idx;
+        voice.sendBias(idx >= 0 ? [...new Set(ref!.slice(idx, Math.min(idx + 40, end)))] : []);
+      }
+    } catch { biasOrdinalRef.current = -1; voice.sendBias([]); }
   }
   function applyTranscript(result: VoiceResult, followPage = true) {
     extendTrackingReference();
+    const startingWordKey = alignerRef.current?.getSnapshot().nextWordKey ?? null;
     const snapshot = alignerRef.current?.update(result);
     if (!snapshot) return;
+    if (followPage && snapshot.tentativeWordKeys.length) setRecitationPreviewKeys((current) => {
+      const added = snapshot.tentativeWordKeys.filter((key) => !current.has(key));
+      return added.length ? new Set([...current, ...added]) : current;
+    });
     // Tentative words a newer snapshot stops reporting keep their pending mark
     // until the next final judges them: a revised or truncated decode is not
     // proof they were never spoken. A held word leaves by being confirmed, by
@@ -701,22 +753,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     }
     carriedKeysRef.current = held;
     setCarried(held.length ? { tentative: held, active: previous?.activeWordKey ?? null } : null);
-    // Per-stream expected-word biasing: nudge each decode toward the next 40
-    // reference words (score 0.8 — measured neutral on clean audio, +3-9 words
-    // on real mics). Tracking mode only; an empty list keeps decode unbiased.
-    // Every stream picks up the latest set, so the expectation follows the
-    // tracked position mid-phrase: a partial that advances nextWordKey freshens
-    // the next decode's bias instead of waiting for its final. The first
-    // snapshot after any aligner reset always re-sends — the worker cleared
-    // its bias on session start.
-    const ref = referenceTextRef.current;
-    try {
-      const idx = ref && snapshot.nextWordKey ? referenceOrdinal(snapshot.nextWordKey) : -1;
-      if (idx !== biasOrdinalRef.current || !previous) {
-        biasOrdinalRef.current = idx;
-        voice.sendBias(idx >= 0 ? [...new Set(ref!.slice(idx, idx + 40))] : []);
-      }
-    } catch { biasOrdinalRef.current = -1; voice.sendBias([]); }
+    // A provisional guess must not teach the next decode to expect its own
+    // prediction. Only settled progress moves the context; the first partial
+    // may prime it from the selected/located starting word, before that guess.
+    if (result.isFinal || !previous) {
+      updateVoiceBias(result.isFinal ? snapshot.nextWordKey : startingWordKey, !previous);
+    }
     setAlignment(snapshot);
     voice.diagnostics.note('aligner', { isFinal: result.isFinal, utteranceId: result.utteranceId, confirmed: snapshot.confirmedWordKeys.length, tentative: snapshot.tentativeWordKeys.length, matched: snapshot.matchedWordKeys.length, blocked: snapshot.blockedWordKey, issue: snapshot.issue ? { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey } : null, ignoredTokens: snapshot.ignoredTokenCount, next: snapshot.nextWordKey });
     // A revised partial can clear a visual hold. Only a settled correction
@@ -724,27 +766,23 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // Final audio draining on exit is saved silently.
     if (result.isFinal) {
       const issueKey = snapshot.issue?.wordKey ?? snapshot.blockedWordKey;
-      // Mirrors journal.recordFinal: only a final that genuinely matched a
-      // phrase may flag the next position. Unrelated or clipped speech that
-      // placed nothing must not underline a word the reciter never reached.
-      const unclear = !issueKey && snapshot.ignoredTokenCount > 0 && snapshot.matchedWordKeys.length > 0 ? snapshot.nextWordKey : null;
-      setUnclearWordKey(unclear);
-      if (hiddenLive && (issueKey || unclear)) {
-        const shownKey = issueKey ?? unclear!;
-        journalRef.current.recordHints([shownKey]);
-        setHintedWordKeys((current) => current.includes(shownKey) ? current : [...current, shownKey]);
+      // Only a real mistake reveals and marks a word. Unexplained tokens (often
+      // a phrase cut mid-word) are not evidence the reciter got anything wrong.
+      if (hiddenLive && issueKey) {
+        journalRef.current.recordHints([issueKey]);
+        setHintedWordKeys((current) => current.includes(issueKey) ? current : [...current, issueKey]);
       }
       const corrected = lastIssueRef.current;
       if (corrected && snapshot.matchedWordKeys.includes(corrected)) {
         if (correctedTimerRef.current) window.clearTimeout(correctedTimerRef.current);
         setCorrectedKeys([corrected]);
         correctedTimerRef.current = window.setTimeout(() => setCorrectedKeys([]), 1800);
-        setPausedForWord(null); setUnclearWordKey(null);
+        setPausedForWord(null);
       }
       if (!issueKey) warning.clear();
       setConfirmedReviewKeys(preferences.detectMistakes ? (snapshot.issues?.length ? snapshot.issues.map((item) => item.wordKey) : issueKey ? [issueKey] : []) : []);
       persistSession(journalRef.current.recordFinal(snapshot, sessionClock(), preferences.detectMistakes));
-      for (const flagged of [issueKey, unclear, ...(snapshot.issues ?? []).map((item) => item.wordKey)]) if (flagged) voice.recording.noteFlag(flagged);
+      for (const flagged of [issueKey, ...(snapshot.issues ?? []).map((item) => item.wordKey)]) if (flagged) voice.recording.noteFlag(flagged);
       // Diacritic check: only letters the engine actually vocalized count.
       // Unmarked heard text carries no evidence and flags nothing.
       if (preferences.detectTashkeel && snapshot.matchedWordKeys.length) {
@@ -799,6 +837,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     voiceSearchRef.current = false; voiceSearchAcceptResultsRef.current = false;
     locationPageRetryRef.current = null;
     preserveWarningRef.current = false; warning.prepare();
+    cancelWordPlayback(); setListeningRevealedKeys(new Set()); setListeningWordKey(null); setListeningVerseStartKey(null);
     const attempt = {}; startAttemptRef.current = attempt;
     try {
     // Unlock audio during the tap. Loading a distant page/reference below can
@@ -841,11 +880,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     lastSnapshotRef.current = null; clearCarriedAlignment();
     wordPagesRef.current.clear(); wordTextRef.current.clear(); extendTrackingReference();
     setSelectedWordKey(wordKey); setSelectedReference(reference);
-    setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setPausedForWord(null); setUnclearWordKey(null); setPracticeComplete(false);
+    setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setPausedForWord(null); setPracticeComplete(false);
     sessionAttachedRef.current = true;
     const started = await voice.start();
     if (intent !== recordingIntentRef.current) return;
     if (started) {
+      if (!findStart) updateVoiceBias(wordKey, true);
       voice.diagnostics.note('session', { wordKey, findStart, resume, hidden: hiddenLive, page: pageNumber, practiceRange: !!practiceRangeRef.current });
       pendingDraftRef.current = null;
       if (!persistSession(journalRef.current.begin({ sessionId: draftId, segmentId: crypto.randomUUID(), kind: 'recitation', wordKey, memorization: hiddenLive, hintedWordKeys: segmentHints, resume: true }, sessionClock()))) { setVoicePackOpen(true); return; }
@@ -868,6 +908,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     }
   }
   async function stopRecitation(status: RecitationSession['status'] = 'paused', immediate = false, preserveCue = false) {
+    cancelWordPlayback();
     if (voiceSearchRef.current) { await stopVoiceSearch(); return; }
     if (!preserveCue) { preserveWarningRef.current = false; warning.stop(); }
     recordingIntentRef.current++;
@@ -898,6 +939,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   useEffect(() => {
     if (audioResumeHandledRef.current === audioResumeAt || voice.status !== 'ready') return;
     audioResumeHandledRef.current = audioResumeAt;
+    const resume = audioResumeForRef.current;
+    if (!resume || resume.request !== wordPlaybackRef.current || resume.intent !== recordingIntentRef.current || !isActive || document.hidden) return;
     void startRecitation().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- resume when the token changes or the mic becomes ready; startRecitation is read at fire time.
   }, [audioResumeAt, voice.status]);
@@ -915,7 +958,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     lastSnapshotRef.current = null; clearCarriedAlignment();
     setCurrentSession(null); setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null);
     setSelectedWordKey(null); setSessionSaved(true);
-    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); setUnclearWordKey(null); lastIssueRef.current = null;
+    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); lastIssueRef.current = null;
   }
   async function selectRecitationVerse(reference: VerseReference) {
     await loadPage(findPage(surah(reference.chapterId), ayah(reference.verseId)), reference);
@@ -948,13 +991,14 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     journalRef.current.restore(null); setCurrentSession(null); sessionAttachedRef.current = false; explicitResumeRef.current = false;
     practiceRangeRef.current = range; setPracticeRange(range); setPracticeComplete(false); setTestMode(testing);
     setSelectedWordKey(`${range.chapterId}:${range.firstVerse}:1`);
-    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); setUnclearWordKey(null); lastIssueRef.current = null;
+    setHintedWordKeys([]); setCorrectedKeys([]); setPausedForWord(null); lastIssueRef.current = null;
     updatePreferences({ hiddenVerses: true }); if (!signal) setPracticeOpen(false); setContextVerse(null);
     flash(testing ? 'Try this verse from memory. Use a hint if you need one.' : 'Your verses are ready. Tap the microphone to begin.');
   }
   async function openPractice(reference?: VerseReference) {
     await stopRecitation();
     if (reference) setSelectedReference(reference);
+    setListeningRevealedKeys(new Set()); setListeningWordKey(null);
     setContextVerse(null); setPracticeOpen(true);
   }
   async function trySample() {
@@ -1033,6 +1077,15 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   });
   const invalidateInitialRequest = useEffectEvent((requestId: number) => { if (requestId === chapterRequestRef.current) chapterRequestRef.current++; });
   const initialSessionReady = !resumeSessionId || sessionsReady;
+  // Home's Recite opens the reader and points at the microphone. Starting it
+  // needs a tap on this page: iOS Safari rejects audio started after navigation.
+  const recitePromptShownRef = useRef(false);
+  useEffect(() => {
+    if (!recitePrompt || !isActive || pageLoading || recitePromptShownRef.current) return;
+    recitePromptShownRef.current = true;
+    flash(voice.status === 'ready' ? 'Tap the microphone to start reciting' : 'Set up offline voice recognition to recite');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot prompt per opening
+  }, [recitePrompt, isActive, pageLoading]);
   useEffect(() => {
     if (!initialSessionReady) return;
     const requestId = ++chapterRequestRef.current;
@@ -1063,6 +1116,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     queueMicrotask(settleVoiceCheckpoint);
   }, [voice.status]);
   function interruptSession() {
+    cancelWordPlayback();
     preserveWarningRef.current = false; warning.stop();
     voiceSearchGenerationRef.current++; voiceSearchAcceptResultsRef.current = false;
     if (readerMountedRef.current) setVoiceSearch(false);
@@ -1180,8 +1234,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       const tentative = !preview && tentativeKeys.has(key);
       const waiting = !preview && key === waitingWordKey;
       const listening = !preview && key === listeningWordKey;
-      const revealed = !hiddenLive || (!preview && (waiting || tentative || followedKeys.has(key) || hintedKeys.has(key)));
-      return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-listening-word={listening || undefined} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyHeat.has(key)) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(key) ? `history-heat-${historyHeat.get(key)}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(key) ? 'tashkeel-word' : ''}`} key={key} onClick={preview ? undefined : () => setContextVerse({ chapterId: word.chapterId, verseId: word.verseId, position: word.position })}>{revealed && tajweedWords ? tajweedNode(tajweedWords, key, word.text) : word.text}{' '}</span>;
+      const revealed = !hiddenLive || (!preview && (waiting || tentative || recitationPreviewKeys.has(key) || listeningRevealedKeys.has(key) || followedKeys.has(key) || hintedKeys.has(key)));
+      return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-listening-word={listening || undefined} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : listeningRevealedKeys.has(key) ? 'listening' : recitationPreviewKeys.has(key) ? 'unconfirmed' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyHeat.has(key)) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(key) ? `history-heat-${historyHeat.get(key)}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(key) ? 'tashkeel-word' : ''}`} key={key} onClick={preview ? undefined : () => setContextVerse({ chapterId: word.chapterId, verseId: word.verseId, position: word.position })}>{revealed && tajweedWords ? tajweedNode(tajweedWords, key, word.text) : word.text}{' '}</span>;
     });
   }
 
@@ -1229,7 +1283,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const currentAyah = !preview && activeReference?.chapterId === word.chapterId && activeReference.verseId === word.verseId;
                   const tentative = !preview && word.charType === 'word' && tentativeKeys.has(referenceWordKey(word));
                   const waiting = !preview && word.charType === 'word' && referenceWordKey(word) === waitingWordKey;
-                  const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || tentative || hintedKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))));
+                  const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || tentative || recitationPreviewKeys.has(referenceWordKey(word)) || listeningRevealedKeys.has(referenceWordKey(word)) || hintedKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))));
                   const listening = !preview && word.charType === 'word' && referenceWordKey(word) === listeningWordKey;
                   const similar = false;
                   const renderedText = surfaceFontFamily && word.code != null ? word.code : isEndMarker ? `۝${word.text}` : word.text;
@@ -1243,7 +1297,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                     data-recitation-waiting={waiting || undefined}
                     data-word-id={word.id}
                     data-word-key={word.charType === 'word' ? referenceWordKey(word) : undefined}
-                    data-recitation-evidence={preview || word.charType !== 'word' ? undefined : tentative ? 'tentative' : followedKeys.has(referenceWordKey(word)) ? 'confirmed' : hintedKeys.has(referenceWordKey(word)) ? 'hint' : undefined}
+                    data-recitation-evidence={preview || word.charType !== 'word' ? undefined : tentative ? 'tentative' : followedKeys.has(referenceWordKey(word)) ? 'confirmed' : hintedKeys.has(referenceWordKey(word)) ? 'hint' : listeningRevealedKeys.has(referenceWordKey(word)) ? 'listening' : recitationPreviewKeys.has(referenceWordKey(word)) ? 'unconfirmed' : undefined}
                     data-verse={referenceKey(reference)}
                     data-listening-word={listening || undefined}
                     data-char-type={word.charType}
@@ -1274,7 +1328,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {voiceSearch ? <div className="voice-search-message" role="status"><Mic aria-hidden="true" size={42} /><h2>Recite a few words</h2><p>I will look for them in the Quran. Your voice stays on this device.</p><button type="button" onClick={() => { void stopVoiceSearch(); }}>Stop voice search</button></div> : null}
       <form className="search-dock" onSubmit={(event) => { event.preventDefault(); if (searchResults[0]) openSearchResult(searchResults[0]); }}><label><Search aria-hidden="true" size={26} /><input ref={searchInputRef} aria-label="Search by chapter, verse, Arabic words, or English meaning" autoFocus enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(event.target.value); }} placeholder="Chapter, 1:4, Arabic words, English meaning…" />{query ? <button type="button" aria-label="Clear search" onClick={() => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(''); searchInputRef.current?.focus(); }}><X aria-hidden="true" size={17} /></button> : null}</label><button type="button" aria-label="Voice search" onClick={() => { searchInputRef.current?.blur(); if (voiceSearch) void stopVoiceSearch(); else void startVoiceSearch(); }}><Mic aria-hidden="true" size={24} /></button></form>
       {toast ? <Toast>{toast}</Toast> : null}
-      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} savedPack={voice.savedPack} packUpdate={voice.packUpdate} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
+      {voicePackOpen ? <VoicePackSheet desktopMode={voice.desktopMode} desktopAvailable={voice.desktopAvailable} onDesktop={voice.useDesktopEngine} onBrowser={voice.useBrowserEngine} status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} savedPack={voice.savedPack} packUpdate={voice.packUpdate} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
     </main>
   );
 
@@ -1334,9 +1388,9 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       {tajweedQuizOpen && isActive ? <TajweedQuizSheet reference={selectedReference ?? displayReference} onClose={() => setTajweedQuizOpen(false)} /> : null}
       {tajweedDrillSeeds !== null && isActive ? <TajweedDrillSheet reference={selectedReference ?? displayReference} preferences={preferences} seedWordKeys={tajweedDrillSeeds.length ? tajweedDrillSeeds : undefined} onClose={() => setTajweedDrillSeeds(null)} /> : null}
       {modeChooserOpen && isActive ? <RecitationModeSheet preferences={preferences} updatePreferences={updatePreferences} onChoose={() => void startRecitation()} onClose={() => setModeChooserOpen(false)} /> : null}
-      {practiceOpen && !tajweedQuizOpen && tajweedDrillSeeds === null && isActive ? <ReaderPracticeSheet reference={selectedReference ?? displayReference} preferences={preferences} updatePreferences={updatePreferences} onPractice={(range, signal) => preparePractice(range, false, signal)} onTest={(range, signal) => preparePractice(range, true, signal)} onListeningWord={setListeningWordKey} onTajweedQuiz={() => setTajweedQuizOpen(true)} onTajweedDrill={() => { void (async () => { if (recitation !== 'idle') await stopRecitation(); setTajweedDrillSeeds([]); })(); }} onClose={() => { setPracticeOpen(false); setListeningWordKey(null); }} /> : null}
+      {practiceOpen && !tajweedQuizOpen && tajweedDrillSeeds === null && isActive ? <ReaderPracticeSheet reference={selectedReference ?? displayReference} preferences={preferences} updatePreferences={updatePreferences} onPractice={(range, signal) => preparePractice(range, false, signal)} onTest={(range, signal) => preparePractice(range, true, signal)} onListeningWord={showListeningWord} onListeningVerse={showListeningVerse} onTajweedQuiz={() => setTajweedQuizOpen(true)} onTajweedDrill={() => { void (async () => { if (recitation !== 'idle') await stopRecitation(); setTajweedDrillSeeds([]); })(); }} onClose={() => { setPracticeOpen(false); setListeningWordKey(null); setListeningVerseStartKey(null); }} /> : null}
       {preferences.similarPhrases && isActive ? <Sheet className="reader-similar-sheet" onClose={() => updatePreferences({ similarPhrases: false })}><SimilarPhrasesPanel reference={displayReference} onSelect={(chapter, verse) => { updatePreferences({ similarPhrases: false }); changeReference(chapter, verse); }} onClose={() => updatePreferences({ similarPhrases: false })} /></Sheet> : null}
-      {voicePackOpen ? <VoicePackSheet status={voice.status} progress={voice.progress} error={voice.error ?? storageError} cacheWarning={voice.cacheWarning} transcript={voice.transcript} savedPack={voice.savedPack} packUpdate={voice.packUpdate} onLoad={voice.load} onStart={() => { void startRecitation(); }} onSample={() => { void trySample(); }} onStop={() => { void stopRecitation(); }} onCancel={() => { interruptSession(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
+      {voicePackOpen ? <VoicePackSheet desktopMode={voice.desktopMode} desktopAvailable={voice.desktopAvailable} onDesktop={voice.useDesktopEngine} onBrowser={voice.useBrowserEngine} status={voice.status} progress={voice.progress} error={voice.error ?? storageError} cacheWarning={voice.cacheWarning} transcript={voice.transcript} savedPack={voice.savedPack} packUpdate={voice.packUpdate} onLoad={voice.load} onStart={() => { void startRecitation(); }} onSample={() => { void trySample(); }} onStop={() => { void stopRecitation(); }} onCancel={() => { interruptSession(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
       {toast ? <Toast>{toast}</Toast> : null}
       {contextVerse ? <div className="verse-context" role="dialog" aria-label={`Verse ${contextVerse.chapterId}:${contextVerse.verseId} actions`}><span>{contextVerse.chapterId}:{contextVerse.verseId}</span>{contextVerse.position != null && contextGloss ? <span className="verse-context-gloss" dir="auto">{contextGloss}</span> : null}<button className="chip" type="button" onClick={() => toggleBookmark(contextVerse)}><Bookmark size={16} aria-hidden="true" />{bookmarks.some((item) => item.chapterId === contextVerse.chapterId && item.verseId === contextVerse.verseId) ? 'Remove bookmark' : 'Bookmark verse'}</button><button className="chip" type="button" onClick={() => { void selectRecitationVerse(contextVerse); }}><Mic size={16} aria-hidden="true" />Recite from here</button>{contextVerse.position != null && wordAudio.hasSegments ? <button className="chip" type="button" onClick={() => { playWordAudio(`${contextVerse.chapterId}:${contextVerse.verseId}:${contextVerse.position}`, true); setContextVerse(null); }}><Play size={16} aria-hidden="true" />Play from this word</button> : null}<button className="chip" type="button" onClick={() => { setTafsirVerse({ chapterId: contextVerse.chapterId, verseId: contextVerse.verseId }); setContextVerse(null); }}><BookOpen size={16} aria-hidden="true" />Tafsir</button><button className="icon-btn" type="button" onClick={() => setContextVerse(null)} aria-label="Close verse actions"><X aria-hidden="true" size={16} /></button></div> : null}
       {tafsirVerse ? <TafsirSheet reference={tafsirVerse} preferences={preferences} updatePreferences={updatePreferences} onClose={() => setTafsirVerse(null)} /> : null}

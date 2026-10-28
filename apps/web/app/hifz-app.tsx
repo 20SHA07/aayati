@@ -87,7 +87,7 @@ export default function HifzApp() {
     toastTimer.current = setTimeout(() => setToast(null), 3200);
   };
   const updatePreferences = (patch: Partial<Preferences>) => setPreferences((current) => ({ ...current, ...patch }));
-  const openReaderAt = (chapterId: number, verseId = 1) => push({ kind: 'reader', chapterId, verseId });
+  const openReaderAt = (chapterId: number, verseId = 1, recitePrompt = false) => push({ kind: 'reader', chapterId, verseId, recitePrompt });
   const openSession = (sessionId: string) => push({ kind: 'session-detail', sessionId });
   const resumeSession = (resumeSessionId: string) => push({ kind: 'reader', resumeSessionId });
   const openReview = () => push({ kind: 'review' });
@@ -244,7 +244,7 @@ export default function HifzApp() {
     if (current.kind === 'account') return <AccountPage onBack={back} />;
     if (current.kind === 'settings') return <SettingsHubPage onBack={back} onSetting={openSetting} onReader={() => { if (pages[index - 1]?.kind === 'reader') back(); else push({ kind: 'reader' }); }} />;
     if (current.kind === 'setting') return <SettingDetailPage settingKey={current.key} onBack={back} preferences={preferences} updatePreferences={updatePreferences} onSetting={openSetting} />;
-    return <ReaderPage isActive={index === pages.length - 1} initialPracticeOpen={current.initialPracticeOpen} initialChapterId={current.chapterId} initialVerseId={current.verseId} resumeSessionId={current.resumeSessionId} reviewWordKey={current.reviewWordKey} onSessionSaved={openSession} onReview={openReview} preferences={preferences} updatePreferences={updatePreferences} onBack={back} onSettings={() => push({ kind: 'settings' })} />;
+    return <ReaderPage isActive={index === pages.length - 1} initialPracticeOpen={current.initialPracticeOpen} recitePrompt={current.recitePrompt} initialChapterId={current.chapterId} initialVerseId={current.verseId} resumeSessionId={current.resumeSessionId} reviewWordKey={current.reviewWordKey} onSessionSaved={openSession} onReview={openReview} preferences={preferences} updatePreferences={updatePreferences} onBack={back} onSettings={() => push({ kind: 'settings' })} />;
   }
 
   const theme = preferences.theme === 'Auto' ? (systemDark ? 'dark' : 'light') : preferences.theme.toLowerCase();
