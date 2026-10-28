@@ -136,6 +136,17 @@ class AlignmentOptions {
   /// alignment continues with the later exact words.
   final bool? continuePastIssues;
 
+  /// Settle a word before its phrase ends: a word that stayed matched through
+  /// this many consecutive distinct partial transcripts of one utterance is
+  /// reported in stableWordKeys. Credit is still the final's job; this only
+  /// lets a caller show and count words sooner. 0 (default) disables.
+  final int? stablePartialUpdates;
+
+  /// Words at the end of the matched run that cannot settle yet, because the
+  /// newest words are the ones a later partial is most likely to revise.
+  /// Default: 1.
+  final int? stableHoldBackWords;
+
   /// Normalized forms of every canonical word. When provided, a near-match may
   /// also be accepted when the token's distance from the reference form is
   /// made entirely of substitutions between acoustically confused letter
@@ -153,6 +164,8 @@ class AlignmentOptions {
     this.maxTranscriptTokens,
     this.maxNearMatchEdits,
     this.continuePastIssues,
+    this.stablePartialUpdates,
+    this.stableHoldBackWords,
     this.knownWords,
   });
 }
@@ -196,6 +209,10 @@ class AlignmentSnapshot {
   /// True when this aligner continues past issues instead of holding.
   final bool continuesPastIssues;
 
+  /// Words of the open utterance that stayed matched across stablePartialUpdates
+  /// partials, excluding confirmed words. Empty when disabled or after a final.
+  final List<String> stableWordKeys;
+
   const AlignmentSnapshot({
     required this.utteranceId,
     required this.confirmedWordKeys,
@@ -211,6 +228,7 @@ class AlignmentSnapshot {
     required this.issue,
     required this.issues,
     required this.continuesPastIssues,
+    required this.stableWordKeys,
   });
 
   Map<String, dynamic> toJson() => {
@@ -228,6 +246,7 @@ class AlignmentSnapshot {
         'issue': issue?.toJson(),
         'issues': issues.map((item) => item.toJson()).toList(),
         'continuesPastIssues': continuesPastIssues,
+        'stableWordKeys': stableWordKeys,
       };
 }
 
@@ -483,6 +502,10 @@ class QuranTranscriptAligner {
   _AlignmentAttempt? _attempt;
   Set<int> _partialMatches = {};
   Set<int> _previousPartialMatches = {};
+  Map<int, int> _partialStreaks = {};
+  Set<int> _stableMatches = {};
+  final int _stableUpdates;
+  final int _stableHoldBack;
   final int _maxSkip;
   final int _maxBacktrack;
   final int _maxLeadingSkip;
@@ -496,7 +519,9 @@ class QuranTranscriptAligner {
 
   QuranTranscriptAligner(List<RecitationReferenceWord> referenceWords,
       [AlignmentOptions options = const AlignmentOptions()])
-      : _maxSkip = _boundedOption(options.maxSkipWords, 3, 0, 8),
+      : _stableUpdates = _boundedOption(options.stablePartialUpdates, 0, 0, 6),
+        _stableHoldBack = _boundedOption(options.stableHoldBackWords, 1, 0, 6),
+        _maxSkip = _boundedOption(options.maxSkipWords, 3, 0, 8),
         _maxBacktrack = _boundedOption(options.maxBacktrackWords, 8, 0, 24),
         _maxLeadingSkip =
             _boundedOption(options.maxLeadingSkipTokens, 3, 0, 8),
@@ -582,6 +607,8 @@ class QuranTranscriptAligner {
       _attempt = null;
       _previousPartialMatches = _partialMatches;
       _partialMatches = {};
+      _partialStreaks = {};
+      _stableMatches = {};
     }
     final tokens = transcriptTokens(update.text);
     final signature = jsonEncode([tokens, update.isFinal]);
@@ -709,8 +736,28 @@ class QuranTranscriptAligner {
       _retiredIds.add(update.utteranceId);
     } else {
       _partialMatches.addAll(_attempt!.matches);
+      if (_stableUpdates > 0) {
+        _trackStableWords(_attempt!.matches.toList()..sort());
+      }
     }
     return getSnapshot();
+  }
+
+  /// One distinct partial: extend the run of each matched word, drop words the
+  /// partial no longer matches, and settle those held long enough and early
+  /// enough in the matched run. Once settled a word stays until the final.
+  void _trackStableWords(List<int> matched) {
+    final present = matched.toSet();
+    _partialStreaks.removeWhere((index, _) => !present.contains(index));
+    for (var position = 0; position < matched.length; position += 1) {
+      final index = matched[position];
+      final streak = (_partialStreaks[index] ?? 0) + 1;
+      _partialStreaks[index] = streak;
+      if (streak >= _stableUpdates &&
+          matched.length - 1 - position >= _stableHoldBack) {
+        _stableMatches.add(index);
+      }
+    }
   }
 
   AlignmentSnapshot getSnapshot() {
@@ -785,6 +832,9 @@ class QuranTranscriptAligner {
               heardText: item.heardText))
           .toList(),
       continuesPastIssues: _continuePast,
+      stableWordKeys: _current?.final_ ?? false
+          ? const <String>[]
+          : keysOf(_stableMatches.where((index) => !_confirmed.contains(index))),
     );
   }
 

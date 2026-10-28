@@ -69,6 +69,15 @@ export type AlignmentOptions = {
    * until the word is heard; when true the word is reported as an issue and
    * alignment continues with the later exact words. */
   continuePastIssues?: boolean;
+  /** Settle a word before its phrase ends: a word that stayed matched through
+   * this many consecutive distinct partial transcripts of one utterance is
+   * reported in stableWordKeys. Credit is still the final's job; this only lets
+   * a caller show and count words sooner. 0 (default) disables. */
+  stablePartialUpdates?: number;
+  /** Words at the end of the matched run that cannot settle yet, because the
+   * newest words are the ones a later partial is most likely to revise.
+   * Default: 1. */
+  stableHoldBackWords?: number;
 };
 
 export type AlignmentSnapshot = {
@@ -99,6 +108,9 @@ export type AlignmentSnapshot = {
   issues: RecitationIssue[];
   /** True when this aligner continues past issues instead of holding. */
   continuesPastIssues: boolean;
+  /** Words of the open utterance that stayed matched across stablePartialUpdates
+   * partials, excluding confirmed words. Empty when disabled or after a final. */
+  stableWordKeys: string[];
 };
 
 type PreparedWord = { word: RecitationReferenceWord; key: string; forms: Set<string> };
@@ -257,6 +269,10 @@ export class QuranTranscriptAligner {
   private attempt: AlignmentAttempt | null = null;
   private partialMatches = new Set<number>();
   private previousPartialMatches = new Set<number>();
+  private partialStreaks = new Map<number, number>();
+  private stableMatches = new Set<number>();
+  private readonly stableUpdates: number;
+  private readonly stableHoldBack: number;
   private readonly maxSkip: number;
   private readonly maxBacktrack: number;
   private readonly maxLeadingSkip: number;
@@ -274,6 +290,8 @@ export class QuranTranscriptAligner {
 
   constructor(referenceWords: readonly RecitationReferenceWord[], options: AlignmentOptions = {}) {
     if ((globalThis as { __RECORD_CONFORMANCE__?: boolean }).__RECORD_CONFORMANCE__) this.__ctorArgs = [referenceWords, options];
+    this.stableUpdates = boundedOption(options.stablePartialUpdates, 0, 0, 6);
+    this.stableHoldBack = boundedOption(options.stableHoldBackWords, 1, 0, 6);
     this.maxSkip = boundedOption(options.maxSkipWords, 3, 0, 8);
     this.maxBacktrack = boundedOption(options.maxBacktrackWords, 8, 0, 24);
     this.maxLeadingSkip = boundedOption(options.maxLeadingSkipTokens, 3, 0, 8);
@@ -340,6 +358,8 @@ export class QuranTranscriptAligner {
       this.attempt = null;
       this.previousPartialMatches = this.partialMatches;
       this.partialMatches = new Set();
+      this.partialStreaks = new Map();
+      this.stableMatches = new Set();
     }
     const tokens = transcriptTokens(update.text);
     const signature = JSON.stringify([tokens, update.isFinal]);
@@ -426,8 +446,22 @@ export class QuranTranscriptAligner {
       this.retiredIds.add(update.utteranceId);
     } else {
       for (const index of this.attempt.matches) this.partialMatches.add(index);
+      if (this.stableUpdates > 0) this.trackStableWords([...this.attempt.matches].sort((a, b) => a - b));
     }
     return this.getSnapshot();
+  }
+
+  /** One distinct partial: extend the run of each matched word, drop words the
+   * partial no longer matches, and settle those held long enough and early
+   * enough in the matched run. Once settled a word stays until the final. */
+  private trackStableWords(matched: readonly number[]): void {
+    const present = new Set(matched);
+    for (const index of [...this.partialStreaks.keys()]) if (!present.has(index)) this.partialStreaks.delete(index);
+    matched.forEach((index, position) => {
+      const streak = (this.partialStreaks.get(index) ?? 0) + 1;
+      this.partialStreaks.set(index, streak);
+      if (streak >= this.stableUpdates && matched.length - 1 - position >= this.stableHoldBack) this.stableMatches.add(index);
+    });
   }
 
   getSnapshot(): AlignmentSnapshot {
@@ -460,6 +494,7 @@ export class QuranTranscriptAligner {
       issue: issues[0] ? { ...issues[0] } : null,
       issues: issues.map((item) => ({ ...item })),
       continuesPastIssues: this.continuePast,
+      stableWordKeys: this.current?.final ? [] : keys([...this.stableMatches].filter((index) => !this.confirmed.has(index))),
     };
   }
 

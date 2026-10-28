@@ -1324,6 +1324,79 @@ test('a modern-spelled hamza word anchors re-alignment like any exact word', () 
   assert.deepEqual(final.issues.map((item) => `${item.kind}:${item.wordKey}`), ['different:14:21:4']);
 });
 
+const stableFlow = (words, options = {}) => new QuranTranscriptAligner(words, { continuePastIssues: true, stablePartialUpdates: 2, ...options });
+const say = (words, from, to) => words.slice(from, to).map((word) => word.text).join(' ');
+
+test('stable words are off by default and never confirm anything themselves', () => {
+  const words = allFatihah();
+  const aligner = flow(words);
+  update(aligner, say(words, 0, 3), false);
+  const second = update(aligner, say(words, 0, 5), false);
+  assert.deepEqual(second.stableWordKeys, []);
+  assert.deepEqual(second.confirmedWordKeys, []);
+});
+
+test('a word settles after two distinct partials and the newest word is held back', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words);
+  const first = update(aligner, say(words, 0, 3), false);
+  assert.deepEqual(first.stableWordKeys, []);
+  const second = update(aligner, say(words, 0, 4), false);
+  assert.deepEqual(second.stableWordKeys, keys(words.slice(0, 3)));
+  assert.deepEqual(second.confirmedWordKeys, [], 'settling a word does not credit it');
+  // Word 4 has now been matched twice and is no longer the newest; 5 and 6 are new.
+  const third = update(aligner, say(words, 0, 6), false);
+  assert.deepEqual(third.stableWordKeys, keys(words.slice(0, 4)));
+});
+
+test('an identical partial counts once and one partial is never enough', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words);
+  update(aligner, say(words, 0, 4), false);
+  assert.deepEqual(update(aligner, say(words, 0, 4), false).stableWordKeys, []);
+  assert.deepEqual(update(aligner, say(words, 0, 4), false).stableWordKeys, []);
+});
+
+test('a word the recognizer drops from a partial starts its run again', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words);
+  update(aligner, say(words, 0, 4), false);
+  update(aligner, `${say(words, 0, 1)} كتاب`, false);
+  const back = update(aligner, say(words, 0, 5), false);
+  assert.deepEqual(back.stableWordKeys, keys(words.slice(0, 1)), 'only the word that never left has a long enough run');
+});
+
+test('a settled word stays settled until the final decides it', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words);
+  update(aligner, say(words, 0, 4), false);
+  update(aligner, say(words, 0, 5), false);
+  const revised = update(aligner, `${say(words, 0, 1)} كتاب`, false);
+  assert.deepEqual(revised.stableWordKeys, keys(words.slice(0, 4)));
+  const final = update(aligner, say(words, 0, 4), true);
+  assert.deepEqual(final.stableWordKeys, []);
+  assert.deepEqual(final.confirmedWordKeys, keys(words.slice(0, 4)));
+});
+
+test('settled words from one utterance never leak into the next', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words);
+  update(aligner, say(words, 0, 4), false, 'uA');
+  update(aligner, say(words, 0, 5), false, 'uA');
+  update(aligner, say(words, 0, 5), true, 'uA');
+  const next = update(aligner, say(words, 5, 6), false, 'uB');
+  assert.deepEqual(next.stableWordKeys, []);
+  assert.deepEqual(next.confirmedWordKeys, keys(words.slice(0, 5)));
+});
+
+test('the hold-back is configurable and the options are validated', () => {
+  const words = allFatihah();
+  const aligner = stableFlow(words, { stableHoldBackWords: 0 });
+  update(aligner, say(words, 0, 3), false);
+  assert.deepEqual(update(aligner, say(words, 0, 3) + ' ' + say(words, 3, 4), false).stableWordKeys, keys(words.slice(0, 3)));
+  assert.throws(() => stableFlow(words, { stablePartialUpdates: 9 }), RangeError);
+});
+
 const confusionWords = () => verse(11, 44);
 const confusionHeard = (heard) => [...confusionWords().slice(0, 5).map((word) => word.text), heard, ...confusionWords().slice(6, 9).map((word) => word.text)].join(' ');
 const confusionKnown = () => new Set(confusionWords().flatMap((word) => [...orthographicForms(word.text)]));

@@ -170,6 +170,8 @@ AlignmentOptions _options(Object? value) {
     maxTranscriptTokens: (map['maxTranscriptTokens'] as num?)?.toInt(),
     maxNearMatchEdits: (map['maxNearMatchEdits'] as num?)?.toInt(),
     continuePastIssues: map['continuePastIssues'] as bool?,
+    stablePartialUpdates: (map['stablePartialUpdates'] as num?)?.toInt(),
+    stableHoldBackWords: (map['stableHoldBackWords'] as num?)?.toInt(),
     knownWords: _stringSet(map['knownWords']),
   );
 }
