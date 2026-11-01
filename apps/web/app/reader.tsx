@@ -359,6 +359,17 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const voiceSearchAcceptResultsRef = useRef(false);
   const voiceSearchGenerationRef = useRef(0);
   const readerRef = useRef<HTMLElement | null>(null);
+  // The control deck floats over the page; keep the last line scrollable above it at any deck height.
+  useEffect(() => {
+    const root = readerRef.current;
+    const deck = root?.querySelector<HTMLElement>('.reader-deck');
+    if (!root || !deck) return;
+    const apply = () => root.style.setProperty('--reader-deck-clearance', `${Math.ceil(deck.offsetHeight + 32)}px`);
+    apply();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
+    observer?.observe(deck);
+    return () => observer?.disconnect();
+  });
   const [drawerOffset, setDrawerOffset] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const drawerStartY = useRef<number | null>(null);

@@ -1311,7 +1311,7 @@ to { opacity: 1; }
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
-    padding-bottom: 150px;
+    padding-bottom: var(--reader-deck-clearance, 150px);
   }
   .mushaf-viewport.layout-book .mushaf-frame.reader-neighbor { position: absolute; inset: 0; overflow: hidden; }
   .mushaf-viewport.layout-book { --responsive-quran-font: min(calc((100cqw - 28px) / 17.8), calc((760px - 22px) / var(--mushaf-line-em, 17.8)), 40px); }
