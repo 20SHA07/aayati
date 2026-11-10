@@ -1,6 +1,6 @@
 /* Shared dimensions from the recorded 440 × 955 logical-pixel app surface. */
 :root {
-  --app-safe-top: max(env(safe-area-inset-top, 0px), clamp(16px, 5.9svh, 56px));
+  --app-safe-top: max(env(safe-area-inset-top, 0px), 12px);
   --app-safe-bottom: max(env(safe-area-inset-bottom, 0px), 16px);
 }
 html, body { height: 100%; overflow: hidden; }

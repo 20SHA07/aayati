@@ -320,3 +320,12 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
   .activity-layout .activity-stats { grid-column: 1 / -1; }
 }
 
+
+/* Plan: one clear empty state instead of two unlabelled boxes. */
+.plan-empty { display: grid; justify-items: center; gap: 10px; padding: 34px 20px; border: 1px dashed var(--line); border-radius: var(--r-lg); text-align: center; }
+.plan-empty-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.plan-empty h2 { margin: 4px 0 0; font-size: 22px; font-weight: 560; }
+.goals-section.plan-empty > p { max-width: 42ch; margin: 0; padding: 0; border: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.plan-empty .primary-action { width: auto; min-width: 220px; margin-top: 8px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+/* Activity: section headings sit above their panels, not on the panel border. */
+.card.activity-tracker, .card.refined-chart { border: 0; border-radius: 0; background: transparent; }

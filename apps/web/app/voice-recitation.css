@@ -95,3 +95,7 @@
   .hidden-verse-controls > button[aria-pressed="true"] .action-label { color: var(--accent); }
   .hidden-verse-controls > button:disabled .action-label { opacity: .45; }
 }
+
+/* The setup prompt is an action, not a text field. */
+.reader-voice-status.needs-setup { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.reader-voice-status.needs-setup svg:last-child { margin-left: auto; }

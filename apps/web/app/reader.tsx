@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
+  Download,
   EyeOff,
   GripHorizontal,
   Highlighter,
@@ -1409,7 +1410,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
             {onReview ? <button type="button" role="menuitem" onClick={() => { setSessionActionsOpen(false); void stopRecitation().then(onReview); }}>Review words</button> : null}
             <button type="button" role="menuitem" onClick={() => { setSessionActionsOpen(false); setVoicePackOpen(true); }}>Voice settings</button>
           </div> : null}
-        </div> : <button className={`reader-voice-status ${voice.error ? 'has-error' : ''}`} type="button" onClick={() => setVoicePackOpen(true)} aria-label="Manage offline voice recognition">{voice.error ? 'Voice recognition needs attention · Tap to open' : recitation === 'live' ? alignment?.uncertain ? 'Listening · Repeat the phrase to help me follow' : voice.inputKind === 'sample' ? 'Following sample recitation on this device' : 'Listening on this device' : voice.status === 'starting' ? voice.inputKind === 'sample' ? 'Starting the sample…' : 'Opening the microphone…' : voice.status === 'stopping' ? 'Finishing the last phrase…' : voice.status === 'downloading' ? 'Downloading voice pack…' : voice.status === 'verifying' ? 'Checking saved voice pack…' : voice.status === 'loading' ? 'Preparing voice engine…' : voice.status === 'ready' ? 'On-device voice ready' : 'Set up offline voice recognition'}</button>}
+        </div> : <button className={`reader-voice-status ${voice.error ? 'has-error' : ''} ${!voice.error && recitation !== 'live' && !['starting', 'stopping', 'downloading', 'verifying', 'loading', 'ready'].includes(voice.status) ? 'needs-setup' : ''}`} type="button" onClick={() => setVoicePackOpen(true)} aria-label="Manage offline voice recognition">{voice.error ? 'Voice recognition needs attention · Tap to open' : recitation === 'live' ? alignment?.uncertain ? 'Listening · Repeat the phrase to help me follow' : voice.inputKind === 'sample' ? 'Following sample recitation on this device' : 'Listening on this device' : voice.status === 'starting' ? voice.inputKind === 'sample' ? 'Starting the sample…' : 'Opening the microphone…' : voice.status === 'stopping' ? 'Finishing the last phrase…' : voice.status === 'downloading' ? 'Downloading voice pack…' : voice.status === 'verifying' ? 'Checking saved voice pack…' : voice.status === 'loading' ? 'Preparing voice engine…' : voice.status === 'ready' ? 'On-device voice ready' : <><Download aria-hidden="true" size={16} /> Set up offline voice recognition<ChevronRight aria-hidden="true" size={16} /></>}</button>}
       </section>
       {preferences.developerMode && (voice.diagnostics.seconds > 0 || voice.status === 'listening') ? <button className="reader-dev-report" type="button" onClick={() => { const note = window.prompt('What went wrong? (optional note saved inside the report)'); if (note?.trim()) voice.diagnostics.note('tester-note', { text: note.trim() }); voice.diagnostics.note('dev', { action: 'manual-download' }); voice.diagnostics.downloadNow(); }}>Save bug report</button> : null}
       {tajweedQuizOpen && isActive ? <TajweedQuizSheet reference={selectedReference ?? displayReference} onClose={() => setTajweedQuizOpen(false)} /> : null}
