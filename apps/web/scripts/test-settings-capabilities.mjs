@@ -35,6 +35,7 @@ const dependencies = {
   },
   './mushaf-scripts': { defaultMushafScriptId: 'qpc-v1' },
   './bug-report-list': { BugReportList: icon },
+  './demo-data': { buildDemoSessions: () => [], isDemoSession: () => false },
   './quran-resources': { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) },
   './ui': {
     BrandMark: icon,
