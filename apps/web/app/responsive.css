@@ -42,7 +42,7 @@
 .stats-list > div { min-height: 94px; padding: 16px; }
 .period-tabs { gap: 12px; padding: 18px; }
 .goal-intro-page .subpage-scroll { max-width: 1120px; margin-inline: auto; padding: 28px 32px 48px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 24px; align-items: start; }
-.goal-hero { grid-column: 1; grid-row: 1 / 3; min-height: 620px; padding: 28px; border-radius: 18px; }
+.goal-hero { grid-column: 1; grid-row: 1 / 3; min-height: 400px; padding: 28px; border-radius: 18px; }
 .goal-hero h1 { font-size: 36px; }
 .goal-hero > p { font-size: 24px; line-height: 1.35; }
 .goal-hero blockquote { left: 30px; right: 30px; bottom: 66px; font-size: 26px; line-height: 1.35; }
