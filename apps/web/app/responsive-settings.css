@@ -150,3 +150,6 @@
 
 }
 
+
+/* Notes inside a settings card follow the card's inner padding instead of touching its edge. */
+.detail-card > .settings-service-note { margin: 2px 20px 16px; }
