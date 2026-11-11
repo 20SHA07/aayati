@@ -81,6 +81,7 @@ p.home-quiet-row { margin: 0; padding: 8px 2px; font-size: 14px; }
     grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
     grid-template-areas:
       'greeting greeting'
+      'week week'
       'hero hero'
       'today progress'
       'recent progress'
@@ -135,3 +136,17 @@ p.home-quiet-row { margin: 0; padding: 8px 2px; font-size: 14px; }
 }
 .home-today, .home-recent { min-height: 100px; }
 .home-progress { min-height: 120px; }
+
+/* Week strip: the streak as the last seven days, filled when practised. */
+.home-week { grid-area: auto; width: 100%; padding: 16px; display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--text); text-align: left; }
+.home-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.home-week-head strong { font-size: 22px; font-weight: 700; color: var(--accent); }
+.home-week-head small { font-size: 13px; color: var(--text-2); }
+.home-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.home-week-days > span { display: grid; justify-items: center; gap: 6px; }
+.home-week-days small { font-size: 12px; color: var(--text-2); }
+.home-week-days .today small { color: var(--text); font-weight: 700; }
+.home-week-days i { width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--surface-3); border-radius: 50%; }
+.home-week-days .today i { border-color: var(--accent); }
+.home-week-days .active i { border-color: var(--accent); background: var(--accent); }
+@media (min-width: 900px) { .home-week { grid-area: week; grid-template-columns: auto minmax(0, 420px); align-items: center; justify-content: space-between; padding: 18px 22px; } .home-week-head { display: grid; gap: 4px; } }
