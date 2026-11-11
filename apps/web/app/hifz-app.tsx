@@ -182,6 +182,12 @@ export default function HifzApp() {
         if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
           const merged = { ...defaultPreferences, ...saved } as Preferences;
           if (!['Auto', 'Light', 'Dark'].includes(merged.theme)) merged.theme = defaultPreferences.theme;
+          // Settings saved before stop-and-wait became the default kept "keep going" with no way to know
+          // the default had changed. Move them once; a later choice in Settings or the start sheet sticks.
+          if (saved.mistakeModeVersion !== defaultPreferences.mistakeModeVersion) {
+            merged.followPastMistakes = false; merged.detectMistakes = true; merged.mistakeSound = true;
+            merged.mistakeModeVersion = defaultPreferences.mistakeModeVersion;
+          }
           setPreferences(merged);
         }
       } catch { /* A corrupt record must not prevent opening the app. */ }

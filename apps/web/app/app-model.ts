@@ -57,6 +57,8 @@ export type Preferences = {
   mistakeVibrate: boolean;
   pauseOnMistake: boolean;
   followPastMistakes: boolean;
+  /** Bumped when the mistake defaults change, so settings saved under older defaults are moved once. */
+  mistakeModeVersion: number;
   correctedHighlight: boolean;
   sessionSound: boolean;
   sessionVibrate: boolean;
@@ -97,6 +99,7 @@ export const defaultPreferences: Preferences = {
   mistakeVibrate: true,
   pauseOnMistake: false,
   followPastMistakes: false,
+  mistakeModeVersion: 2,
   correctedHighlight: true,
   sessionSound: true,
   sessionVibrate: true,
