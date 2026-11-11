@@ -57,9 +57,13 @@ PackManifest validateManifest(dynamic value) {
 }
 
 class VoicePackManager {
-  VoicePackManager({http.Client? client}) : _client = client ?? http.Client();
+  VoicePackManager({http.Client? client, this.directory})
+      : _client = client ?? http.Client();
 
   final http.Client _client;
+
+  /// Test seam: where the pack lives instead of the app documents directory.
+  final Directory? directory;
 
   /// Base URL serving the pack contents; ends with a slash.
   static const defaultBaseUrl =
@@ -68,18 +72,54 @@ class VoicePackManager {
   static const _needed = {'models/encoder.onnx', 'models/decoder.onnx', 'models/joiner.onnx', 'models/tokens.txt', 'models/silero_vad.onnx'};
 
   Future<Directory> packDir() async {
-    final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/voice-pack');
+    final dir = directory ??
+        Directory('${(await getApplicationDocumentsDirectory()).path}/voice-pack');
     await dir.create(recursive: true);
     return dir;
   }
 
-  Future<PackManifest> fetchManifest({String baseUrl = defaultBaseUrl}) async {
+  Future<String> _fetchManifestBody(String baseUrl) async {
     final res = await _client.get(Uri.parse('${baseUrl}model-manifest.json'));
     if (res.statusCode != 200) {
       throw HttpException('Manifest fetch failed: HTTP ${res.statusCode}');
     }
-    return validateManifest(jsonDecode(res.body));
+    return res.body;
+  }
+
+  Future<PackManifest> fetchManifest({String baseUrl = defaultBaseUrl}) async =>
+      validateManifest(jsonDecode(await _fetchManifestBody(baseUrl)));
+
+  /// The manifest saved with the last pack that was made ready, or null.
+  Future<PackManifest?> savedManifest() async {
+    try {
+      final file = File('${(await packDir()).path}/model-manifest.json');
+      if (!await file.exists()) return null;
+      return validateManifest(jsonDecode(await file.readAsString()));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Makes the pack usable without asking: a verified pack is used as is, a
+  /// missing or outdated one is downloaded. When the server cannot be reached
+  /// a saved, verified pack still loads; otherwise the fetch error is rethrown.
+  Future<PackManifest> ensureReady(
+      {String baseUrl = defaultBaseUrl,
+      void Function(int received, int total)? onProgress}) async {
+    final String body;
+    try {
+      body = await _fetchManifestBody(baseUrl);
+    } catch (_) {
+      final saved = await savedManifest();
+      if (saved != null && await isReady(saved)) return saved;
+      rethrow;
+    }
+    final manifest = validateManifest(jsonDecode(body));
+    if (!await isReady(manifest)) {
+      await download(manifest, baseUrl: baseUrl, onProgress: onProgress);
+    }
+    await File('${(await packDir()).path}/model-manifest.json').writeAsString(body);
+    return manifest;
   }
 
   Future<String> _sha256Of(File file) async {
@@ -165,8 +205,8 @@ class VoicePackManager {
   /// Deletes the downloaded pack (models + manifest) so the next download
   /// starts clean.
   Future<void> remove() async {
-    final docs = await getApplicationDocumentsDirectory();
-    final dir = Directory('${docs.path}/voice-pack');
+    final dir = directory ??
+        Directory('${(await getApplicationDocumentsDirectory()).path}/voice-pack');
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 }

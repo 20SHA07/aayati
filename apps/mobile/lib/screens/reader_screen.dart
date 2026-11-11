@@ -158,17 +158,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
       setState(() => _status = 'Reference failed to load: $e');
       return;
     }
+    // Prepare the voice pack without asking: a saved pack loads from this
+    // device (also when the server is unreachable), a missing one downloads.
     try {
-      final manifest = await _pack.fetchManifest();
-      if (await _pack.isReady(manifest)) {
-        _packVersion = manifest.packVersion;
-        await _loadRecognizer();
-      } else {
-        setState(() => _status = 'Voice pack needs download — open the menu');
-      }
+      var shown = -1;
+      final manifest = await _pack.ensureReady(onProgress: (received, total) {
+        final percent = total == 0 ? 0 : (received * 100 / total).floor();
+        if (percent == shown || !mounted) return;
+        shown = percent;
+        setState(() => _status = 'Downloading voice pack… $percent%');
+      });
+      if (!mounted) return;
+      _packVersion = manifest.packVersion;
+      await _loadRecognizer();
     } catch (_) {
-      setState(() => _status =
-          _recognizer == null ? 'Pack check failed — open the menu' : 'Ready');
+      if (!mounted) return;
+      setState(() => _status = _recognizer == null
+          ? 'Voice pack unavailable — open the menu'
+          : 'Ready');
     }
     if (_recognizer != null) setState(() => _status = 'Ready');
   }
