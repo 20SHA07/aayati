@@ -365,7 +365,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const root = readerRef.current;
     const deck = root?.querySelector<HTMLElement>('.reader-deck');
     if (!root || !deck) return;
-    const apply = () => root.style.setProperty('--reader-deck-clearance', `${Math.ceil(deck.offsetHeight + 32)}px`);
+    const apply = () => {
+      root.style.setProperty('--reader-deck-clearance', `${Math.ceil(deck.offsetHeight + 32)}px`);
+      // A prompt card floating above the deck (finding the start, a held word) needs clearance too.
+      const card = root.querySelector<HTMLElement>('.reader-word-hold, .reader-hold-bar');
+      root.style.setProperty('--reader-page-clearance', `${Math.ceil(deck.offsetHeight + 32 + (card ? card.offsetHeight + 8 : 0))}px`);
+    };
     apply();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
     observer?.observe(deck);

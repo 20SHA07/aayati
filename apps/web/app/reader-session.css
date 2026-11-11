@@ -65,3 +65,17 @@
 .reader-hold-bar > button:hover { background: var(--surface-2); }
 @media (min-width: 680px) { .reader-hold-bar { width: min(calc(100% - 48px),840px); margin-block: 5px 10px; padding: 10px 10px 10px 18px; } .reader-hold-bar b { font-size: 14px; } .reader-hold-bar small { font-size: 12px; } }
 .recitation-mode-subhead { margin: 14px 0 8px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+
+/* Floating-deck layout: the prompt cards sit just above the deck instead of underneath it. */
+@container reader (orientation: landscape) and (min-width: 700px) {
+  .reader-word-hold, .reader-hold-bar {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--reader-deck-clearance, 200px) - 8px);
+    z-index: 21;
+    transform: translateX(-50%);
+    width: min(calc(100% - 32px), 760px);
+    margin: 0;
+    box-shadow: var(--shadow);
+  }
+}
