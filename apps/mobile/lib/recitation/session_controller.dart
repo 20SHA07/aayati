@@ -393,6 +393,7 @@ class SessionController extends ChangeNotifier {
       utteranceId: result.utteranceId,
       text: result.text,
       isFinal: result.isFinal,
+      hardCut: result.hardCut,
     );
     accept(update);
   }

@@ -37,9 +37,14 @@ class SegmentResult {
       {required this.text,
       required this.isFinal,
       required this.pcm,
-      required this.utteranceId});
+      required this.utteranceId,
+      this.hardCut = false});
   final String text;
   final bool isFinal;
+
+  /// The phrase was ended by the forced commit, which can land inside a word:
+  /// the aligner then distrusts this final's last word.
+  final bool hardCut;
   final Float32List pcm;
 
   /// Stable id shared by an utterance's partials and its single final —
@@ -291,13 +296,15 @@ class PhraseSegmenter {
     return Float32List.fromList(samples.map((s) => s * _lastGain).toList());
   }
 
-  void _emit(String text, bool isFinal, Float32List pcm) {
+  void _emit(String text, bool isFinal, Float32List pcm,
+      {bool hardCut = false}) {
     if (isFinal || text != _lastText) {
       _results.add(SegmentResult(
           text: text,
           isFinal: isFinal,
           pcm: pcm,
-          utteranceId: 'u$_utteranceCounter'));
+          utteranceId: 'u$_utteranceCounter',
+          hardCut: hardCut));
       _lastText = text;
     }
   }
@@ -343,7 +350,7 @@ class PhraseSegmenter {
         final prefix = _recognitionPcm(0, cut);
         final committed = decode(prefix).text.trim();
         if (committed.isNotEmpty) {
-          _emit(committed, true, prefix);
+          _emit(committed, true, prefix, hardCut: true);
           _utteranceCounter++;
         }
         final cutBlocks = cut ~/ blockSamples;

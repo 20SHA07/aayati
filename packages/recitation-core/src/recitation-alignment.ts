@@ -23,7 +23,13 @@ export type RecitationReferenceWord = {
   text: string;
 };
 
-export type TranscriptUpdate = { utteranceId: string; text: string; isFinal: boolean };
+export type TranscriptUpdate = {
+  utteranceId: string; text: string; isFinal: boolean;
+  /** This final was ended by a forced cut that can land inside a word, so its
+   * last word may be clipped or garbled. A single unexplained trailing token
+   * is then never reported; the word it stood for is treated as cut. */
+  hardCut?: boolean;
+};
 /** Describes a transcript difference, not a pronunciation or tajweed judgment. */
 export type RecitationIssue = {
   kind: 'skipped' | 'different' | 'extra';
@@ -375,7 +381,7 @@ export class QuranTranscriptAligner {
     // at the end and falsely confirm the beginning of a revised transcript.
     this.attempt = tokens.length > this.maxTokens
       ? { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: tokens.length, issue: this.committedIssue, issues: [], stopIndex: null, leadingReanchor: false, cutIndex: null }
-      : this.align(tokens, this.current.baseCursor, update.isFinal);
+      : this.align(tokens, this.current.baseCursor, update.isFinal, update.isFinal && update.hardCut === true);
     if (update.isFinal) {
       if (this.continuePast) {
         // A forced-commit final can drop words its own partials already heard.
@@ -632,7 +638,7 @@ export class QuranTranscriptAligner {
     return this.omissionGap(referenceIndex, tokenIndex, tokens, beforeIndex)?.evidencePosition ?? null;
   }
 
-  private align(tokens: readonly string[], baseCursor: number, isFinal: boolean): AlignmentAttempt {
+  private align(tokens: readonly string[], baseCursor: number, isFinal: boolean, hardCut = false): AlignmentAttempt {
     // The forward frontier never loses existing credit. A repair may begin
     // behind it, but cannot consume new words before the held word is heard.
     const result: AlignmentAttempt = { matches: new Set(), blockedIndex: this.blockedIndex, activeIndex: null, partialIndex: null, nextCursor: this.cursor, ignoredTokens: 0, issue: this.continuePast ? null : this.committedIssue, issues: [], stopIndex: null, leadingReanchor: false, cutIndex: null };
@@ -932,14 +938,17 @@ export class QuranTranscriptAligner {
         result.ignoredTokens += tokens.length - t;
         result.activeIndex = r;
         if (isFinal) result.stopIndex = r;
-        if (isFinal && unfinished && prefix.length >= 3) result.cutIndex = r;
         // At a phrase ending there may be no later anchor. Two exact words in
         // this utterance and one complete unexpected word still identify the
         // held position. Truncated prefixes and isolated later canonical words
         // remain uncertain; they cannot distinguish a cutoff from an omission.
         const couldBeLaterWord = Array.from({ length: this.maxSkip }, (_, index) => r + index + 1)
           .some((index) => this.exactMatch(index, t, tokens));
-        if (isFinal && !result.issue && !unfinished && this.words[r]
+        // A word cut off at the phrase end: a heard prefix of three letters or
+        // more, or on a hard cut one unexplained token standing where it was.
+        const garbledByCut = hardCut && tokens.length - t === 1 && !couldBeLaterWord && result.blockedIndex === null && !result.issue;
+        if (isFinal && this.words[r] && ((unfinished && prefix.length >= 3) || garbledByCut)) result.cutIndex = r;
+        if (isFinal && !result.issue && !unfinished && !hardCut && this.words[r]
           && tokens.length - t === 1 && result.matches.size >= this.minSkipEvidence && !couldBeLaterWord) {
           const issue: RecitationIssue = { kind: 'different', wordKey: this.words[r].key, heardText: tokens[t] };
           if (this.continuePast) { result.issues.push(issue); result.issue = result.issues[0] ?? null; }

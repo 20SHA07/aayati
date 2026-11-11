@@ -61,10 +61,16 @@ class TranscriptUpdate {
   final String text;
   final bool isFinal;
 
+  /// This final was ended by a forced cut that can land inside a word, so its
+  /// last word may be clipped or garbled. A single unexplained trailing token
+  /// is then never reported; the word it stood for is treated as cut.
+  final bool hardCut;
+
   const TranscriptUpdate({
     required this.utteranceId,
     required this.text,
     required this.isFinal,
+    this.hardCut = false,
   });
 
   factory TranscriptUpdate.fromJson(Map<String, dynamic> json) =>
@@ -72,10 +78,15 @@ class TranscriptUpdate {
         utteranceId: json['utteranceId'] as String,
         text: json['text'] as String,
         isFinal: json['isFinal'] as bool,
+        hardCut: json['hardCut'] == true,
       );
 
-  Map<String, dynamic> toJson() =>
-      {'utteranceId': utteranceId, 'text': text, 'isFinal': isFinal};
+  Map<String, dynamic> toJson() => {
+        'utteranceId': utteranceId,
+        'text': text,
+        'isFinal': isFinal,
+        if (hardCut) 'hardCut': true,
+      };
 }
 
 /// Describes a transcript difference, not a pronunciation or tajweed judgment.
@@ -636,7 +647,8 @@ class QuranTranscriptAligner {
             issue: _committedIssue,
             issues: [],
           )
-        : _align(tokens, _current!.baseCursor, update.isFinal);
+        : _align(tokens, _current!.baseCursor, update.isFinal,
+            hardCut: update.isFinal && update.hardCut);
     if (update.isFinal) {
       if (_continuePast) {
         // A forced-commit final can drop words its own partials already heard.
@@ -1023,8 +1035,8 @@ class QuranTranscriptAligner {
         ?.evidencePosition;
   }
 
-  _AlignmentAttempt _align(
-      List<String> tokens, int baseCursor, bool isFinal) {
+  _AlignmentAttempt _align(List<String> tokens, int baseCursor, bool isFinal,
+      {bool hardCut = false}) {
     // The forward frontier never loses existing credit. A repair may begin
     // behind it, but cannot consume new words before the held word is heard.
     final result = _AlignmentAttempt(
@@ -1465,7 +1477,6 @@ class QuranTranscriptAligner {
         result.ignoredTokens += tokens.length - t;
         result.activeIndex = r;
         if (isFinal) result.stopIndex = r;
-        if (isFinal && unfinished && prefix.length >= 3) result.cutIndex = r;
         // At a phrase ending there may be no later anchor. Two exact words in
         // this utterance and one complete unexpected word still identify the
         // held position. Truncated prefixes and isolated later canonical words
@@ -1477,9 +1488,22 @@ class QuranTranscriptAligner {
             break;
           }
         }
+        // A word cut off at the phrase end: a heard prefix of three letters or
+        // more, or on a hard cut one unexplained token standing where it was.
+        final garbledByCut = hardCut &&
+            tokens.length - t == 1 &&
+            !couldBeLaterWord &&
+            result.blockedIndex == null &&
+            result.issue == null;
+        if (isFinal &&
+            r < _words.length &&
+            ((unfinished && prefix.length >= 3) || garbledByCut)) {
+          result.cutIndex = r;
+        }
         if (isFinal &&
             result.issue == null &&
             !unfinished &&
+            !hardCut &&
             r < _words.length &&
             tokens.length - t == 1 &&
             result.matches.length >= _minSkipEvidence &&

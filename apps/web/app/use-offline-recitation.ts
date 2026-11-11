@@ -6,7 +6,7 @@ import { bugReportSummary, saveBugReport } from './bug-reports.ts';
 import { prepareRecitationAudio } from './recitation-audio-start.js';
 
 export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
-export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string };
+export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean };
 export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void; downloadNow: () => void };
 export type RecordingFlag = { wordKey: string; atSeconds: number };
 export type VoiceRecordingTake = { wav: Uint8Array; seconds: number; flags: RecordingFlag[] };
@@ -20,7 +20,7 @@ export type VoiceRecording = {
    * captured. Calling it ends the in-memory recording. */
   takeWav: () => VoiceRecordingTake | null;
 };
-type RuntimeMessage = { type: string; phase?: 'downloading' | 'loading'; source?: 'cache' | 'network'; update?: boolean; saved?: boolean; loaded?: number; total?: number; sessionId?: string; utteranceId?: string | number; sequence?: number; text?: string; isFinal?: boolean; message?: string; event?: string; packVersion?: string; [key: string]: unknown };
+type RuntimeMessage = { type: string; hardCut?: boolean; phase?: 'downloading' | 'loading'; source?: 'cache' | 'network'; update?: boolean; saved?: boolean; loaded?: number; total?: number; sessionId?: string; utteranceId?: string | number; sequence?: number; text?: string; isFinal?: boolean; message?: string; event?: string; packVersion?: string; [key: string]: unknown };
 
 /** Applies the worker's stable session/utterance protocol before UI delivery.
  * Reordered, repeated, malformed, and already-final packets cannot reopen text. */
@@ -55,7 +55,7 @@ export class RecitationResultGate {
     if (signature === this.current.signature) return null;
     this.current.signature = signature;
     this.current.final = message.isFinal;
-    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}` };
+    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}) };
   }
 }
 
@@ -215,7 +215,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     } else if (message.type === 'result' && sessionRef.current) {
       const result = resultGateRef.current.accept(message);
       if (!result) return;
-      diagnosticsRef.current.event('result', { text: result.text, isFinal: result.isFinal, utteranceId: result.utteranceId });
+      diagnosticsRef.current.event('result', { text: result.text, isFinal: result.isFinal, utteranceId: result.utteranceId, ...(result.hardCut ? { hardCut: true } : {}) });
       if (mountedRef.current) setTranscript(result.text);
       resultRef.current(result);
     } else if (message.type === 'diagnostic') {

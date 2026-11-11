@@ -1542,3 +1542,34 @@ test('two later exact words are not enough to hold far ahead, and partials never
   assert.equal(update(aligner, 'وقال الشيطان', true, 'u2').issue, null);
   assert.equal(update(aligner, 'وقال الشيطان لما قضي الأمر', false, 'u3').issue, null);
 });
+
+test('a hard-cut final never reports its garbled last word, and the next phrase can supply or pass it', () => {
+  const garbled = 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا';
+  const plain = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  assert.equal(plain.update({ utteranceId: 'u1', text: garbled, isFinal: true }).issue?.wordKey, '14:21:7');
+
+  const supplied = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  const cut = supplied.update({ utteranceId: 'u1', text: garbled, isFinal: true, hardCut: true });
+  assert.equal(cut.issue, null);
+  assert.equal(cut.blockedWordKey, null);
+  assert.equal(cut.nextWordKey, '14:21:7');
+  assert.ok(!cut.confirmedWordKeys.includes('14:21:7'), 'the garbled word is not credited by the cut final itself');
+  assert.equal(supplied.update({ utteranceId: 'u2', text: 'استكبروا إنا كنا لكم', isFinal: true }).nextWordKey, '14:21:11');
+
+  const passed = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  passed.update({ utteranceId: 'u1', text: garbled, isFinal: true, hardCut: true });
+  const after = passed.update({ utteranceId: 'u2', text: 'إنا كنا لكم', isFinal: true });
+  assert.equal(after.issue, null);
+  assert.ok(after.confirmedWordKeys.includes('14:21:7'), 'a word garbled by the cut counts when speech resumes right after it');
+});
+
+test('a hard cut with no leftover token does not excuse a skipped word, and the mark is ignored on partials', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  aligner.update({ utteranceId: 'u1', text: 'وبرزوا لله جميعا فقال الضعفاء للذين', isFinal: true, hardCut: true });
+  const after = aligner.update({ utteranceId: 'u2', text: 'إنا كنا لكم', isFinal: true });
+  assert.deepEqual(after.issue && { kind: after.issue.kind, wordKey: after.issue.wordKey }, { kind: 'skipped', wordKey: '14:21:7' });
+
+  const partial = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  partial.update({ utteranceId: 'u1', text: 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا', isFinal: false, hardCut: true });
+  assert.equal(partial.update({ utteranceId: 'u1', text: 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا', isFinal: true }).issue?.wordKey, '14:21:7');
+});

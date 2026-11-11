@@ -502,10 +502,12 @@ async function load() {
   return loading;
 }
 
-function emitResult(text, isFinal) {
+function emitResult(text, isFinal, hardCut = false) {
   if (!sessionId) return;
   if (isFinal || text !== lastText) {
-    send({ type: 'result', sessionId, utteranceId, text, isFinal });
+    // hardCut: the phrase was ended by the ungated forced commit, which can
+    // land inside a word. The reader then distrusts this final's last word.
+    send({ type: 'result', sessionId, utteranceId, text, isFinal, ...(hardCut ? { hardCut: true } : {}) });
     lastText = text;
   }
 }
@@ -604,7 +606,7 @@ function decodePhrase(isFinal) {
       recognizer.decode(stream);
       committed = ((recognizer.getResult(stream).text) || '').trim();
     } finally { stream.free(); stream = null; }
-    if (committed) { emitResult(committed, true); utteranceId += 1; }
+    if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds); utteranceId += 1; }
     // The quietest window can still land inside a word — a sukun or held
     // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
     // the split word whole; the aligner treats the repeat like a re-read.
