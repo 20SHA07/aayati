@@ -278,6 +278,10 @@ class _AlignmentAttempt {
 
   /// A final re-anchored later in its tokens before any ordinary match.
   bool leadingReanchor = false;
+
+  /// Reference position whose word a final left cut off: only a prefix of at
+  /// least three letters was heard before the phrase ended.
+  int? cutIndex;
   _AlignmentAttempt({
     required this.matches,
     required this.blockedIndex,
@@ -495,6 +499,10 @@ class QuranTranscriptAligner {
   final Set<int> _confirmed = {};
   int? _blockedIndex;
   RecitationIssue? _committedIssue;
+
+  /// Word the last committed final cut off mid-word; valid for the next
+  /// utterance only.
+  int? _cutIndex;
   final Set<String> _retiredIds = {};
   int _cursor = 0;
   int? _committedActiveIndex;
@@ -728,6 +736,7 @@ class QuranTranscriptAligner {
       }
       _blockedIndex = _attempt!.blockedIndex;
       _committedIssue = _attempt!.issue;
+      _cutIndex = _attempt!.cutIndex;
       _cursor =
           _cursor > _attempt!.nextCursor ? _cursor : _attempt!.nextCursor;
       if (_attempt!.activeIndex != null && _attempt!.partialIndex == null) {
@@ -1208,6 +1217,11 @@ class QuranTranscriptAligner {
             if (!_formOwners.containsKey(tokens[0]) &&
                 (anchoredAt(r, 1, _minSkipEvidence) || nearAnchored)) {
               skip = 1;
+            } else if (anchoredAt(r, 1, _minSkipEvidence + 1)) {
+              // The carried overlap is often a real word — the one before the
+              // cut. Step over it too when the expected position then reads
+              // on for minSkipEvidence + 1 exact words.
+              skip = 1;
             }
           } else if (anchoredAt(r, k, needed)) {
             skip = k;
@@ -1217,6 +1231,22 @@ class QuranTranscriptAligner {
           t = skip;
           continue;
         }
+      }
+      if (match == null &&
+          t == 0 &&
+          r == _cutIndex &&
+          result.matches.isEmpty &&
+          result.issue == null &&
+          result.blockedIndex == null &&
+          _anchorLength(r + 1, 0, tokens) >= _minSkipEvidence) {
+        // The previous final was cut inside this word and the carried overlap
+        // did not bring it back: the new phrase opens on the words right after
+        // it. That is the recognizer's cut, not an omission — count the word.
+        result.matches.add(r);
+        result.activeIndex = r;
+        r += 1;
+        if (r > result.nextCursor) result.nextCursor = r;
+        continue;
       }
       if (match == null && _continuePast) {
         // The same omission evidence that would hold the position instead
@@ -1348,6 +1378,45 @@ class QuranTranscriptAligner {
             heardText: tokens[t],
           );
         }
+        // Beyond the single-word lookahead the position would otherwise stay
+        // behind in silence while the reciter reads on. Two cases still prove
+        // the held word was missed: several words replaced one for one before
+        // the text resumes exactly, or the speech reading on from a later
+        // position for minSkipEvidence + 1 consecutive exact words. Either
+        // holds here with a report; nothing ahead is credited.
+        if (isFinal &&
+            result.issue == null &&
+            result.blockedIndex == null &&
+            r < _words.length) {
+          String? kind;
+          for (var k = 2; k <= _maxSkip && kind == null; k += 1) {
+            if (_anchorLength(r + k, t + k, tokens) >= _minSkipEvidence) {
+              kind = 'different';
+            }
+          }
+          if (kind == null && _maxFollowJump > 0) {
+            final limit = _words.length < r + _maxFollowJump + 1
+                ? _words.length
+                : r + _maxFollowJump + 1;
+            for (var position = r + 1;
+                position < limit && kind == null;
+                position += 1) {
+              if (_consecutiveMatch(position, t, tokens).referenceCount >=
+                  _minSkipEvidence + 1) {
+                kind = 'skipped';
+              }
+            }
+            if (kind == null) {
+              final landing = _laterAnchor(r, t, tokens);
+              if (landing != null && landing.position > r) kind = 'different';
+            }
+          }
+          if (kind != null) {
+            result.blockedIndex = r;
+            result.issue = RecitationIssue(
+                kind: kind, wordKey: _words[r].key, heardText: tokens[t]);
+          }
+        }
       }
       if (match != null) {
         for (var index = r; index < r + match.referenceCount; index += 1) {
@@ -1396,6 +1465,7 @@ class QuranTranscriptAligner {
         result.ignoredTokens += tokens.length - t;
         result.activeIndex = r;
         if (isFinal) result.stopIndex = r;
+        if (isFinal && unfinished && prefix.length >= 3) result.cutIndex = r;
         // At a phrase ending there may be no later anchor. Two exact words in
         // this utterance and one complete unexpected word still identify the
         // held position. Truncated prefixes and isolated later canonical words

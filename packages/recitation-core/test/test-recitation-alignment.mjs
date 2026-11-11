@@ -1477,3 +1477,68 @@ test('confusion distance never applies to words shorter than four letters', () =
   assert.ok(result.confirmedWordKeys.includes('11:44:11'));
   assert.ok(!result.confirmedWordKeys.includes('11:44:12'));
 });
+
+// Stop-and-wait rules found in a live recording of 14:19-22 (2026-11-11).
+const ibrahimPage = () => pageWords(258);
+const ibrahimFrom = (key) => { const words = ibrahimPage(); return words.slice(words.findIndex((word) => referenceWordKey(word) === key)); };
+
+test('a word cut by a forced phrase end is counted when the next phrase opens on the words right after it', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:20:1'));
+  update(aligner, 'وما ذلك على الله بعز', true, 'u1');
+  assert.equal(aligner.getSnapshot().nextWordKey, '14:20:5');
+  const next = update(aligner, 'وبرزوا لله جميعا', true, 'u2');
+  assert.equal(next.issue, null);
+  assert.equal(next.blockedWordKey, null);
+  assert.ok(next.confirmedWordKeys.includes('14:20:5'));
+  assert.equal(next.nextWordKey, '14:21:4');
+});
+
+test('a short or absent prefix is still an omission: the cut rule needs three heard letters', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:20:1'));
+  update(aligner, 'وما ذلك على الله', true, 'u1');
+  const next = update(aligner, 'وبرزوا لله جميعا', true, 'u2');
+  assert.deepEqual(next.issue && { kind: next.issue.kind, wordKey: next.issue.wordKey }, { kind: 'skipped', wordKey: '14:20:5' });
+  assert.ok(!next.confirmedWordKeys.includes('14:20:5'));
+});
+
+test('the cut rule lasts one utterance only', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:20:1'));
+  update(aligner, 'وما ذلك على الله بعز', true, 'u1');
+  update(aligner, 'كلام آخر', true, 'u2');
+  const next = update(aligner, 'وبرزوا لله جميعا', true, 'u3');
+  assert.equal(next.issue?.wordKey, '14:20:5');
+  assert.ok(!next.confirmedWordKeys.includes('14:20:5'));
+});
+
+test('a carried real word before the held word is stepped over when three exact words follow', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:21:1'));
+  const held = update(aligner, 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا', true, 'u1');
+  assert.equal(held.issue?.wordKey, '14:21:7');
+  const repaired = update(aligner, 'الذين استكبروا إنا كنا لكم', true, 'u2');
+  assert.equal(repaired.issue, null);
+  assert.equal(repaired.nextWordKey, '14:21:11');
+});
+
+test('two words replaced one for one before the text resumes hold at the first of them', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:21:28'));
+  const snapshot = update(aligner, 'أجزعنا أم صبرنا وما هذا من محيص', true, 'u1');
+  assert.deepEqual(snapshot.issue && { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey }, { kind: 'different', wordKey: '14:21:31' });
+  assert.equal(snapshot.blockedWordKey, '14:21:31');
+  assert.ok(!snapshot.confirmedWordKeys.includes('14:21:33'), 'words after the held word earn no credit');
+});
+
+test('reading on from a later verse holds at the missed word instead of staying silent', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:21:28'));
+  update(aligner, 'أجزعنا أم صبرنا', true, 'u1');
+  const snapshot = update(aligner, 'وقال الشيطان لما قضي الأمر إن الله وعدكم', true, 'u2');
+  assert.deepEqual(snapshot.issue && { kind: snapshot.issue.kind, wordKey: snapshot.issue.wordKey }, { kind: 'skipped', wordKey: '14:21:31' });
+  assert.equal(snapshot.blockedWordKey, '14:21:31');
+  assert.equal(snapshot.matchedWordKeys.length, 0);
+});
+
+test('two later exact words are not enough to hold far ahead, and partials never raise the far hold', () => {
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:21:28'));
+  update(aligner, 'أجزعنا أم صبرنا', true, 'u1');
+  assert.equal(update(aligner, 'وقال الشيطان', true, 'u2').issue, null);
+  assert.equal(update(aligner, 'وقال الشيطان لما قضي الأمر', false, 'u3').issue, null);
+});
