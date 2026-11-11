@@ -1366,3 +1366,10 @@ to { opacity: 1; }
   }
   .reader-session-menu { right: 0; bottom: 28px; }
 }
+
+/* Chapter rows: a thin progress bar under each surah, and a filled active tab (direction D). */
+.drawer-chapters > section > button { min-height: 0; padding-bottom: 12px; }
+.drawer-chapters > section > button.current { box-shadow: inset 0 0 0 1px var(--accent); border-radius: var(--r-md); }
+.drawer-chapter-progress { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
+.drawer-chapter-progress > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.drawer-tabs > button.active { background: var(--accent); color: var(--accent-ink); }
