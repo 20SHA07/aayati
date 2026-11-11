@@ -389,6 +389,17 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
   const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, developerMode: preferences.developerMode });
+  // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
+  // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
+  const voiceAutoLoadRef = useRef(false);
+  const { status: voiceStatus, error: voiceError, savedPack: voiceSavedPack, load: loadVoice, desktopMode: voiceDesktopMode } = voice;
+  useEffect(() => {
+    if (voiceAutoLoadRef.current || !isActive || voiceDesktopMode || voiceStatus !== 'unloaded' || voiceError) return;
+    const connection = typeof navigator === 'undefined' ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; type?: string } }).connection;
+    if (!voiceSavedPack && (connection?.saveData || connection?.type === 'cellular')) return;
+    voiceAutoLoadRef.current = true;
+    loadVoice();
+  }, [isActive, voiceDesktopMode, voiceStatus, voiceError, voiceSavedPack, loadVoice]);
   const warning = useRecitationWarning(preferences.detectMistakes && preferences.mistakeSound, isActive);
   const { elapsed, micLevel } = voice;
   const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';

@@ -78,10 +78,11 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   const tones = [];
   const warning = { prepare() { warnings.push(['prepare']); warningPlayer?.prepare(); }, stop() { warnings.push(['stop']); warningPlayer?.stop(); }, clear() { warnings.push(['clear']); warningPlayer?.clear(); }, notify(word) { warnings.push(['notify', word]); warningPlayer?.notify(word); }, finishCue() { warnings.push(['finishCue']); warningPlayer?.finishCue(); } };
   const voiceApi = () => ({ status: voiceStatus, inputKind, elapsed, micLevel: 0, progress: 1, error: null, cacheWarning: null, transcript: '',
+    load() { voiceActions.push(['load']); },
     async start() { voiceActions.push(['start']); const operation = ++voiceOperation; if (voiceStart) { voiceStatus = 'starting'; dirty = true; const started = await voiceStart; if (operation !== voiceOperation) return false; if (!started) { voiceStatus = 'ready'; dirty = true; return false; } } voiceStatus = 'listening'; inputKind = 'microphone'; dirty = true; return true; },
     async startSample() { voiceStatus = 'listening'; inputKind = 'sample'; dirty = true; return true; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
-    cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, load() {}, removePack() {},
+    cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, removePack() {},
     sendBias(words) { biasCalls.push([...words]); },
     diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
     recording: { noteFlag() {}, takeWav: () => null },
@@ -419,6 +420,15 @@ test('an unavailable voice pack opens setup from search and its start button ret
   assert.equal(unloaded.voiceStatus(), 'listening');
   await unloaded.emit('قل هو الله أحد', true, 'search');
   assert.equal(unloaded.searchQuery(), 'قل هو الله أحد'); assert.equal(unloaded.current(), null);
+});
+
+test('opening the reader prepares the voice pack once without being asked, and never while it is already ready', async () => {
+  const unloaded = readerHost({ initialVoiceStatus: 'unloaded' }); await unloaded.ready(); await unloaded.settle();
+  assert.equal(unloaded.voiceActions.filter(([kind]) => kind === 'load').length, 1);
+  await unloaded.click('Search Quran'); await unloaded.settle();
+  assert.equal(unloaded.voiceActions.filter(([kind]) => kind === 'load').length, 1, 'a later render does not load again');
+  const ready = readerHost(); await ready.ready(); await ready.settle();
+  assert.equal(ready.voiceActions.filter(([kind]) => kind === 'load').length, 0);
 });
 
 test('leaving search while microphone permission is pending does not reopen setup or start recitation', async () => {
