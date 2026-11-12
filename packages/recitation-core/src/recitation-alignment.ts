@@ -182,7 +182,11 @@ export function orthographicForms(text: string): Set<string> {
   const expanded = text.replace(/(ه[\u0640\u064b-\u065f]*)([\u06e5\u06e6])/g, '$1')
     .replace(/\u06e5/g, 'و').replace(/\u06e6/g, 'ي');
   const forms = new Set<string>();
-  for (const source of [text, expanded]) {
+  // A dagger alif over a final alif maqsura (ىٰ) only marks how the ى is read;
+  // it is never a written alif. Words that also carry a real one earlier
+  // (سُكَٰرَىٰ / سكارى, تَعَٰلَىٰ / تعالى) need that one expanded and this one not.
+  const maqsura = (value: string) => value.replace(/(ى[ً-ٟ]*)ٰ/g, '$1');
+  for (const source of [text, expanded, maqsura(text), maqsura(expanded)]) {
     const modernWaw = source.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
     const modernHamza = source.replace(/\u0670\u0653?\u0624[\u064b-\u065f]*\u0627[\u06df\u0652]?$/u, 'اء')
       .replace(/\u064e\u0624[\u064b-\u065f]*\u0627[\u06df\u0652]?$/u, '\u064eأ');
@@ -765,16 +769,28 @@ export class QuranTranscriptAligner {
         }
         if (skip > 0) { t = skip; continue; }
       }
-      if (!match && t === 0 && r === this.cutIndex && result.matches.size === 0 && !result.issue && result.blockedIndex === null
-        && this.anchorLength(r + 1, 0, tokens) >= this.minSkipEvidence) {
-        // The previous final was cut inside this word and the carried overlap
-        // did not bring it back: the new phrase opens on the words right after
-        // it. That is the recognizer's cut, not an omission — count the word.
-        result.matches.add(r);
-        result.activeIndex = r;
-        r += 1;
-        result.nextCursor = Math.max(result.nextCursor, r);
-        continue;
+      if (!match && t === 0 && r === this.cutIndex && result.matches.size === 0 && !result.issue && result.blockedIndex === null) {
+        // The previous final was cut inside this word. The new phrase either
+        // opens on the words right after it, or opens on the word's leftover
+        // pieces (one or two tokens, "ويرجى الأرض" for "والأرض") and then
+        // carries on. That is the recognizer's cut, not an omission — count
+        // the word. Leftover pieces need one more exact word of proof.
+        let remnant = -1;
+        for (let k = 0; k <= 2 && remnant < 0; k += 1) {
+          const proven = k === 0
+            ? this.anchorLength(r + 1, 0, tokens) >= this.minSkipEvidence
+            : this.consecutiveMatch(r + 1, k, tokens).referenceCount >= this.minSkipEvidence + 1;
+          if (proven) remnant = k;
+        }
+        if (remnant >= 0) {
+          result.matches.add(r);
+          result.activeIndex = r;
+          result.ignoredTokens += remnant;
+          t = remnant;
+          r += 1;
+          result.nextCursor = Math.max(result.nextCursor, r);
+          continue;
+        }
       }
       if (!match && this.continuePast) {
         // The same omission evidence that would hold the position instead

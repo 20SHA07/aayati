@@ -361,7 +361,12 @@ Set<String> orthographicForms(String text) {
       .replaceAll('ۥ', 'و')
       .replaceAll('ۦ', 'ي');
   final forms = <String>{};
-  for (final source in [text, expanded]) {
+  // A dagger alif over a final alif maqsura (ىٰ) only marks how the ى is read;
+  // it is never a written alif. Words that also carry a real one earlier
+  // (سكارى, تعالى) need that one expanded and this one not.
+  String maqsura(String value) => value.replaceAllMapped(
+      RegExp('(\u0649[\u064b-\u065f]*)\u0670'), (match) => match[1]!);
+  for (final source in [text, expanded, maqsura(text), maqsura(expanded)]) {
     final modernWaw =
         source.replaceAll(RegExp('و[\\u064b-\\u065f]*\\u0670'), 'ا');
     final modernHamza = source
@@ -1249,16 +1254,29 @@ class QuranTranscriptAligner {
           r == _cutIndex &&
           result.matches.isEmpty &&
           result.issue == null &&
-          result.blockedIndex == null &&
-          _anchorLength(r + 1, 0, tokens) >= _minSkipEvidence) {
-        // The previous final was cut inside this word and the carried overlap
-        // did not bring it back: the new phrase opens on the words right after
-        // it. That is the recognizer's cut, not an omission — count the word.
-        result.matches.add(r);
-        result.activeIndex = r;
-        r += 1;
-        if (r > result.nextCursor) result.nextCursor = r;
-        continue;
+          result.blockedIndex == null) {
+        // The previous final was cut inside this word. The new phrase either
+        // opens on the words right after it, or opens on the word's leftover
+        // pieces (one or two tokens) and then carries on. That is the
+        // recognizer's cut, not an omission — count the word. Leftover pieces
+        // need one more exact word of proof.
+        var remnant = -1;
+        for (var k = 0; k <= 2 && remnant < 0; k += 1) {
+          final proven = k == 0
+              ? _anchorLength(r + 1, 0, tokens) >= _minSkipEvidence
+              : _consecutiveMatch(r + 1, k, tokens).referenceCount >=
+                  _minSkipEvidence + 1;
+          if (proven) remnant = k;
+        }
+        if (remnant >= 0) {
+          result.matches.add(r);
+          result.activeIndex = r;
+          result.ignoredTokens += remnant;
+          t = remnant;
+          r += 1;
+          if (r > result.nextCursor) result.nextCursor = r;
+          continue;
+        }
       }
       if (match == null && _continuePast) {
         // The same omission evidence that would hold the position instead

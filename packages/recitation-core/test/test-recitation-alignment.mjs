@@ -1573,3 +1573,29 @@ test('a hard cut with no leftover token does not excuse a skipped word, and the 
   partial.update({ utteranceId: 'u1', text: 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا', isFinal: false, hardCut: true });
   assert.equal(partial.update({ utteranceId: 'u1', text: 'وبرزوا لله جميعا فقال الضعفاء للذين سوءا', isFinal: true }).issue?.wordKey, '14:21:7');
 });
+
+test('a word split by a hard cut counts when its leftover pieces open the next phrase', () => {
+  // Recorded 2026-11-12: the cut landed inside "والأرض" (14:19:7).
+  const aligner = new QuranTranscriptAligner(ibrahimFrom('14:19:1'));
+  const cut = aligner.update({ utteranceId: 'u1', text: 'ألم تر أن الله خلق السماوات وبالحق', isFinal: true, hardCut: true });
+  assert.equal(cut.issue, null);
+  assert.equal(cut.nextWordKey, '14:19:7');
+  const after = aligner.update({ utteranceId: 'u2', text: 'ويرجى الأرض بالحق إن يشأ يذهبكم ويأت بخلق جديد', isFinal: true, hardCut: true });
+  assert.equal(after.issue, null);
+  assert.equal(after.blockedWordKey, null);
+  assert.ok(after.confirmedWordKeys.includes('14:19:7'));
+  assert.equal(after.nextWordKey, '14:20:1');
+});
+
+test('a word with a real dagger alif and a final alif maqsura matches its modern spelling exactly', () => {
+  assert.ok(orthographicForms('سُكَٰرَىٰ').has(normalizeArabic('سكارى')));
+  assert.ok(orthographicForms('تَعَٰلَىٰ').has(normalizeArabic('تعالى')));
+  assert.ok(orthographicForms('عَلَىٰ').has(normalizeArabic('على')));
+  // Recorded 2026-11-12 (22:2): the carried overlap opened on a clipped "ترى".
+  const words = pageWords(332);
+  const aligner = new QuranTranscriptAligner(words.slice(words.findIndex((word) => referenceWordKey(word) === '22:2:8')));
+  aligner.update({ utteranceId: 'u1', text: 'وتضع كل ذات حمل حملها وترى الناس', isFinal: true, hardCut: true });
+  const after = aligner.update({ utteranceId: 'u2', text: 'ترى الناس سكارى وما هم بسكارى ولكن عذاب الله', isFinal: true, hardCut: true });
+  assert.equal(after.issue, null);
+  assert.equal(after.nextWordKey, '22:2:22');
+});
