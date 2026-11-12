@@ -311,6 +311,42 @@ class PhraseSegmenter {
 
   double _now() => now?.call() ?? DateTime.now().millisecondsSinceEpoch.toDouble();
 
+  static int _wordCount(String text) =>
+      text.isEmpty ? 0 : text.split(RegExp(r'\s+')).length;
+
+  // The model occasionally collapses on one exact window: clearly voiced audio
+  // decodes to nothing, or to a fraction of what the same phrase read a moment
+  // ago, while a start moved by 0.1 s reads it whole. Retry such a result from
+  // a slightly later start and keep whichever pass heard more words. Mirrors
+  // decodeRobust in the web worker.
+  (String, Float32List) _decodeRobust(
+      int start, int end, String previousText, double voicedSeconds) {
+    var pcm = _recognitionPcm(start, end);
+    var text = decode(pcm).text.trim();
+    bool collapsed(String value) =>
+        (value.isEmpty && voicedSeconds >= 1.5) ||
+        (_wordCount(previousText) >= 3 &&
+            _wordCount(value) * 2 < _wordCount(previousText));
+    if (!collapsed(text)) return (text, pcm);
+    for (final shiftSeconds in const [0.1, 0.25]) {
+      final shifted = start + (sampleRate * shiftSeconds).round();
+      if (end - shifted < sampleRate * 0.35) break;
+      final retryPcm = _recognitionPcm(shifted, end);
+      final retry = decode(retryPcm).text.trim();
+      _diag('decode-retry', {
+        'shiftSeconds': shiftSeconds,
+        'words': _wordCount(text),
+        'retryWords': _wordCount(retry),
+      });
+      if (_wordCount(retry) > _wordCount(text)) {
+        text = retry;
+        pcm = retryPcm;
+      }
+      if (!collapsed(text)) break;
+    }
+    return (text, pcm);
+  }
+
   void decodePhrase({required bool isFinal}) {
     _partialPending = false;
     if (!_active || _phraseLength == 0) return;
@@ -347,8 +383,8 @@ class PhraseSegmenter {
     if (_phraseLength >= sampleRate * tuning.forcedCommitSeconds) {
       final cut = _findCommitCut();
       if (cut > 0) {
-        final prefix = _recognitionPcm(0, cut);
-        final committed = decode(prefix).text.trim();
+        final (committed, prefix) =
+            _decodeRobust(0, cut, '', min(cut, _speechSamples) / sampleRate);
         if (committed.isNotEmpty) {
           _emit(committed, true, prefix, hardCut: true);
           _utteranceCounter++;
@@ -374,9 +410,8 @@ class PhraseSegmenter {
     var pcm = Float32List(0);
     if (_hasSpeech && _phraseLength >= sampleRate * 0.35) {
       final began = _now();
-      pcm = _recognitionPcm(0, _phraseLength);
-      final result = decode(pcm);
-      text = result.text.trim();
+      (text, pcm) = _decodeRobust(
+          0, _phraseLength, _lastText, _speechSamples / sampleRate);
       _lastInferenceMs = _now() - began;
       _diag('decode', {
         'isFinal': isFinal,

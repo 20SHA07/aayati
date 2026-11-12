@@ -553,6 +553,43 @@ function recognitionPcm(start, end) {
   return Float32Array.from(samples, sample => Math.max(-1, Math.min(1, (sample - mean) * lastGain)));
 }
 
+// One greedy/beam pass over phrase[start, end).
+function decodeRange(start, end, streamArgs) {
+  stream = newStream(...streamArgs);
+  if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
+  try {
+    stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(start, end));
+    recognizer.decode(stream);
+    return ((recognizer.getResult(stream).text) || '').trim();
+  } finally { stream.free(); stream = null; }
+}
+
+// Kept out of TUNING: these guard a model fault, they are not pack tuning.
+const COLLAPSE_MIN_VOICED_SECONDS = 1.5;
+const COLLAPSE_RETRY_SHIFT_SECONDS = [0.1, 0.25];
+const wordCount = text => (text ? text.split(/\s+/).length : 0);
+
+// The model occasionally collapses on one exact window: clearly voiced audio
+// decodes to nothing, or to a fraction of what the same phrase read a moment
+// ago, while a start moved by 0.1 s reads it whole (recorded 2026-11-12, the
+// tail after a forced commit lost "إلى عذاب السعير"). Retry such a result
+// from a slightly later start and keep whichever pass heard more words.
+function decodeRobust(start, end, streamArgs, previousText, voicedSeconds) {
+  let text = decodeRange(start, end, streamArgs);
+  const collapsed = value => (!value && voicedSeconds >= COLLAPSE_MIN_VOICED_SECONDS)
+    || (wordCount(previousText) >= 3 && wordCount(value) * 2 < wordCount(previousText));
+  if (!collapsed(text)) return text;
+  for (const shiftSeconds of COLLAPSE_RETRY_SHIFT_SECONDS) {
+    const shifted = start + Math.round(SAMPLE_RATE * shiftSeconds);
+    if (end - shifted < SAMPLE_RATE * 0.35) break;
+    const retry = decodeRange(shifted, end, streamArgs);
+    diag('decode-retry', { shiftSeconds, words: wordCount(text), retryWords: wordCount(retry) });
+    if (wordCount(retry) > wordCount(text)) text = retry;
+    if (!collapsed(text)) break;
+  }
+  return text;
+}
+
 function decodePhrase(isFinal) {
   cancelPartial();
   if (!sessionId || !phraseLength) return;
@@ -598,14 +635,7 @@ function decodePhrase(isFinal) {
     if (cut < 0 && !commitDeferred) { commitDeferred = true; diag('commit-deferred', { phraseSeconds: uncommittedSeconds }); }
   }
   if (cut > 0) {
-    stream = newStream();
-    if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
-    let committed = '';
-    try {
-      stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, cut));
-      recognizer.decode(stream);
-      committed = ((recognizer.getResult(stream).text) || '').trim();
-    } finally { stream.free(); stream = null; }
+    const committed = decodeRobust(0, cut, [], '', Math.min(cut, speechSamples) / SAMPLE_RATE);
     if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds); utteranceId += 1; }
     // The quietest window can still land inside a word — a sukun or held
     // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
@@ -626,14 +656,8 @@ function decodePhrase(isFinal) {
   let text = '';
   // Silence-only audio never reaches the recognizer, avoiding forced guesses.
   if (hasSpeech && phraseLength >= SAMPLE_RATE * 0.35) {
-    stream = newStream(!hybridDecoder || isFinal);
-    if (!stream.handle) throw new Error('The voice engine could not start a phrase. Please retry.');
     const began = performance.now();
-    try {
-      stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(0, phraseLength));
-      recognizer.decode(stream);
-      text = ((recognizer.getResult(stream).text) || '').trim();
-    } finally { stream.free(); stream = null; }
+    text = decodeRobust(0, phraseLength, [!hybridDecoder || isFinal], lastText, speechSamples / SAMPLE_RATE);
     lastInferenceMs = performance.now() - began;
     diag('decode', { decoder: hybridDecoder ? (isFinal && biasText ? 'contextual-beam' : 'greedy') : supportsHotwords ? 'beam' : 'greedy', contextual: Boolean(supportsHotwords && biasText && (!hybridDecoder || isFinal)), isFinal, utteranceId, phraseSeconds: phraseLength / SAMPLE_RATE, inferenceMs: Math.round(lastInferenceMs * 10) / 10, gain: Math.round(lastGain * 1000) / 1000, dcOffset: Math.round(lastDcOffset * 1000000) / 1000000, text });
     // Leave headroom for capture and final decoding on slower devices. Never

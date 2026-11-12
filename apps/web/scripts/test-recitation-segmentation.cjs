@@ -477,3 +477,19 @@ test('carried overlap cannot bypass adaptive decoding before uncommitted audio r
   await f.audio(tone(1.2)); f.flush();
   assert.ok(commits().length >= 2, 'Seven seconds of uncommitted PCM must still commit promptly');
 });
+
+test('a voiced phrase that decodes to nothing is retried from a start 0.1 s later', async () => {
+  // Recorded 2026-11-12: one exact window of clear speech decoded to '' while
+  // the same audio started 0.1 s later read whole.
+  const f = fixture(0, { results: count => ({ text: count === 1 ? '' : 'recovered words' }) }); await f.start('test');
+  await f.audio(tone(2, 0.6)); f.flush();
+  assert.equal(f.decodes.length, 2);
+  assert.equal(f.decodes[0].length - f.decodes[1].length, 1600);
+  assert.equal(f.messages.filter(m => m.type === 'result').at(-1).text, 'recovered words');
+});
+
+test('a short or unvoiced empty decode is not retried', async () => {
+  const f = fixture(0, { results: () => ({ text: '' }) }); await f.start('test');
+  await f.audio(tone(1, 0.6)); f.flush();
+  assert.equal(f.decodes.length, 1);
+});
