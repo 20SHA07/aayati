@@ -62,3 +62,7 @@ next-env.d.ts
 /public/offline-recitation/NOTICE.md
 /public/offline-recitation/sample.wav
 /public/offline-recitation/*-smoke-result.json
+/public/surah-info/
+/public/word-morphology/
+/public/ayah-themes-v1.json
+/public/topics-v1.json

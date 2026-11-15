@@ -1,0 +1,32 @@
+/* Surah information, topics, ayah themes and word roots (QUL knowledge data). */
+.verse-knowledge { flex: 1 1 100%; display: grid; gap: 4px; padding: 2px 4px 4px; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.verse-knowledge p { margin: 0; }
+.verse-knowledge small { color: var(--text-3, var(--text-2)); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.verse-knowledge-word { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.verse-knowledge-word b { color: var(--text); font-family: var(--font-quran); font-size: 19px; font-weight: 500; }
+.verse-knowledge-theme { color: var(--text); }
+
+.knowledge-sheet h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.knowledge-sheet h1 .icon-btn { margin-inline-start: -8px; }
+.knowledge-arabic { font-family: var(--font-quran); font-size: 1.15em; font-weight: 500; color: var(--text-2); }
+.knowledge-lead { font-size: 16px; color: var(--text); }
+.knowledge-source { margin-top: 1.4em; font-size: 12px; color: var(--text-2); }
+.knowledge-sheet .tafsir-body ol, .knowledge-sheet .tafsir-body ul { padding-inline-start: 22px; margin: 0 0 0.7em; }
+.knowledge-sheet .tafsir-body li { margin-bottom: 0.3em; }
+
+.knowledge-search { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text-2); }
+.knowledge-search input { flex: 1; min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+.knowledge-search:focus-within { border-color: var(--accent); }
+
+.knowledge-topics { display: grid; gap: 6px; }
+.knowledge-topics button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.knowledge-topics button:hover { background: var(--accent-soft); }
+.knowledge-topics button span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.knowledge-topics button i { font-family: var(--font-quran); font-style: normal; font-size: 17px; color: var(--text-2); }
+.knowledge-topics button small { flex: none; color: var(--text-2); font-size: 12px; }
+
+.knowledge-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.4em 0 0.8em; }
+.knowledge-ayahs { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+.knowledge-ayahs button { display: flex; flex-direction: column; gap: 2px; min-height: 48px; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.knowledge-ayahs button:hover { background: var(--accent-soft); }
+.knowledge-ayahs button span { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

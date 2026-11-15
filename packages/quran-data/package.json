@@ -15,6 +15,7 @@
     "import:qul:recitation": "node scripts/import-qul-recitation.mjs",
     "import:qul:wbw": "node scripts/import-qul-word-translation.mjs",
     "import:qul:mutashabihat": "node scripts/import-qul-mutashabihat.mjs",
+    "import:qul:knowledge": "node scripts/import-qul-knowledge.mjs",
     "generate:segments-catalog": "node scripts/generate-segments-catalog.mjs",
     "stage:resources": "node scripts/publish-resources.mjs",
     "fetch:tarteel": "node scripts/fetch-tarteel-assets.mjs",
