@@ -1,0 +1,159 @@
+// Follow engine: alignment of a known text to per-frame token probabilities,
+// position tracking, and the transcripts handed to the reader. Frames are
+// synthetic (no model), so these check the logic, not recognition quality.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { normalizeArabic, orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
+import { encoderInput, logMel } from '../public/offline-recitation/follow/features.mjs';
+import { align, buildGraph, createVocabulary, frameScores, greedyWords } from '../public/offline-recitation/follow/ctc-align.mjs';
+import { Follower, FollowSession, bareLetters, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
+
+const packTokens = readFileSync(new URL('../../../packages/voice-pack/offline-recitation/models/tokens.txt', import.meta.url), 'utf8');
+const reference = JSON.parse(readFileSync(new URL('../../../packages/quran-data/assets/quran-reference-v1.json', import.meta.url), 'utf8')).words;
+
+// A tiny vocabulary: tokens are word pieces, "_" marks a word start, last is blank.
+const TOKENS = ['_قل', '_هو', '_الله', '_ا', 'حد', '_الص', 'مد', '_لم', '_يلد', '_ولم', '_يولد', 'َ', '<blk>'];
+const skeletons = TOKENS.map((token, id) => (id === TOKENS.length - 1 ? '' : bareLetters(token.replace('_', ''))));
+const wordStart = TOKENS.map((token) => token.startsWith('_'));
+const vocabulary = createVocabulary(skeletons);
+const V = TOKENS.length, BLANK = V - 1;
+
+// Frames that "say" the given token ids, each held `hold` frames with a blank after.
+function speak(ids, hold = 2, sure = 0.9) {
+  const rows = [];
+  for (const id of ids) { for (let i = 0; i < hold; i += 1) rows.push(id); rows.push(BLANK); }
+  const out = new Float32Array(rows.length * V).fill(Math.log((1 - sure) / (V - 1)));
+  rows.forEach((id, t) => { out[t * V + id] = Math.log(sure); });
+  return { logProbs: out, frames: rows.length };
+}
+const id = (token) => TOKENS.indexOf(token);
+const WORDS = [['قل'], ['هو'], ['الله'], ['احد'], ['الله'], ['الصمد'], ['لم'], ['يلد'], ['ولم'], ['يولد']];
+const SAID = ['_قل', '_هو', '_الله', '_ا', 'حد', '_الله', '_الص', 'مد', '_لم', '_يلد', '_ولم', '_يولد'].map(id);
+
+test('letters-only reduction matches the reader for every token of the voice pack and for Quran words', () => {
+  const tokens = packTokens.split(/\r?\n/).filter(Boolean).map((line) => line.replace(/[\t ]\d+$/, ''));
+  for (const token of tokens) assert.equal(bareLetters(token), normalizeArabic(token), token);
+  for (let i = 0; i < reference.length; i += 97) assert.equal(bareLetters(reference[i]), normalizeArabic(reference[i]), reference[i]);
+  const parsed = parseTokens(packTokens);
+  assert.equal(parsed.skeletons.length, 1025);
+  assert.equal(parsed.skeletons.at(-1), '');
+});
+
+test('every Quran word has a spelling the voice pack can produce', () => {
+  const pack = createVocabulary(parseTokens(packTokens).skeletons);
+  let unreachable = 0;
+  for (let start = 0; start < reference.length; start += 500) {
+    const words = reference.slice(start, start + 500).map((word) => [...orthographicForms(word)]);
+    const graph = buildGraph(pack, words);
+    // A word with no producible spelling leaves its boundary without incoming edges.
+    for (let w = 0; w < words.length; w += 1) if (graph.incoming[graph.boundary[w + 1]].length === 0) unreachable += 1;
+  }
+  assert.equal(unreachable, 0);
+});
+
+test('the alignment reaches exactly the words that were said', () => {
+  const graph = buildGraph(vocabulary, WORDS);
+  const all = speak(SAID);
+  assert.equal(align(vocabulary, graph, frameScores(vocabulary, all.logProbs, all.frames)).completed, 9);
+  const some = speak(SAID.slice(0, 5));          // ... احد
+  const result = align(vocabulary, graph, frameScores(vocabulary, some.logProbs, some.frames));
+  assert.equal(result.completed, 3);
+  assert.equal(result.insideWord, null);
+  const half = speak(SAID.slice(0, 7));          // ... الله الص-
+  const inside = align(vocabulary, graph, frameScores(vocabulary, half.logProbs, half.frames));
+  assert.equal(inside.completed, 4);
+  assert.equal(inside.insideWord, 5);
+});
+
+test('a window that starts mid-passage aligns from where its audio starts', () => {
+  const graph = buildGraph(vocabulary, WORDS);
+  const tail = speak(SAID.slice(6));             // الصمد لم يلد ولم يولد
+  const result = align(vocabulary, graph, frameScores(vocabulary, tail.logProbs, tail.frames));
+  assert.equal(result.completed, 9);
+  assert.ok(!result.evidence.has(0), 'words before the window carry no evidence');
+});
+
+test('a correctly said word fits perfectly and a different word does not', () => {
+  const graph = buildGraph(vocabulary, WORDS);
+  const wrong = [...SAID]; wrong[8] = id('_ولم');   // said ولم where لم is expected
+  const frames = speak(wrong);
+  const scores = frameScores(vocabulary, frames.logProbs, frames.frames);
+  const result = align(vocabulary, graph, scores);
+  const fit = (word) => { const item = result.evidence.get(word); return (item.fit - item.bestFit) / (item.last - item.first + 1); };
+  assert.ok(Math.abs(fit(5)) < 1e-6);
+  assert.ok(fit(6) < -1, `expected a poor fit, got ${fit(6)}`);
+});
+
+test('vowel-only tokens and repeated letters do not change what was heard', () => {
+  const frames = speak([id('_قل'), id('َ'), id('_هو')]);
+  const scores = frameScores(vocabulary, frames.logProbs, frames.frames);
+  assert.deepEqual(greedyWords(vocabulary, scores, skeletons, wordStart, 0, frames.frames - 1), ['قل', 'هو']);
+});
+
+test('the follower advances with the reciter, ignores silence and believes a re-read only when seen twice', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(100, WORDS); follower.setPosition(99);
+  const first = speak(SAID.slice(0, 5));
+  let update = follower.update(first.logProbs, first.frames, first.frames * 0.08);
+  assert.deepEqual(update.reached.map((item) => item.ordinal), [100, 101, 102, 103]);
+  const silent = new Float32Array(30 * V).fill(Math.log(0.01 / (V - 1)));
+  for (let t = 0; t < 30; t += 1) silent[t * V + BLANK] = Math.log(0.99);
+  update = follower.update(silent, 30, 10);
+  assert.equal(update.voiced, false); assert.equal(follower.position, 103);
+  const more = speak(SAID.slice(0, 12));
+  update = follower.update(more.logProbs, more.frames, 12);
+  assert.equal(follower.position, 109);
+  const again = speak(SAID.slice(0, 3));         // back to قل هو الله
+  update = follower.update(again.logProbs, again.frames, 14);
+  assert.equal(follower.position, 109, 'one sighting is not enough');
+  update = follower.update(again.logProbs, again.frames, 14.5);
+  assert.equal(update.wentBack, true); assert.equal(follower.position, 102);
+});
+
+test('the session reports expected words while they fit and the heard word when they do not', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const session = new FollowSession(follower, { settleSeconds: 0, finalWords: 3 });
+  const wrong = [...SAID]; wrong[8] = id('_ولم');
+  const frames = speak(wrong);
+  const { results } = session.update(frames.logProbs, frames.frames, frames.frames * 0.08);
+  const rest = session.finish();
+  const finals = [...results, ...rest].filter((result) => result.isFinal).map((result) => result.text).join(' ');
+  // Everything before the mistake is reported as expected, the mistaken word
+  // as what was heard. (A neighbour of a wrong word can be disturbed too; the
+  // reader stops at the first one.)
+  const words = finals.split(' ');
+  assert.deepEqual(words.slice(0, 6), ['قل', 'هو', 'الله', 'احد', 'الله', 'الصمد']);
+  assert.equal(words[6], 'ولم');
+  assert.equal(words.at(-1), 'يولد');
+  assert.deepEqual([...results, ...rest].filter((result) => result.isFinal).map((result) => result.utteranceId), [0]);
+  assert.equal(session.utterance, 1, 'an empty finish does not open another phrase');
+});
+
+test('a pause closes the open phrase and nothing is reported before words are expected', () => {
+  const idle = new FollowSession(new Follower(vocabulary, skeletons, wordStart));
+  const frames = speak(SAID.slice(0, 3));
+  assert.deepEqual(idle.update(frames.logProbs, frames.frames, 1).results, []);
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const session = new FollowSession(follower);
+  const first = session.update(frames.logProbs, frames.frames, frames.frames * 0.08).results;
+  assert.equal(first.at(-1).isFinal, false);
+  assert.deepEqual(session.silence(), []);
+  const closed = session.silence();
+  assert.equal(closed.length, 1); assert.equal(closed[0].isFinal, true); assert.equal(closed[0].text, 'قل هو الله');
+});
+
+test('audio features have the frame count and layout the encoder expects', () => {
+  const samples = Float32Array.from({ length: 16000 }, (_, i) => 0.2 * Math.sin((i * 2 * Math.PI * 440) / 16000));
+  const mel = logMel(samples);
+  assert.equal(mel.frames, 100); assert.equal(mel.data.length, 100 * 80);
+  // A 440 Hz tone puts its energy in a low mel bin.
+  let best = 0; for (let m = 1; m < 80; m += 1) if (mel.data[50 * 80 + m] > mel.data[50 * 80 + best]) best = m;
+  assert.ok(best > 5 && best < 20, `peak bin ${best}`);
+  const input = encoderInput(samples);
+  assert.equal(input.data.length, 80 * 100);
+  let mean = 0; for (let f = 0; f < 100; f += 1) mean += input.data[best * 100 + f];
+  assert.ok(Math.abs(mean / 100) < 1e-3, 'each feature is centred over the window');
+});

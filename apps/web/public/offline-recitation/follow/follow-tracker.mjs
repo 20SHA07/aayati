@@ -17,7 +17,7 @@ export class Follower {
     this.wordStart = wordStart;
     this.back = options.back ?? 28;
     this.ahead = options.ahead ?? 14;
-    this.voicedShare = options.voicedShare ?? 0.08;
+    this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
     this.forms = [];
     this.position = -1;            // absolute ordinal of the last finished word
@@ -42,10 +42,11 @@ export class Follower {
   update(logProbs, frames, windowEnd) {
     const scores = frameScores(this.vocabulary, logProbs, frames);
     // Follow only while someone is speaking: a silent tail carries no evidence.
-    const recent = Math.min(frames, Math.round(1 / FRAME_SECONDS));
+    // The model commits to a sound about a second late, so look back two.
+    const recent = Math.min(frames, Math.round(2 / FRAME_SECONDS));
     let spoken = 0;
     for (let t = frames - recent; t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) spoken += 1;
-    const voiced = recent > 0 && spoken / recent > this.voicedShare;
+    const voiced = spoken >= this.voicedFrames;
     const idle = { reached: [], position: this.position, inside: null, insideFraction: 0, voiced, wentBack: false };
     if (!voiced || !this.forms.length) return idle;
 
@@ -121,6 +122,10 @@ export class FollowSession {
     this.follower = follower;
     this.settleSeconds = options.settleSeconds ?? 0.9;   // a word is judged once this much audio follows it
     this.fitThreshold = options.fitThreshold ?? -2.2;    // below this the audio does not say the expected word
+    // A word with nothing heard in its place is only called skipped on much
+    // stronger evidence: thin audio (a stalled device, a very short word) also
+    // leaves a word with no letters of its own.
+    this.skipThreshold = options.skipThreshold ?? -6;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -131,13 +136,15 @@ export class FollowSession {
   }
 
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
-  wordText(word) { return word.settled && word.fit < this.fitThreshold ? word.heard.join(' ') : this.canonical(word.ordinal); }
+  mistaken(word) { return word.settled && word.fit < (word.heard.length ? this.fitThreshold : this.skipThreshold); }
+  wordText(word) { return this.mistaken(word) ? word.heard.join(' ') : this.canonical(word.ordinal); }
   text(words) { return words.map((word) => this.wordText(word)).filter(Boolean).join(' '); }
 
   emit(results, words, isFinal) {
     const text = this.text(words);
     if (isFinal) {
-      if (words.length) results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)) })) });
+      if (!words.length) return;
+      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), flagged: this.mistaken(word) })) });
       this.utterance += 1; this.lastText = null;
     } else if (text !== this.lastText) { results.push({ text, isFinal: false, utteranceId: this.utterance }); this.lastText = text; }
   }
@@ -171,6 +178,17 @@ export class FollowSession {
     }
     if (this.words.length) this.emit(results, this.words, false);
     return { results, update };
+  }
+
+  /** A stretch with no speech: after a short pause the open phrase is final. */
+  silence() {
+    const results = [];
+    this.quiet += 1;
+    if (this.quiet >= this.pauseUpdates && this.words.length) {
+      for (const word of this.words) word.settled = true;
+      this.emit(results, this.words, true); this.words = [];
+    }
+    return results;
   }
 
   /** Recitation stopped: everything heard so far is final. */

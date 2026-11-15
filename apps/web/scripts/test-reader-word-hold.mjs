@@ -102,6 +102,8 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-recitation-sessions': { useRecitationSessions: () => ({ ...store.getSnapshot(), saveSession: store.saveSession, removeSession: store.removeSession, getSession: store.getSession }) },
     './use-offline-recitation': { useOfflineRecitation: (callback) => { receive = callback; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
+    './follow-forms': { followForms: (text) => [text] },
+    './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
     './use-mushaf-fit': { useMushafLineFit: () => {} },
     './reader-page-swipe': { useReaderPageSwipe: (options) => ({ viewportRef: { current: null }, surfaceRef: { current: null }, previousRef: { current: null }, nextRef: { current: null },
       async turnPage(next) { turns.push(next); return options.onPageChange(next); }, cancel() {}, handlers: {} }) },

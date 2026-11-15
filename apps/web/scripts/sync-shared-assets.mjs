@@ -30,7 +30,7 @@ const MIRRORS = [
   { src: join(root, 'packages/voice-pack/offline-recitation'), dst: join(app, 'public/offline-recitation') },
 ];
 
-const LINKABLE = new Set(['.onnx', '.wasm', '.ttf', '.woff', '.woff2']);
+const LINKABLE = new Set(['.onnx', '.wasm', '.ttf', '.woff', '.woff2', '.bin']);
 
 let synced = 0;
 let skipped = 0;
@@ -73,4 +73,13 @@ function mirrorDir(src, dst, skip) {
 }
 
 for (const { src, dst, skip } of MIRRORS) mirrorDir(src, dst, skip);
+
+// The follow engine runs the pack's encoder through onnxruntime-web. Mirror
+// just the single-file WASM build it loads (the package ships many variants).
+const ortDist = [join(app, 'node_modules/onnxruntime-web/dist'), join(root, 'node_modules/onnxruntime-web/dist')].find(existsSync);
+if (ortDist) {
+  for (const name of ['ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {
+    mirrorFile(join(ortDist, name), join(app, 'public/offline-recitation/follow/ort', name));
+  }
+}
 console.log(`sync-shared-assets: ${synced} synced, ${skipped} unchanged`);

@@ -60,7 +60,7 @@ export class RecitationResultGate {
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -302,7 +302,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       recordingRef.current = null;
       setRecordingActive(false);
     }
-    workerRef.current?.postMessage({ type: 'start', sessionId, ...(recording ? { diagnostics: true } : {}) });
+    workerRef.current?.postMessage({ type: 'start', sessionId, ...(recording ? { diagnostics: true } : {}), ...(optionsRef.current.followEngine === true ? { engine: 'follow' } : {}) });
     capture.port.onmessage = ({ data }) => {
       if (!data || typeof data !== 'object' || captureRef.current !== capture) return;
       if (data.type === 'flushed') { if (captureRef.current === capture) flushRef.current?.(); return; }
@@ -590,7 +590,12 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     const sessionId = sessionRef.current;
     if (sessionId) workerRef.current?.postMessage({ type: 'bias', sessionId, words: [...words] });
   }, []);
+  /** Follow engine only: accepted spellings for the words from absolute index `base`, and the word expected next. */
+  const sendExpect = useCallback((expected: { base: number; next: number; forms: string[][] }) => {
+    const sessionId = sessionRef.current;
+    if (sessionId && optionsRef.current.followEngine === true) workerRef.current?.postMessage({ type: 'expect', sessionId, ...expected });
+  }, []);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
-  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias };
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect };
 }

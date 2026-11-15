@@ -1,0 +1,181 @@
+// The follow engine as the voice worker runs it: microphone PCM in,
+// partial/final transcripts out, in the same message shapes as the classic
+// phrase recognizer. See ctc-align.mjs for the idea.
+import { encoderInput, SAMPLE_RATE } from './features.mjs';
+import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
+import { Follower, FollowSession, parseTokens, FRAME_SECONDS } from './follow-tracker.mjs';
+
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004 });
+
+/**
+ * @param {object} deps
+ * @param {*} deps.ort onnxruntime-web module
+ * @param {Uint8Array} deps.encoder the voice pack's encoder.onnx bytes
+ * @param {string} deps.tokensText the pack's tokens.txt
+ * @param {Float32Array} deps.head CTC head: [vocab * dim] weights then [vocab] bias
+ * @param {(message: object) => void} deps.post result messages
+ * @param {(event: string, data: object) => void} deps.diag
+ */
+export async function createFollowEngine({ ort, encoder, tokensText, head, post, diag }) {
+  const { skeletons, wordStart } = parseTokens(tokensText);
+  const vocabulary = createVocabulary(skeletons);
+  const V = skeletons.length;
+  const D = (head.length - V) / V;
+  if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
+  const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+
+  const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
+  const buffer = new Float32Array(capacity);
+  let length = 0;                 // valid samples at the head of buffer
+  let total = 0;                  // samples heard this session
+  let lastRun = 0;                // `total` at the last update
+  let hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
+  let busy = false;
+  let generation = 0;
+  let sessionId = null;
+  let follower = null;
+  let follow = null;
+  let utteranceBase = 0;          // free-mode phrases come before followed ones
+  let freeText = '';
+  let freeQuiet = 0;
+  let peakRms = 0;
+  let idle = null;                // resolves when the current update ends
+  let windowSeconds = FOLLOW_TUNING.windowSeconds;   // shrinks on a slow device so updates stay frequent
+
+  async function logProbs(samples) {
+    const { data, frames } = encoderInput(samples);
+    const out = await session.run({ audio_signal: new ort.Tensor('float32', data, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]) });
+    const tensor = out.outputs ?? Object.values(out)[0];
+    const enc = tensor.data; const T = tensor.dims[2];
+    const lp = new Float32Array(T * V);
+    const column = new Float32Array(D);
+    for (let t = 0; t < T; t += 1) {
+      for (let d = 0; d < D; d += 1) column[d] = enc[d * T + t];
+      let max = -Infinity;
+      for (let v = 0; v < V; v += 1) {
+        let sum = head[V * D + v]; const row = v * D;
+        for (let d = 0; d < D; d += 1) sum += head[row + d] * column[d];
+        lp[t * V + v] = sum; if (sum > max) max = sum;
+      }
+      let sumExp = 0; for (let v = 0; v < V; v += 1) sumExp += Math.exp(lp[t * V + v] - max);
+      const norm = max + Math.log(sumExp);
+      for (let v = 0; v < V; v += 1) lp[t * V + v] -= norm;
+    }
+    return { lp, frames: T };
+  }
+
+  const deliver = (results) => {
+    for (const result of results) post({ type: 'result', sessionId, utteranceId: utteranceBase + result.utteranceId, text: result.text, isFinal: result.isFinal });
+  };
+  const closeFree = () => {
+    if (freeText) { post({ type: 'result', sessionId, utteranceId: utteranceBase, text: freeText, isFinal: true }); utteranceBase += 1; freeText = ''; }
+  };
+
+  // Before the reader knows where the reciter is, report plainly what was
+  // heard so it can find the place.
+  function freeUpdate(lp, frames) {
+    freeQuiet = 0;
+    const scores = frameScores(vocabulary, lp, frames);
+    const text = greedyWords(vocabulary, scores, skeletons, wordStart, 0, frames - 1).join(' ');
+    if (text && text !== freeText) { freeText = text; post({ type: 'result', sessionId, utteranceId: utteranceBase, text, isFinal: false }); }
+  }
+
+  async function update() {
+    const mine = generation;
+    const end = total / SAMPLE_RATE;
+    const used = Math.min(length, Math.round(windowSeconds * SAMPLE_RATE));
+    const samples = buffer.slice(length - used, length);
+    lastRun = total;
+    // Loudness of the newest second against the loudest speech so far.
+    const tail = Math.min(used, SAMPLE_RATE);
+    let recent = 0;
+    for (let i = used - tail; i < used; i += 1) recent += samples[i] * samples[i];
+    recent = Math.sqrt(recent / Math.max(1, tail));
+    if (recent > peakRms) peakRms = recent;
+    const began = performance.now();
+    if (recent < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) {
+      if (follow) deliver(follow.silence());
+      else { freeQuiet += 1; if (freeQuiet >= 2) closeFree(); }
+      diag('follow-silence', { seconds: Number(end.toFixed(2)) });
+      return;
+    }
+    let peak = 0;
+    for (let i = 0; i < used; i += 1) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
+    const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
+    if (gain !== 1) for (let i = 0; i < used; i += 1) samples[i] *= gain;
+    const { lp, frames } = await logProbs(samples);
+    if (mine !== generation) return;
+    const encodeMs = performance.now() - began;
+    if (follow) {
+      const step = follow.update(lp, frames, end);
+      deliver(step.results);
+      diag('follow-update', {
+        seconds: Number(end.toFixed(2)), windowSeconds, encodeMs: Math.round(encodeMs), totalMs: Math.round(performance.now() - began), position: follower.position,
+        reached: step.update?.reached.map((item) => ({ ordinal: item.ordinal, fit: Number(item.fit.toFixed(2)), lag: Number((end - item.time).toFixed(2)) })) ?? [],
+        wentBack: step.update?.wentBack === true, voiced: step.update?.voiced === true,
+      });
+    } else {
+      freeUpdate(lp, frames);
+      diag('follow-free', { seconds: Number(end.toFixed(2)), encodeMs: Math.round(encodeMs) });
+    }
+    // Never start updates faster than this device finishes them.
+    const cost = (performance.now() - began) / 1000;
+    if (used >= windowSeconds * SAMPLE_RATE - 1) {
+      if (cost > FOLLOW_TUNING.slowUpdateSeconds && windowSeconds > FOLLOW_TUNING.minWindowSeconds) windowSeconds -= 1;
+      else if (cost < FOLLOW_TUNING.fastUpdateSeconds && windowSeconds < FOLLOW_TUNING.windowSeconds) windowSeconds += 1;
+    }
+    hop = SAMPLE_RATE * Math.min(FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minHopSeconds, cost * FOLLOW_TUNING.hopHeadroom));
+  }
+
+  function schedule() {
+    if (busy || !sessionId || total - lastRun < hop || length < SAMPLE_RATE * 0.4) return;
+    busy = true;
+    idle = update()
+      .catch((error) => { post({ type: 'error', message: (error && error.message) || 'The follow engine stopped. Please restart recitation.' }); })
+      .finally(() => { busy = false; idle = null; schedule(); });
+  }
+
+  return {
+    begin(id) {
+      generation += 1; sessionId = id; length = 0; total = 0; lastRun = 0; peakRms = 0;
+      hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
+      follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
+      utteranceBase = 0; freeText = ''; freeQuiet = 0; windowSeconds = FOLLOW_TUNING.windowSeconds;
+    },
+    /**
+     * @param {{ base: number, forms: string[][], next: number }} expected accepted
+     *   spellings for the words from absolute index `base`; the reader expects
+     *   word `next` to be recited next.
+     */
+    expect(expected) {
+      if (!follower || !sessionId) return;
+      if (expected.base !== follower.base || expected.forms.length !== follower.forms.length) follower.setWords(expected.base, expected.forms);
+      const drift = expected.next - 1 - follower.position;
+      // The reader's place wins when the two disagree by more than a re-read
+      // or a few words the reader has not credited yet.
+      if (!follow || drift > 14 || drift < -40) follower.setPosition(expected.next - 1);
+      if (!follow) { closeFree(); follow = new FollowSession(follower); }
+    },
+    accept(samples) {
+      if (!sessionId) return;
+      const n = samples.length;
+      if (n >= capacity) { buffer.set(samples.subarray(n - capacity)); length = capacity; }
+      else {
+        const overflow = Math.max(0, length + n - capacity);
+        if (overflow) { buffer.copyWithin(0, overflow, length); length -= overflow; }
+        buffer.set(samples, length); length += n;
+      }
+      total += n;
+      schedule();
+    },
+    /** Stop: judge what is still open, then go quiet. */
+    async finish() {
+      if (idle) await idle;
+      if (sessionId && length >= SAMPLE_RATE * 0.4 && total > lastRun) { busy = true; try { await update(); } finally { busy = false; } }
+      if (follow) deliver(follow.finish()); else closeFree();
+      generation += 1; sessionId = null; follow = null;
+    },
+    cancel() { generation += 1; sessionId = null; follow = null; },
+    frameSeconds: FRAME_SECONDS,
+  };
+}

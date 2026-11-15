@@ -69,6 +69,8 @@ export type Preferences = {
   saveAudio: boolean;
   allowTraining: boolean;
   voiceDiagnostics: boolean;
+  /** Opt-in engine that tracks the known text word by word instead of transcribing phrases. */
+  followEngine: boolean;
   rawMicrophone: boolean;
   developerMode: boolean;
   language: string;
@@ -110,6 +112,7 @@ export const defaultPreferences: Preferences = {
   saveAudio: false,
   allowTraining: false,
   voiceDiagnostics: false,
+  followEngine: false,
   rawMicrophone: false,
   developerMode: false,
   language: 'English',

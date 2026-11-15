@@ -47,6 +47,7 @@ import { useMushafLineFit } from './use-mushaf-fit';
 import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation';
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
+import { followForms } from './follow-forms';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
@@ -396,7 +397,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, developerMode: preferences.developerMode });
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode });
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);
@@ -745,6 +746,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setCarried(null);
     if (resetPreview) setRecitationPreviewKeys(new Set());
   }
+  const followSlabRef = useRef<{ base: number; end: number; forms: string[][] } | null>(null);
   function updateVoiceBias(wordKey: string | null, force = false) {
     const ref = referenceTextRef.current;
     try {
@@ -754,6 +756,18 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       if (force || idx !== biasOrdinalRef.current) {
         biasOrdinalRef.current = idx;
         voice.sendBias(idx >= 0 ? [...new Set(ref!.slice(idx, Math.min(idx + 40, end)))] : []);
+        if (idx >= 0 && preferences.followEngine) {
+          // The follow engine tracks the text itself: give it the accepted
+          // spellings around the reader's place, re-sent only when the place
+          // nears the edge of what it already has.
+          const slab = followSlabRef.current;
+          if (!slab || idx < slab.base + 60 && slab.base > 0 || idx > slab.end - 120 && slab.end < end) {
+            const base = Math.max(0, idx - 120);
+            const last = Math.min(end, idx + 480);
+            followSlabRef.current = { base, end: last, forms: ref!.slice(base, last).map(followForms) };
+          }
+          voice.sendExpect({ base: followSlabRef.current!.base, next: idx, forms: followSlabRef.current!.forms });
+        }
       }
     } catch { biasOrdinalRef.current = -1; voice.sendBias([]); }
   }

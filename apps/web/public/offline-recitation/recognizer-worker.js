@@ -94,6 +94,55 @@ function resetPhrase() {
 }
 
 function send(message) { self.postMessage(message); }
+
+// --- Follow engine (opt-in): tracks the known text through the encoder's
+// per-frame output instead of transcribing phrases. It reuses the verified
+// encoder bytes of the loaded pack; its code and runtime live in follow/.
+let followAssets = null;      // { encoder, tokens }: verified bytes of the loaded pack
+let followEngine = null;
+let followLoading = null;
+let followActive = false;     // this session is routed to the follow engine
+let followPending = null;     // audio that arrived while the engine was starting
+let followExpected = null;
+function ensureFollowEngine() {
+  if (followEngine) return Promise.resolve(followEngine);
+  if (!followAssets) return Promise.reject(new Error('The follow engine needs the browser voice pack.'));
+  followLoading ??= (async () => {
+    const [ort, engine, headResponse] = await Promise.all([
+      import(new URL('follow/ort/ort.wasm.min.mjs', BASE).href),
+      import(new URL('follow/follow-engine.mjs', BASE).href),
+      fetch(new URL('follow/ctc-head.bin', BASE).href),
+    ]);
+    if (!headResponse.ok) throw new Error('The follow engine add-on could not be downloaded.');
+    ort.env.wasm.wasmPaths = new URL('follow/ort/', BASE).href;
+    ort.env.wasm.numThreads = 1;
+    followEngine = await engine.createFollowEngine({
+      ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head: new Float32Array(await headResponse.arrayBuffer()),
+      post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
+      diag: (event, data) => diag(event, data),
+    });
+    return followEngine;
+  })().catch(error => { followLoading = null; throw error; });
+  return followLoading;
+}
+async function startFollow(session) {
+  followActive = true; followPending = []; followExpected = null;
+  try {
+    const engine = await ensureFollowEngine();
+    if (sessionId !== session || !followActive) return;
+    engine.begin(session);
+    if (followExpected) engine.expect(followExpected);
+    const queued = followPending; followPending = null;
+    for (const samples of queued) engine.accept(samples);
+    diag('follow-ready', {});
+  } catch (error) {
+    // Fall back to the classic recognizer for this session; nothing is lost.
+    if (sessionId !== session) return;
+    const queued = followPending || []; followActive = false; followPending = null;
+    diag('follow-unavailable', { message: String((error && error.message) || error) });
+    for (const samples of queued) acceptAudio(samples);
+  }
+}
 // Experimental contextual packs may request a biased stream. Default packs
 // stay unbiased even when the reader supplies reference context.
 function newStream(useContext = true) {
@@ -421,6 +470,10 @@ async function load() {
       });
     }
     if (signal.aborted || generation !== currentGeneration) return;
+    // Shared, read-only: the follow engine builds its own session from these.
+    followAssets = assets.has('models/encoder.onnx') && assets.has('models/tokens.txt')
+      ? { encoder: assets.get('models/encoder.onnx'), tokens: assets.get('models/tokens.txt') } : null;
+    followEngine = null; followLoading = null;
     for (const file of manifest.files.filter(file => file.path.startsWith('models/'))) {
       const name = file.path.slice('models/'.length);
       try { runtime.FS_unlink('/' + name); } catch { /* First load. */ }
@@ -768,6 +821,16 @@ self.onmessage = async ({ data }) => {
         biasText = '';
         if (vad) vad.reset();
         if (!vad) diag('vad-fallback', {});
+        if (followEngine) followEngine.cancel();
+        followActive = false; followPending = null;
+        if (data.engine === 'follow' && followAssets) void startFollow(data.sessionId);
+        break;
+      case 'expect':
+        if (!sessionId || data.sessionId !== sessionId || !followActive) return;
+        if (!Number.isSafeInteger(data.base) || !Number.isSafeInteger(data.next) || !Array.isArray(data.forms) || data.forms.length > 2000
+          || data.forms.some(forms => !Array.isArray(forms) || forms.length > 16 || forms.some(form => typeof form !== 'string' || form.length > 60))) return;
+        followExpected = { base: data.base, next: data.next, forms: data.forms };
+        if (followEngine && !followPending) followEngine.expect(followExpected);
         break;
       case 'bias':
         if (!sessionId || data.sessionId !== sessionId) return;
@@ -783,13 +846,15 @@ self.onmessage = async ({ data }) => {
         if (data.sampleRate !== 16000 || !(data.samples instanceof Float32Array)) throw new Error('The microphone supplied an unsupported audio format.');
         if (data.samples.length > 16000 * 12) throw new Error('The microphone supplied too much audio at once. Please restart recitation.');
         if (!data.samples.every(Number.isFinite)) throw new Error('The microphone supplied invalid audio. Please restart recitation.');
-        acceptAudio(data.samples);
+        if (followActive) { if (followPending) followPending.push(data.samples); else followEngine.accept(data.samples); }
+        else acceptAudio(data.samples);
         send({ type: 'consumed', sessionId, sequence: data.sequence });
         break;
       case 'stop':
         if (data.sessionId !== sessionId || !recognizer) return;
         diag('endpoint', { reason: 'stop', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
-        decodePhrase(true);
+        if (followActive && !followPending && followEngine) { await followEngine.finish(); followActive = false; }
+        else { followActive = false; followPending = null; decodePhrase(true); }
         freeStream();
         send({ type: 'stopped', sessionId: data.sessionId });
         break;

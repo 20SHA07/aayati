@@ -176,13 +176,16 @@ export function align(vocabulary, graph, scores, options = {}) {
  */
 export function greedyWords(vocabulary, scores, skeletons, wordStart, first, last) {
   const words = [];
+  // Collapse repeats by letters, not token id: the same letters with a
+  // different vowel mark on the next frame are still one sound.
   let previous = -1;
   for (let t = first; t <= last; t += 1) {
     const id = scores.bestToken[t];
-    if (id !== previous && id !== vocabulary.blank && skeletons[id]) {
+    const letters = vocabulary.tokenSkeleton[id];
+    if (letters >= 0 && letters !== previous) {
       if (wordStart[id] || !words.length) words.push(skeletons[id]); else words[words.length - 1] += skeletons[id];
     }
-    previous = id;
+    previous = letters;
   }
   return words;
 }

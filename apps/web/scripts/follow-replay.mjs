@@ -85,12 +85,14 @@ for (let i = 0, source = startOrdinal; expected.length < SLAB && source < refere
   expected.push({ source, text: reference[source] });
 }
 const follower = new Follower(vocabulary, skeletons, wordStart);
-follower.setWords(0, expected.map((word) => [...orthographicForms(word.text)]));
+// Same rule as apps/web/app/follow-forms.ts.
+const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
+follower.setWords(0, expected.map((word) => followForms(word.text)));
 follower.setPosition(-1);
 const session = new FollowSession(follower);
 const events = [];          // diagnostic-style transcript events for replay-hold.mjs
 const judged = new Map();   // ordinal -> last settled fit
-const deliver = (results, at) => { for (const result of results) { events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, utteranceId: `follow:${result.utteranceId}` }); for (const word of result.words ?? []) judged.set(word.ordinal, word.fit); } };
+const deliver = (results, at) => { for (const result of results) { events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, utteranceId: `follow:${result.utteranceId}` }); for (const word of result.words ?? []) judged.set(word.ordinal, word.flagged ? -99 : 0); } };
 
 const audio = readWav(wavPath);
 const seconds = audio.length / SAMPLE_RATE;
