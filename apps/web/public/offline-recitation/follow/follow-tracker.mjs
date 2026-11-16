@@ -60,13 +60,15 @@ export class Follower {
     const windowStart = windowEnd - frames * FRAME_SECONDS;
     const describe = (ordinal) => {
       const item = result.evidence.get(ordinal - first);
-      if (!item) return { ordinal, time: windowEnd, fit: 0, emitted: 0, heard: [] };
+      if (!item) return { ordinal, time: windowEnd, fit: 0, sure: 0, emitted: 0, heard: [] };
       const count = item.last - item.first + 1;
       return {
         ordinal,
         time: windowStart + (item.last + 1) * FRAME_SECONDS,
         // 0 = the expected word is exactly what the model heard; more negative = worse.
         fit: (item.fit - item.bestFit) / count,
+        // How sure the model is of its own reading there (0 = certain).
+        sure: item.bestFit / count,
         emitted: item.emitted,
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
       };
@@ -126,6 +128,10 @@ export class FollowSession {
     // stronger evidence: thin audio (a stalled device, a very short word) also
     // leaves a word with no letters of its own.
     this.skipThreshold = options.skipThreshold ?? -6;
+    // A different word is only reported when the model is sure of what it
+    // heard instead; an unsure reading (fast or unclear speech) gets the
+    // benefit of the doubt.
+    this.sureThreshold = options.sureThreshold ?? -0.22;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -136,7 +142,10 @@ export class FollowSession {
   }
 
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
-  mistaken(word) { return word.settled && word.fit < (word.heard.length ? this.fitThreshold : this.skipThreshold); }
+  mistaken(word) {
+    if (!word.settled) return false;
+    return word.heard.length ? word.fit < this.fitThreshold && (word.sure ?? 0) > this.sureThreshold : word.fit < this.skipThreshold;
+  }
   wordText(word) { return this.mistaken(word) ? word.heard.join(' ') : this.canonical(word.ordinal); }
   text(words) { return words.map((word) => this.wordText(word)).filter(Boolean).join(' '); }
 
@@ -144,7 +153,7 @@ export class FollowSession {
     const text = this.text(words);
     if (isFinal) {
       if (!words.length) return;
-      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), flagged: this.mistaken(word) })) });
+      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), heard: word.heard.join(' '), flagged: this.mistaken(word) })) });
       this.utterance += 1; this.lastText = null;
     } else if (text !== this.lastText) { results.push({ text, isFinal: false, utteranceId: this.utterance }); this.lastText = text; }
   }
@@ -164,7 +173,7 @@ export class FollowSession {
     for (const word of this.words) {
       if (word.settled) continue;
       const fresh = update.evidence?.(word.ordinal);
-      if (fresh) { word.fit = fresh.fit; word.heard = fresh.heard; word.time = fresh.time; }
+      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }
     this.quiet = update.voiced ? 0 : this.quiet + 1;
