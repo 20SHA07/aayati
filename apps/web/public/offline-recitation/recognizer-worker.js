@@ -120,6 +120,7 @@ function ensureFollowEngine() {
       ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head: new Float32Array(await headResponse.arrayBuffer()),
       post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
       diag: (event, data) => diag(event, data),
+      loadReference: () => fetch(new URL('../quran-reference-v1.json', BASE).href).then(response => { if (!response.ok) throw new Error('Quran reference unavailable'); return response.json(); }).then(data => data.words),
     });
     return followEngine;
   })().catch(error => { followLoading = null; throw error; });

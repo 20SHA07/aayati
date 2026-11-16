@@ -20,7 +20,7 @@ const vocabulary = createVocabulary(skeletons);
 const V = TOKENS.length, BLANK = V - 1;
 
 // Frames that "say" the given token ids, each held `hold` frames with a blank after.
-function speak(ids, hold = 2, sure = 0.9) {
+function speak(ids, hold = 2, sure = 0.95) {
   const rows = [];
   for (const id of ids) { for (let i = 0; i < hold; i += 1) rows.push(id); rows.push(BLANK); }
   const out = new Float32Array(rows.length * V).fill(Math.log((1 - sure) / (V - 1)));
@@ -156,4 +156,29 @@ test('audio features have the frame count and layout the encoder expects', () =>
   assert.equal(input.data.length, 80 * 100);
   let mean = 0; for (let f = 0; f < 100; f += 1) mean += input.data[best * 100 + f];
   assert.ok(Math.abs(mean / 100) < 1e-3, 'each feature is centred over the window');
+});
+
+test('the start finder spells every Quran word exactly as the reader does', async () => {
+  const { quranWordForms } = await import('../public/offline-recitation/follow/start-finder.mjs');
+  const { followForms } = await import('../app/follow-forms.ts');
+  let differ = 0;
+  for (const word of reference) {
+    const a = [...new Set(quranWordForms(word))].sort().join('|');
+    const b = [...new Set(followForms(word))].sort().join('|');
+    if (a !== b) differ += 1;
+  }
+  assert.equal(differ, 0);
+});
+
+test('the start finder locks only when one passage clearly explains the audio', async () => {
+  const { StartFinder } = await import('../public/offline-recitation/follow/start-finder.mjs');
+  const words = ['قل', 'هو', 'الله', 'احد', 'الله', 'الصمد', 'لم', 'يلد', 'ولم', 'يولد', 'قل', 'هو'];
+  const finder = new StartFinder(vocabulary, skeletons, wordStart, words, { minWords: 3, margin: 1 });
+  const early = speak(SAID.slice(0, 2));              // قل هو: also at word 10
+  assert.notEqual(finder.find(early.logProbs, early.frames)?.listening, false);
+  const later = speak(SAID.slice(6, 12));             // الصمد لم يلد ولم يولد
+  const found = finder.find(later.logProbs, later.frames);
+  assert.equal(found.listening, false);
+  assert.equal(found.start, 5);
+  assert.equal(found.completed, 9);
 });

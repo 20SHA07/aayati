@@ -48,7 +48,8 @@ const V = skeletons.length, D = (head.length - V) / V;
 const reference = JSON.parse(readFileSync(join(root, 'packages/quran-data/assets/quran-reference-v1.json'), 'utf8')).words;
 const knownWords = new Set(reference.flatMap((word) => [...orthographicForms(word)]));
 // Same rule as apps/web/app/follow-forms.ts.
-const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
+const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
+const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
 
 ort.env.wasm.numThreads = 1;
 const encoder = await ort.InferenceSession.create(readFileSync(join(pack, 'models/encoder.onnx')), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });

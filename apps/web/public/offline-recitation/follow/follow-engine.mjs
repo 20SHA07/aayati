@@ -4,6 +4,7 @@
 import { encoderInput, SAMPLE_RATE } from './features.mjs';
 import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
 import { Follower, FollowSession, parseTokens, FRAME_SECONDS } from './follow-tracker.mjs';
+import { StartFinder } from './start-finder.mjs';
 
 export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004 });
 
@@ -15,17 +16,30 @@ export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds:
  * @param {Float32Array} deps.head CTC head: [vocab * dim] weights then [vocab] bias
  * @param {(message: object) => void} deps.post result messages
  * @param {(event: string, data: object) => void} deps.diag
+ * @param {() => Promise<string[]>} [deps.loadReference] the whole Quran word list, for finding where a recitation starts
  */
-export async function createFollowEngine({ ort, encoder, tokensText, head, post, diag }) {
+export async function createFollowEngine({ ort, encoder, tokensText, head, post, diag, loadReference }) {
   const { skeletons, wordStart } = parseTokens(tokensText);
   const vocabulary = createVocabulary(skeletons);
   const V = skeletons.length;
   const D = (head.length - V) / V;
   if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
   const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  // Built in the background (about 2 s): until it is ready the reader finds
+  // the start from the plain reading, as the standard engine does.
+  let finder = null;
+  if (loadReference) {
+    void loadReference().then((words) => { finder = new StartFinder(vocabulary, skeletons, wordStart, words); diag('follow-finder-ready', {}); })
+      .catch((error) => diag('follow-finder-unavailable', { message: String((error && error.message) || error) }));
+  }
 
   const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
   const buffer = new Float32Array(capacity);
+  // While the start is not known yet, everything heard (up to 20 s) is kept so
+  // the first word actually said can be found once the passage is locked.
+  const startCapacity = 20 * SAMPLE_RATE;
+  const startBuffer = new Float32Array(startCapacity);
+  let startLength = 0;
   let length = 0;                 // valid samples at the head of buffer
   let total = 0;                  // samples heard this session
   let lastRun = 0;                // `total` at the last update
@@ -38,6 +52,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let utteranceBase = 0;          // free-mode phrases come before followed ones
   let freeText = '';
   let freeQuiet = 0;
+  let lastLocated = '';
   let peakRms = 0;
   let idle = null;                // resolves when the current update ends
   let windowSeconds = FOLLOW_TUNING.windowSeconds;   // shrinks on a slow device so updates stay frequent
@@ -70,11 +85,40 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   const closeFree = () => {
     if (freeText) { post({ type: 'result', sessionId, utteranceId: utteranceBase, text: freeText, isFinal: true }); utteranceBase += 1; freeText = ''; }
   };
+  // The reader now knows the place: the rough reading so far is dropped, not
+  // finalised — the follower re-reports those words from the audio, and a
+  // rough final would only be judged as a mistake.
+  const dropFree = () => { if (freeText) { utteranceBase += 1; freeText = ''; } };
 
   // Before the reader knows where the reciter is, report plainly what was
   // heard so it can find the place.
-  function freeUpdate(lp, frames) {
+  async function freeUpdate(lp, frames) {
     freeQuiet = 0;
+    if (finder) {
+      const found = finder.find(lp, frames);
+      if (found && !found.listening) {
+        // The lock comes from the newest seconds; look back over everything
+        // heard so far for the first word of this passage that was said.
+        if (startLength > length) {
+          const all = startBuffer.slice(0, startLength);
+          let peak = 0; for (const v of all) peak = Math.max(peak, Math.abs(v));
+          const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
+          for (let i = 0; i < all.length; i += 1) all[i] *= gain;
+          const whole = await logProbs(all);
+          found.start = finder.firstSpoken(whole.lp, whole.frames, found);
+        }
+        // Hand the reader the passage the audio matched, in its own words: a
+        // final it can look up exactly and credit.
+        const text = finder.forms.slice(found.start, found.completed + 1).map((forms) => forms[0]).join(' ');
+        if (text && text !== lastLocated) {
+          post({ type: 'result', sessionId, utteranceId: utteranceBase, text, isFinal: true }); utteranceBase += 1; freeText = '';
+          lastLocated = text;
+          diag('follow-located', { start: found.start, completed: found.completed, words: found.best.words, lead: found.lead });
+        }
+        return;
+      }
+      diag('follow-finding', { heard: found?.heard?.join(' ') ?? '', best: found?.best ? { start: found.best.start, words: found.best.words } : null, lead: found?.lead ?? null });
+    }
     const scores = frameScores(vocabulary, lp, frames);
     const text = greedyWords(vocabulary, scores, skeletons, wordStart, 0, frames - 1).join(' ');
     if (text && text !== freeText) { freeText = text; post({ type: 'result', sessionId, utteranceId: utteranceBase, text, isFinal: false }); }
@@ -115,7 +159,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
         wentBack: step.update?.wentBack === true, voiced: step.update?.voiced === true,
       });
     } else {
-      freeUpdate(lp, frames);
+      await freeUpdate(lp, frames);
       diag('follow-free', { seconds: Number(end.toFixed(2)), encodeMs: Math.round(encodeMs) });
     }
     // Never start updates faster than this device finishes them.
@@ -137,10 +181,10 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
 
   return {
     begin(id) {
-      generation += 1; sessionId = id; length = 0; total = 0; lastRun = 0; peakRms = 0;
+      generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; peakRms = 0;
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
-      utteranceBase = 0; freeText = ''; freeQuiet = 0; windowSeconds = FOLLOW_TUNING.windowSeconds;
+      utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
     },
     /**
      * @param {{ base: number, forms: string[][], next: number }} expected accepted
@@ -154,7 +198,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       // The reader's place wins when the two disagree by more than a re-read
       // or a few words the reader has not credited yet.
       if (!follow || drift > 14 || drift < -40) follower.setPosition(expected.next - 1);
-      if (!follow) { closeFree(); follow = new FollowSession(follower); }
+      if (!follow) { dropFree(); follow = new FollowSession(follower); startLength = 0; }
     },
     accept(samples) {
       if (!sessionId) return;
@@ -166,6 +210,11 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
         buffer.set(samples, length); length += n;
       }
       total += n;
+      if (!follow) {
+        const overflow = Math.max(0, startLength + n - startCapacity);
+        if (n >= startCapacity) { startBuffer.set(samples.subarray(n - startCapacity)); startLength = startCapacity; }
+        else { if (overflow) { startBuffer.copyWithin(0, overflow, startLength); startLength -= overflow; } startBuffer.set(samples, startLength); startLength += n; }
+      }
       schedule();
     },
     /** Stop: judge what is still open, then go quiet. */

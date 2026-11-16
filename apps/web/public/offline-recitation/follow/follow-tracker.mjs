@@ -109,8 +109,10 @@ export class Follower {
         const gap = this.heardUntil === null ? null : resumed - this.heardUntil;
         // Clear speech that fitted none of the expected words while the
         // tracker waited means the reciter said something else: also a skip.
-        const waitedOnClearSpeech = this.stallFrames >= 6 && this.stallClarity / this.stallFrames > this.clearSpeech;
-        const skipped = gap !== null && gap > -0.2 && (gap < (j - i) * this.minWordSeconds || waitedOnClearSpeech);
+        // Only time is trusted: a pause, a slow start or a word the model
+        // merged into its neighbour all leave a word without audio of its own,
+        // but none of them leave less time than it takes to say the words.
+        const skipped = gap !== null && gap > -0.2 && gap < (j - i) * this.minWordSeconds;
         for (let k = i; k < j; k += 1) { out.reached[k].fit = skipped ? UNHEARD : 0; out.reached[k].time = resumed; }
         i = j - 1;
       }
@@ -178,6 +180,7 @@ export class FollowSession {
     // heard instead; an unsure reading (fast or unclear speech) gets the
     // benefit of the doubt.
     this.sureThreshold = options.sureThreshold ?? -0.22;
+    this.shortSureThreshold = options.shortSureThreshold ?? -0.1;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -190,10 +193,17 @@ export class FollowSession {
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
   mistaken(word) {
     if (!word.settled) return false;
-    // Nothing heard in its place, or a mismatch too large to be unclear
-    // speech, needs no second opinion.
-    if (!word.heard.length || word.fit < this.skipThreshold) return word.fit < this.skipThreshold;
-    return word.fit < this.fitThreshold && (word.sure ?? 0) > this.sureThreshold;
+    if (!word.heard.length) return word.fit < this.skipThreshold;
+    // Part of the word heard (its start or its end), not a different word:
+    // the rest fell outside the audio the model judged, which is not a mistake.
+    const heard = word.heard.join('');
+    const forms = this.follower.forms[word.ordinal - this.follower.base] ?? [];
+    if (forms.some((form) => form !== heard && (form.startsWith(heard) || form.endsWith(heard)))) return false;
+    // A mismatch too large to be unclear speech needs no second opinion.
+    if (word.fit < this.skipThreshold) return true;
+    // Short words are easily misheard: demand more certainty for them.
+    const sure = (forms[0]?.length ?? 3) <= 2 ? this.shortSureThreshold : this.sureThreshold;
+    return word.fit < this.fitThreshold && (word.sure ?? 0) > sure;
   }
   wordText(word) { return this.mistaken(word) ? word.heard.join(' ') : this.canonical(word.ordinal); }
   text(words) { return words.map((word) => this.wordText(word)).filter(Boolean).join(' '); }
