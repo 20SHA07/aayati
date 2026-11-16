@@ -104,6 +104,8 @@ async function run(clip) {
     const position = expected.length;
     if (corrupt === 'swap' && i % 9 === 5) { expected.push(reference[(source + 211) % reference.length]); changed.set(position, 'swap'); continue; }
     if (corrupt === 'drop' && i % 9 === 5) { changed.set(position, 'drop-before'); continue; }
+    // A whole run of words the reciter never says (a skipped verse).
+    if (corrupt === 'verse' && i === 20) { for (let k = 0; k < 10; k += 1) { changed.set(expected.length, 'extra'); expected.push(reference[(source + 300 + k) % reference.length]); } }
     if (corrupt === 'extra' && i % 9 === 5) { expected.push(reference[(source + 211) % reference.length]); changed.set(position, 'extra'); }
     expected.push(reference[source]);
   }

@@ -123,7 +123,9 @@ export function align(vocabulary, graph, scores, options = {}) {
       let value = previous[n] + stay, from = n;
       for (const [source, s] of incoming[n]) {
         const candidate = previous[source] + skeleton[row + s];
-        if (candidate > value) { value = candidate; from = source; }
+        // On a tie prefer the step: a window that opens exactly on a word
+        // then counts that word as heard rather than as already under way.
+        if (candidate >= value) { value = candidate; from = source; }
       }
       current[n] = value; back[t * count + n] = from;
     }

@@ -4,6 +4,7 @@
 import { align, buildGraph, frameScores, greedyWords } from './ctc-align.mjs';
 
 export const FRAME_SECONDS = 0.08;
+const UNHEARD = -99;
 
 export class Follower {
   /**
@@ -17,6 +18,15 @@ export class Follower {
     this.wordStart = wordStart;
     this.back = options.back ?? 28;
     this.ahead = options.ahead ?? 14;
+    // Nobody recites faster than this; fewer seconds than words * this
+    // between two heard words means the words in between were not said.
+    this.minWordSeconds = options.minWordSeconds ?? 0.15;
+    this.heardUntil = null;        // end time of the last word with audio of its own
+    this.nominalWordSeconds = options.nominalWordSeconds ?? 0.6;
+    this.clearSpeech = options.clearSpeech ?? -0.25;
+    this.stallClarity = 0; this.stallFrames = 0;
+    this.backFit = options.backFit ?? -1;
+    this.backSure = options.backSure ?? -0.6;
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
     this.forms = [];
@@ -30,7 +40,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.backVotes = 0; this.backTarget = null; }
+  setPosition(ordinal) { this.position = ordinal; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -47,6 +57,11 @@ export class Follower {
     let spoken = 0;
     for (let t = frames - recent; t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) spoken += 1;
     const voiced = spoken >= this.voicedFrames;
+    // How clearly the newest second was heard (0 = certain), over its spoken frames.
+    let clarity = 0, clarityFrames = 0;
+    for (let t = Math.max(0, frames - Math.round(1 / FRAME_SECONDS)); t < frames; t += 1) {
+      if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) { clarity += scores.best[t]; clarityFrames += 1; }
+    }
     const idle = { reached: [], position: this.position, inside: null, insideFraction: 0, voiced, wentBack: false };
     if (!voiced || !this.forms.length) return idle;
 
@@ -60,7 +75,9 @@ export class Follower {
     const windowStart = windowEnd - frames * FRAME_SECONDS;
     const describe = (ordinal) => {
       const item = result.evidence.get(ordinal - first);
-      if (!item) return { ordinal, time: windowEnd, fit: 0, sure: 0, emitted: 0, heard: [] };
+      // Passed without any audio of its own (the alignment restarted beyond
+      // it). Whether that is a skip is decided below from how much time passed.
+      if (!item) return { ordinal, time: windowEnd, fit: 0, sure: 0, emitted: 0, heard: [], unheard: true };
       const count = item.last - item.first + 1;
       return {
         ordinal,
@@ -77,16 +94,45 @@ export class Follower {
       evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null) };
     if (done > this.position) {
       for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) out.reached.push(describe(ordinal));
+      // A run of words with no audio of their own, between two words that
+      // were heard: if there was not even time to say them, they were skipped
+      // (a missed verse). If there was time, the tracker lost its place on
+      // unclear audio and they keep the benefit of the doubt.
+      for (let i = 0; i < out.reached.length; i += 1) {
+        if (!out.reached[i].unheard) { this.heardUntil = out.reached[i].time; continue; }
+        let j = i; while (j < out.reached.length && out.reached[j].unheard) j += 1;
+        const next = j < out.reached.length ? result.evidence.get(out.reached[j].ordinal - first) : null;
+        // Where the next heard word ends is reliable; where it starts is not
+        // (a window can open in the middle of it). Allow it a nominal length.
+        const resumed = next ? Math.max(windowStart, windowStart + (next.last + 1) * FRAME_SECONDS - this.nominalWordSeconds) : windowEnd;
+        // Time running backwards means this alignment cannot be trusted either way.
+        const gap = this.heardUntil === null ? null : resumed - this.heardUntil;
+        // Clear speech that fitted none of the expected words while the
+        // tracker waited means the reciter said something else: also a skip.
+        const waitedOnClearSpeech = this.stallFrames >= 6 && this.stallClarity / this.stallFrames > this.clearSpeech;
+        const skipped = gap !== null && gap > -0.2 && (gap < (j - i) * this.minWordSeconds || waitedOnClearSpeech);
+        for (let k = i; k < j; k += 1) { out.reached[k].fit = skipped ? UNHEARD : 0; out.reached[k].time = resumed; }
+        i = j - 1;
+      }
       this.position = done; this.backVotes = 0; this.backTarget = null;
+      this.stallClarity = 0; this.stallFrames = 0;
     } else if (done < this.position - 1) {
       // Going back (a re-read) must be seen twice running before it is believed.
-      this.backVotes = this.backTarget !== null && Math.abs(this.backTarget - done) <= 2 ? this.backVotes + 1 : 1;
-      this.backTarget = done;
+      // ...and the words it lands on must be clearly heard: unclear audio can
+      // look like any earlier passage.
+      const landed = [done, done - 1].filter((ordinal) => ordinal >= first).map(describe);
+      const clear = landed.length > 0 && landed.every((item) => !item.unheard && item.heard.length > 0 && item.fit > this.backFit && item.sure > this.backSure);
+      this.backVotes = !clear ? 0 : this.backTarget !== null && Math.abs(this.backTarget - done) <= 2 ? this.backVotes + 1 : 1;
+      this.backTarget = clear ? done : null;
       if (this.backVotes >= 2) {
         out.reached.push(describe(done)); out.wentBack = true;
+        // After a jump back the clock between words is not comparable.
+        this.heardUntil = null;
         this.position = done; this.backVotes = 0; this.backTarget = null;
       }
     } else { this.backVotes = 0; this.backTarget = null; }
+    // No progress on this update: remember how clear the speech was meanwhile.
+    if (!out.reached.length) { this.stallClarity += clarity; this.stallFrames += clarityFrames; }
     out.position = this.position;
     return out;
   }
@@ -144,7 +190,10 @@ export class FollowSession {
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
   mistaken(word) {
     if (!word.settled) return false;
-    return word.heard.length ? word.fit < this.fitThreshold && (word.sure ?? 0) > this.sureThreshold : word.fit < this.skipThreshold;
+    // Nothing heard in its place, or a mismatch too large to be unclear
+    // speech, needs no second opinion.
+    if (!word.heard.length || word.fit < this.skipThreshold) return word.fit < this.skipThreshold;
+    return word.fit < this.fitThreshold && (word.sure ?? 0) > this.sureThreshold;
   }
   wordText(word) { return this.mistaken(word) ? word.heard.join(' ') : this.canonical(word.ordinal); }
   text(words) { return words.map((word) => this.wordText(word)).filter(Boolean).join(' '); }
