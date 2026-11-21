@@ -179,3 +179,37 @@
 @media (prefers-reduced-motion: reduce) {
   .app-root.app-root :is(.list-row, .setting-row, .chip, .home-tabbar > button) { transition: none; }
 }
+
+/* ---- Adapting to any window ---- */
+
+/* The tab bar is a centred pill, never a stripe across a wide window. */
+@media (min-width: 560px) {
+  .app-root.app-root .home-tabbar { left: 50%; right: auto; width: min(calc(100% - 20px), 540px); transform: translateX(-50%); }
+}
+
+/* Very wide screens: a larger reading column (the frame scrolls vertically there). */
+@container reader (orientation: landscape) and (min-width: 1500px) {
+  .mushaf-viewport.layout-book .reader-page-window,
+  .mushaf-viewport.layout-book .mushaf-frame { width: min(100%, 920px); }
+  .mushaf-viewport.layout-book { --responsive-quran-font: min(calc((100cqw - 28px) / 17.8), calc((920px - 22px) / var(--mushaf-line-em, 17.8)), 50px); }
+  .layout-book .quran-lines { font-size: min(calc((100cqw - 22px) / var(--mushaf-line-em, 17.8)), calc((920px - 22px) / var(--mushaf-line-em, 17.8)), 50px); }
+  .reader-header { padding-inline: max(13px, calc((100cqw - 920px) / 2)); }
+  .app-root.app-root .reader-deck { width: min(calc(100% - 32px), 680px); }
+}
+
+/* Short windows (landscape phones, split screens): compact chrome, content first. */
+@media (max-height: 520px) {
+  .app-root.app-root .header-controls { height: 44px; }
+  .app-root.app-root .home-header { padding-top: 2px; }
+  .app-root.app-root .tab-page { padding-top: 6px; }
+  .app-root.app-root .tab-page h1, .app-root.app-root .home-greeting h1 { font-size: 24px; }
+  .app-root.app-root .home-tabbar { bottom: calc(4px + env(safe-area-inset-bottom)); padding: 3px 8px; border-radius: 22px; }
+  .app-root.app-root .home-tabbar > button { min-height: 38px; padding: 2px; gap: 1px; }
+  .app-root.app-root .home-tabbar > button > span { font-size: 10px; line-height: 12px; }
+  .app-root.app-root .home-tabbar .tabbar-reader { width: 44px; height: 44px; min-height: 44px; margin-top: -14px; }
+  .app-root.app-root .home-tabbar .tabbar-reader svg { width: 22px; height: 22px; }
+  .route-home .tab-page { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .app-root.app-root .reader-deck { margin-bottom: calc(4px + env(safe-area-inset-bottom)); padding-block: 5px; }
+  .app-root.app-root .reader-deck .reader-voice-status:not(.has-error):not(.needs-setup) { display: none; }
+  .app-root.app-root .reader-header { height: calc(var(--app-safe-top, 0px) + 48px); padding-top: calc(var(--app-safe-top, 0px) + 4px); }
+}
