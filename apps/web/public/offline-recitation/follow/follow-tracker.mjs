@@ -87,6 +87,8 @@ export class Follower {
         // How sure the model is of its own reading there (0 = certain).
         sure: item.bestFit / count,
         emitted: item.emitted,
+        // [seconds, share of the word's letters said] each time a token was committed.
+        marks: item.marks.map(([t, share]) => [windowStart + (t + 0.5) * FRAME_SECONDS, share]),
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
       };
     };

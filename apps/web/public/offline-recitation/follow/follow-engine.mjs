@@ -6,7 +6,10 @@ import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
 import { Follower, FollowSession, parseTokens, FRAME_SECONDS } from './follow-tracker.mjs';
 import { StartFinder } from './start-finder.mjs';
 
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004 });
+// lettersMinFit: how well the audio must fit the unfinished word before its
+// letters are reported (0 = exactly what the model heard; a different word
+// fits far worse), so a wrong word never reveals letters it does not have.
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5 });
 
 /**
  * @param {object} deps
@@ -90,6 +93,29 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   // rough final would only be judged as a mistake.
   const dropFree = () => { if (freeText) { utteranceBase += 1; freeText = ''; } };
 
+  // When each part of a word was said, so the reader can show its letters as
+  // the reciter says them. Reported for the words just completed and for the
+  // one under way, and only for words that fit the audio (a different word
+  // must not reveal letters it does not have). Times are audio seconds.
+  let lettersSent = '';
+  const lettersOf = (update) => {
+    if (!update) return [];
+    const words = [];
+    const add = (item, done) => {
+      if (!item || item.unheard || !item.marks?.length || item.fit < FOLLOW_TUNING.lettersMinFit) return;
+      words.push({ ordinal: item.ordinal, done, marks: item.marks.map(([time, share]) => [Math.round(time * 1000) / 1000, Math.round(share * 1000) / 1000]) });
+    };
+    for (const item of update.reached) add(item, true);
+    if (update.voiced && update.inside != null && update.inside > follower.position) add(update.evidence?.(update.inside), false);
+    return words;
+  };
+  const sendLetters = (words, end) => {
+    const signature = JSON.stringify(words);
+    if (signature === lettersSent) return;
+    lettersSent = signature;
+    if (words.length) post({ type: 'letters', sessionId, end: Math.round(end * 1000) / 1000, words });
+  };
+
   // Before the reader knows where the reciter is, report plainly what was
   // heard so it can find the place.
   async function freeUpdate(lp, frames) {
@@ -152,6 +178,9 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const encodeMs = performance.now() - began;
     if (follow) {
       const step = follow.update(lp, frames, end);
+      // Letters first: the reader holds a word back while its letters play,
+      // so that must be known before the transcript that completes the word.
+      sendLetters(lettersOf(step.update), end);
       deliver(step.results);
       diag('follow-update', {
         seconds: Number(end.toFixed(2)), windowSeconds, encodeMs: Math.round(encodeMs), totalMs: Math.round(performance.now() - began), position: follower.position,
@@ -185,6 +214,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
+      lettersSent = '';
     },
     /**
      * @param {{ base: number, forms: string[][], next: number }} expected accepted

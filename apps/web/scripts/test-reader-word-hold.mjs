@@ -103,6 +103,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-offline-recitation': { useOfflineRecitation: (callback) => { receive = callback; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
+    './letter-reveal': { LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
     './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
     './use-mushaf-fit': { useMushafLineFit: () => {} },
     './reader-page-swipe': { useReaderPageSwipe: (options) => ({ viewportRef: { current: null }, surfaceRef: { current: null }, previousRef: { current: null }, nextRef: { current: null },

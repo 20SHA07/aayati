@@ -48,6 +48,7 @@ import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
+import { LetterReveal, letterEdge, type LetterMessage } from './letter-reveal';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
@@ -397,7 +398,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode });
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters });
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);
@@ -746,6 +747,67 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setCarried(null);
     if (resetPreview) setRecitationPreviewKeys(new Set());
   }
+  // Letter by letter: with hidden words and the follow engine, a word that has
+  // been recited is shown a few letters at a time, at the reciter's pace,
+  // instead of all at once. The scheduler is pure logic (letter-reveal.ts); the
+  // per-frame width is written straight to the word's element so a sweep does
+  // not re-render the page. React only learns which words are still playing.
+  const letterRevealRef = useRef(new LetterReveal());
+  const letterWordsRef = useRef(new Map<number, { key: string; text: string }>());
+  const letterLoopRef = useRef<{ frame: number } | null>(null);
+  const [letterHold, setLetterHold] = useState<Set<string>>(() => new Set());
+  function letterWordFor(ordinal: number) {
+    const cached = letterWordsRef.current.get(ordinal);
+    if (cached) return cached;
+    for (const word of mushafPage?.words ?? []) {
+      if (word.charType !== 'word') continue;
+      const key = referenceWordKey(word);
+      try {
+        if (referenceOrdinal(key) === ordinal) { const found = { key, text: word.text }; letterWordsRef.current.set(ordinal, found); return found; }
+      } catch { /* not a Quran word */ }
+    }
+    return null;
+  }
+  function syncLetterHold() {
+    const held = new Set<string>();
+    for (const [ordinal, word] of letterWordsRef.current) if (letterRevealRef.current.holds(ordinal)) held.add(word.key);
+    setLetterHold((current) => (current.size === held.size && [...held].every((key) => current.has(key)) ? current : held));
+  }
+  function startLetterLoop() {
+    if (letterLoopRef.current) return;
+    const state = { frame: 0 };
+    letterLoopRef.current = state;
+    let last = performance.now();
+    const tick = (time: number) => {
+      const seconds = Math.min(0.1, Math.max(0, (time - last) / 1000)); last = time;
+      const frame = letterRevealRef.current.advance(seconds);
+      const root = readerRef.current;
+      if (root) {
+        for (const { ordinal, fraction } of frame.changes) {
+          const word = letterWordsRef.current.get(ordinal);
+          if (!word) continue;
+          const edge = String(Number(letterEdge(word.text, fraction).toFixed(3)));
+          root.querySelectorAll<HTMLElement>(`[data-word-key="${word.key}"]`).forEach((element) => { element.dataset.letters = '1'; element.style.setProperty('--letters', edge); });
+        }
+      }
+      if (frame.released.length) syncLetterHold();
+      if (frame.active) state.frame = requestAnimationFrame(tick); else letterLoopRef.current = null;
+    };
+    state.frame = requestAnimationFrame(tick);
+  }
+  function resetLetters() {
+    if (letterLoopRef.current) cancelAnimationFrame(letterLoopRef.current.frame);
+    letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear();
+    readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
+    setLetterHold((current) => (current.size ? new Set() : current));
+  }
+  function receiveLetters(message: LetterMessage) {
+    if (!(preferences.letterReveal && preferences.followEngine && hiddenLive)) return;
+    const words = message.words.filter((word) => letterWordFor(word.ordinal));
+    if (!words.length) return;
+    letterRevealRef.current.accept({ end: message.end, words });
+    syncLetterHold(); startLetterLoop();
+  }
   const followSlabRef = useRef<{ base: number; end: number; forms: string[][] } | null>(null);
   function updateVoiceBias(wordKey: string | null, force = false) {
     const ref = referenceTextRef.current;
@@ -885,6 +947,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     locationPageRetryRef.current = null;
     preserveWarningRef.current = false; warning.prepare();
     cancelWordPlayback(); setListeningRevealedKeys(new Set()); setListeningWordKey(null); setListeningVerseStartKey(null);
+    resetLetters();
     const attempt = {}; startAttemptRef.current = attempt;
     try {
     // Unlock audio during the tap. Loading a distant page/reference below can
@@ -956,6 +1019,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }
   async function stopRecitation(status: RecitationSession['status'] = 'paused', immediate = false, preserveCue = false) {
     cancelWordPlayback();
+    resetLetters();
     if (voiceSearchRef.current) { await stopVoiceSearch(); return; }
     if (!preserveCue) { preserveWarningRef.current = false; warning.stop(); }
     recordingIntentRef.current++;
@@ -1186,7 +1250,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   useLayoutEffect(() => () => { if (isActive) interruptCheckpoint(); }, [isActive]);
   useEffect(() => {
     readerMountedRef.current = true;
-    return () => { readerMountedRef.current = false; interruptCheckpoint(); };
+    return () => { readerMountedRef.current = false; interruptCheckpoint(); if (letterLoopRef.current) cancelAnimationFrame(letterLoopRef.current.frame); letterLoopRef.current = null; };
   }, []);
   useEffect(() => {
     if (!sessionActionsOpen) return;
@@ -1297,7 +1361,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       const tentative = !preview && tentativeKeys.has(key);
       const waiting = !preview && key === waitingWordKey;
       const listening = !preview && key === listeningWordKey;
-      const revealed = !hiddenLive || (!preview && (waiting || tentative || recitationPreviewKeys.has(key) || listeningRevealedKeys.has(key) || followedKeys.has(key) || hintedKeys.has(key)));
+      const revealed = !hiddenLive || (!preview && (waiting || ((tentative || recitationPreviewKeys.has(key) || followedKeys.has(key)) && !letterHold.has(key)) || listeningRevealedKeys.has(key) || hintedKeys.has(key)));
       return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-listening-word={listening || undefined} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : listeningRevealedKeys.has(key) ? 'listening' : recitationPreviewKeys.has(key) ? 'unconfirmed' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyHeat.has(key)) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(key) ? `history-heat-${historyHeat.get(key)}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(key) ? 'tashkeel-word' : ''}`} key={key} onClick={preview ? undefined : () => setContextVerse({ chapterId: word.chapterId, verseId: word.verseId, position: word.position })}>{revealed && tajweedWords ? tajweedNode(tajweedWords, key, word.text) : word.text}{' '}</span>;
     });
   }
@@ -1346,7 +1410,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const currentAyah = !preview && activeReference?.chapterId === word.chapterId && activeReference.verseId === word.verseId;
                   const tentative = !preview && word.charType === 'word' && tentativeKeys.has(referenceWordKey(word));
                   const waiting = !preview && word.charType === 'word' && referenceWordKey(word) === waitingWordKey;
-                  const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || tentative || recitationPreviewKeys.has(referenceWordKey(word)) || listeningRevealedKeys.has(referenceWordKey(word)) || hintedKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))));
+                  const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || ((tentative || recitationPreviewKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))) && !letterHold.has(referenceWordKey(word))) || listeningRevealedKeys.has(referenceWordKey(word)) || hintedKeys.has(referenceWordKey(word))));
                   const listening = !preview && word.charType === 'word' && referenceWordKey(word) === listeningWordKey;
                   const similar = false;
                   const renderedText = surfaceFontFamily && word.code != null ? word.code : isEndMarker ? `۝${word.text}` : word.text;

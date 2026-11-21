@@ -182,3 +182,31 @@ test('the start finder locks only when one passage clearly explains the audio', 
   assert.equal(found.start, 5);
   assert.equal(found.completed, 9);
 });
+
+test('each word reports when its parts were said, as a growing share of its letters', () => {
+  const graph = buildGraph(vocabulary, WORDS);
+  const all = speak(SAID);                       // every token held 2 frames then a blank: 3 frames per token
+  const { evidence } = align(vocabulary, graph, frameScores(vocabulary, all.logProbs, all.frames));
+  // "احد" is two tokens (ا + حد): two marks, 1/3 then all, in time order.
+  const marks = evidence.get(3).marks;
+  assert.equal(marks.length, 2);
+  assert.ok(Math.abs(marks[0][1] - 1 / 3) < 1e-9 && marks[1][1] === 1, JSON.stringify(marks));
+  assert.ok(marks[0][0] < marks[1][0]);
+  // A word that is a single token has one mark, and it is the whole word.
+  assert.deepEqual(evidence.get(0).marks.map((mark) => mark[1]), [1]);
+  // Words come in the order they were said.
+  assert.ok(evidence.get(1).marks[0][0] > evidence.get(0).marks[0][0]);
+});
+
+test('the follower passes the timings on in seconds, and a word under way keeps its partial share', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const half = speak(SAID.slice(0, 7));          // ... الله الص-  (الصمد is under way)
+  const update = follower.update(half.logProbs, half.frames, 10);
+  const done = update.reached.find((item) => item.ordinal === 3);
+  assert.equal(done.marks.length, 2);
+  assert.ok(done.marks.every(([time]) => time > 10 - half.frames * 0.08 - 1e-9 && time <= 10), 'inside the window, in absolute seconds');
+  assert.equal(update.inside, 5);
+  const under = update.evidence(5);
+  assert.deepEqual(under.marks.map((mark) => Number(mark[1].toFixed(2))), [0.6]);   // "الص" of "الصمد": 3 of its 5 letters
+});

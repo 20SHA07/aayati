@@ -1,0 +1,87 @@
+// How the follow engine's per-word letter progress ("letters" messages) tracks
+// a recitation whose word timings are known. Feeds a clip to the worker's
+// engine at real-time pace with the place known, and reports for each word how
+// many progress messages it got, where its first/last fraction landed, and how
+// far behind the voice the first letters appeared.
+//
+//   node --experimental-strip-types apps/web/scripts/follow-letters-test.mjs \
+//     --manifest packages/voice-pack/build/follow-eval/manifest.json --clip alafasy-001-001 [--seconds 25] [--verbose]
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
+import { referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
+import { LetterReveal } from '../app/letter-reveal.ts';
+import { createFollowEngine } from '../public/offline-recitation/follow/follow-engine.mjs';
+
+const require = createRequire(import.meta.url);
+const ort = require('onnxruntime-web/wasm');
+ort.env.wasm.numThreads = 1;
+const root = new URL('../../../', import.meta.url);
+const args = process.argv.slice(2);
+const arg = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
+const manifestPath = arg('manifest');
+const clip = JSON.parse(readFileSync(manifestPath, 'utf8')).find((item) => item.name === arg('clip'));
+if (!clip) { console.error('clip not found'); process.exit(1); }
+const limit = Number(arg('seconds', '25'));
+const b = readFileSync(join(dirname(manifestPath), `${clip.name}.wav`)); const data = b.indexOf('data', 12) + 8;
+const pcm = new Int16Array(b.buffer, b.byteOffset + data, (b.length - data) >> 1);
+const audio = Float32Array.from(pcm, (v) => v / 32768);
+
+const reference = JSON.parse(readFileSync(new URL('packages/quran-data/assets/quran-reference-v1.json', root), 'utf8')).words;
+const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
+const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
+
+const start = referenceOrdinal(clip.start);
+const base = Math.max(0, start - 5);
+const forms = reference.slice(base, start + 400).map(followForms);
+let heard = 0;                       // seconds of audio fed so far
+const messages = [];
+const reveal = new LetterReveal();
+const shownAt = new Map();           // ordinal -> { start, full } in audio seconds, as the screen would show it
+const engine = await createFollowEngine({
+  ort,
+  encoder: readFileSync(new URL('packages/voice-pack/offline-recitation/models/encoder.onnx', root)),
+  tokensText: readFileSync(new URL('packages/voice-pack/offline-recitation/models/tokens.txt', root), 'utf8'),
+  head: new Float32Array(readFileSync(new URL('packages/voice-pack/offline-recitation/follow/ctc-head.bin', root)).buffer.slice(0)),
+  post: (message) => { if (message.type === 'letters') { reveal.accept(message); for (const word of message.words) messages.push({ at: heard, ...word }); } },
+  diag: (event, payload) => { if (event === 'follow-update' && args.includes('--raw')) console.log(`${payload.seconds.toFixed(1)}s pos ${payload.position} voiced ${payload.voiced} inside ${payload.inside ?? '-'} frac ${payload.insideFraction ?? '-'} fit ${payload.insideFit ?? '-'} reached ${payload.reached.map((r) => r.ordinal).join(',')}`); },
+});
+engine.begin('letters');
+engine.expect({ base, next: start, forms });
+const t0 = performance.now();
+for (let i = 0; i < Math.min(audio.length, limit * 16000); i += 1600) {
+  engine.accept(audio.slice(i, i + 1600));
+  heard = (i + 1600) / 16000;
+  { const frame = reveal.advance(0.1); for (const change of frame.changes) { const row = shownAt.get(change.ordinal) ?? { start: heard, full: null }; if (change.fraction >= 0.999) row.full = heard; shownAt.set(change.ordinal, row); } }
+  await new Promise((resolve) => setTimeout(resolve, Math.max(0, t0 + heard * 1000 - performance.now())));
+}
+await engine.finish();
+
+// Truth: word k is spoken between end(k-1) and end(k).
+const spans = clip.words.map((word, k) => ({ ordinal: referenceOrdinal(word.key), from: k ? clip.words[k - 1].end : 0, to: word.end }));
+const rows = [];
+for (const span of spans) {
+  if (span.to > limit - 3) break;
+  const done = messages.filter((item) => item.ordinal === span.ordinal && item.done).at(-1);
+  const early = messages.filter((item) => item.ordinal === span.ordinal && !item.done);
+  const marks = done?.marks ?? [];
+  const row = { ordinal: span.ordinal, from: span.from, to: span.to, marks: marks.length, steps: marks.map(([t, f]) => `${t.toFixed(2)}:${f.toFixed(2)}`).join(' '),
+    startError: marks.length ? Number((marks[0][0] - span.from).toFixed(2)) : null, endError: marks.length ? Number((marks.at(-1)[0] - span.to).toFixed(2)) : null,
+    arrivedLate: done && marks.length ? Number((done.at - marks.at(-1)[0]).toFixed(2)) : null, underWayReports: early.length,
+    screenStartLag: shownAt.get(span.ordinal) ? Number((shownAt.get(span.ordinal).start - span.from).toFixed(2)) : null, screenFullLag: shownAt.get(span.ordinal)?.full != null ? Number((shownAt.get(span.ordinal).full - span.to).toFixed(2)) : null };
+  rows.push(row);
+  if (args.includes('--verbose')) console.log(JSON.stringify(row));
+}
+const covered = rows.filter((row) => row.marks > 0);
+const sorted = (values) => values.filter((v) => v != null).sort((x, y) => x - y);
+const med = (values) => { const v = sorted(values); return v[v.length >> 1] ?? null; };
+const p90 = (values) => { const v = sorted(values); return v[Math.floor(v.length * 0.9)] ?? null; };
+console.log(JSON.stringify({
+  clip: clip.name, seconds: limit, words: rows.length, withMarks: covered.length, marksPerWord: Number((covered.reduce((sum, row) => sum + row.marks, 0) / Math.max(1, covered.length)).toFixed(2)),
+  endErrorMedian: med(covered.map((row) => row.endError)), endErrorP90: p90(covered.map((row) => Math.abs(row.endError))),
+  arrivedLateMedian: med(covered.map((row) => row.arrivedLate)), arrivedLateP90: p90(covered.map((row) => row.arrivedLate)),
+  screenStartLagMedian: med(rows.map((row) => row.screenStartLag)), screenStartLagP90: p90(rows.map((row) => row.screenStartLag)),
+  screenFullLagMedian: med(rows.map((row) => row.screenFullLag)), screenFullLagP90: p90(rows.map((row) => row.screenFullLag)),
+  neverShown: rows.filter((row) => row.screenStartLag == null).length,
+}));

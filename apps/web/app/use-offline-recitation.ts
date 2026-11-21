@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { RecitationDiagnosticsRecorder } from './recitation-diagnostics.ts';
 import { bugReportSummary, saveBugReport } from './bug-reports.ts';
+import type { LetterMessage } from './letter-reveal.ts';
 import { prepareRecitationAudio } from './recitation-audio-start.js';
 
 export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
@@ -60,7 +61,7 @@ export class RecitationResultGate {
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -218,6 +219,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       diagnosticsRef.current.event('result', { text: result.text, isFinal: result.isFinal, utteranceId: result.utteranceId, ...(result.hardCut ? { hardCut: true } : {}) });
       if (mountedRef.current) setTranscript(result.text);
       resultRef.current(result);
+    } else if (message.type === 'letters' && sessionRef.current && message.sessionId === sessionRef.current) {
+      // The follow engine's per-word letter timings, for the letter-by-letter reveal.
+      if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, words: message.words as LetterMessage['words'] });
     } else if (message.type === 'diagnostic') {
       diagnosticsRef.current.event(`worker:${message.event ?? 'unknown'}`, Object.fromEntries(Object.entries(message).filter(([key]) => !['type', 'sessionId', 'event'].includes(key))));
     } else if (message.type === 'consumed' && message.sequence !== undefined) {

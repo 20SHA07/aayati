@@ -34,6 +34,9 @@
 .mushaf-token.active-word { background: var(--accent-soft); color: var(--text); box-shadow: 0 0 0 2px var(--accent-soft); }
 .mushaf-token.similar-word { color: var(--gold); }
 .mushaf-token.hidden-word { color: transparent; text-shadow: none; background: transparent; box-shadow: none; }
+/* Letter by letter: a hidden word that is being recited shows its first --letters share (written by the reader as the reciter goes), from the start of the word. */
+.mushaf-token.hidden-word[data-letters] { color: var(--page-text); }
+.mushaf-token.hidden-word[data-letters] > span:first-child { clip-path: inset(-.6em 0 -.6em calc((1 - var(--letters, 0)) * 100%)); transition: clip-path 90ms linear; }
 .mushaf-token.ayah-marker { color: var(--page-text); }
 .mushaf-token.hidden-marker { opacity: 0; }
 .quran-lines.verses-hidden .mushaf-text-line:not(.empty-line)::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; top: 79%; border-top: 1px solid color-mix(in srgb, var(--muted) 2%, transparent); }
@@ -103,6 +106,7 @@ to { opacity: 1; }
 .reading-verse-reference svg[fill="currentColor"] { color: var(--gold); }
 .flow-arabic { font-size: var(--reading-text-size,30px); margin: 10px 0; font-family: var(--font-quran); line-height: 2; }
 .hidden-flow-word { color: transparent; }
+.flow-arabic span.hidden-flow-word[data-letters] { color: inherit; clip-path: inset(-.6em 0 -.6em calc((1 - var(--letters, 0)) * 100%)); transition: clip-path 90ms linear; }
 .hidden-flow { background: repeating-linear-gradient(transparent 0px,transparent calc(2em - 1px),var(--surface-3) calc(2em - 1px),var(--surface-3) 2em); user-select: none; }
 .verse-transliteration { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .verse-translation { color: var(--text-2); font-size: 15px; line-height: 1.7; }

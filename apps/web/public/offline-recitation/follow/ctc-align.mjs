@@ -151,12 +151,18 @@ export function align(vocabulary, graph, scores, options = {}) {
     // reached by a token, the word that token finished.
     const word = nodeInside[n] ? nodeWord[n] : moved ? nodeWord[n] - 1 : -1;
     if (word >= 0) {
-      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0 };
+      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0, marks: [] };
       const row = t * V;
       let step = NEG;
       if (moved) for (const [source, s] of incoming[n]) if (source === entered && skeleton[row + s] > step) step = skeleton[row + s];
       if (!moved) { step = silent[t]; for (const s of held[n]) if (skeleton[row + s] > step) step = skeleton[row + s]; }
-      item.last = t; item.fit += step; item.bestFit += best[t]; if (moved) item.emitted += 1;
+      item.last = t; item.fit += step; item.bestFit += best[t];
+      if (moved) {
+        item.emitted += 1;
+        // Frame t is where the model committed to a token: that share of the
+        // word's letters had been said (a boundary reached by a token = all).
+        item.marks.push([t, nodeInside[n] ? nodeInside[n] / nodeLength[n] : 1]);
+      }
       evidence.set(word, item);
     }
     entered = n;
