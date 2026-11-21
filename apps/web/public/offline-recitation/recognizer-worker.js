@@ -135,7 +135,7 @@ function ensureFollowEngine() {
     // server sends the isolation headers); otherwise, or if that fails, one.
     const head = new Float32Array(await headResponse.arrayBuffer());
     const cores = (self.navigator && self.navigator.hardwareConcurrency) || 2;
-    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(4, Math.floor(cores / 2))) : 1;
+    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(6, Math.floor(cores / 2))) : 1;
     const create = () => engine.createFollowEngine({
       ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head,
       post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },

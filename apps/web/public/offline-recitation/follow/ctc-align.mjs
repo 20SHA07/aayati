@@ -151,7 +151,7 @@ export function align(vocabulary, graph, scores, options = {}) {
     // reached by a token, the word that token finished.
     const word = nodeInside[n] ? nodeWord[n] : moved ? nodeWord[n] - 1 : -1;
     if (word >= 0) {
-      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0, marks: [] };
+      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0, marks: [], worst: 0 };
       const row = t * V;
       let step = NEG;
       if (moved) for (const [source, s] of incoming[n]) if (source === entered && skeleton[row + s] > step) step = skeleton[row + s];
@@ -159,6 +159,10 @@ export function align(vocabulary, graph, scores, options = {}) {
       item.last = t; item.fit += step; item.bestFit += best[t];
       if (moved) {
         item.emitted += 1;
+        // How far the model's own best token beat the expected one at this
+        // letter-group: near 0 when the word was said right, deeply negative
+        // for one letter said wrong, which the average over the word hides.
+        if (step > NEG / 2) item.worst = Math.min(item.worst, step - best[t]);
         // Frame t is where the model committed to a token: that share of the
         // word's letters had been said (a boundary reached by a token = all).
         item.marks.push([t, nodeInside[n] ? nodeInside[n] / nodeLength[n] : 1]);
