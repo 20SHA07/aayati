@@ -835,6 +835,21 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     dismissJump();
     if (!jump) return;
     const [chapterId, verseId] = jump.resumeKey.split(':').map(Number);
+    if (journalRef.current.isListening && voice.status === 'listening') {
+      // Hot move: the reciter is still talking, so keep the microphone and
+      // engine running. End the old session, then start a new one at the new
+      // place on the same audio stream instead of a full stop and restart.
+      cancelWordPlayback(); resetLetters(); cancelLocationJump();
+      checkpointSession('paused');
+      alignerRef.current = null; trackingGenerationRef.current++;
+      lastSnapshotRef.current = null; clearCarriedAlignment();
+      practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null);
+      sessionAttachedRef.current = false; explicitResumeRef.current = false;
+      setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setHintedWordKeys([]);
+      forcePlaceRef.current = true;
+      await startRecitation(jump.resumeKey);
+      return;
+    }
     // Opening the page ends this session; a new one starts at the word after the last one heard there.
     const loaded = await loadPage(findPage(surah(chapterId), ayah(verseId)), { chapterId, verseId });
     if (!loaded) return;
@@ -997,8 +1012,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (status !== 'ready') flash('Getting the voice engine ready. Recitation starts as soon as it is.');
     return true;
   }
-  async function startRecitation() {
-    if (voice.status !== 'ready') { if (!requestAutoStart()) setVoicePackOpen(true); return; }
+  // hotWordKey: a move to a new place while the microphone is already live.
+  // It keeps the microphone and engine running (see voice.reseat) and starts
+  // the new session at that word.
+  async function startRecitation(hotWordKey?: string) {
+    const hot = !!hotWordKey && voice.status === 'listening';
+    if (voice.status !== 'ready' && !hot) { if (!requestAutoStart()) setVoicePackOpen(true); return; }
     if (!mushafPage || pageLoading || !sessionsReady || !isActive || !allWords.length || startAttemptRef.current) return;
     voiceSearchRef.current = false; voiceSearchAcceptResultsRef.current = false;
     locationPageRetryRef.current = null;
@@ -1018,7 +1037,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const findStart = !explicitPlace && preferences.autoFindStart && !practiceRangeRef.current && !reviewWordKey
       && !(resume && (previous!.confirmedWordKeys.length || previous!.reviewWords.length));
     const segmentHints = resume ? [...new Set([...hintedWordKeys, ...previous!.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])] : hintedWordKeys;
-    const selected = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
+    const selected = hotWordKey ?? selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
     const wordKey = resume ? previous!.resumeWordKey! : selected;
     const reference = parseWordKey(wordKey);
     const targetPage = getWordPage(wordKey);
@@ -1050,7 +1069,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setSelectedWordKey(wordKey); setSelectedReference(reference);
     setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setPausedForWord(null); setPracticeComplete(false);
     sessionAttachedRef.current = true;
-    const started = await voice.start();
+    let started: boolean;
+    if (hot) {
+      started = voice.reseat();
+      if (!started) { await voice.stop(true); started = await voice.start(); }
+    } else started = await voice.start();
     if (intent !== recordingIntentRef.current) return;
     if (started) {
       if (!findStart) updateVoiceBias(wordKey, true);

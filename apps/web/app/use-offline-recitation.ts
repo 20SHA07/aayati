@@ -95,6 +95,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   const generationRef = useRef(0);
   const resultGateRef = useRef(new RecitationResultGate());
   const sequenceRef = useRef(0);
+  const captureSessionRef = useRef<string | null>(null);
   const pendingRef = useRef(new Map<number, number>());
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flushRef = useRef<(() => void) | null>(null);
@@ -285,7 +286,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     if (generation !== generationRef.current || contextRef.current !== context || !activeRef.current) return null;
     const capture = new AudioWorkletNode(context, 'recitation-capture', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
     captureRef.current = capture;
-    const sessionId = crypto.randomUUID(); sessionRef.current = sessionId;
+    const sessionId = crypto.randomUUID(); sessionRef.current = sessionId; captureSessionRef.current = sessionId;
     resultGateRef.current.begin(sessionId); sequenceRef.current = 0; pendingRef.current.clear();
     const recording = optionsRef.current.diagnostics === true || optionsRef.current.developerMode === true;
     if (recording) {
@@ -314,7 +315,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       if (data.type === 'flushed') { if (captureRef.current === capture) flushRef.current?.(); return; }
       // A stop retires asynchronous starts immediately, but this exact capture
       // may still be draining its final PCM before the worker's stop command.
-      if (sessionRef.current !== sessionId || data.type !== 'audio') return;
+      // reseat() swaps the session id under a live capture, so read it per packet.
+      const sessionId = sessionRef.current;
+      if (!sessionId || captureSessionRef.current !== sessionId || data.type !== 'audio') return;
       const samples = data.samples;
       if (!(samples instanceof Float32Array) || !samples.length || samples.length > 16000) {
         fail('The microphone supplied an invalid audio packet. Restart recitation to continue.');
@@ -388,6 +391,23 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       return false;
     }
   }, [status, closeMicrophone, fail, openAudioContext, createCapture]);
+
+  /** Start a fresh recognition session on the microphone that is already open:
+   * no permission prompt, audio-context rebuild or wait for the old session's
+   * last transcript. The worker's `start` replaces its session, so the old
+   * session's audio and results are simply dropped. Returns false when there is
+   * no live microphone session to reuse (the caller then stops and starts). */
+  const reseat = useCallback((): boolean => {
+    if (!workerRef.current || status !== 'listening' || !sessionRef.current || !captureRef.current || !streamRef.current
+      || stopRequestRef.current || startingRef.current || sampleSourceRef.current) return false;
+    const sessionId = crypto.randomUUID();
+    sessionRef.current = sessionId; captureSessionRef.current = sessionId;
+    resultGateRef.current.begin(sessionId); sequenceRef.current = 0; pendingRef.current.clear();
+    const recording = optionsRef.current.diagnostics === true || optionsRef.current.developerMode === true;
+    workerRef.current.postMessage({ type: 'start', sessionId, ...(recording ? { diagnostics: true } : {}), ...(optionsRef.current.followEngine === true ? { engine: 'follow' } : {}) });
+    setTranscript('');
+    return true;
+  }, [status]);
 
   const stop = useCallback((immediate = false): Promise<void> => {
     if (stopRequestRef.current) {
@@ -609,5 +629,5 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   }, [status, followWanted, desktopMode]);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
-  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect };
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect };
 }
