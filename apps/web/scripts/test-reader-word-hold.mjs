@@ -35,7 +35,7 @@ function memoryStorage() {
 }
 
 function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionId, reviewWordKey, preferences = {}, initialChapterId, initialVerseId, initialVoiceStatus = 'ready', voiceStart = null, referenceLoad = null, pageFetch = null, realWarning = false } = {}) {
-  const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive;
+  const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive, jumpHandler;
   let voiceStatus = initialVoiceStatus; let inputKind = null; let elapsed = 0; let stopFinal = null; let voiceOperation = 0;
   const downloadNowCalls = []; const biasCalls = [];
   // Existing word-following cases exercise the explicit selected-place setting
@@ -100,10 +100,10 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './tajweed-quiz': { tajweedRulesIn: () => [] },
     './quran-search-panel': { QuranSearchPanel: 'QuranSearchPanel', SimilarPhrasesPanel: 'SimilarPhrasesPanel' },
     './use-recitation-sessions': { useRecitationSessions: () => ({ ...store.getSnapshot(), saveSession: store.saveSession, removeSession: store.removeSession, getSession: store.getSession }) },
-    './use-offline-recitation': { useOfflineRecitation: (callback) => { receive = callback; return voiceApi(); } },
+    './use-offline-recitation': { useOfflineRecitation: (callback, _active, options) => { receive = callback; jumpHandler = options && options.onJump; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
-    './verse-keys': { jumpNote: () => null },
+    './verse-keys': { wordKeyAt: (ordinal) => (ordinal >= 56000 ? '36:5:1' : '1:4:1') },
     './letter-reveal': { LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
     './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
     './use-mushaf-fit': { useMushafLineFit: () => {} },
@@ -167,6 +167,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async preferences(patch) { props.updatePreferences(patch); await settle(); },
     async sample() { await this.click('Manage offline voice recognition'); find((node) => node.type === warningSheet).props.onSample(); await settle(); },
     async emit(value, final = true, id = `phrase-${++elapsed}`) { receive({ utteranceId: id, text: value, isFinal: final }); await settle(); },
+    async jump(payload) { jumpHandler(payload); await settle(); },
     stopWithFinal(value) { stopFinal = { utteranceId: 'stop-final', text: value, isFinal: true }; },
     async active(value) { props = { ...props, isActive: value }; dirty = true; await settle(); },
     async tickIntervals() { for (const id of [...intervals]) timers.get(id)?.(); await settle(); },
@@ -435,6 +436,22 @@ test('asking to recite while the voice engine is still loading starts on its own
   assert.equal(host.voiceActions.filter(([kind]) => kind === 'start').length, 1, 'started by itself');
   assert.equal(host.voiceStatus(), 'listening');
   assert.equal(host.nodes((node) => node.type === 'VoicePackSheet').length, 0);
+});
+
+test('speech from a far-off place offers to move there; Stay remembers the answer', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
+  // The follow engine heard recitation that belongs in Ya-Sin (36:5), far from the reader's place.
+  const far = { here: 4, start: 56684, completed: 56686 };
+  await host.jump(far);
+  const prompts = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt'));
+  assert.equal(prompts().length, 1, 'the question is asked');
+  const text = JSON.stringify(prompts()[0]);
+  assert.ok(text.includes('Ya-Sin') && text.includes('36') && text.includes('Move here') && text.includes('Stay'), text.slice(0, 300));
+  assert.ok(text.includes('somewhere else in the Quran'), 'a far jump is not described in thousands of words');
+  await host.clickText('Stay');
+  assert.equal(prompts().length, 0, 'Stay closes it');
+  await host.jump({ ...far, completed: far.completed + 4 });
+  assert.equal(prompts().length, 0, 'the same place is not offered again after Stay');
 });
 
 test('opening the reader prepares the voice pack once without being asked, and never while it is already ready', async () => {

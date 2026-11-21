@@ -49,7 +49,7 @@ import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
 import { LetterReveal, letterEdge, type LetterMessage } from './letter-reveal';
-import { jumpNote } from './verse-keys';
+import { wordKeyAt } from './verse-keys';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
@@ -803,12 +803,44 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
     setLetterHold((current) => (current.size ? new Set() : current));
   }
-  // The follow engine heard speech that belongs well past the reader's place
-  // (more words than it can follow across): say which words were skipped.
-  function receiveJump({ here, start }: { here: number; start: number }) {
-    const note = jumpNote(here, start);
-    voice.diagnostics.note('jump', { here, start });
-    if (note) flash(note);
+  // The reciter started reciting somewhere else, outside what the engine can
+  // follow from their place. Ask before moving there; reciting on from the old
+  // place is the answer "Stay".
+  const [jumpPrompt, setJumpPrompt] = useState<{ here: number; start: number; heardKey: string; resumeKey: string } | null>(null);
+  const jumpTimerRef = useRef<number | null>(null);
+  const forcePlaceRef = useRef(false);
+  const jumpDeclinedRef = useRef<number | null>(null);
+  function dismissJump() {
+    if (jumpTimerRef.current !== null) { window.clearTimeout(jumpTimerRef.current); jumpTimerRef.current = null; }
+    setJumpPrompt((current) => (current === null ? current : null));
+  }
+  function stayHere() {
+    // Remember the answer: the same place is not offered again this session.
+    if (jumpPrompt) jumpDeclinedRef.current = jumpPrompt.start;
+    dismissJump();
+  }
+  function receiveJump({ here, start, completed }: { here: number; start: number; completed: number }) {
+    voice.diagnostics.note('jump', { here, start, completed });
+    if (jumpDeclinedRef.current !== null && Math.abs(start - jumpDeclinedRef.current) <= 40) return;
+    // Resume after the last word heard there: the reciter carries on from it.
+    const resumeKey = wordKeyAt(completed + 1) ?? wordKeyAt(start);
+    const heardKey = wordKeyAt(start);
+    if (!resumeKey || !heardKey) return;
+    if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current);
+    jumpTimerRef.current = window.setTimeout(dismissJump, 20000);
+    setJumpPrompt({ here, start, heardKey, resumeKey });
+  }
+  async function moveToJump() {
+    const jump = jumpPrompt;
+    dismissJump();
+    if (!jump) return;
+    const [chapterId, verseId] = jump.resumeKey.split(':').map(Number);
+    // Opening the page ends this session; a new one starts at the word after the last one heard there.
+    const loaded = await loadPage(findPage(surah(chapterId), ayah(verseId)), { chapterId, verseId });
+    if (!loaded) return;
+    forcePlaceRef.current = true;
+    setSelectedWordKey(jump.resumeKey);
+    armAutoStart();
   }
   function receiveLetters(message: LetterMessage) {
     if (!(preferences.letterReveal && preferences.followEngine && hiddenLive)) return;
@@ -955,12 +987,13 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   // what needs a person: an error, or a download held back on a metered connection.
   const autoStartRef = useRef(false);
   const [autoStartToken, setAutoStartToken] = useState(0);
+  function armAutoStart() { autoStartRef.current = true; setAutoStartToken((token) => token + 1); }
   function requestAutoStart(): boolean {
     const status = voice.status;
     const waiting = status === 'downloading' || status === 'verifying' || status === 'loading' || (status === 'unloaded' && !!voice.savedPack && !voice.error);
     if (status !== 'ready' && !waiting) return false;
     if (status === 'unloaded') voice.load();
-    autoStartRef.current = true; setAutoStartToken((token) => token + 1);
+    armAutoStart();
     if (status !== 'ready') flash('Getting the voice engine ready. Recitation starts as soon as it is.');
     return true;
   }
@@ -981,7 +1014,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     trackingGenerationRef.current++;
     const previous = journalRef.current.getSnapshot();
     const resume = !!(sessionAttachedRef.current && previous?.kind === 'recitation' && previous.status !== 'completed' && previous.resumeWordKey && (explicitResumeRef.current || preferences.resumableSessions));
-    const findStart = preferences.autoFindStart && !practiceRangeRef.current && !reviewWordKey
+    const explicitPlace = forcePlaceRef.current; forcePlaceRef.current = false; jumpDeclinedRef.current = null;
+    const findStart = !explicitPlace && preferences.autoFindStart && !practiceRangeRef.current && !reviewWordKey
       && !(resume && (previous!.confirmedWordKeys.length || previous!.reviewWords.length));
     const segmentHints = resume ? [...new Set([...hintedWordKeys, ...previous!.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])] : hintedWordKeys;
     const selected = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
@@ -1043,7 +1077,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }
   async function stopRecitation(status: RecitationSession['status'] = 'paused', immediate = false, preserveCue = false) {
     cancelWordPlayback();
-    resetLetters();
+    resetLetters(); dismissJump();
     if (voiceSearchRef.current) { await stopVoiceSearch(); return; }
     if (!preserveCue) { preserveWarningRef.current = false; warning.stop(); }
     recordingIntentRef.current++;
@@ -1524,15 +1558,25 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       </section>
       {findingStart && recitation === 'live' ? <div className="reader-word-hold reader-finding-start" role="status" aria-live="polite" aria-atomic="true"><span><b>Finding your place…</b><small>{findingStart === 'ambiguous' ? 'These words appear in more than one place. Keep reciting a little more.' : findingStart === 'not-found' ? 'I could not find a clear match. Pause, then recite a few words again.' : 'Recite a few words. I will open the matching page when the phrase is clear.'}</small></span></div> : null}
       {recitation === 'live' && waitingWordKey && !alignment?.continuesPastIssues ? <div className="reader-hold-bar" role="status" aria-live="polite"><span><b>Say the highlighted word again</b><small>Nothing after it counts until you do.</small></span><button type="button" onClick={skipHeldWord}><SkipForward aria-hidden="true" size={16} /> Skip word</button></div> : null}
+      {jumpPrompt && recitation === 'live' ? (() => {
+        const [chapter, verse] = jumpPrompt.heardKey.split(':').map(Number);
+        const ahead = jumpPrompt.start - jumpPrompt.here;
+        return <div className="reader-hold-bar reader-jump-prompt" role="alertdialog" aria-live="assertive" aria-label="Move to a different place?">
+          <span><b>Move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place.' : 'It sounds like you started here, somewhere else in the Quran.'}</small></span>
+          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveToJump(); }}>Move here</button></span>
+        </div>;
+      })() : null}
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X aria-hidden="true" size={16} /></button></div> : null}
       <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of {mushafScript.pages}. {chapterMeta.transliteration}.</span>
       <section className="reader-deck">
+        <div className="reader-deck-main">
         <div className="reader-metrics"><span className="voice-word-count" title="Words followed so far: those held steady while you speak count at once, and are saved when the phrase ends. This is not a pronunciation score."><Mic aria-hidden="true" size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
         <div className="reader-actions">
           <button type="button" onClick={() => setOverlay('layout')} aria-label="Mushaf layout"><BookOpen aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Layout</span></button>
           <div className={`hidden-verse-controls ${hiddenLive ? 'enabled' : ''}`}><button type="button" aria-pressed={hiddenLive} onClick={() => { void toggleHiddenVerses(); }} aria-label="Toggle hidden verses"><EyeOff aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Hide</span></button>{hiddenLive ? <><button type="button" disabled={!nextHint.length} onClick={revealNextWord} aria-label="Reveal next word"><ChevronLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Word</span></button><button type="button" disabled={!nextHint.length} onClick={revealNextVerse} aria-label="Reveal next verse"><ChevronsLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Verse</span></button></> : null}</div>
           <button className={preferences.mistakeHistory ? 'active' : ''} type="button" aria-pressed={preferences.mistakeHistory} onClick={() => { const next = !preferences.mistakeHistory; updatePreferences({ mistakeHistory: next }); flash(`Highlight Mistakes: ${next ? 'Enabled' : 'Disabled'}`); }} aria-label="Mistake history"><Highlighter aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Mistakes</span></button>
           <button className={preferences.similarPhrases ? 'active' : ''} type="button" aria-pressed={preferences.similarPhrases} onClick={() => { void stopRecitation().then(() => updatePreferences({ similarPhrases: !preferences.similarPhrases })); }} aria-label="Similar phrases"><Layers3 aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Similar</span></button>
+        </div>
         </div>
         <button className={`mic-control ${recitation !== 'idle' ? 'recording' : ''}`} style={{ '--mic-level': micLevel } as React.CSSProperties} type="button" disabled={voice.status === 'stopping' || pageLoading && recitation === 'idle' || !sessionsReady} onClick={() => { if (recitation === 'idle') { if (preferences.askRecitationMode) setModeChooserOpen(true); else void startRecitation(); } else void stopRecitation(); }} aria-label={recitation === 'idle' ? 'Start recitation' : 'Stop recitation'}>{recitation === 'connecting' ? <span className="mic-spinner" /> : recitation === 'live' ? <Square aria-hidden="true" size={36} fill="currentColor" strokeWidth={0} /> : <Mic aria-hidden="true" size={40} />}</button>
         {currentSession || storageError ? <div className={`reader-session-strip ${!sessionSaved || storageError ? 'has-error' : ''}`}>

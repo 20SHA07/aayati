@@ -39,7 +39,9 @@
   font-size: 12.5px;
 }
 
-.reader-actions { height: auto; margin-top: 4px; gap: 2px; max-width: calc(100% - 66px); align-items: center; }
+.reader-deck-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; max-width: calc(100% - 66px); }
+.reader-deck-main > .reader-metrics, .reader-deck-main > .reader-actions { margin: 0; max-width: 100%; }
+.reader-actions { height: auto; margin-top: 0; gap: 2px; align-items: center; }
 /* Icons only, like the wide layout: every tool keeps its accessible name. */
 .reader-actions .action-label { display: none; }
 .reader-actions > button,
@@ -103,25 +105,32 @@
 .reader-deck > .reader-voice-status, .reader-deck > .reader-session-strip { position: relative; left: auto; right: auto; bottom: auto; margin: 2px 0 0; width: 100%; box-sizing: border-box; }
 .mic-control { top: 8px; right: 12px; }
 
-/* Wide landscape (the floating deck): one slim row, status beneath the icons. */
+/* Wide landscape (the floating deck): chips and tools share a row and wrap
+   rather than run under the microphone; status sits beneath. */
 @container reader (orientation: landscape) and (min-width: 700px) {
   .reader-deck {
     bottom: 14px;
-    width: min(calc(100% - 32px), 600px);
+    width: min(calc(100% - 32px), 760px);
     margin: 0;
     padding: 8px 10px 6px 14px;
     border-radius: 32px;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: auto auto;
     column-gap: 10px;
     row-gap: 0;
   }
-  .reader-metrics { grid-column: 1; grid-row: 1; }
-  .reader-actions { grid-column: 2; grid-row: 1; margin: 0; }
-  .reader-actions { max-width: none; }
-  .mic-control { grid-column: 3; grid-row: 1 / span 2; position: relative; top: auto; right: auto; align-self: center; }
-  .reader-voice-status, .reader-session-strip { grid-column: 1 / 3; grid-row: 2; margin: 0; width: auto; padding: 2px 8px 0; font-size: 11.5px; }
+  .reader-deck-main { grid-column: 1; grid-row: 1; max-width: none; }
+  .mic-control { grid-column: 2; grid-row: 1 / span 2; position: relative; top: auto; right: auto; align-self: center; }
+  .reader-voice-status, .reader-session-strip { grid-column: 1; grid-row: 2; margin: 0; width: auto; padding: 2px 8px 0; font-size: 11.5px; }
 }
+/* The timer chip keeps just the time; "on device" is in the status line. */
+.reader-metrics .recitation-timer small { display: none; }
+
+/* The "move to this place?" prompt: the hold bar with two answers. */
+.reader-jump-prompt b { color: var(--accent); }
+.reader-jump-prompt > .reader-jump-actions { display: flex; gap: 8px; }
+.reader-jump-prompt > .reader-jump-actions > button.primary { background: var(--accent); color: var(--accent-ink); }
+.reader-jump-prompt { background: var(--glass-bg-strong); border-color: color-mix(in srgb, var(--accent) 45%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .reader-deck { background: var(--glass-bg-strong); }

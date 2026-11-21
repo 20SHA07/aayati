@@ -13,7 +13,7 @@ import { StartFinder } from './start-finder.mjs';
 // model waits for what comes after a word before committing it; with a tail
 // that looks like "the word ended" it commits the newest word sooner (measured
 // against published word timings; see follow-replay.mjs --pad).
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 3 });
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2 });
 
 /**
  * @param {object} deps
@@ -159,17 +159,32 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   // to a passage outside that range, tell the reader which words were said, as
   // when the start was found, so it can report the skipped words and hold.
   let stalled = 0;
-  function relocate(lp, frames) {
+  let lastJump = null;
+  async function relocate() {
+    // Everything since the last word that was actually heard is unexplained
+    // speech: look at all of it (up to 14 s), not just the newest window.
+    const bufferStart = (total - startLength) / SAMPLE_RATE;
+    const from = Math.max(bufferStart, (follower.heardUntil ?? bufferStart) - 0.4, total / SAMPLE_RATE - 14);
+    const skip = Math.round((from - bufferStart) * SAMPLE_RATE);
+    const slice = startBuffer.slice(skip, startLength);
+    if (slice.length < SAMPLE_RATE * 2) return;
+    let peak = 0; for (const v of slice) peak = Math.max(peak, Math.abs(v));
+    const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
+    for (let i = 0; i < slice.length; i += 1) slice[i] *= gain;
+    const mine = generation;
+    const { lp, frames } = await logProbs(slice);
+    if (mine !== generation) return;
     const found = finder.find(lp, frames);
+    diag('follow-relocate-try', { seconds: Number((slice.length / SAMPLE_RATE).toFixed(1)), heard: found?.heard?.join(' ') ?? '', listening: found?.listening === true, words: found?.best?.words ?? 0, lead: found?.lead ?? null, start: found?.best?.start ?? null });
     if (!found || found.listening || !found.best) return;
     const here = follower.position + 1;
     const outside = found.start > here + follower.ahead || found.completed < here - follower.back;
     if (!outside) return;
-    const signature = `${found.start}:${found.completed}`;
-    if (signature === lastLocated) return;
-    lastLocated = signature;
+    // The same place again is not news, unless the reciter has gone on a few words.
+    if (lastJump && Math.abs(found.start - lastJump.start) <= 3 && found.completed < lastJump.completed + 3) return;
+    lastJump = { start: found.start, completed: found.completed };
     // Not a transcript: the reader's aligner ignores text far from its place.
-    // The reader is told where the audio is, to report what was skipped.
+    // The reader is told where the audio is, to offer moving there.
     post({ type: 'jump', sessionId, here, start: found.start, completed: found.completed });
     diag('follow-relocated', { here, start: found.start, completed: found.completed, words: found.best.words, lead: found.lead });
   }
@@ -217,8 +232,13 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       // Speech that matches nothing near the reader's place for a few updates:
       // the reciter may have jumped (skipped a verse or more, or gone elsewhere).
       const u = step.update;
-      stalled = u && u.voiced && !u.reached.length && !u.wentBack ? stalled + 1 : 0;
-      if (stalled >= FOLLOW_TUNING.relocateAfter && finder) { stalled = 0; relocate(lp, frames); }
+      // Progress counts only for words that were actually heard: the follower
+      // also steps over words with no audio of their own, which is exactly what
+      // happens when the reciter has gone somewhere else.
+      const heardProgress = !!u && u.reached.some((item) => !item.unheard && item.heard && item.heard.length > 0);
+      // A quiet update (a held vowel) neither counts nor clears: slow recitation alternates.
+      stalled = !u || !u.voiced ? stalled : !heardProgress && !u.wentBack ? stalled + 1 : 0;
+      if (stalled >= FOLLOW_TUNING.relocateAfter && finder) { stalled = 0; await relocate(); }
       diag('follow-update', {
         seconds: Number(end.toFixed(2)), windowSeconds, encodeMs: Math.round(encodeMs), totalMs: Math.round(performance.now() - began), position: follower.position,
         reached: step.update?.reached.map((item) => ({ ordinal: item.ordinal, fit: Number(item.fit.toFixed(2)), lag: Number((end - item.time).toFixed(2)) })) ?? [],
@@ -251,7 +271,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
-      lettersSent = ''; stalled = 0;
+      lettersSent = ''; stalled = 0; lastJump = null;
     },
     /**
      * @param {{ base: number, forms: string[][], next: number }} expected accepted
@@ -277,7 +297,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
         buffer.set(samples, length); length += n;
       }
       total += n;
-      if (!follow) {
+      {
+        // The last 20 s, always: the start is found from it, and so is a new place after a jump.
         const overflow = Math.max(0, startLength + n - startCapacity);
         if (n >= startCapacity) { startBuffer.set(samples.subarray(n - startCapacity)); startLength = startCapacity; }
         else { if (overflow) { startBuffer.copyWithin(0, overflow, startLength); startLength -= overflow; } startBuffer.set(samples, startLength); startLength += n; }
