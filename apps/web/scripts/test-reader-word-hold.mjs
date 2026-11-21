@@ -425,6 +425,17 @@ test('an unavailable voice pack opens setup from search and its start button ret
   assert.equal(unloaded.searchQuery(), 'قل هو الله أحد'); assert.equal(unloaded.current(), null);
 });
 
+test('asking to recite while the voice engine is still loading starts on its own once ready, without the setup sheet', async () => {
+  const host = readerHost({ initialVoiceStatus: 'loading' }); await host.ready();
+  await host.click('Start recitation'); await host.settle();
+  assert.equal(host.nodes((node) => node.type === 'VoicePackSheet').length, 0, 'no setup sheet');
+  assert.equal(host.voiceActions.filter(([kind]) => kind === 'start').length, 0, 'not started before the engine is ready');
+  await host.voiceReady(); await host.settle();
+  assert.equal(host.voiceActions.filter(([kind]) => kind === 'start').length, 1, 'started by itself');
+  assert.equal(host.voiceStatus(), 'listening');
+  assert.equal(host.nodes((node) => node.type === 'VoicePackSheet').length, 0);
+});
+
 test('opening the reader prepares the voice pack once without being asked, and never while it is already ready', async () => {
   const unloaded = readerHost({ initialVoiceStatus: 'unloaded' }); await unloaded.ready(); await unloaded.settle();
   assert.equal(unloaded.voiceActions.filter(([kind]) => kind === 'load').length, 1);

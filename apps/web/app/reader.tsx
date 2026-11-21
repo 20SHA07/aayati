@@ -940,8 +940,23 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const retry = window.setInterval(followConfirmedPage, 500);
     return () => window.clearInterval(retry);
   }, [confirmedPage, pageNumber, isActive]);
+  // Start on its own once the voice engine is ready, instead of showing the
+  // voice sheet: used when the engine is still loading (or about to load from
+  // this device) at the moment recitation is asked for. The sheet stays for
+  // what needs a person: an error, or a download held back on a metered connection.
+  const autoStartRef = useRef(false);
+  const [autoStartToken, setAutoStartToken] = useState(0);
+  function requestAutoStart(): boolean {
+    const status = voice.status;
+    const waiting = status === 'downloading' || status === 'verifying' || status === 'loading' || (status === 'unloaded' && !!voice.savedPack && !voice.error);
+    if (status !== 'ready' && !waiting) return false;
+    if (status === 'unloaded') voice.load();
+    autoStartRef.current = true; setAutoStartToken((token) => token + 1);
+    if (status !== 'ready') flash('Getting the voice engine ready. Recitation starts as soon as it is.');
+    return true;
+  }
   async function startRecitation() {
-    if (voice.status !== 'ready') { setVoicePackOpen(true); return; }
+    if (voice.status !== 'ready') { if (!requestAutoStart()) setVoicePackOpen(true); return; }
     if (!mushafPage || pageLoading || !sessionsReady || !isActive || !allWords.length || startAttemptRef.current) return;
     voiceSearchRef.current = false; voiceSearchAcceptResultsRef.current = false;
     locationPageRetryRef.current = null;
@@ -1055,6 +1070,17 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     void startRecitation().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- resume when the token changes or the mic becomes ready; startRecitation is read at fire time.
   }, [audioResumeAt, voice.status]);
+  // The start asked for while the engine was loading: go as soon as it is ready.
+  // If loading fails the request is dropped; the next tap on the microphone
+  // then opens the voice sheet, which explains the error.
+  useEffect(() => {
+    if (!autoStartRef.current) return;
+    if (voice.status === 'error') { autoStartRef.current = false; return; }
+    if (voice.status !== 'ready') return;
+    autoStartRef.current = false;
+    queueMicrotask(() => { void startRecitation().catch(() => {}); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire when the engine becomes ready or a start is requested; startRecitation is read at fire time.
+  }, [voice.status, autoStartToken]);
   async function endSession() {
     setSessionActionsOpen(false);
     await stopRecitation('completed');
@@ -1073,7 +1099,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }
   async function selectRecitationVerse(reference: VerseReference) {
     await loadPage(findPage(surah(reference.chapterId), ayah(reference.verseId)), reference);
-    setContextVerse(null); setVoicePackOpen(true);
+    setContextVerse(null);
+    if (!requestAutoStart()) setVoicePackOpen(true);
   }
   async function startVoiceSearch() {
     if (voice.status !== 'ready') { setVoicePackOpen(true); return; }
