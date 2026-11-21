@@ -202,6 +202,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     recent = Math.sqrt(recent / Math.max(1, tail));
     if (recent > peakRms) peakRms = recent;
     const began = performance.now();
+    let searchMs = 0;
     if (recent < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) {
       if (follow) deliver(follow.silence());
       else { freeQuiet += 1; if (freeQuiet >= 2) closeFree(); }
@@ -238,7 +239,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       const heardProgress = !!u && u.reached.some((item) => !item.unheard && item.heard && item.heard.length > 0);
       // A quiet update (a held vowel) neither counts nor clears: slow recitation alternates.
       stalled = !u || !u.voiced ? stalled : !heardProgress && !u.wentBack ? stalled + 1 : 0;
-      if (stalled >= FOLLOW_TUNING.relocateAfter && finder) { stalled = 0; await relocate(); }
+      if (stalled >= FOLLOW_TUNING.relocateAfter && finder) { stalled = 0; const searchBegan = performance.now(); await relocate(); searchMs = performance.now() - searchBegan; }
       diag('follow-update', {
         seconds: Number(end.toFixed(2)), windowSeconds, encodeMs: Math.round(encodeMs), totalMs: Math.round(performance.now() - began), position: follower.position,
         reached: step.update?.reached.map((item) => ({ ordinal: item.ordinal, fit: Number(item.fit.toFixed(2)), lag: Number((end - item.time).toFixed(2)) })) ?? [],
@@ -249,7 +250,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       diag('follow-free', { seconds: Number(end.toFixed(2)), encodeMs: Math.round(encodeMs) });
     }
     // Never start updates faster than this device finishes them.
-    const cost = (performance.now() - began) / 1000;
+    // An occasional search for a new place is not the cost of following: leave it out.
+    const cost = (performance.now() - began - searchMs) / 1000;
     if (used >= windowSeconds * SAMPLE_RATE - 1) {
       if (cost > FOLLOW_TUNING.slowUpdateSeconds && windowSeconds > FOLLOW_TUNING.minWindowSeconds) windowSeconds -= 1;
       else if (cost < FOLLOW_TUNING.fastUpdateSeconds && windowSeconds < FOLLOW_TUNING.windowSeconds) windowSeconds += 1;

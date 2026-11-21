@@ -100,10 +100,25 @@ function send(message) { self.postMessage(message); }
 // encoder bytes of the loaded pack; its code and runtime live in follow/.
 let followAssets = null;      // { encoder, tokens }: verified bytes of the loaded pack
 let followEngine = null;
+let followThreads = 1;
 let followLoading = null;
 let followActive = false;     // this session is routed to the follow engine
 let followPending = null;     // audio that arrived while the engine was starting
 let followExpected = null;
+// Threaded WebAssembly needs this worker to start workers of its own, running
+// the runtime's thread script. Some environments cannot (and starting the
+// threads would then hang), so try it first: no error within a moment = fine.
+function threadWorkersStart() {
+  return new Promise(resolve => {
+    let thread;
+    const done = ok => { clearTimeout(timer); try { if (thread) thread.terminate(); } catch { /* already gone */ } resolve(ok); };
+    const timer = setTimeout(() => done(true), 1500);
+    try {
+      thread = new Worker(new URL('follow/ort/ort-wasm-simd-threaded.mjs', BASE), { type: 'module', name: 'thread-probe' });
+      thread.onerror = () => done(false);
+    } catch { done(false); }
+  });
+}
 function ensureFollowEngine() {
   if (followEngine) return Promise.resolve(followEngine);
   if (!followAssets) return Promise.reject(new Error('The follow engine needs the browser voice pack.'));
@@ -116,14 +131,26 @@ function ensureFollowEngine() {
     ]);
     if (!headResponse.ok) throw new Error('The follow engine add-on could not be downloaded.');
     ort.env.wasm.wasmPaths = new URL('follow/ort/', BASE).href;
-    ort.env.wasm.numThreads = 1;
-    followEngine = await engine.createFollowEngine({
-      ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head: new Float32Array(await headResponse.arrayBuffer()),
+    // Several threads when the page is cross-origin isolated (it is when the
+    // server sends the isolation headers); otherwise, or if that fails, one.
+    const head = new Float32Array(await headResponse.arrayBuffer());
+    const cores = (self.navigator && self.navigator.hardwareConcurrency) || 2;
+    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(4, Math.floor(cores / 2))) : 1;
+    const create = () => engine.createFollowEngine({
+      ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head,
       post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
       diag: (event, data) => diag(event, data),
       loadReference: () => fetch(new URL('../quran-reference-v1.json', BASE).href).then(response => { if (!response.ok) throw new Error('Quran reference unavailable'); return response.json(); }).then(data => data.words),
     });
-    diag('follow-engine-built', { ms: Date.now() - builtFrom, duringSession: sessionId != null });
+    ort.env.wasm.numThreads = threads;
+    try { followEngine = await create(); }
+    catch (error) {
+      if (threads <= 1) throw error;
+      threads = 1; ort.env.wasm.numThreads = 1;      // threads unavailable here: one thread still works
+      followEngine = await create();
+    }
+    followThreads = threads;
+    diag('follow-engine-built', { ms: Date.now() - builtFrom, threads: followThreads, isolated: self.crossOriginIsolated === true, duringSession: sessionId != null });
     return followEngine;
   })().catch(error => { followLoading = null; throw error; });
   return followLoading;
@@ -137,7 +164,7 @@ async function startFollow(session) {
     if (followExpected) engine.expect(followExpected);
     const queued = followPending; followPending = null;
     for (const samples of queued) engine.accept(samples);
-    diag('follow-ready', {});
+    diag('follow-ready', { threads: followThreads, isolated: self.crossOriginIsolated === true });
   } catch (error) {
     // Fall back to the classic recognizer for this session; nothing is lost.
     if (sessionId !== session) return;

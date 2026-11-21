@@ -84,6 +84,26 @@ function hifzQuranResources(): Plugin {
   };
 }
 
+// Cross-origin isolation, so the voice engine's WebAssembly can use several CPU
+// threads (SharedArrayBuffer needs it). `credentialless` rather than
+// `require-corp`: cross-site media that sends no CORP header (the everyayah.com
+// verse audio) keeps loading. A browser that does not understand the policy
+// stays on one thread. Production gets the same headers from next.config.ts and
+// public/_headers.
+function hifzIsolation(): Plugin {
+  return {
+    name: 'hifz-isolation',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((_req, res, next) => {
+        res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+        next();
+      });
+    },
+  };
+}
+
 const localBindingConfig = {
   main: 'vinext/server/app-router-entry',
   compatibility_flags: ['nodejs_compat'],
@@ -122,6 +142,7 @@ export default defineConfig(async () => {
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
     plugins: [
+      hifzIsolation(),
       vinext(),
       hifzQuranResources(),
       sites(),
