@@ -6,7 +6,7 @@
 // One recording:
 //   node --experimental-strip-types apps/web/scripts/follow-replay.mjs \
 //     --wav <file.wav> --start 22:1:1 [--window 6] [--hop 0.45] [--output out.json]
-//     [--corrupt swap|extra|drop] [--verbose]
+//     [--corrupt swap|near|extra|drop] [--verbose]
 // An evaluation set built by packages/voice-pack/scripts/follow-eval-build.py:
 //   ... follow-replay.mjs --manifest <dir>/manifest.json [--filter text] [--output results.json]
 //
@@ -77,6 +77,35 @@ async function logProbs(samples) {
   return { lp, frames: T };
 }
 
+
+// Another Quran word within one or two letters of `word` (bare letters), or null.
+const bareVocabulary = [...new Map(reference.map((word) => [normalizeArabic(word), word])).entries()];
+const nearCache = new Map();
+function distance(x, y, limit) {
+  if (Math.abs(x.length - y.length) > limit) return limit + 1;
+  let previous = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= y.length; j += 1) row.push(Math.min(previous[j] + 1, row[j - 1] + 1, previous[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)));
+    previous = row;
+  }
+  return previous[y.length];
+}
+function nearWord(word) {
+  const bare = normalizeArabic(word);
+  if (bare.length < 4) return null;
+  if (nearCache.has(bare)) return nearCache.get(bare);
+  let best = null, bestDistance = 3;
+  for (const [candidate, text] of bareVocabulary) {
+    if (candidate === bare || candidate.length < 3) continue;
+    const d = distance(bare, candidate, 2);
+    if (d < bestDistance || (d === bestDistance && best && candidate < best[0])) { bestDistance = d; best = [candidate, text]; }
+  }
+  const found = best ? best[1] : null;
+  nearCache.set(bare, found);
+  return found;
+}
+
 const pct = (values, p) => { const s = [...values].sort((a, b) => a - b); return s.length ? Number(s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(2)) : null; };
 
 /** The reader's own aligner, stop-and-wait, over the transcripts the engine produced. */
@@ -105,6 +134,8 @@ async function run(clip) {
   const changed = new Map();       // index in the expected list -> what was done
   for (let i = 0, source = startOrdinal; expected.length < 400 && source < reference.length; i += 1, source += 1) {
     const position = expected.length;
+    // A near miss: another Quran word one or two letters away (a wrong ending, a swapped letter), the kind of mistake people really make.
+    if (corrupt === 'near' && i % 9 === 5) { const alt = nearWord(reference[source]); if (alt) { expected.push(alt); changed.set(position, 'swap'); continue; } }
     if (corrupt === 'swap' && i % 9 === 5) { expected.push(reference[(source + 211) % reference.length]); changed.set(position, 'swap'); continue; }
     if (corrupt === 'drop' && i % 9 === 5) { changed.set(position, 'drop-before'); continue; }
     // A whole run of words the reciter never says (a skipped verse).
@@ -115,13 +146,13 @@ async function run(clip) {
   const follower = new Follower(vocabulary, skeletons, wordStart);
   follower.setWords(0, expected.map(followForms));
   follower.setPosition(-1);
-  const session = new FollowSession(follower);
+  const session = new FollowSession(follower, args.includes('--worst') ? { worstThreshold: Number(arg('worst', '-8')) } : {});
   const events = [];          // diagnostic-style transcript events
   const judged = new Map();   // index -> flagged in its final transcript
   const deliver = (results, at) => {
     for (const result of results) {
       events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, utteranceId: `follow:${result.utteranceId}` });
-      for (const word of result.words ?? []) { judged.set(word.ordinal, word.flagged); if (args.includes('--judged')) console.log(`JUDGED ${word.ordinal} ${changed.get(word.ordinal) ?? 'clean'} fit ${word.fit} sure ${word.sure} len ${normalizeArabic(expected[word.ordinal]).length} ${word.flagged ? 'FLAG' : ''} | ${normalizeArabic(expected[word.ordinal])} | ${word.heard}`); }
+      for (const word of result.words ?? []) { judged.set(word.ordinal, word.flagged); if (args.includes('--judged')) console.log(`JUDGED ${word.ordinal} ${changed.get(word.ordinal) ?? 'clean'} fit ${word.fit} sure ${word.sure} worst ${word.worst} len ${normalizeArabic(expected[word.ordinal]).length} ${word.flagged ? 'FLAG' : ''} | ${normalizeArabic(expected[word.ordinal])} | ${word.heard}`); }
     }
   };
   const audio = readWav(clip.wav);

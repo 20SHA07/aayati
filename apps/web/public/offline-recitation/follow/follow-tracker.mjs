@@ -92,6 +92,8 @@ export class Follower {
         // How sure the model is of its own reading there (0 = certain).
         sure: item.bestFit / count,
         emitted: item.emitted,
+        // The worst single letter-group of the word (0 = every one as good as the model's best).
+        worst: item.worst,
         // [seconds, share of the word's letters said] each time a token was committed.
         marks: item.marks.map(([t, share]) => [windowStart + (t + 0.5) * FRAME_SECONDS, share]),
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
@@ -209,6 +211,13 @@ export class FollowSession {
     // benefit of the doubt.
     this.sureThreshold = options.sureThreshold ?? -0.22;
     this.shortSureThreshold = options.shortSureThreshold ?? -0.1;
+    // One wrong letter in a word that is otherwise heard well hides in the word's
+    // average fit but not in its single worst letter-group. A word is flagged
+    // when that, in the best light any audio window showed it, is below
+    // worstThreshold (null = off). Short words are too easily misheard to judge this way.
+    this.worstThreshold = options.worstThreshold ?? null;
+    this.worstMinLetters = options.worstMinLetters ?? 4;
+    this.worstSure = options.worstSure ?? -0.5;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -222,6 +231,8 @@ export class FollowSession {
   mistaken(word) {
     if (!word.settled) return false;
     if (!word.heard.length) return word.fit < this.skipThreshold;
+    if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold
+      && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters && (word.sure ?? 0) > this.worstSure) return true;
     // Part of the word heard (its start or its end), not a different word:
     // the rest fell outside the audio the model judged, which is not a mistake.
     const heard = word.heard.join('');
@@ -240,7 +251,7 @@ export class FollowSession {
     const text = this.text(words);
     if (isFinal) {
       if (!words.length) return;
-      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), heard: word.heard.join(' '), flagged: this.mistaken(word) })) });
+      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), worst: Number((word.worstBest ?? word.worst ?? 0).toFixed(2)), heard: word.heard.join(' '), flagged: this.mistaken(word) })) });
       this.utterance += 1; this.lastText = null;
     } else if (text !== this.lastText) { results.push({ text, isFinal: false, utteranceId: this.utterance }); this.lastText = text; }
   }
@@ -255,12 +266,12 @@ export class FollowSession {
       for (const word of this.words) word.settled = true;
       this.emit(results, this.words, true); this.words = [];
     }
-    for (const item of update.reached) this.words.push({ ...item, settled: false });
+    for (const item of update.reached) this.words.push({ ...item, settled: false, worstBest: item.worst });
     // Re-judge words that are still inside the window with the newest alignment.
     for (const word of this.words) {
       if (word.settled) continue;
       const fresh = update.evidence?.(word.ordinal);
-      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.heard = fresh.heard; word.time = fresh.time; }
+      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }
     this.quiet = update.voiced ? 0 : this.quiet + 1;
