@@ -87,3 +87,35 @@ Nemotron + bias is the more accurate engine on every fixture class, most clearly
 on real voices. Lag is not yet proven better: it hinges on compute, and this
 Python/int4 path is ~1× real time on a desktop. Next gate: speed (sherpa-onnx
 online transducer, int8, smaller chunk) measured on an unloaded machine.
+
+## Round 3 — speed (2026-11-21)
+
+Host: laptop i7-1355U (2 performance + 8 efficiency cores). Not idle: total CPU
+40–56% before the runs (another session's `follow-back-test.mjs` node job using
+~1 core, plus Edge). Treat absolute numbers as a loaded-laptop worst case.
+
+`speed.py` → `speed-threads.json`: first 45 s of ibrahim-1905, 560 ms chunks,
+warm-up pass then timed pass, onnxruntime 1.30 CPU, int4.
+
+| Threads | Encoder ms/chunk (median) | Decode loop ms/chunk | Chunk p90 ms | RTF | Chunks slower than real time |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 858 | 49 | 1145 | 1.67 | 80 / 80 |
+| **2** | **493** | **44** | **742** | **1.04** | **29 / 80** |
+| 4 | 680 | 57 | 968 | 1.34 | 67 / 80 |
+| 8 | 1331 | 143 | 2051 | 2.74 | 79 / 80 |
+
+Current engine, same recording, same window (`current-ibrahim1905-speed.json`,
+shipped WASM worker, single thread, no bias): RTF 1.37 (1.18 over the first 45 s),
+median decode 1.14 s, decode window up to 7.8 s, max backlog 33.8 s.
+
+- The encoder is ~92% of Nemotron's cost; the Python RNNT loop is not the problem.
+- Two threads is the sweet spot on a 2-P-core chip; more threads land on E-cores
+  and contend with background load. Phones have a similar big/little layout.
+- On this loaded laptop both engines run at or just above real time. Nemotron at
+  2 native threads is roughly level with the current engine at 1 WASM thread, while
+  being ~5× larger (600M vs ~115M params). Not apples to apples (native vs WASM).
+- Nemotron as exported (600M, int4, 560 ms) is not viable on phones or in the
+  browser. Remaining speed levers, none tried here: a 1120 ms-chunk export
+  (NVIDIA/codavidgarcia tables show ~2.5× lower RTF than 320 ms, at ~1.1 s
+  latency), or a cache-aware fine-tune of a ~115M Arabic FastConformer on
+  EveryAyah (CC-BY), which keeps today's model size without re-decoding.

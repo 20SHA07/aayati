@@ -1,0 +1,55 @@
+{
+ "wav": "C:/Users/shaha/Quran-app-build/research/voice-improvement/model-experiments/wavs/ibrahim-1905.wav",
+ "audioSeconds": 44.8,
+ "featureSeconds": 0.103,
+ "runs": [
+  {
+   "threads": 1,
+   "chunks": 80,
+   "tokens": 208,
+   "encoderMsMedian": 858.1,
+   "decodeMsMedian": 48.9,
+   "chunkMsMedian": 915.0,
+   "chunkMsP90": 1145.3,
+   "chunkMsMax": 1299.1,
+   "rtf": 1.665,
+   "chunksOver560ms": 80
+  },
+  {
+   "threads": 2,
+   "chunks": 80,
+   "tokens": 208,
+   "encoderMsMedian": 492.5,
+   "decodeMsMedian": 44.4,
+   "chunkMsMedian": 530.9,
+   "chunkMsP90": 741.5,
+   "chunkMsMax": 1132.1,
+   "rtf": 1.036,
+   "chunksOver560ms": 29
+  },
+  {
+   "threads": 4,
+   "chunks": 80,
+   "tokens": 208,
+   "encoderMsMedian": 679.5,
+   "decodeMsMedian": 57.4,
+   "chunkMsMedian": 748.7,
+   "chunkMsP90": 968.3,
+   "chunkMsMax": 1150.0,
+   "rtf": 1.344,
+   "chunksOver560ms": 67
+  },
+  {
+   "threads": 8,
+   "chunks": 80,
+   "tokens": 208,
+   "encoderMsMedian": 1331.1,
+   "decodeMsMedian": 143.2,
+   "chunkMsMedian": 1520.1,
+   "chunkMsP90": 2050.8,
+   "chunkMsMax": 2695.4,
+   "rtf": 2.738,
+   "chunksOver560ms": 79
+  }
+ ]
+}
