@@ -29,6 +29,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const WINDOW = Number(arg('window', '6')); const HOP = Number(arg('hop', '0.45'));
+// --pad N appends N seconds of silence (--padnoise: its amplitude) to every window, to see whether the model commits the newest word sooner when it sees the word end.
+const PAD = Number(arg('pad', '0')); const PAD_NOISE = Number(arg('padnoise', '0'));
 const corrupt = arg('corrupt', 'none'); const verbose = args.includes('--verbose');
 if (!arg('wav') && !arg('manifest')) { console.error('usage: follow-replay.mjs --wav <file> --start <chapter:verse:word> | --manifest <manifest.json>'); process.exit(1); }
 
@@ -106,7 +108,7 @@ async function run(clip) {
     if (corrupt === 'swap' && i % 9 === 5) { expected.push(reference[(source + 211) % reference.length]); changed.set(position, 'swap'); continue; }
     if (corrupt === 'drop' && i % 9 === 5) { changed.set(position, 'drop-before'); continue; }
     // A whole run of words the reciter never says (a skipped verse).
-    if (corrupt === 'verse' && i === 20) { for (let k = 0; k < 10; k += 1) { changed.set(expected.length, 'extra'); expected.push(reference[(source + 300 + k) % reference.length]); } }
+    if (corrupt === 'verse' && i === 20) { for (let k = 0; k < Number(arg('skipwords', '10')); k += 1) { changed.set(expected.length, 'extra'); expected.push(reference[(source + 300 + k) % reference.length]); } }
     if (corrupt === 'extra' && i % 9 === 5) { expected.push(reference[(source + 211) % reference.length]); changed.set(position, 'extra'); }
     expected.push(reference[source]);
   }
@@ -132,9 +134,11 @@ async function run(clip) {
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     for (let i = 0; i < samples.length; i += 1) samples[i] *= gain;
     const began = performance.now();
-    const { lp, frames } = await logProbs(samples);
+    let fed = samples;
+    if (PAD > 0) { fed = new Float32Array(samples.length + Math.round(PAD * SAMPLE_RATE)); fed.set(samples); for (let i = samples.length; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * PAD_NOISE; }
+    const { lp, frames } = await logProbs(fed);
     encodeMs.push(performance.now() - began);
-    const step = session.update(lp, frames, end);
+    const step = session.update(lp, frames, end + PAD);
     deliver(step.results, end);
     for (const item of step.update?.reached ?? []) {
       reached.push({ shown: Number(end.toFixed(2)), ordinal: item.ordinal, time: Number(item.time.toFixed(2)), fit: Number(item.fit.toFixed(3)), heard: item.heard, back: step.update.wentBack, change: changed.get(item.ordinal) ?? null });

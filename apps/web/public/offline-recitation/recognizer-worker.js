@@ -108,6 +108,7 @@ function ensureFollowEngine() {
   if (followEngine) return Promise.resolve(followEngine);
   if (!followAssets) return Promise.reject(new Error('The follow engine needs the browser voice pack.'));
   followLoading ??= (async () => {
+    const builtFrom = Date.now();
     const [ort, engine, headResponse] = await Promise.all([
       import(new URL('follow/ort/ort.wasm.min.mjs', BASE).href),
       import(new URL('follow/follow-engine.mjs', BASE).href),
@@ -122,6 +123,7 @@ function ensureFollowEngine() {
       diag: (event, data) => diag(event, data),
       loadReference: () => fetch(new URL('../quran-reference-v1.json', BASE).href).then(response => { if (!response.ok) throw new Error('Quran reference unavailable'); return response.json(); }).then(data => data.words),
     });
+    diag('follow-engine-built', { ms: Date.now() - builtFrom, duringSession: sessionId != null });
     return followEngine;
   })().catch(error => { followLoading = null; throw error; });
   return followLoading;
@@ -808,6 +810,12 @@ self.onmessage = async ({ data }) => {
   try {
     switch (data.type) {
       case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else await load(); break;
+      // Build the follow engine (its audio model session and the Quran start
+      // index, several seconds in all) before a session asks for it, so the
+      // first words of a recitation are not spent waiting for it.
+      case 'warm':
+        if (data.engine === 'follow' && followAssets) void ensureFollowEngine().catch(() => { /* a session falls back to the standard engine */ });
+        break;
       case 'start':
         if (!recognizer) throw new Error('Download the voice pack before starting recitation.');
         freeStream();

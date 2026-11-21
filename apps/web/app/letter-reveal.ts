@@ -28,7 +28,7 @@ export const LETTER_TUNING = Object.freeze({
   // ...or this long when nothing after it is known yet.
   lastTokenSeconds: 0.45,
   // Behind by more than this, play faster (up to maxRate) to catch up.
-  catchUpSeconds: 0.8, catchUpGain: 1.5, maxRate: 4,
+  catchUpSeconds: 0.4, catchUpGain: 2, maxRate: 4,
   // A completed word is never held back longer than this (wall-clock seconds).
   holdSeconds: 5,
   // Silent stretches are skipped once the next sound is this close.

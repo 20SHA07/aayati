@@ -9,7 +9,11 @@ import { StartFinder } from './start-finder.mjs';
 // lettersMinFit: how well the audio must fit the unfinished word before its
 // letters are reported (0 = exactly what the model heard; a different word
 // fits far worse), so a wrong word never reveals letters it does not have.
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5 });
+// padSeconds / padNoise: a tail of faint noise after the newest audio. The
+// model waits for what comes after a word before committing it; with a tail
+// that looks like "the word ended" it commits the newest word sooner (measured
+// against published word timings; see follow-replay.mjs --pad).
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 3 });
 
 /**
  * @param {object} deps
@@ -150,6 +154,26 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     if (text && text !== freeText) { freeText = text; post({ type: 'result', sessionId, utteranceId: utteranceBase, text, isFinal: false }); }
   }
 
+  // The follower only looks a few words around the reader's place. When speech
+  // keeps failing to match there, look everywhere: if the audio clearly belongs
+  // to a passage outside that range, tell the reader which words were said, as
+  // when the start was found, so it can report the skipped words and hold.
+  let stalled = 0;
+  function relocate(lp, frames) {
+    const found = finder.find(lp, frames);
+    if (!found || found.listening || !found.best) return;
+    const here = follower.position + 1;
+    const outside = found.start > here + follower.ahead || found.completed < here - follower.back;
+    if (!outside) return;
+    const signature = `${found.start}:${found.completed}`;
+    if (signature === lastLocated) return;
+    lastLocated = signature;
+    // Not a transcript: the reader's aligner ignores text far from its place.
+    // The reader is told where the audio is, to report what was skipped.
+    post({ type: 'jump', sessionId, here, start: found.start, completed: found.completed });
+    diag('follow-relocated', { here, start: found.start, completed: found.completed, words: found.best.words, lead: found.lead });
+  }
+
   async function update() {
     const mine = generation;
     const end = total / SAMPLE_RATE;
@@ -173,15 +197,28 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     for (let i = 0; i < used; i += 1) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     if (gain !== 1) for (let i = 0; i < used; i += 1) samples[i] *= gain;
-    const { lp, frames } = await logProbs(samples);
+    const padCount = Math.round(FOLLOW_TUNING.padSeconds * SAMPLE_RATE);
+    let fed = samples;
+    if (padCount > 0) {
+      fed = new Float32Array(used + padCount);
+      fed.set(samples);
+      for (let i = used; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * FOLLOW_TUNING.padNoise;
+    }
+    const { lp, frames } = await logProbs(fed);
     if (mine !== generation) return;
     const encodeMs = performance.now() - began;
     if (follow) {
-      const step = follow.update(lp, frames, end);
+      // The tail is silence after `end`: times in the window run to end + padSeconds.
+      const step = follow.update(lp, frames, end + padCount / SAMPLE_RATE);
       // Letters first: the reader holds a word back while its letters play,
       // so that must be known before the transcript that completes the word.
       sendLetters(lettersOf(step.update), end);
       deliver(step.results);
+      // Speech that matches nothing near the reader's place for a few updates:
+      // the reciter may have jumped (skipped a verse or more, or gone elsewhere).
+      const u = step.update;
+      stalled = u && u.voiced && !u.reached.length && !u.wentBack ? stalled + 1 : 0;
+      if (stalled >= FOLLOW_TUNING.relocateAfter && finder) { stalled = 0; relocate(lp, frames); }
       diag('follow-update', {
         seconds: Number(end.toFixed(2)), windowSeconds, encodeMs: Math.round(encodeMs), totalMs: Math.round(performance.now() - began), position: follower.position,
         reached: step.update?.reached.map((item) => ({ ordinal: item.ordinal, fit: Number(item.fit.toFixed(2)), lag: Number((end - item.time).toFixed(2)) })) ?? [],
@@ -214,7 +251,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
-      lettersSent = '';
+      lettersSent = ''; stalled = 0;
     },
     /**
      * @param {{ base: number, forms: string[][], next: number }} expected accepted

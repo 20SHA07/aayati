@@ -61,7 +61,7 @@ export class RecitationResultGate {
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void; onJump?: (jump: { here: number; start: number }) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -222,6 +222,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     } else if (message.type === 'letters' && sessionRef.current && message.sessionId === sessionRef.current) {
       // The follow engine's per-word letter timings, for the letter-by-letter reveal.
       if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, words: message.words as LetterMessage['words'] });
+    } else if (message.type === 'jump' && sessionRef.current && message.sessionId === sessionRef.current) {
+      if (typeof message.here === 'number' && typeof message.start === 'number') optionsRef.current.onJump?.({ here: message.here, start: message.start });
     } else if (message.type === 'diagnostic') {
       diagnosticsRef.current.event(`worker:${message.event ?? 'unknown'}`, Object.fromEntries(Object.entries(message).filter(([key]) => !['type', 'sessionId', 'event'].includes(key))));
     } else if (message.type === 'consumed' && message.sequence !== undefined) {
@@ -599,6 +601,12 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     const sessionId = sessionRef.current;
     if (sessionId && optionsRef.current.followEngine === true) workerRef.current?.postMessage({ type: 'expect', sessionId, ...expected });
   }, []);
+  // With the word-by-word engine on, build it as soon as the voice pack is
+  // ready (not when recitation starts), so the first words are already followed.
+  const followWanted = options.followEngine === true;
+  useEffect(() => {
+    if (status === 'ready' && followWanted && !desktopMode) workerRef.current?.postMessage({ type: 'warm', engine: 'follow' });
+  }, [status, followWanted, desktopMode]);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
   return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect };

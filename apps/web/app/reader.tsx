@@ -49,6 +49,7 @@ import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
 import { LetterReveal, letterEdge, type LetterMessage } from './letter-reveal';
+import { jumpNote } from './verse-keys';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
 import { QuranTranscriptAligner, gradeTashkeel, orthographicForms, referenceWordKey, type AlignmentSnapshot } from '@hifz/recitation-core';
@@ -398,7 +399,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters });
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onJump: receiveJump });
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);
@@ -777,8 +778,9 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (letterLoopRef.current) return;
     const state = { frame: 0 };
     letterLoopRef.current = state;
-    let last = performance.now();
+    let last = -1;
     const tick = (time: number) => {
+      if (last < 0) last = time;
       const seconds = Math.min(0.1, Math.max(0, (time - last) / 1000)); last = time;
       const frame = letterRevealRef.current.advance(seconds);
       const root = readerRef.current;
@@ -800,6 +802,13 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear();
     readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
     setLetterHold((current) => (current.size ? new Set() : current));
+  }
+  // The follow engine heard speech that belongs well past the reader's place
+  // (more words than it can follow across): say which words were skipped.
+  function receiveJump({ here, start }: { here: number; start: number }) {
+    const note = jumpNote(here, start);
+    voice.diagnostics.note('jump', { here, start });
+    if (note) flash(note);
   }
   function receiveLetters(message: LetterMessage) {
     if (!(preferences.letterReveal && preferences.followEngine && hiddenLive)) return;
