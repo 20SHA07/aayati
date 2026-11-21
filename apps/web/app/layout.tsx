@@ -21,6 +21,8 @@ import './session-pages.css';
 import './reader-practice.css';
 import './reader-tajweed.css';
 import './reader-tajweed-drill.css';
+import './reader-glass.css';
+import './glass.css';
 
 const inter = Inter({ variable: '--font-ui', subsets: ['latin'], display: 'swap' });
 const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz'], display: 'swap', adjustFontFallback: true });
