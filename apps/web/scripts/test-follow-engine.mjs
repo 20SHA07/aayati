@@ -210,3 +210,26 @@ test('the follower passes the timings on in seconds, and a word under way keeps 
   const under = update.evidence(5);
   assert.deepEqual(under.marks.map((mark) => Number(mark[1].toFixed(2))), [0.6]);   // "الص" of "الصمد": 3 of its 5 letters
 });
+
+test('a leap over several words nobody was heard saying is only believed when seen twice running', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(1);              // قل هو are done; الله احد الله الصمد come next
+  const said = speak([id('_لم'), id('_يلد'), id('_ولم')]);           // but only words 6-8 are heard: four words in between were not
+  const first = follower.update(said.logProbs, said.frames, 10);
+  assert.deepEqual(first.reached, [], 'not believed on first sight');
+  assert.equal(follower.position, 1);
+  const second = follower.update(said.logProbs, said.frames, 10.6);
+  assert.equal(follower.position, 8, 'believed when seen again');
+  assert.ok(second.reached.some((item) => item.ordinal === 8));
+  assert.ok(second.reached.filter((item) => item.unheard).length >= 3, 'the words in between are still reported as unheard');
+});
+
+test('a leap seen once, then contradicted, is dropped', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(1);
+  const far = speak([id('_لم'), id('_يلد'), id('_ولم')]);
+  follower.update(far.logProbs, far.frames, 10);
+  const near = speak([id('_الله'), id('_ا'), id('حد')]);              // the words that really come next
+  follower.update(near.logProbs, near.frames, 10.6);
+  assert.equal(follower.position, 3, 'carries on from the real next words');
+});

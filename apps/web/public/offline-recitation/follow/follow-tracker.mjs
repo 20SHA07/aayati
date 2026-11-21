@@ -25,6 +25,11 @@ export class Follower {
     this.nominalWordSeconds = options.nominalWordSeconds ?? 0.6;
     this.clearSpeech = options.clearSpeech ?? -0.25;
     this.stallClarity = 0; this.stallFrames = 0;
+    // Stepping over this many words or more with no audio of their own is only
+    // believed when seen on two updates running: thin evidence (a short window on
+    // a slow device) can match a word that also occurs further on.
+    this.leapWords = options.leapWords ?? 3;
+    this.leapTarget = null; this.leapVotes = 0;
     this.backFit = options.backFit ?? -1;
     this.backSure = options.backSure ?? -0.6;
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
@@ -40,7 +45,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; }
+  setPosition(ordinal) { this.position = ordinal; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -94,7 +99,22 @@ export class Follower {
     };
     const out = { reached: [], position: this.position, inside: result.insideWord == null ? null : first + result.insideWord, insideFraction: result.insideFraction, voiced, wentBack: false,
       evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null) };
+    // A leap over several words nobody was heard saying: wait to see it again.
+    let leaping = false;
     if (done > this.position) {
+      let unheard = 0;
+      for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) if (!result.evidence.has(ordinal - first)) unheard += 1;
+      if (unheard >= this.leapWords) {
+        this.leapVotes = this.leapTarget !== null && Math.abs(this.leapTarget - done) <= 2 ? this.leapVotes + 1 : 1;
+        this.leapTarget = done;
+        leaping = this.leapVotes < 2;
+      }
+    }
+    if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
+    if (leaping) {
+      // not believed yet: no progress on this update
+    } else if (done > this.position) {
+      this.leapVotes = 0; this.leapTarget = null;
       for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) out.reached.push(describe(ordinal));
       // A run of words with no audio of their own, between two words that
       // were heard: if there was not even time to say them, they were skipped
@@ -106,7 +126,13 @@ export class Follower {
         const next = j < out.reached.length ? result.evidence.get(out.reached[j].ordinal - first) : null;
         // Where the next heard word ends is reliable; where it starts is not
         // (a window can open in the middle of it). Allow it a nominal length.
-        const resumed = next ? Math.max(windowStart, windowStart + (next.last + 1) * FRAME_SECONDS - this.nominalWordSeconds) : windowEnd;
+        const nextStart = next ? windowStart + (next.last + 1) * FRAME_SECONDS - this.nominalWordSeconds : windowEnd;
+        // A start before the window began is only known to be "at least this
+        // late": the gap measured from it is a lower bound, which proves nothing
+        // about whether there was time to say the words (a short window on a slow
+        // device cuts earlier audio off). Such a gap never counts as a skip.
+        const clamped = next && nextStart < windowStart;
+        const resumed = next ? Math.max(windowStart, nextStart) : windowEnd;
         // Time running backwards means this alignment cannot be trusted either way.
         const gap = this.heardUntil === null ? null : resumed - this.heardUntil;
         // Clear speech that fitted none of the expected words while the
@@ -114,7 +140,7 @@ export class Follower {
         // Only time is trusted: a pause, a slow start or a word the model
         // merged into its neighbour all leave a word without audio of its own,
         // but none of them leave less time than it takes to say the words.
-        const skipped = gap !== null && gap > -0.2 && gap < (j - i) * this.minWordSeconds;
+        const skipped = !clamped && gap !== null && gap > -0.2 && gap < (j - i) * this.minWordSeconds;
         for (let k = i; k < j; k += 1) { out.reached[k].fit = skipped ? UNHEARD : 0; out.reached[k].time = resumed; }
         i = j - 1;
       }
