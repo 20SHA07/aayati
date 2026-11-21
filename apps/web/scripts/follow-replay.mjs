@@ -146,7 +146,7 @@ async function run(clip) {
   const follower = new Follower(vocabulary, skeletons, wordStart);
   follower.setWords(0, expected.map(followForms));
   follower.setPosition(-1);
-  const session = new FollowSession(follower, args.includes('--worst') ? { worstThreshold: Number(arg('worst', '-8')) } : {});
+  const session = new FollowSession(follower, args.includes('--worst') ? { worstThreshold: arg('worst', '-8') === 'off' ? null : Number(arg('worst', '-8')) } : {});
   const events = [];          // diagnostic-style transcript events
   const judged = new Map();   // index -> flagged in its final transcript
   const deliver = (results, at) => {

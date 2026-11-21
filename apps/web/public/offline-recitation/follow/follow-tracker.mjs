@@ -215,9 +215,15 @@ export class FollowSession {
     // average fit but not in its single worst letter-group. A word is flagged
     // when that, in the best light any audio window showed it, is below
     // worstThreshold (null = off). Short words are too easily misheard to judge this way.
-    this.worstThreshold = options.worstThreshold ?? null;
-    this.worstMinLetters = options.worstMinLetters ?? 4;
+    // Chosen on 72 replays (3 reciters, 12 passages, 61 near misses, 1,851 correct
+    // words): near misses caught 6 -> 28 of 61 for 2 more wrongly flagged words.
+    // Alone the worst letter also flags words whose ending the model hears wrong
+    // (33:35's long run of -at/-in endings), which the average fit being
+    // good (above worstFit) rules out.
+    this.worstThreshold = options.worstThreshold === undefined ? -8 : options.worstThreshold;
+    this.worstMinLetters = options.worstMinLetters ?? 5;
     this.worstSure = options.worstSure ?? -0.5;
+    this.worstFit = options.worstFit ?? -0.8;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -231,7 +237,7 @@ export class FollowSession {
   mistaken(word) {
     if (!word.settled) return false;
     if (!word.heard.length) return word.fit < this.skipThreshold;
-    if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold
+    if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold && word.fit < this.worstFit
       && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters && (word.sure ?? 0) > this.worstSure) return true;
     // Part of the word heard (its start or its end), not a different word:
     // the rest fell outside the audio the model judged, which is not a mistake.
