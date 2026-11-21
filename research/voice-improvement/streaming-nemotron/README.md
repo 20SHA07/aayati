@@ -52,9 +52,11 @@ Nemotron: `--bias 40 --bias-score 1.2` / `2.5` → `nemotron-bias40-*.json`;
 | ibrahim-1905 | 0.485 (0.742 / 0.679) | 0.227 | **0.196** (0.804 / 0.929) | 0.196 |
 
 - Bias helps Nemotron a little (fixes the one studio miss, +3 pts recall on
-  ibrahim-1905) without adding insertions. On the current engine the same bias
-  feed raises real-mic WER vs its unbiased October run (0.36→0.49, 0.28→0.49)
-  through insertions. With bias on both, Nemotron's real-mic WER is less than half.
+  ibrahim-1905) without adding insertions. With bias on both, Nemotron's
+  real-mic WER is less than half.
+- Correction (see `../engine-tuning/README.md`): the current engine's higher
+  real-mic WER here is NOT caused by bias — the same worker without bias scores
+  identically. The October numbers (0.36 / 0.28) came from an older setup.
 - Recall is now level: ibrahim-0930 0.969 vs 0.948, hud equal, ibrahim-1905 0.742 vs 0.804.
 
 ### Per-word display latency (`latency.py` → `latency.json`)
