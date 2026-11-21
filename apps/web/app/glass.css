@@ -143,3 +143,39 @@
     backdrop-filter: none;
   }
 }
+
+/* ---- Polish pass ---- */
+
+/* Sections that are only a layout wrapper stay clear: no slab behind their glass children. */
+.app-root.app-root .card:is(.activity-tracker, .refined-chart) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Quiet rows are glass pills, like every other row. */
+.app-root.app-root .list-row.home-quiet-row {
+  border: 1px solid var(--gl-edge);
+  border-radius: var(--r-md);
+  background: var(--gl-fill-soft);
+  box-shadow: var(--gl-lit);
+}
+/* Stacked rows breathe instead of touching. */
+.app-root.app-root .list-row + .list-row { margin-top: 8px; }
+
+/* Focus, selection, scrollbars and hover: one language across the app. */
+.app-root.app-root :is(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 75%, white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.app-root ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.app-root * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 24%, transparent) transparent; }
+@media (hover: hover) {
+  .app-root.app-root :is(.list-row, .setting-row, .stat-tile, .framed-card):hover { background: var(--gl-fill-strong); }
+  .app-root.app-root :is(.list-row, .setting-row, .chip) { transition: background .15s, box-shadow .15s, border-color .15s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-root.app-root :is(.list-row, .setting-row, .chip, .home-tabbar > button) { transition: none; }
+}
