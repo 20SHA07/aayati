@@ -31,7 +31,9 @@ export class Follower {
     this.leapWords = options.leapWords ?? 3;
     this.leapHeard = options.leapHeard ?? 2; this.leapFit = options.leapFit ?? -0.5;
     this.leapTarget = null; this.leapVotes = 0;
-    this.backFit = options.backFit ?? -1;
+    // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
+    // recording); the false one, other audio resembling an earlier verse, fit -0.57.
+    this.backFit = options.backFit ?? -0.3;
     this.backSure = options.backSure ?? -0.6;
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
