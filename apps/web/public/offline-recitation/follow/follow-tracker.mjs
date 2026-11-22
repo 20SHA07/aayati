@@ -29,6 +29,7 @@ export class Follower {
     // believed when seen on two updates running: thin evidence (a short window on
     // a slow device) can match a word that also occurs further on.
     this.leapWords = options.leapWords ?? 3;
+    this.leapHeard = options.leapHeard ?? 2; this.leapFit = options.leapFit ?? -0.5;
     this.leapTarget = null; this.leapVotes = 0;
     this.backFit = options.backFit ?? -1;
     this.backSure = options.backSure ?? -0.6;
@@ -104,12 +105,26 @@ export class Follower {
     // A leap over several words nobody was heard saying: wait to see it again.
     let leaping = false;
     if (done > this.position) {
+      // Words with no audio of their own, or only a poor match, count as unheard.
       let unheard = 0;
-      for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) if (!result.evidence.has(ordinal - first)) unheard += 1;
+      for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
+        if (!result.evidence.has(ordinal - first)) { unheard += 1; continue; }
+        const word = describe(ordinal);
+        if (word.heard.length === 0 || word.fit <= this.leapFit) unheard += 1;
+      }
       if (unheard >= this.leapWords) {
         this.leapVotes = this.leapTarget !== null && Math.abs(this.leapTarget - done) <= 2 ? this.leapVotes + 1 : 1;
         this.leapTarget = done;
-        leaping = this.leapVotes < 2;
+        // One lucky short word (a "fihi" that also sits in another verse) must not
+        // carry the reciter over everything before it: the words it lands on
+        // have to be clearly heard, at least `leapHeard` of them.
+        let landed = 0;
+        for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
+          if (!result.evidence.has(ordinal - first)) continue;
+          const word = describe(ordinal);
+          if (word.heard.length > 0 && word.fit > this.leapFit) landed += 1;
+        }
+        leaping = this.leapVotes < 2 || landed < this.leapHeard;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
