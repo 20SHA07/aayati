@@ -93,3 +93,13 @@ Recommendation: **dedupe + conf −0.8** — never loses a correct word on any
 fixture, studio WER 0.033 → 0.007, real-mic WER down 2–3 points each. The −0.5
 cut loses studio words (Husary recall 0.93) and is rejected. Gains on real mic
 are modest: most remaining errors are mishearings, a model limit.
+
+## Patch (2026-11-22)
+
+`voice-filter.patch`: the recommended dedupe + conf −0.8 change as clean
+production code (no probe metadata), committed as 64f145b on the local branch
+`voice-filter-patch` (cut from feat/voice-engine-recovery @ b4f4b4f). Verified:
+benchmark reproduces the experiment (studio mean WER 0.007, min recall 1.0;
+real mic 0.454 / 1.000 / 0.464; 0 errors); `test:recitation` (7 + 107) and
+`test:offline` (23 + 17) pass; `git apply --check` is clean against the main
+checkout. Apply with `git am` from the repo root, or merge the branch.
