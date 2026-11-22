@@ -30,6 +30,7 @@ export class Follower {
     // a slow device) can match a word that also occurs further on.
     this.leapWords = options.leapWords ?? 3;
     this.leapHeard = options.leapHeard ?? 2; this.leapFit = options.leapFit ?? -0.5;
+    this.leapOverlap = options.leapOverlap ?? 0.5;  // seconds a leap's landing words may overlap audio already credited
     this.leapTarget = null; this.leapVotes = 0;
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
     // recording); the false one, other audio resembling an earlier verse, fit -0.57.
@@ -121,12 +122,19 @@ export class Follower {
         // carry the reciter over everything before it: the words it lands on
         // have to be clearly heard, at least `leapHeard` of them.
         let landed = 0;
+        let earliest = Infinity;
         for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
-          if (!result.evidence.has(ordinal - first)) continue;
+          const item = result.evidence.get(ordinal - first);
+          if (!item) continue;
           const word = describe(ordinal);
-          if (word.heard.length > 0 && word.fit > this.leapFit) landed += 1;
+          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
         }
-        leaping = this.leapVotes < 2 || landed < this.leapHeard;
+        // The landing words cannot sit on audio that was already credited to
+        // earlier words: that is the same speech explained a second way (a
+        // wrong word followed by a phrase that also ends another verse), not a
+        // reciter who skipped ahead. Once newer audio follows, the claim holds.
+        const reexplains = this.heardUntil !== null && earliest < this.heardUntil - this.leapOverlap;
+        leaping = this.leapVotes < 2 || landed < this.leapHeard || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
