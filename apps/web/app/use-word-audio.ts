@@ -90,7 +90,10 @@ export async function resolveAyahAudio(reciter: string, chapterId: number, verse
   const resolved = resolveSegmentReciter(reciter, catalog);
   const pack = resolved ? await loadSegments(resolved.slug) : null;
   const ayah = pack?.ayahs[`${chapterId}:${verseId}`];
-  if (pack && ayah) return { url: `${pack.audioBase}${ayah.url}`, startMs: ayah.startMs, endMs: ayah.endMs, ayah };
+  // Resolve against the base rather than concatenating: some packs (husary)
+  // store protocol-relative urls ("//mirrors…"), which string concatenation
+  // turned into "https://verses.quran.com///mirrors…" (404).
+  if (pack && ayah) return { url: new URL(ayah.url, pack.audioBase).href, startMs: ayah.startMs, endMs: ayah.endMs, ayah };
   if (!ayah && isPracticeReciter(reciter)) return { url: recitationAudioUrl(chapterId, verseId, reciter) };
   throw new Error('no audio for reciter');
 }

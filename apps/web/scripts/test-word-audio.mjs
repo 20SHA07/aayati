@@ -66,6 +66,7 @@ function loadModule() {
     fetch: async (path) => fetchOverride ? fetchOverride(path) : path === '/recitation-segments/alafasy.json'
       ? { ok: true, json: async () => pack }
       : { ok: false, json: async () => ({}) },
+    URL,
     requestAnimationFrame: callback => {frames.set(++frame, callback);return frame;},
     cancelAnimationFrame: id => frames.delete(id),
   };
@@ -212,4 +213,14 @@ test('word padding stays inside surah ayah bounds and missing from-word timings 
   h.setFetch(async()=>({ok:true,json:async()=>({audioBase:'https://audio.example/',ayahs:{'1:1':ayah}})}));
   const api=h.render('Mishari Al-Afasy',h.createAudio);const done=api.play({chapterId:1,verseId:1,position:99,from:true});await h.flush();
   assert.equal(h.audios[0].currentTime,10);api.stop();assert.equal(await done,false);
+});
+
+test('protocol-relative pack urls resolve to their own host, plain ones join the audio base', async () => {
+  const h = loadModule();
+  h.setFetch(async () => ({ ok: true, json: async () => ({ audioBase: 'https://verses.quran.com/', ayahs: {
+    '1:1': { url: '//mirrors.quranicaudio.com/everyayah/Husary_64kbps/001001.mp3', segments: [[1, 0, 500]] },
+    '1:2': { url: 'Alafasy/mp3/001002.mp3', segments: [[1, 0, 500]] },
+  } }) }));
+  assert.equal((await h.api.resolveAyahAudio('Mishari Al-Afasy', 1, 1, null)).url, 'https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/001001.mp3');
+  assert.equal((await h.api.resolveAyahAudio('Mishari Al-Afasy', 1, 2, null)).url, 'https://verses.quran.com/Alafasy/mp3/001002.mp3');
 });
