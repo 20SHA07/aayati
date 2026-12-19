@@ -793,8 +793,9 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const cursorTimerRef = useRef<number | null>(null);
   function clearCursorTimer() { if (cursorTimerRef.current !== null) window.clearTimeout(cursorTimerRef.current); cursorTimerRef.current = null; }
   function resetCursor() { clearCursorTimer(); setCursorOrdinal(null); }
-  function receiveCursor({ ordinal, dueIn }: { ordinal: number; dueIn: number | null }) {
+  function receiveCursor({ ordinal, dueIn, hold }: { ordinal: number; dueIn: number | null; hold: boolean }) {
     clearCursorTimer();
+    if (hold) { setCursorOrdinal(null); return; }
     // Forward only, unless the reciter has clearly gone back.
     const show = (next: number) => setCursorOrdinal((current) => (current !== null && next === current - 1 ? current : next));
     show(ordinal);
@@ -924,7 +925,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   function applyTranscript(result: VoiceResult, followPage = true) {
     extendTrackingReference();
     const startingWordKey = alignerRef.current?.getSnapshot().nextWordKey ?? null;
-    const snapshot = alignerRef.current?.update(result);
+    let snapshot = alignerRef.current?.update(result);
+    // The follow engine heard a different word where the next one belongs.
+    if (result.wrongAt !== undefined && snapshot?.nextWordKey && !snapshot.issue && referenceOrdinal(snapshot.nextWordKey) === result.wrongAt) {
+      snapshot = alignerRef.current?.reportWrongWord(snapshot.nextWordKey, result.text);
+    }
     if (!snapshot) return;
     if (followPage && snapshot.tentativeWordKeys.length) setRecitationPreviewKeys((current) => {
       const added = snapshot.tentativeWordKeys.filter((key) => !current.has(key));

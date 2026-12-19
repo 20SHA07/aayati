@@ -3,7 +3,7 @@
 // phrase recognizer. See ctc-align.mjs for the idea.
 import { encoderInput, SAMPLE_RATE } from './features.mjs';
 import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
-import { Follower, FollowSession, parseTokens, FRAME_SECONDS } from './follow-tracker.mjs';
+import { Follower, FollowSession, parseTokens, soundsLike, FRAME_SECONDS } from './follow-tracker.mjs';
 import { StartFinder } from './start-finder.mjs';
 import { cursorAt } from './cursor.mjs';
 
@@ -88,7 +88,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   }
 
   const deliver = (results) => {
-    for (const result of results) post({ type: 'result', sessionId, utteranceId: utteranceBase + result.utteranceId, text: result.text, isFinal: result.isFinal });
+    for (const result of results) post({ type: 'result', sessionId, utteranceId: utteranceBase + result.utteranceId, text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt });
   };
   const closeFree = () => {
     if (freeText) { post({ type: 'result', sessionId, utteranceId: utteranceBase, text: freeText, isFinal: true }); utteranceBase += 1; freeText = ''; }
@@ -105,13 +105,21 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let lettersSent = '';
   const saidAt = new Map();       // ordinal -> audio seconds, words actually heard
   let cursorSent = '';
-  const sendCursor = (end, quiet, delay) => {
+  const sendCursor = (end, quiet, delay, supported = false) => {
     const letters = (ordinal) => Math.max(2, follower.forms[ordinal - follower.base]?.[0]?.length ?? 4);
-    const cursor = cursorAt({ done: saidAt, position: follower.position, letters, now: end, quiet, delay });
-    const signature = `${cursor.ordinal}:${cursor.dueIn === null}`;
+    // Past the next word only when the audio shows the reciter is on it.
+    const cursor = supported ? cursorAt({ done: saidAt, position: follower.position, letters, now: end, quiet, delay }) : { ordinal: follower.position + 1, dueIn: null };
+    // A wrong word was heard: take back anything shown further on.
+    const hold = !!follow?.stray;
+    const signature = `${cursor.ordinal}:${cursor.dueIn === null}:${hold}`;
     if (cursor.dueIn === null && signature === cursorSent) return;
     cursorSent = signature;
-    post({ type: 'cursor', sessionId, ordinal: cursor.ordinal, dueIn: cursor.dueIn === null ? null : Math.round(cursor.dueIn * 100) / 100 });
+    post({ type: 'cursor', sessionId, hold, ordinal: cursor.ordinal, dueIn: cursor.dueIn === null ? null : Math.round(cursor.dueIn * 100) / 100 });
+  };
+  const nextSupported = (update) => {
+    if (!update?.voiced || follow?.stray || !update.evidence) return false;
+    const heard = update.evidence(follower.position + 1)?.heard?.join('') ?? '';
+    return heard.length >= 2 && soundsLike(heard, follower.forms[follower.position + 1 - follower.base] ?? []);
   };
   const lettersOf = (update) => {
     if (!update) return [];
@@ -121,7 +129,9 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       words.push({ ordinal: item.ordinal, done, marks: item.marks.map(([time, share]) => [Math.round(time * 1000) / 1000, Math.round(share * 1000) / 1000]) });
     };
     for (const item of update.reached) add(item, true);
-    if (update.voiced && update.inside != null && update.inside > follower.position) add(update.evidence?.(update.inside), false);
+    // The word under way: only the next one, and only while what was heard of it
+    // really is that word, so nothing further on is ever shown.
+    if (nextSupported(update)) add(update.evidence(follower.position + 1), false);
     return words;
   };
   const sendLetters = (words, end) => {
@@ -255,7 +265,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
         // Loudness of the last 0.3 s (the window is scaled to a 0.5 peak).
         let energy = 0;
         for (let i = Math.max(0, used - 4800); i < used; i += 1) energy += samples[i] * samples[i];
-        sendCursor(end, Math.sqrt(energy / Math.min(used, 4800)) < 0.03, encodeMs / 1000);
+        sendCursor(end, Math.sqrt(energy / Math.min(used, 4800)) < 0.03, encodeMs / 1000, nextSupported(u));
       }
       // Progress counts only for words that were actually heard: the follower
       // also steps over words with no audio of their own, which is exactly what
