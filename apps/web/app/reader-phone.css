@@ -1,0 +1,47 @@
+/* Phones held upright: the page gets the screen. A slim top bar with the place
+   in one box, and a flat bottom bar with a large microphone. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .app-root.app-root .reader-header { min-height: 0; height: auto; padding: max(6px, env(safe-area-inset-top)) 6px 6px; gap: 4px; }
+  .app-root.app-root .reader-header > .icon-btn { flex: 0 0 34px; width: 34px; min-width: 34px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .app-root.app-root .reader-location-chip { flex: 1 1 auto; min-width: 0; height: 46px; border-radius: 8px; }
+  .app-root.app-root .reader-location { min-width: 0; padding: 0 2px 0 10px; }
+  .app-root.app-root .reader-bookmark { flex: 0 0 30px; width: 30px; min-width: 30px; }
+  .app-root.app-root .reader-location small { font-size: 11px; white-space: nowrap; }
+  .app-root.app-root .reader-location small .sep { display: inline-block; width: 1px; height: 9px; margin: 0 4px; overflow: hidden; color: transparent; background: currentColor; opacity: .5; }
+  .app-root.app-root .reader-location-verse { display: none; }
+
+  .app-root.app-root .mushaf-viewport.layout-book { padding: 2px 2px 0; }
+  .app-root.app-root .layout-book .mushaf-frame { padding-inline: 4px; }
+
+  .app-root.app-root .reader-deck {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    width: 100%; margin: 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    border: 0; border-radius: 0; background: var(--page-bg); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .app-root.app-root .reader-deck::before { content: none; }
+  .app-root.app-root .reader-deck-main { flex: 1 1 0; min-width: 0; max-width: none; order: 0; }
+  .app-root.app-root .reader-deck .reader-metrics:not(:has(> :nth-child(2))) { display: none; }
+  .app-root.app-root .reader-actions { flex-wrap: nowrap; align-items: center; gap: 8px; height: auto; margin: 0; }
+  .app-root.app-root .reader-actions .action-label { display: none; }
+  .app-root.app-root .reader-actions > button,
+  .app-root.app-root .hidden-verse-controls > button {
+    flex: 0 0 46px; width: 46px; height: 46px; min-width: 46px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--surface-2); color: var(--text);
+  }
+  .app-root.app-root .reader-actions > button.mistakes-pill { order: -1; flex: 0 0 auto; width: auto; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; }
+  .app-root.app-root .reader-actions > button.mistakes-pill > svg { display: none; }
+  .app-root.app-root .reader-actions > button.mistakes-pill .action-label { display: block; color: inherit; font-size: 14px; font-weight: 700; }
+  .app-root.app-root .reader-actions > button.active,
+  .app-root.app-root .reader-actions > button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  /* With words hidden, the reveal buttons need the room. */
+  .app-root.app-root .reader-actions:has(.hidden-verse-controls.enabled) > :not(.hidden-verse-controls) { display: none; }
+
+  .app-root.app-root .reader-deck .mic-control {
+    order: 1; position: relative; inset: auto; align-self: center; flex: 0 0 76px; width: 76px; height: 76px; border: 0; border-radius: 50%;
+    background: linear-gradient(135deg, #5fdca0, #a6e06a); color: #fff; box-shadow: 0 0 26px rgb(110 222 140 / 55%);
+  }
+  .app-root.app-root .reader-deck .mic-control > svg { width: 32px; height: 32px; }
+  .app-root.app-root .reader-deck > .reader-voice-status:not(.has-error):not(.needs-setup) { display: none; }
+  .app-root.app-root .reader-deck > .reader-voice-status,
+  .app-root.app-root .reader-deck > .reader-session-strip { order: 2; flex: 1 0 100%; margin: 0; }
+}
