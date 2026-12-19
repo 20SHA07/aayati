@@ -172,22 +172,36 @@ def fine_tune(model, train_json, val_json, args):
     loader = {"sample_rate": SR, "batch_size": args.batch, "num_workers": args.workers, "pin_memory": True}
     model.setup_training_data(OmegaConf.create({**loader, "manifest_filepath": train_json, "shuffle": True, "max_duration": 25, "min_duration": 0.5, "trim_silence": False}))
     model.setup_validation_data(OmegaConf.create({**loader, "manifest_filepath": val_json, "shuffle": False}))
-    model.setup_optimization(OmegaConf.create({"name": "adamw", "lr": args.lr, "weight_decay": 1e-3, "sched": {"name": "CosineAnnealing", "warmup_steps": 300, "min_lr": 1e-6}}))
+    model.setup_optimization(OmegaConf.create({"name": "adamw", "lr": args.lr, "weight_decay": 1e-3, "sched": {"name": "CosineAnnealing", "warmup_ratio": 0.05, "min_lr": 1e-6}}))
     gpu = torch.cuda.is_available()
     trainer = pl.Trainer(
-        accelerator="gpu" if gpu else "cpu", devices=1, max_epochs=args.epochs, precision="16-mixed" if gpu else 32,
+        accelerator="gpu" if gpu else "cpu", devices=1, max_epochs=args.epochs, precision=32,
         accumulate_grad_batches=args.accumulate, gradient_clip_val=1.0, logger=False, log_every_n_steps=50,
         enable_checkpointing=False, limit_train_batches=1 if args.smoke else 1.0, limit_val_batches=1 if args.smoke else 1.0,
         num_sanity_val_steps=0,
     )
     model.set_trainer(trainer)
 
+    # The pretrained batch-norm statistics stay as they are: small spliced batches
+    # only damage them, and on the first Kaggle trial they overflowed to NaN.
+    class FreezeNorm(pl.Callback):
+        def on_train_batch_start(self, trainer, module, batch, batch_idx):
+            for layer in module.modules():
+                if isinstance(layer, torch.nn.BatchNorm1d):
+                    layer.eval()
+
     class Save(pl.Callback):
         def on_train_epoch_end(self, trainer, module):
+            broken = [k for k, v in module.state_dict().items() if v.is_floating_point() and not torch.isfinite(v).all()]
+            if broken:
+                raise RuntimeError(f"training broke {len(broken)} weights, e.g. {broken[:3]}; not saving")
             module.save_to(os.path.join(args.work, "vowels.nemo"))
             print("saved epoch", trainer.current_epoch, flush=True)
 
-    trainer.callbacks.append(Save())
+    trainer.callbacks.extend([FreezeNorm(), Save()])
+    for metric in (getattr(model, "wer", None), getattr(model, "ctc_wer", None)):
+        if metric is not None:
+            metric.log_prediction = False  # thousands of lines of transcripts otherwise
     model.train()
     trainer.fit(model)
 
