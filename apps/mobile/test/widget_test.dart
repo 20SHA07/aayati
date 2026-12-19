@@ -12,8 +12,9 @@ void main() {
     await tester.pumpWidget(
         MaterialApp(home: ReaderScreen(prefs: prefs)));
     expect(find.byType(ReaderScreen), findsOneWidget);
-    // Bottom bar: page indicator and mic control are present.
-    expect(find.text('Page 1'), findsOneWidget);
+    // Top bar shows the place; the bottom bar has the mic control.
+    expect(find.textContaining('Page 1'), findsOneWidget);
+    expect(find.byTooltip('Start recitation'), findsOneWidget);
     await tester.pump();
   });
 }
