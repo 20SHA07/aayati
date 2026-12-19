@@ -71,6 +71,7 @@ export type Preferences = {
   voiceDiagnostics: boolean;
   /** Opt-in engine that tracks the known text word by word instead of transcribing phrases. */
   followEngine: boolean;
+  followDefaultVersion: number;
   /** With the word-by-word engine and hidden words: show each word letter by letter as it is recited, not all at once. */
   letterReveal: boolean;
   rawMicrophone: boolean;
@@ -115,7 +116,8 @@ export const defaultPreferences: Preferences = {
   saveAudio: false,
   allowTraining: false,
   voiceDiagnostics: false,
-  followEngine: false,
+  followEngine: true,
+  followDefaultVersion: 1,
   letterReveal: true,
   rawMicrophone: false,
   developerMode: false,
