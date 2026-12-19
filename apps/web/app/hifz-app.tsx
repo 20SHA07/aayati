@@ -193,6 +193,11 @@ export default function HifzApp() {
             if (merged.theme === 'Auto') merged.theme = 'Light';
             merged.themeDefaultVersion = defaultPreferences.themeDefaultVersion;
           }
+          // The word-by-word engine (letter by letter reveal) became the default. Turn it on once.
+          if (saved.followDefaultVersion !== defaultPreferences.followDefaultVersion) {
+            merged.followEngine = true;
+            merged.followDefaultVersion = defaultPreferences.followDefaultVersion;
+          }
           setPreferences(merged);
         }
       } catch { /* A corrupt record must not prevent opening the app. */ }

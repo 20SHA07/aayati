@@ -84,7 +84,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     reseat() { voiceActions.push(['reseat']); return voiceStatus === 'listening'; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, removePack() {},
-    sendBias(words) { biasCalls.push([...words]); },
+    sendBias(words) { biasCalls.push([...words]); }, sendExpect() {},
     diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
     recording: { noteFlag() {}, takeWav: () => null },
   });
