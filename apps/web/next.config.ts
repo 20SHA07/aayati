@@ -9,15 +9,15 @@ const isolation = [
   { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
 ];
 // Safari ignores `credentialless`; it needs `require-corp` to get threads. The
-// verse audio is requested with CORS, so it still loads. Later rules win.
+// verse audio is requested with CORS, so it still loads. The first rule wins.
 const safariIsolation = [{ key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' }];
 const onSafari = [{ type: 'header' as const, key: 'user-agent', value: '.*(iPhone|iPad|iPod).*|(?!.*(Chrome|Chromium|Edg/)).*Safari/.*' }];
 
 const nextConfig: NextConfig = {
   async headers() {
     // '/' is listed on its own: the bare home page is not matched by '/:path*' here.
-    return [{ source: '/', headers: isolation }, { source: '/:path*', headers: isolation },
-      { source: '/', has: onSafari, headers: safariIsolation }, { source: '/:path*', has: onSafari, headers: safariIsolation }];
+    return [{ source: '/', has: onSafari, headers: safariIsolation }, { source: '/:path*', has: onSafari, headers: safariIsolation },
+      { source: '/', headers: isolation }, { source: '/:path*', headers: isolation }];
   },
 };
 
