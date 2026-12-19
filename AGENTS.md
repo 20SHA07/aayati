@@ -111,7 +111,7 @@ its contents.
 
 ## Closer vowel check (web prototype, off by default)
 
-Settings → Troubleshooting → "Closer vowel check (beta)". Two small models
+Settings → Recitation → Troubleshooting → "Closer vowel check (beta)". Two small models
 compare each recited phrase with the Quran text and with every one-vowel change
 of it; a word is marked only when both object.
 

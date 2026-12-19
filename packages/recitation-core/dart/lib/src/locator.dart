@@ -404,12 +404,8 @@ class QuranRecitationLocator {
             wordKey: attemptMatch.wordKey,
             endWordKey: attemptMatch.endWordKey,
             wordCount: attemptMatch.wordCount,
-            replay: [
-              TranscriptUpdate(
-                  utteranceId: update.utteranceId,
-                  text: attemptMatch.replay[0].text,
-                  isFinal: false)
-            ],
+            replay: _provisionalReplay(
+                attemptMatch, tokens.length, update.utteranceId),
             consumedUtteranceIds: [..._accepted],
             provisional: true,
           ),
@@ -450,6 +446,34 @@ class QuranRecitationLocator {
       _snapshot = _locate(tokens, update.utteranceId);
     }
     return getSnapshot();
+  }
+
+  /// Phrases that were already final stay final. Folding them into the partial
+  /// would lose them: its own final, which follows, repeats only its own words.
+  List<TranscriptUpdate> _provisionalReplay(
+      RecitationLocation match, int partialTokens, String utteranceId) {
+    final text = match.replay[0].text;
+    final tokens = text.split(' ');
+    final count =
+        tokens.length > partialTokens ? tokens.length - partialTokens : 0;
+    final earlier = tokens.sublist(0, count);
+    // A word split between the two can only be read from the joined text.
+    if (earlier.isEmpty ||
+        _accepted.isEmpty ||
+        _greedyEnd(_corpus, _corpus.keys.indexOf(match.wordKey), earlier) ==
+            null) {
+      return [
+        TranscriptUpdate(utteranceId: utteranceId, text: text, isFinal: false)
+      ];
+    }
+    return [
+      TranscriptUpdate(
+          utteranceId: _accepted.last, text: earlier.join(' '), isFinal: true),
+      TranscriptUpdate(
+          utteranceId: utteranceId,
+          text: tokens.sublist(count).join(' '),
+          isFinal: false),
+    ];
   }
 
   RecitationLocatorSnapshot _locate(List<String> tokens, String utteranceId) {

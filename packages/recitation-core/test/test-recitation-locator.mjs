@@ -270,6 +270,21 @@ test('a long unique partial locks provisionally without consuming its utterance'
   assert.deepEqual(result.match.consumedUtteranceIds, [], 'the partial utterance is not consumed');
 });
 
+test('phrases finished before a partial lock stay final, so the next final continues after them', () => {
+  const locator = new QuranRecitationLocator(corpus);
+  final(locator, 'بسم الله الرحمن الرحيم', 'a'); final(locator, 'الحمد لله رب العالمين', 'b');
+  const { match } = partial(locator, 'الرحمن الرحيم', 'c');
+  assert.deepEqual(match.replay, [
+    { utteranceId: 'b', text: 'بسم الله الرحمن الرحيم الحمد لله رب العالمين', isFinal: true },
+    { utteranceId: 'c', text: 'الرحمن', isFinal: false },
+  ]);
+  const aligner = new QuranTranscriptAligner(new RecitationReferenceWindow(corpus, '1:1:1').take(null), { continuePastIssues: true });
+  for (const update of match.replay) aligner.update(update);
+  aligner.update({ utteranceId: 'c', text: 'الرحمن الرحيم', isFinal: true });
+  const after = aligner.update({ utteranceId: 'd', text: 'مالك يوم الدين', isFinal: true });
+  assert.deepEqual(after.confirmedWordKeys, keys.slice(0, 13)); assert.equal(after.issue, null);
+});
+
 test('a unique partial below five words cannot lock', () => {
   const locator = new QuranRecitationLocator(corpus);
   const result = partial(locator, 'قل هو الله احد خخ');

@@ -138,6 +138,8 @@ export default defineConfig(async () => {
 
   return {
     css: { postcss: { plugins: [tailwindcss()] } },
+    // Use this checkout's shared code: in a git worktree node_modules links to the main one.
+    resolve: { alias: [{ find: /^@hifz\/recitation-core$/, replacement: fileURLToPath(new URL('../../packages/recitation-core/src/index.ts', import.meta.url)) }] },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
