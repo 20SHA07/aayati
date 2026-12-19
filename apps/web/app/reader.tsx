@@ -775,6 +775,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const letterRevealRef = useRef(new LetterReveal());
   const letterWordsRef = useRef(new Map<number, { key: string; text: string }>());
   const letterLoopRef = useRef<{ frame: number } | null>(null);
+  // What is on screen for each word, gliding toward what the scheduler asks for.
+  const letterEdgesRef = useRef(new Map<string, { shown: number; target: number }>());
   const [letterHold, setLetterHold] = useState<Set<string>>(() => new Set());
   function letterWordFor(ordinal: number) {
     const cached = letterWordsRef.current.get(ordinal);
@@ -820,19 +822,30 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
         for (const { ordinal, fraction } of frame.changes) {
           const word = letterWordsRef.current.get(ordinal);
           if (!word) continue;
-          const edge = String(Number(letterEdge(word.text, fraction).toFixed(3)));
-          root.querySelectorAll<HTMLElement>(`[data-word-key="${word.key}"]`).forEach((element) => { element.dataset.letters = '1'; element.style.setProperty('--letters', edge); });
+          const edge = letterEdgesRef.current.get(word.key) ?? { shown: 0, target: 0 };
+          edge.target = letterEdge(word.text, fraction);
+          letterEdgesRef.current.set(word.key, edge);
         }
       }
+      // Ease toward the target, so a burst from the engine glides instead of jumping.
+      const ease = 1 - Math.exp(-seconds / 0.12);
+      let gliding = false;
+      for (const [key, edge] of letterEdgesRef.current) {
+        if (edge.shown === edge.target) continue;
+        edge.shown += (edge.target - edge.shown) * ease;
+        const settled = edge.target - edge.shown < 0.004;
+        if (settled) edge.shown = edge.target; else gliding = true;
+        root?.querySelectorAll<HTMLElement>(`[data-word-key="${key}"]`).forEach((element) => { element.dataset.letters = '1'; element.style.setProperty('--letters', edge.shown.toFixed(3)); });
+      }
       if (frame.released.length) syncLetterHold();
-      if (frame.active) state.frame = requestAnimationFrame(tick); else letterLoopRef.current = null;
+      if (frame.active || gliding) state.frame = requestAnimationFrame(tick); else letterLoopRef.current = null;
     };
     state.frame = requestAnimationFrame(tick);
   }
   function resetLetters() {
     resetCursor();
     if (letterLoopRef.current) cancelAnimationFrame(letterLoopRef.current.frame);
-    letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear();
+    letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear(); letterEdgesRef.current.clear();
     readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
     setLetterHold((current) => (current.size ? new Set() : current));
   }

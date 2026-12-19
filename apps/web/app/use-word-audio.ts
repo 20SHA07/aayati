@@ -11,7 +11,8 @@ import { startAudioPlayback } from './audio-playback';
 import { isPracticeReciter, practiceReciters, recitationAudioUrl } from './practice-tools';
 
 const PADDING_MS = 100;
-const createBrowserAudio = () => new Audio();
+// CORS mode: every audio host allows it, and Safari's isolation requires it.
+const createBrowserAudio = () => { const audio = new Audio(); audio.crossOrigin = 'anonymous'; return audio; };
 
 /** practice-tools reciter name → generated segments file (quran.com ids). */
 export const SEGMENT_RECITERS: Record<string, { slug: string; reciterId: number }> = {
