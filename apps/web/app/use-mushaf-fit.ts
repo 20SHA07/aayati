@@ -36,9 +36,12 @@ export function useMushafLineFit(ref: RefObject<HTMLDivElement | null>, deps: re
 
     measure();
     void document.fonts.ready.then(() => { if (active) measure(); });
-    const observer = new ResizeObserver(() => measure());
+    // Measuring resizes the observed element, so wait a frame; doing it inside
+    // the observer callback raises "ResizeObserver loop" errors.
+    let frame = 0;
+    const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); });
     observer.observe(quranLines);
-    return () => { active = false; observer.disconnect(); };
+    return () => { active = false; cancelAnimationFrame(frame); observer.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- callers choose the dep list.
   }, [ref, ...deps]);
 }

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   applicationName: 'Aayati',
   keywords: ['Quran', 'memorization', 'Hifz', 'revision', 'recitation', 'study'],
   manifest: '/manifest.webmanifest',
-  icons: { icon: [{ url: '/aayati-logo.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }] },
+  icons: { icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/favicon.ico' }], apple: '/apple-icon.png' },
   openGraph: {
     title: 'Aayati — Recite, memorize & understand the Quran',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',

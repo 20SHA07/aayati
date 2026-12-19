@@ -1398,3 +1398,7 @@ to { opacity: 1; }
 .theme-dark .tajweed-font .mushaf-token { font-palette: --tajweed-dark; }
 .tajweed-font .mushaf-token.hidden-word:not([data-letters]) { font-palette: --tajweed-blank; }
 .tajweed-font .mushaf-token.waiting-word, .tajweed-font .mushaf-token.quran-word.review-word:not(.hidden-word) { background: var(--danger-soft); }
+
+/* The tajweed Quran switch leads the layout sheet. */
+.layout-sheet > .preference-inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 4px 0 16px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-md, 12px); font-size: 15px; font-weight: 600; cursor: pointer; }
+.layout-sheet > .preference-inline input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
