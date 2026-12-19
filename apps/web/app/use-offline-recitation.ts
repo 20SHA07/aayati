@@ -61,7 +61,7 @@ export class RecitationResultGate {
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -222,6 +222,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     } else if (message.type === 'letters' && sessionRef.current && message.sessionId === sessionRef.current) {
       // The follow engine's per-word letter timings, for the letter-by-letter reveal.
       if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, words: message.words as LetterMessage['words'] });
+    } else if (message.type === 'cursor' && sessionRef.current && message.sessionId === sessionRef.current) {
+      // Where the reciter probably is now, ahead of the confirmed words.
+      if (typeof message.ordinal === 'number') optionsRef.current.onCursor?.({ ordinal: message.ordinal, dueIn: typeof message.dueIn === 'number' ? message.dueIn : null });
     } else if (message.type === 'jump' && sessionRef.current && message.sessionId === sessionRef.current) {
       if (typeof message.here === 'number' && typeof message.start === 'number') optionsRef.current.onJump?.({ here: message.here, start: message.start, completed: typeof message.completed === 'number' ? message.completed : message.start });
     } else if (message.type === 'diagnostic') {

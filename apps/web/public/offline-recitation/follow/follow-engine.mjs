@@ -5,6 +5,7 @@ import { encoderInput, SAMPLE_RATE } from './features.mjs';
 import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
 import { Follower, FollowSession, parseTokens, FRAME_SECONDS } from './follow-tracker.mjs';
 import { StartFinder } from './start-finder.mjs';
+import { cursorAt } from './cursor.mjs';
 
 // lettersMinFit: how well the audio must fit the unfinished word before its
 // letters are reported (0 = exactly what the model heard; a different word
@@ -102,6 +103,16 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   // one under way, and only for words that fit the audio (a different word
   // must not reveal letters it does not have). Times are audio seconds.
   let lettersSent = '';
+  const saidAt = new Map();       // ordinal -> audio seconds, words actually heard
+  let cursorSent = '';
+  const sendCursor = (end, quiet, delay) => {
+    const letters = (ordinal) => Math.max(2, follower.forms[ordinal - follower.base]?.[0]?.length ?? 4);
+    const cursor = cursorAt({ done: saidAt, position: follower.position, letters, now: end, quiet, delay });
+    const signature = `${cursor.ordinal}:${cursor.dueIn === null}`;
+    if (cursor.dueIn === null && signature === cursorSent) return;
+    cursorSent = signature;
+    post({ type: 'cursor', sessionId, ordinal: cursor.ordinal, dueIn: cursor.dueIn === null ? null : Math.round(cursor.dueIn * 100) / 100 });
+  };
   const lettersOf = (update) => {
     if (!update) return [];
     const words = [];
@@ -209,7 +220,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const began = performance.now();
     let searchMs = 0;
     if (recent < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) {
-      if (follow) deliver(follow.silence());
+      if (follow) { deliver(follow.silence()); sendCursor(end, true, 0); }
       else { freeQuiet += 1; if (freeQuiet >= 2) closeFree(); }
       diag('follow-silence', { seconds: Number(end.toFixed(2)) });
       return;
@@ -238,6 +249,14 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       // Speech that matches nothing near the reader's place for a few updates:
       // the reciter may have jumped (skipped a verse or more, or gone elsewhere).
       const u = step.update;
+      if (u?.wentBack) for (const ordinal of saidAt.keys()) if (ordinal > follower.position) saidAt.delete(ordinal);
+      for (const item of u?.reached ?? []) if (!item.unheard) saidAt.set(item.ordinal, item.time);
+      if (u?.voiced) {
+        // Loudness of the last 0.3 s (the window is scaled to a 0.5 peak).
+        let energy = 0;
+        for (let i = Math.max(0, used - 4800); i < used; i += 1) energy += samples[i] * samples[i];
+        sendCursor(end, Math.sqrt(energy / Math.min(used, 4800)) < 0.03, encodeMs / 1000);
+      }
       // Progress counts only for words that were actually heard: the follower
       // also steps over words with no audio of their own, which is exactly what
       // happens when the reciter has gone somewhere else.
@@ -279,6 +298,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
       lettersSent = ''; stalled = 0; lastJump = null;
+      saidAt.clear(); cursorSent = '';
     },
     /**
      * @param {{ base: number, forms: string[][], next: number }} expected accepted

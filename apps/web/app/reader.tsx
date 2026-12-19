@@ -343,6 +343,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const [audioResumeAt, setAudioResumeAt] = useState(0);
   const [voicePackOpen, setVoicePackOpen] = useState(false);
   const [alignment, setAlignment] = useState<AlignmentSnapshot | null>(null);
+  const [cursorOrdinal, setCursorOrdinal] = useState<number | null>(null);
   const [carried, setCarried] = useState<{ tentative: string[]; active: string | null } | null>(null);
   // Display history only: revising a transcript must not hide words the reader
   // has already seen. These keys never enter the journal's confirmed progress.
@@ -399,7 +400,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onJump: receiveJump });
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onCursor: receiveCursor, onJump: receiveJump });
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);
@@ -508,6 +509,15 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     ? alignment?.activeWordKey : carried?.active ?? alignment?.activeWordKey;
   const activeWordKey = listeningWordKey ?? listeningVerseStartKey ?? liveActiveWordKey ?? selectedWordKey;
   const activeGlobalWord = activeWordKey ? allWords.findIndex((word) => referenceWordKey(word) === activeWordKey) : -1;
+  // The highlight alone follows the live cursor, and only while it stays within
+  // two words of the confirmed place and nothing is being held for a mistake.
+  let highlightWordKey = activeWordKey;
+  if (cursorOrdinal !== null && voice.status === 'listening' && !listeningWordKey && !alignment?.issue && !alignment?.blockedWordKey && alignment?.activeWordKey) {
+    const ahead = cursorOrdinal - referenceOrdinal(alignment.activeWordKey);
+    const word = ahead > 0 && ahead <= 2 ? mushafPage?.words.find((item) => item.charType === 'word' && referenceOrdinal(referenceWordKey(item)) === cursorOrdinal) : undefined;
+    if (word) highlightWordKey = referenceWordKey(word);
+  }
+  const highlightGlobalWord = highlightWordKey === activeWordKey ? activeGlobalWord : allWords.findIndex((word) => referenceWordKey(word) === highlightWordKey);
   const activeReference = activeGlobalWord >= 0 ? allWords[activeGlobalWord] ?? null : null;
   const displayReference = activeReference ?? selectedReference ?? { chapterId: pageMeta.first[0], verseId: pageMeta.first[1] };
   const currentAyahReference = activeReference ?? selectedReference;
@@ -769,6 +779,18 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     }
     return null;
   }
+  // The follow engine's live guess at the word being said, which moves ahead
+  // of the confirmed words. It only moves the highlight.
+  const cursorTimerRef = useRef<number | null>(null);
+  function clearCursorTimer() { if (cursorTimerRef.current !== null) window.clearTimeout(cursorTimerRef.current); cursorTimerRef.current = null; }
+  function resetCursor() { clearCursorTimer(); setCursorOrdinal(null); }
+  function receiveCursor({ ordinal, dueIn }: { ordinal: number; dueIn: number | null }) {
+    clearCursorTimer();
+    // Forward only, unless the reciter has clearly gone back.
+    const show = (next: number) => setCursorOrdinal((current) => (current !== null && next === current - 1 ? current : next));
+    show(ordinal);
+    if (dueIn !== null) cursorTimerRef.current = window.setTimeout(() => show(ordinal + 1), dueIn * 1000);
+  }
   function syncLetterHold() {
     const held = new Set<string>();
     for (const [ordinal, word] of letterWordsRef.current) if (letterRevealRef.current.holds(ordinal)) held.add(word.key);
@@ -798,6 +820,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     state.frame = requestAnimationFrame(tick);
   }
   function resetLetters() {
+    resetCursor();
     if (letterLoopRef.current) cancelAnimationFrame(letterLoopRef.current.frame);
     letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear();
     readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
@@ -1427,7 +1450,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   function renderFlowArabic(verse: ReadingVerse & VerseReference, preview = false, page: MushafPageData | null = mushafPage) {
     return (page?.words ?? []).filter((word) => word.charType === 'word' && word.chapterId === verse.chapterId && word.verseId === verse.verseId).map((word) => {
       const key = referenceWordKey(word);
-      const active = !preview && key === activeWordKey;
+      const active = !preview && key === highlightWordKey;
       const tentative = !preview && tentativeKeys.has(key);
       const waiting = !preview && key === waitingWordKey;
       const listening = !preview && key === listeningWordKey;
@@ -1476,7 +1499,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const reference = { chapterId: word.chapterId, verseId: word.verseId };
                   const globalIndex = surfaceIndexes.get(word.id);
                   const isEndMarker = word.charType === 'end';
-                  const active = !preview && globalIndex === activeGlobalWord;
+                  const active = !preview && globalIndex === highlightGlobalWord;
                   const currentAyah = !preview && activeReference?.chapterId === word.chapterId && activeReference.verseId === word.verseId;
                   const tentative = !preview && word.charType === 'word' && tentativeKeys.has(referenceWordKey(word));
                   const waiting = !preview && word.charType === 'word' && referenceWordKey(word) === waitingWordKey;
