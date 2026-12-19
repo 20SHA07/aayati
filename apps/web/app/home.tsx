@@ -41,11 +41,19 @@ function passageLabel(first: string, last?: string | null) { const start = first
 function sessionLabel(session: RecitationSession) { return passageLabel(session.startWordKey, session.confirmedWordKeys.at(-1) || session.startWordKey); }
 function sessionMode(session: RecitationSession) { return session.kind === 'sample' ? 'Sample test' : session.memorization ? 'Memorization practice' : 'Recitation'; }
 
+// Month names are spelled here because the server and each browser abbreviate
+// them differently ("Raj." / "Rajb."), which breaks hydration.
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const HIJRI_MONTHS = ['Muh.', 'Saf.', 'Rab. I', 'Rab. II', 'Jum. I', 'Jum. II', 'Raj.', 'Sha.', 'Ram.', 'Shaw.', 'Dhuʻl-Q.', 'Dhuʻl-H.'];
+
 function dateCaption(now: Date) {
-  const gregorian = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  const gregorian = `${WEEKDAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
   try {
-    const hijri = new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'short', year: 'numeric' }).format(now).replace(/\s*AH\s*$/, '');
-    return `${gregorian} · ${hijri}`;
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+    const part = (type: string) => parts.find((item) => item.type === type)?.value || '';
+    const month = HIJRI_MONTHS[Number(part('month')) - 1];
+    return month ? `${gregorian} · ${part('day')} ${month} ${part('year')}` : gregorian;
   } catch { return gregorian; }
 }
 
