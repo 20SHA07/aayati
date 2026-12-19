@@ -90,7 +90,7 @@ function plain(word) {
   return word.replace(/ـ/g, '').replace(/\u0656/g, '\u064d').replace(/\u0657/g, '\u064b').replace(/\u065e/g, '\u064c').replace(/\u06e1/g, SUKUN)
     .replace(/ٱ/g, 'ا').replace(/ى\u0670/g, 'ى').replace(/و\u0670/g, 'ا').replace(/ءَا/g, 'آ')
     .replace(/[^\u0621-\u0652\u0670]/g, '')
-    .replace(new RegExp(`(?<=^.)${SHADDA}`), '')                        // joined from the word before
+    .replace(new RegExp(`^(.)${SHADDA}`), '$1')                         // joined from the word before
     .replace(new RegExp(`([${SHORT}${TANWEEN}])${SHADDA}`, 'g'), `${SHADDA}$1`);
 }
 /** Spellings letters.onnx may use for a correctly said word, stopped on or not. */
@@ -226,10 +226,22 @@ const logSoftmax = (x, size) => {
   return out;
 };
 
-/** @param {{ ort: any, letters: Uint8Array, sounds: Uint8Array, phonetic: { table: string[], index: number[] } }} deps */
+/**
+ * Checks the runs in the latest phrase. The reader can confirm words one phrase
+ * late (it does while finding the starting place), so a run that is not in this
+ * phrase is looked for once more in `earlier`, audio that also has the one before.
+ */
+export async function checkPhrase(checker, audio, earlier, runs) {
+  const reports = await checker.check(audio, runs);
+  const late = earlier ? runs.filter((run) => run.length > 1 && !reports.some((r) => r.ordinal === run[0].ordinal)) : [];
+  return late.length ? [...reports, ...await checker.check(earlier, late)] : reports;
+}
+
+/** `letters` and `sounds` fetch their model when it is needed, so a phone never holds both files at once.
+ * @param {{ ort: any, letters: () => Promise<Uint8Array>, sounds: () => Promise<Uint8Array>, phonetic: { table: string[], index: number[] } }} deps */
 export async function createVowelChecker({ ort, letters, sounds, phonetic }) {
   const options = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-  const letterModel = await ort.InferenceSession.create(letters, options), soundModel = await ort.InferenceSession.create(sounds, options);
+  const letterModel = await ort.InferenceSession.create(await letters(), options), soundModel = await ort.InferenceSession.create(await sounds(), options);
   const tensor = (mel) => new ort.Tensor('float32', mel.data, [1, MELS, mel.frames]);
   async function letterFrames(samples) {
     const mel = logMel(samples);

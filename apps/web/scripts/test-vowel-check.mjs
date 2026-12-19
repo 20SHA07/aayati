@@ -3,7 +3,7 @@
 // themselves are measured in research/voice-improvement/hf-models.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ctcScore, letterSpellings, logMel, pauseStart, scoreWords, soundSpellings, vowelChanges } from '../public/offline-recitation/vowels/vowel-check.mjs';
+import { checkPhrase, ctcScore, letterSpellings, logMel, pauseStart, scoreWords, soundSpellings, vowelChanges } from '../public/offline-recitation/vowels/vowel-check.mjs';
 import { wordRuns } from '../app/use-vowel-check.ts';
 
 const LETTERS = [...'\0 ءابةتثجحخدذرزسشصضطظعغفقكلمنهوي', '\u064e', '\u0650', '\u064f', '\u0652', '\u0651', '\u064b', '\u064d', '\u064c'];
@@ -53,6 +53,15 @@ test('a phrase starts in the pause before it, or not trimmed without one', () =>
   assert.ok(at >= from && at < to, String(at));
   assert.equal(pauseStart(tone(4), 1.8 * 16000), 0);
   assert.equal(pauseStart(samples, 0.5 * 16000), 0, 'a later pause is inside the phrase');
+});
+
+test('words confirmed a phrase late are looked for in the phrase before, and only then', async () => {
+  const calls = [], run = (...ordinals) => ordinals.map((ordinal) => ({ ordinal, text: 'x' }));
+  const checker = { check: async (audio, runs) => { calls.push([audio, runs.map((r) => r[0].ordinal)]); return runs.filter((r) => audio === 'both' || r[0].ordinal === 10).flat(); } };
+  assert.deepEqual((await checkPhrase(checker, 'latest', 'both', [run(4, 5), run(10, 11)])).map((r) => r.ordinal), [10, 11, 4, 5]);
+  assert.deepEqual(calls, [['latest', [4, 10]], ['both', [4]]]);
+  calls.length = 0; await checkPhrase(checker, 'latest', 'both', [run(10, 11)]); assert.equal(calls.length, 1);
+  calls.length = 0; await checkPhrase(checker, 'latest', null, [run(4, 5)]); assert.equal(calls.length, 1);
 });
 
 test('log-mel has the shape the models expect', () => {

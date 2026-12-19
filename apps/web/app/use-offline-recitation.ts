@@ -478,7 +478,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         if (!globalThis.caches) throw new Error('This browser cannot access saved voice files. Check its site storage settings.');
         for (const key of await caches.keys()) {
           if (generation !== generationRef.current) return;
-          if (key.startsWith('hifz-offline-recitation-')) await caches.delete(key);
+          if (key.startsWith('hifz-offline-recitation-') || key.startsWith('hifz-vowel-check-')) await caches.delete(key);
         }
       };
       if (navigator.locks) await navigator.locks.request('hifz-voice-pack', remove);

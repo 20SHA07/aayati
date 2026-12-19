@@ -10,7 +10,7 @@ const { referenceOrdinal } = await load('/packages/recitation-core/src/recitatio
 const ort = createRequire(root + '/apps/web/package.json')('onnxruntime-web');
 ort.env.wasm.numThreads = 2;
 const dir = root + '/packages/voice-pack/offline-recitation/vowels/';
-const checker = await createVowelChecker({ ort, letters: readFileSync(dir + 'models/letters.onnx'), sounds: readFileSync(dir + 'models/sounds.onnx'), phonetic: JSON.parse(readFileSync(dir + 'phonetic.json', 'utf8')) });
+const checker = await createVowelChecker({ ort, letters: async () => readFileSync(dir + 'models/letters.onnx'), sounds: async () => readFileSync(dir + 'models/sounds.onnx'), phonetic: JSON.parse(readFileSync(dir + 'phonetic.json', 'utf8')) });
 const wav = (p) => { const b = readFileSync(p); const d = b.indexOf('data', 12) + 8; return Float32Array.from({ length: (b.length - d) >> 1 }, (_, i) => b.readInt16LE(d + i * 2) / 32768); };
 const cases = [...JSON.parse(readFileSync(clips + '/run.json', 'utf8')), ...JSON.parse(readFileSync(clips + '/same.json', 'utf8')).slice(0, 150)].filter((_, i) => i % Number(every) === 0);
 const rows = []; let ms = 0, seconds = 0, previous = null;

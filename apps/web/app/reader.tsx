@@ -401,8 +401,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const vowels = useVowelCheck(preferences.detectTashkeel && preferences.vowelCheck && isActive, receiveVowelReports, () => flash('The closer vowel check could not start. The standard check is used instead.'));
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { onAudio: vowels.accept, diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onCursor: receiveCursor, onJump: receiveJump });
+  const vowelAudioRef = useRef<((samples: Float32Array, sessionId: string) => void) | null>(null);
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { onAudio: (samples, sessionId) => vowelAudioRef.current?.(samples, sessionId), diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onCursor: receiveCursor, onJump: receiveJump });
+  // Loaded after the voice engine, not beside it: phones have little memory to spare.
+  const vowels = useVowelCheck(preferences.detectTashkeel && preferences.vowelCheck && isActive && ['ready', 'starting', 'listening', 'stopping'].includes(voice.status), receiveVowelReports,
+    () => flash('Closer vowel check is ready.'), () => flash('The closer vowel check could not start. The standard check is used instead.'));
+  useEffect(() => { vowelAudioRef.current = vowels.accept; }, [vowels.accept]);
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);

@@ -23,12 +23,12 @@ export function wordRuns(words: readonly CheckedWord[]): CheckedWord[][] {
  * held up. Anything that goes wrong leaves `ready` false and the reader on its
  * standard check. Audio stays in the worker's memory.
  */
-export function useVowelCheck(enabled: boolean, onReports: (id: string, reports: VowelReport[]) => void, onUnavailable: () => void) {
+export function useVowelCheck(enabled: boolean, onReports: (id: string, reports: VowelReport[]) => void, onReady: () => void, onUnavailable: () => void) {
   const workerRef = useRef<Worker | null>(null);
   const keysRef = useRef(new Map<number, string>());
-  const handlers = useRef({ onReports, onUnavailable });
+  const handlers = useRef({ onReports, onReady, onUnavailable });
   const [ready, setReady] = useState(false);
-  useEffect(() => { handlers.current = { onReports, onUnavailable }; });
+  useEffect(() => { handlers.current = { onReports, onReady, onUnavailable }; });
   useEffect(() => {
     if (!enabled || typeof Worker === 'undefined') return;
     const worker = new Worker('/offline-recitation/vowels/vowel-worker.mjs', { type: 'module' });
@@ -41,7 +41,7 @@ export function useVowelCheck(enabled: boolean, onReports: (id: string, reports:
       handlers.current.onUnavailable();
     };
     worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
-      if (data.type === 'ready') { if (current) { workerRef.current = worker; setReady(true); } }
+      if (data.type === 'ready') { if (current) { workerRef.current = worker; setReady(true); handlers.current.onReady(); } }
       else if (data.type === 'reports' && data.id !== undefined) handlers.current.onReports(data.id, (data.reports ?? []).flatMap(({ ordinal, ...report }) => { const key = keys.get(ordinal); return key ? [{ ...report, key }] : []; }));
       else if (data.type === 'unavailable' || data.type === 'failed') unavailable(data.message);
     };
