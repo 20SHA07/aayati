@@ -1,0 +1,48 @@
+vowel cases 290 of which a single changed vowel 187
+
+== Transcript graded by the app's existing vowel check
+current | one-vowel caught 20% (38/187, 95% CI 15-27) | not heard as the word 32 | wrong flags 5% (129/2520, 95% CI 4-6) | correct words not found 7% | same-word splice [0] / 0
+align | one-vowel caught 67% (125/187, 95% CI 60-73) | not heard as the word 42 | wrong flags 6% (201/3420, 95% CI 5-7) | correct words not found 14% | same-word splice [5] / 150
+v6 | one-vowel caught 65% (121/187, 95% CI 58-71) | not heard as the word 25 | wrong flags 6% (200/3420, 95% CI 5-7) | correct words not found 6% | same-word splice [0] / 150
+ours | one-vowel caught 26% (48/187, 95% CI 20-32) | not heard as the word 40 | wrong flags 6% (213/3420, 95% CI 5-7) | correct words not found 12% | same-word splice [2] / 150
+
+== Comparing the audio against each one-vowel change
+
+align: 570 cases, model 0.042x real time, AUROC one-vowel 0.9666
+  threshold   0.00 (0): one-vowel 79% (147/187, 95% CI 72-84), all vowel cases 76%, wrong flags 1.9%, same-word splices flagged 2.7%
+  threshold   1.14 (1% wrong flags): one-vowel 76% (142/187, 95% CI 69-82), all vowel cases 74%, wrong flags 1.0%, same-word splices flagged 2.0%
+  threshold  -0.13 (2% wrong flags): one-vowel 79% (147/187, 95% CI 72-84), all vowel cases 76%, wrong flags 2.0%, same-word splices flagged 2.7%
+  threshold  -2.52 (5% wrong flags): one-vowel 83% (156/187, 95% CI 77-88), all vowel cases 80%, wrong flags 5.0%, same-word splices flagged 3.3%
+  held-out alafasy: caught 84% of 63, wrong flags 1.3% of 1416
+  held-out husary: caught 85% of 55, wrong flags 1.3% of 1056
+  held-out sudais: caught 70% of 69, wrong flags 3.6% of 948
+  wrong-word check AUROC 0.915; at 2% wrong flags catches 72% near-miss words (same-word splices 5%); at 5% wrong flags catches 79% near-miss words (same-word splices 8%)
+
+v6: 570 cases, model 0.106x real time, AUROC one-vowel 0.9452
+  threshold   0.00 (0): one-vowel 72% (134/187, 95% CI 65-78), all vowel cases 64%, wrong flags 0.6%, same-word splices flagged 1.3%
+  threshold  -0.70 (1% wrong flags): one-vowel 76% (143/187, 95% CI 70-82), all vowel cases 68%, wrong flags 1.0%, same-word splices flagged 1.3%
+  threshold  -1.81 (2% wrong flags): one-vowel 80% (150/187, 95% CI 74-85), all vowel cases 70%, wrong flags 2.0%, same-word splices flagged 2.0%
+  threshold  -3.28 (5% wrong flags): one-vowel 87% (163/187, 95% CI 82-91), all vowel cases 76%, wrong flags 5.0%, same-word splices flagged 2.7%
+  held-out alafasy: caught 84% of 63, wrong flags 1.3% of 1416
+  held-out husary: caught 91% of 55, wrong flags 2.5% of 1056
+  held-out sudais: caught 68% of 69, wrong flags 2.7% of 948
+  wrong-word check AUROC 0.836; at 2% wrong flags catches 38% near-miss words (same-word splices 3%); at 5% wrong flags catches 47% near-miss words (same-word splices 7%)
+
+hisn: 568 cases, model 0.047x real time, AUROC one-vowel 0.9841
+  threshold   0.00 (0): one-vowel 76% (140/185, 95% CI 69-81), all vowel cases 73%, wrong flags 0.4%, same-word splices flagged 4.7%
+  threshold  -6.43 (1% wrong flags): one-vowel 84% (155/185, 95% CI 78-88), all vowel cases 80%, wrong flags 1.0%, same-word splices flagged 6.0%
+  threshold  -9.89 (2% wrong flags): one-vowel 89% (165/185, 95% CI 84-93), all vowel cases 85%, wrong flags 2.0%, same-word splices flagged 8.0%
+  threshold -12.12 (5% wrong flags): one-vowel 94% (174/185, 95% CI 90-97), all vowel cases 90%, wrong flags 5.0%, same-word splices flagged 8.7%
+  held-out alafasy: caught 90% of 63, wrong flags 1.3% of 1416
+  held-out husary: caught 89% of 54, wrong flags 0.6% of 1050
+  held-out sudais: caught 88% of 68, wrong flags 5.5% of 942
+  wrong-word check AUROC 0.892; at 2% wrong flags catches 65% near-miss words (same-word splices 7%); at 5% wrong flags catches 80% near-miss words (same-word splices 14%)
+
+ours: 570 cases, model 0.111x real time, AUROC one-vowel 0.8413
+  threshold   0.00 (0): one-vowel 29% (55/187, 95% CI 23-36), all vowel cases 31%, wrong flags 1.7%, same-word splices flagged 1.3%
+  threshold   1.31 (1% wrong flags): one-vowel 21% (39/187, 95% CI 16-27), all vowel cases 24%, wrong flags 1.0%, same-word splices flagged 0.0%
+  threshold  -1.04 (2% wrong flags): one-vowel 35% (65/187, 95% CI 28-42), all vowel cases 36%, wrong flags 2.0%, same-word splices flagged 1.3%
+  threshold  -3.42 (5% wrong flags): one-vowel 51% (96/187, 95% CI 44-58), all vowel cases 50%, wrong flags 5.0%, same-word splices flagged 3.3%
+  held-out alafasy: caught 32% of 63, wrong flags 1.6% of 1416
+  held-out husary: caught 31% of 55, wrong flags 0.9% of 1056
+  held-out sudais: caught 36% of 69, wrong flags 4.1% of 948
