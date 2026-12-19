@@ -6,7 +6,8 @@ export type RecitationLocation = {
   wordKey: string;
   endWordKey: string;
   wordCount: number;
-  /** One final containing only the heard tokens that exactly located this passage.
+  /** One final containing only the heard tokens that exactly located this passage
+   * (for a provisional lock: a final for the phrases already finished, then the partial).
    * Consolidation preserves words split by an ASR endpoint. No Quran text is added. */
   replay: TranscriptUpdate[];
   /** Includes rejected attempts, so late packets cannot reopen them after locking. */
@@ -215,7 +216,7 @@ export class QuranRecitationLocator {
       if (!tokens.length) return this.getSnapshot();
       const attempt = this.locate([...this.buffer, ...tokens], update.utteranceId);
       if (attempt.status === 'located' && attempt.match && attempt.match.wordCount >= PARTIAL_MIN_WORDS) {
-        this.snapshot = { status: 'located', match: { ...attempt.match, replay: [{ utteranceId: update.utteranceId, text: attempt.match.replay[0].text, isFinal: false }], consumedUtteranceIds: [...this.accepted], provisional: true } };
+        this.snapshot = { status: 'located', match: { ...attempt.match, replay: this.provisionalReplay(attempt.match, tokens.length, update.utteranceId), consumedUtteranceIds: [...this.accepted], provisional: true } };
       }
       return this.getSnapshot();
     }
@@ -237,6 +238,18 @@ export class QuranRecitationLocator {
       this.snapshot = this.locate(tokens, update.utteranceId);
     }
     return this.getSnapshot();
+  }
+
+  /** Phrases that were already final stay final. Folding them into the partial
+   * would lose them: its own final, which follows, repeats only its own words. */
+  private provisionalReplay(match: RecitationLocation, partialTokens: number, utteranceId: string): TranscriptUpdate[] {
+    const tokens = match.replay[0].text.split(' ');
+    const earlier = tokens.slice(0, Math.max(0, tokens.length - partialTokens));
+    const finalId = [...this.accepted].at(-1);
+    const whole = { utteranceId, text: match.replay[0].text, isFinal: false };
+    // A word split between the two can only be read from the joined text.
+    if (!earlier.length || !finalId || greedyEnd(this.corpus, this.corpus.keys.indexOf(match.wordKey), earlier) === null) return [whole];
+    return [{ utteranceId: finalId, text: earlier.join(' '), isFinal: true }, { utteranceId, text: tokens.slice(earlier.length).join(' '), isFinal: false }];
   }
 
   private locate(tokens: string[], utteranceId: string): RecitationLocatorSnapshot {

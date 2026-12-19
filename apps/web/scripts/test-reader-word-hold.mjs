@@ -13,6 +13,7 @@ import * as sessions from '../app/recitation-sessions.ts';
 import * as wordIndex from '../../../packages/recitation-core/src/quran-word-index.js';
 import * as practiceTools from '../app/practice-tools.ts';
 import { defaultPreferences } from '../app/app-model.ts';
+import { wordRuns } from '../app/use-vowel-check.ts';
 import * as quranMeta from 'quran-meta/hafs';
 
 const require = createRequire(import.meta.url);
@@ -35,7 +36,7 @@ function memoryStorage() {
 }
 
 function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionId, reviewWordKey, preferences = {}, initialChapterId, initialVerseId, initialVoiceStatus = 'ready', voiceStart = null, referenceLoad = null, pageFetch = null, realWarning = false } = {}) {
-  const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive, jumpHandler;
+  const slots = []; let cursor = 0; let effects = []; let dirty = true; let tree; let receive, jumpHandler, vowelReports; const vowelChecks = [];
   let voiceStatus = initialVoiceStatus; let inputKind = null; let elapsed = 0; let stopFinal = null; let voiceOperation = 0;
   const downloadNowCalls = []; const biasCalls = [];
   // Existing word-following cases exercise the explicit selected-place setting
@@ -84,6 +85,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     reseat() { voiceActions.push(['reseat']); return voiceStatus === 'listening'; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, removePack() {},
+    queuedSamples: () => 320,
     sendBias(words) { biasCalls.push([...words]); }, sendExpect() {},
     diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
     recording: { noteFlag() {}, takeWav: () => null },
@@ -104,6 +106,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-offline-recitation': { useOfflineRecitation: (callback, _active, options) => { receive = callback; jumpHandler = options && options.onJump; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
+    './use-vowel-check': { wordRuns, useVowelCheck: (enabled, onReports) => { vowelReports = onReports; return { ready: enabled, accept() {}, check: (...args) => vowelChecks.push(args) }; } },
     './verse-keys': { wordKeyAt: (ordinal) => (ordinal >= 56000 ? '36:5:1' : '1:4:1') },
     './letter-reveal': { LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
     './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
@@ -173,6 +176,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     async active(value) { props = { ...props, isActive: value }; dirty = true; await settle(); },
     async tickIntervals() { for (const id of [...intervals]) timers.get(id)?.(); await settle(); },
     async unmount() { for (const slot of slots) slot?.cleanup?.(); await settle(); },
+    vowelChecks, async vowelReports(id, reports) { vowelReports(id, reports); await settle(); },
     current() { return store.getSnapshot().sessions[0] ?? null; },
     voiceStatus() { return voiceStatus; },
     wordAudioCalls, wordAudioLiveStates,
@@ -362,6 +366,23 @@ test('an extra word triggers its own held-word message and the optional micropho
   await host.emit('الله خطأ الرحمن الرحيم');
   assert.equal(host.voiceStatus(), 'ready');
   assert.equal(host.current().status, 'paused');
+});
+
+test('the closer vowel check gets each phrase and its late answer marks the word, unless another session is open', async () => {
+  const host = readerHost({ preferences: { vowelCheck: true } });
+  await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم');
+  const [id, runs, queued] = host.vowelChecks.at(-1);
+  assert.equal(id, host.current().id); assert.equal(queued, 320);
+  assert.deepEqual(Array.from(runs[0], (word) => [word.key, word.ordinal]), [['1:1:1', 0], ['1:1:2', 1], ['1:1:3', 2], ['1:1:4', 3]]);
+  const flags = () => JSON.stringify(host.current()).match(/"tashkeel"/g)?.length ?? 0;
+  const report = { key: '1:1:3', heard: 'الرَّحْمَنُ', flagged: true, letters: 5, sounds: 5 };
+  await host.vowelReports('another-session', [report]); assert.equal(flags(), 0);
+  await host.vowelReports(id, [{ ...report, key: '1:1:2', flagged: false }]); assert.equal(flags(), 0);
+  await host.vowelReports(id, [report]); assert.ok(flags() > 0);
+});
+test('with the closer vowel check off, nothing is sent to it', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم');
+  assert.equal(host.vowelChecks.length, 0);
 });
 
 for (const layout of ['Book', 'Quran Text']) test(`${layout}: mistake and correction colors respect preferences while the uncertain word still holds progress`, async () => {

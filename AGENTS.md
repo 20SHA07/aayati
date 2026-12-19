@@ -109,6 +109,27 @@ npm run smoke      # native sherpa-onnx smoke
 copies, the Python venv, and experiments (e.g. the streaming PoC). Never commit
 its contents.
 
+## Closer vowel check (web prototype, off by default)
+
+Settings → Recitation → Troubleshooting → "Closer vowel check (beta)". Two small models
+compare each recited phrase with the Quran text and with every one-vowel change
+of it; a word is marked only when both object.
+
+```sh
+npm run download:vowels -w @hifz/voice-pack   # 49 MB, hash-checked, gitignored
+node apps/web/scripts/sync-shared-assets.mjs
+# Accuracy of the browser code over spliced clips (see research/voice-improvement/hf-models):
+node --experimental-strip-types research/voice-improvement/hf-models/eval-browser-check.mjs <root> <clips> <out.json> [every nth] [seconds of other speech each side]
+```
+
+`phonetic.json` is rebuilt with `packages/voice-pack/scripts/vowel-check-prepare.py
+--phonetic` (needs `quran-transcript==0.11.0`, about 9 minutes). Scoring is in
+`apps/web/public/offline-recitation/vowels/vowel-check.mjs`, the worker beside it,
+the hook in `apps/web/app/use-vowel-check.ts`. Not ported to `apps/mobile` yet:
+it has no plain ONNX runtime, only sherpa_onnx. The models are not shipped:
+`sounds.onnx` was trained from a teacher with stricter terms, so check its
+licence before publishing.
+
 ## QUL imports (packages/quran-data)
 
 ```sh

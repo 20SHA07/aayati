@@ -7,7 +7,7 @@ import type { LetterMessage } from './letter-reveal.ts';
 import { prepareRecitationAudio } from './recitation-audio-start.js';
 
 export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
-export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; wrongAt?: number };
+export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; wrongAt?: number; tailSamples?: number };
 export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void; downloadNow: () => void };
 export type RecordingFlag = { wordKey: string; atSeconds: number };
 export type VoiceRecordingTake = { wav: Uint8Array; seconds: number; flags: RecordingFlag[] };
@@ -56,12 +56,12 @@ export class RecitationResultGate {
     if (signature === this.current.signature) return null;
     this.current.signature = signature;
     this.current.final = message.isFinal;
-    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(typeof message.wrongAt === 'number' ? { wrongAt: message.wrongAt } : {}) };
+    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(message.isFinal && typeof message.tailSamples === 'number' ? { tailSamples: message.tailSamples } : {}), ...(typeof message.wrongAt === 'number' ? { wrongAt: message.wrongAt } : {}) };
   }
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null; hold: boolean }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onAudio?: (samples: Float32Array, sessionId: string) => void; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null; hold: boolean }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -340,6 +340,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         const now = performance.now();
         if (now - lastLevelEventRef.current >= 500) { lastLevelEventRef.current = now; diagnosticsRef.current.event('level', { level: data.level, queuedSamples: queued }); }
       }
+      optionsRef.current.onAudio?.(samples, sessionId); // before the buffer is handed to the worker
       workerRef.current?.postMessage({ type: 'audio', sessionId, sequence, sampleRate: 16000, samples }, [samples.buffer]);
     };
     capture.onprocessorerror = () => { if (generation === generationRef.current) fail('Audio processing stopped. Reload the voice engine and try again.'); };
@@ -497,7 +498,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         if (!globalThis.caches) throw new Error('This browser cannot access saved voice files. Check its site storage settings.');
         for (const key of await caches.keys()) {
           if (generation !== generationRef.current) return;
-          if (key.startsWith('hifz-offline-recitation-')) await caches.delete(key);
+          if (key.startsWith('hifz-offline-recitation-') || key.startsWith('hifz-vowel-check-')) await caches.delete(key);
         }
       };
       if (navigator.locks) await navigator.locks.request('hifz-voice-pack', remove);
@@ -615,6 +616,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     return recording && wav ? { wav, seconds: recording.recorder.seconds, flags: recording.flags } : null;
   }, []);
   const recording: VoiceRecording = { active: recordingActive, noteFlag: noteRecordingFlag, takeWav: takeRecording };
+  /** Microphone samples sent to the recogniser that it has not worked through yet. */
+  const queuedSamples = useCallback(() => [...pendingRef.current.values()].reduce((sum, length) => sum + length, 0), []);
   const sendBias = useCallback((words: readonly string[]) => {
     const sessionId = sessionRef.current;
     if (sessionId) workerRef.current?.postMessage({ type: 'bias', sessionId, words: [...words] });
@@ -632,5 +635,5 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   }, [status, followWanted, desktopMode]);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
-  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect };
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect, queuedSamples };
 }

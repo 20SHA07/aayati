@@ -6,6 +6,7 @@
   "scripts": {
     "prepare:pack": "python scripts/offline-recitation-prepare.py",
     "download": "python scripts/offline-recitation-download.py",
+    "download:vowels": "python scripts/vowel-check-prepare.py --models",
     "sample": "python scripts/offline-recitation-sample.py",
     "smoke": "python scripts/offline-recitation-smoke.py",
     "build:wasm-runtime": "bash scripts/wasm-runtime/build.sh"

@@ -42,3 +42,6 @@ research/voice-improvement/model-experiments/beam/**/*.onnx
 research/voice-improvement/model-experiments/wavs/
 research/voice-improvement/model-experiments/wasm-build/pack/
 research/voice-improvement/real-mic/recordings/
+
+# Fetched with `npm run download:vowels -w @hifz/voice-pack`; licence review pending, not committed.
+/packages/voice-pack/offline-recitation/vowels/models/
