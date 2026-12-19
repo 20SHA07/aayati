@@ -48,6 +48,7 @@ import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
+import { useVowelCheck, wordRuns, type VowelReport } from './use-vowel-check';
 import { LetterReveal, letterEdge, type LetterMessage } from './letter-reveal';
 import { wordKeyAt } from './verse-keys';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
@@ -400,7 +401,8 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const startAttemptRef = useRef<object | null>(null);
   const pendingDraftRef = useRef<{ id: string; previous: RecitationSession | null } | null>(null);
   const readerMountedRef = useRef(true);
-  const voice = useOfflineRecitation(receiveTranscript, isActive, { diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onCursor: receiveCursor, onJump: receiveJump });
+  const vowels = useVowelCheck(preferences.detectTashkeel && preferences.vowelCheck && isActive, receiveVowelReports, () => flash('The closer vowel check could not start. The standard check is used instead.'));
+  const voice = useOfflineRecitation(receiveTranscript, isActive, { onAudio: vowels.accept, diagnostics: preferences.voiceDiagnostics, rawMicrophone: preferences.rawMicrophone, saveAudio: preferences.saveAudio, followEngine: preferences.followEngine, developerMode: preferences.developerMode, onLetters: receiveLetters, onCursor: receiveCursor, onJump: receiveJump });
   // Prepare the voice engine as soon as the reader opens, once per visit: a saved pack loads from this
   // device and a missing one downloads. A data-saver or cellular connection keeps the explicit prompt.
   const voiceAutoLoadRef = useRef(false);
@@ -897,6 +899,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       }
     } catch { biasOrdinalRef.current = -1; voice.sendBias([]); }
   }
+  function receiveVowelReports(id: string, reports: VowelReport[]) {
+    voice.diagnostics.note('vowel-check', { reports });
+    if (!reports.length || journalRef.current.getSnapshot()?.id !== id) return;
+    persistSession(journalRef.current.recordTashkeel(reports.map((report) => ({ key: report.key, heardText: report.heard, correct: !report.flagged })), sessionClock()));
+    for (const report of reports) if (report.flagged) voice.recording.noteFlag(report.key);
+  }
   function applyTranscript(result: VoiceResult, followPage = true) {
     extendTrackingReference();
     const startingWordKey = alignerRef.current?.getSnapshot().nextWordKey ?? null;
@@ -958,7 +966,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       for (const flagged of [issueKey, ...(snapshot.issues ?? []).map((item) => item.wordKey)]) if (flagged) voice.recording.noteFlag(flagged);
       // Diacritic check: only letters the engine actually vocalized count.
       // Unmarked heard text carries no evidence and flags nothing.
-      if (preferences.detectTashkeel && snapshot.matchedWordKeys.length) {
+      if (preferences.detectTashkeel && vowels.ready) {
+        // The closer check listens to the audio of this phrase; its answer arrives a moment later.
+        const reference = referenceTextRef.current, session = journalRef.current.getSnapshot();
+        const words = reference ? snapshot.matchedWordKeys.map((key) => { const ordinal = referenceOrdinal(key); return { key, ordinal, text: reference[ordinal] }; }) : [];
+        vowels.check(session?.id ?? '', wordRuns(words), voice.queuedSamples() + (result.tailSamples ?? 0));
+      } else if (preferences.detectTashkeel && snapshot.matchedWordKeys.length) {
         const graded = snapshot.matchedWordKeys.flatMap((key) => {
           const text = wordTextRef.current.get(key);
           return text ? [{ key, text }] : [];

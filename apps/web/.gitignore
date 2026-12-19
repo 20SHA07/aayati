@@ -68,3 +68,7 @@ next-env.d.ts
 /public/topics-v1.json
 /public/offline-recitation/follow/ctc-head.bin
 /public/offline-recitation/follow/ort/
+# Closer vowel check: text mirrored from packages/voice-pack; models fetched by vowel-check-prepare.py
+/public/offline-recitation/vowels/models/
+/public/offline-recitation/vowels/phonetic.json
+/public/offline-recitation/vowels/NOTICE.md

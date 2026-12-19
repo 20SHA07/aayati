@@ -48,3 +48,19 @@ Models live in the gitignored `packages/voice-pack/build/hf-candidates/{align,v6
    (all vowel cases + 130 evenly spaced word cases) and `jobs.txt` (`name surah:ayah-ayah`, plus `-ok`).
 2. `sh run-current-engine.sh <root> <clips>`; `python score.py align|v6|hisn|ours`
 3. `node --experimental-strip-types grade-text.mjs <root> <clips>`; `python report.py`; `python pair.py`
+
+## In the app
+
+The two-model check runs in the web app as an opt-in prototype (see AGENTS.md,
+"Closer vowel check"). `eval-browser-check.mjs` runs that exact code on every
+second clip and `score-browser.py` scores it; output in `browser-results.txt`.
+
+At the margins in use (letters > 0, sounds > -10):
+
+| | Swapped vowel caught | Correct words wrongly marked |
+|---|---|---|
+| Phrase cut exactly | 78% (71/91) | 0 of 2,280 |
+| 2 s of other speech on each side | 75% (68/91) | 0.3% (7 of 2,280), all Sudais |
+
+The margins were chosen on these same clips, so expect somewhat worse. The
+mistakes are splices of professional reciters, not learners.

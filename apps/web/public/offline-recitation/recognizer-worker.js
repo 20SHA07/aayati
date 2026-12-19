@@ -628,13 +628,14 @@ function cleanTranscript(text, isFinal) {
   return text;
 }
 
-function emitResult(text, isFinal, hardCut = false) {
+function emitResult(text, isFinal, hardCut = false, tailSamples = 0) {
   if (!sessionId) return;
   text = cleanTranscript(text, isFinal);
   if (isFinal || text !== lastText) {
     // hardCut: the phrase was ended by the ungated forced commit, which can
     // land inside a word. The reader then distrusts this final's last word.
-    send({ type: 'result', sessionId, utteranceId, text, isFinal, ...(hardCut ? { hardCut: true } : {}) });
+    // tailSamples: audio already taken in that comes after this final's words.
+    send({ type: 'result', sessionId, utteranceId, text, isFinal, ...(hardCut ? { hardCut: true } : {}), ...(tailSamples > 0 ? { tailSamples } : {}) });
     lastText = text;
   }
 }
@@ -765,7 +766,7 @@ function decodePhrase(isFinal) {
   }
   if (cut > 0) {
     const committed = decodeRobust(0, cut, [], '', Math.min(cut, speechSamples) / SAMPLE_RATE);
-    if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds); utteranceId += 1; commitTail = committed.split(/\s+/).slice(-2).map(plainWord); }
+    if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds, phraseLength - cut); utteranceId += 1; commitTail = committed.split(/\s+/).slice(-2).map(plainWord); }
     // The quietest window can still land inside a word — a sukun or held
     // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
     // the split word whole; the aligner treats the repeat like a re-read.

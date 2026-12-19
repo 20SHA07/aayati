@@ -46,6 +46,8 @@ export type Preferences = {
   autoFindStart: boolean;
   detectMistakes: boolean;
   detectTashkeel: boolean;
+  /** Opt-in prototype: two extra on-device models compare the audio itself with each one-vowel change. */
+  vowelCheck: boolean;
   resumableSessions: boolean;
   hiddenVerses: boolean;
   hideMarkers: boolean;
@@ -92,6 +94,7 @@ export const defaultPreferences: Preferences = {
   autoFindStart: true,
   detectMistakes: true,
   detectTashkeel: true,
+  vowelCheck: false,
   resumableSessions: false,
   hiddenVerses: false,
   hideMarkers: false,
