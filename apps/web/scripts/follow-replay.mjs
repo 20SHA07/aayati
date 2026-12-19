@@ -13,7 +13,7 @@
 // --corrupt changes the EXPECTED text every 9th word (swap it for a different
 // word, add a word the reciter does not say, or drop one), which is the same
 // as the reciter saying something else or skipping a word.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -43,9 +43,11 @@ function readWav(path) {
 }
 
 const pack = join(root, 'packages/voice-pack/offline-recitation');
-const { skeletons, wordStart } = parseTokens(readFileSync(join(pack, 'models/tokens.txt'), 'utf8'));
+// --pack <dir> overrides individual files of the shipped pack with a candidate model's.
+const packFile = (path) => (arg('pack') && existsSync(join(arg('pack'), path)) ? join(arg('pack'), path) : join(pack, path));
+const { skeletons, wordStart } = parseTokens(readFileSync(packFile('models/tokens.txt'), 'utf8'));
 const vocabulary = createVocabulary(skeletons);
-const head = new Float32Array(readFileSync(join(pack, 'follow/ctc-head.bin')).buffer.slice(0));
+const head = new Float32Array(readFileSync(packFile('follow/ctc-head.bin')).buffer.slice(0));
 const V = skeletons.length, D = (head.length - V) / V;
 const reference = JSON.parse(readFileSync(join(root, 'packages/quran-data/assets/quran-reference-v1.json'), 'utf8')).words;
 const knownWords = new Set(reference.flatMap((word) => [...orthographicForms(word)]));
@@ -54,7 +56,7 @@ const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
 const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
 
 ort.env.wasm.numThreads = 1;
-const encoder = await ort.InferenceSession.create(readFileSync(join(pack, 'models/encoder.onnx')), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+const encoder = await ort.InferenceSession.create(readFileSync(packFile('models/encoder.onnx')), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 
 async function logProbs(samples) {
   const { data, frames } = encoderInput(samples);
