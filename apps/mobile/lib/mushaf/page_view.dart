@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme.dart';
 import 'mushaf_script.dart';
 import 'page_model.dart';
 
@@ -40,7 +41,17 @@ class MushafFonts {
 
 Future<MushafPage> loadMushafPage(MushafScript script, int page) async {
   final data = await rootBundle.loadString(script.pageAsset(page));
-  return MushafPage.parse(data, page, linesPerPage: script.linesPerPage);
+  final parsed =
+      MushafPage.parse(data, page, linesPerPage: script.linesPerPage);
+  // A few tajweed-font pages borrow words from a neighbouring page's font.
+  final borrowed = {
+    for (final words in parsed.wordsByLine.values)
+      for (final word in words) ?word.fontPage,
+  };
+  for (final other in borrowed) {
+    await MushafFonts.load(script, other).catchError((_) => '');
+  }
+  return parsed;
 }
 
 final Map<int, Future<String>> _surahNameCache = {};
@@ -94,7 +105,7 @@ class MushafPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
+    final lines = Directionality(
       textDirection: TextDirection.rtl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,6 +115,16 @@ class MushafPageView extends StatelessWidget {
         ],
       ),
     );
+    // Flutter cannot pick the font's dark palette, so its black ink stays on
+    // light paper in dark mode.
+    if (script.hasColorFont &&
+        Theme.of(context).brightness == Brightness.dark) {
+      return Theme(
+        data: HifzTheme.light(),
+        child: ColoredBox(color: HifzColors.light.pageBg, child: lines),
+      );
+    }
+    return lines;
   }
 
   Widget _buildLine(BuildContext context, int lineNumber) {
@@ -123,7 +144,8 @@ class MushafPageView extends StatelessWidget {
     // Pages 1–2 of the 1405H print centre their short lines; imported scripts
     // carry explicit centeredLines from the layout's is_centered flags.
     final centered = page.centeredLines?.contains(lineNumber) ??
-        (script.id == 'qpc-v1' && page.pageNumber <= 2);
+        ((script.id == 'qpc-v1' || script.id == 'qpc-v4-tajweed') &&
+            page.pageNumber <= 2);
     final row = Row(
       mainAxisAlignment:
           centered ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
@@ -177,7 +199,9 @@ class MushafPageView extends StatelessWidget {
     final style = TextStyle(
       // Text scripts without a page font (IndoPak, fontFile == null) render
       // through the bundled Naskh with a Nastaliq fallback.
-      fontFamily: fontFamily ?? (script.isGlyph ? null : 'Noto Naskh Arabic'),
+      fontFamily: fontFamily != null && word.fontPage != null
+          ? script.familyFor(word.fontPage!)
+          : fontFamily ?? (script.isGlyph ? null : 'Noto Naskh Arabic'),
       fontFamilyFallback:
           const ['Noto Nastaliq Urdu', 'Noto Naskh Arabic'],
       fontSize: 22 * textScale,
@@ -192,7 +216,17 @@ class MushafPageView extends StatelessWidget {
                 const Color(0xFFDC2626),
               _ => baseColor,
             },
-      backgroundColor: listening ? const Color(0x552E5A76) : null,
+      backgroundColor: listening
+          ? const Color(0x552E5A76)
+          : !script.hasColorFont
+              ? null
+              : switch (state) {
+                  RecitationWordState.confirmed => const Color(0x33166534),
+                  RecitationWordState.issue ||
+                  RecitationWordState.waiting =>
+                    const Color(0x40DC2626),
+                  _ => null,
+                },
       shadows: state == RecitationWordState.tentative
           ? const [Shadow(color: Color(0xFF94A3B8), blurRadius: 0)]
           : null,

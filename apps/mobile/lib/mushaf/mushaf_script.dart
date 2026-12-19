@@ -39,6 +39,9 @@ class MushafScript {
 
   bool get isGlyph => kind == 'glyph';
 
+  /// Glyphs carry their own tajweed colours; text `color` does not reach them.
+  bool get hasColorFont => id == 'qpc-v4-tajweed';
+
   String pageAsset(int page) =>
       'packages/quran_data/assets/$pagesPath/$page.json';
   /// Null for text scripts with no bundled font — the renderer then uses the

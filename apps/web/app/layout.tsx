@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   applicationName: 'Aayati',
   keywords: ['Quran', 'memorization', 'Hifz', 'revision', 'recitation', 'study'],
   manifest: '/manifest.webmanifest',
-  icons: { icon: [{ url: '/aayati-logo.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }] },
+  icons: { icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/favicon.ico' }], apple: '/apple-icon.png' },
   openGraph: {
     title: 'Aayati — Recite, memorize & understand the Quran',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F4E7D6',
+  themeColor: '#F5F3EC',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,5 +1,5 @@
-// Illuminated Manuscript theme — mirrors docs/design-system.md tokens:
-// warm parchment light / warm ink dark, emerald primary + gold secondary,
+// Aayati theme — mirrors apps/web/app/theme.css tokens:
+// soft paper light / soft sage dark, green primary + gold secondary,
 // hairline borders, serif display type.
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
@@ -29,27 +29,27 @@ class HifzColors extends ThemeExtension<HifzColors> {
   final Color pageText;
 
   static const light = HifzColors(
-    gold: Color(0xFFB8892E),
-    goldSoft: Color(0xFFF5E9CB),
-    hairline: Color(0x73B8892E), // rgba(184,137,46,.45)
-    line: Color(0xFFDCD1BC),
-    lineSoft: Color(0xFFEAE2D1),
-    muted: Color(0xFF7B7261),
-    surface2: Color(0xFFF3ECDD),
-    pageBg: Color(0xFFFBF6EA),
-    pageText: Color(0xFF1A1714),
+    gold: Color(0xFF8A7440),
+    goldSoft: Color(0xFFF1EBD8),
+    hairline: Color(0x738A7440),
+    line: Color(0xFFE4E1D5),
+    lineSoft: Color(0xFFEDEBE1),
+    muted: Color(0xFF686B63),
+    surface2: Color(0xFFEFEDE4),
+    pageBg: Color(0xFFFCFBF7),
+    pageText: Color(0xFF2C302B),
   );
 
   static const dark = HifzColors(
-    gold: Color(0xFFD8B25E),
-    goldSoft: Color(0xFF3A3020),
-    hairline: Color(0x59D8B25E), // rgba(216,178,94,.35)
-    line: Color(0xFF352E25),
-    lineSoft: Color(0xFF28231C),
-    muted: Color(0xFF9C927F),
-    surface2: Color(0xFF252119),
-    pageBg: Color(0xFF15130F),
-    pageText: Color(0xFFEFE7D6),
+    gold: Color(0xFFC9B47E),
+    goldSoft: Color(0xFF332F22),
+    hairline: Color(0x59C9B47E),
+    line: Color(0xFF2F3A32),
+    lineSoft: Color(0xFF232B25),
+    muted: Color(0xFF99A299),
+    surface2: Color(0xFF232B25),
+    pageBg: Color(0xFF131714),
+    pageText: Color(0xFFEBEAE2),
   );
 
   @override
@@ -132,41 +132,28 @@ class HifzTheme {
     final dark = b == Brightness.dark;
     return ColorScheme(
       brightness: b,
-      surface: dark ? const Color(0xFF131110) : const Color(0xFFF5EFE3),
-      surfaceContainerLowest:
-          dark ? const Color(0xFF1C1916) : const Color(0xFFFFFCF5),
-      surfaceContainerLow:
-          dark ? const Color(0xFF1C1916) : const Color(0xFFFFFCF5),
-      surfaceContainer:
-          dark ? const Color(0xFF252119) : const Color(0xFFF3ECDD),
-      surfaceContainerHigh:
-          dark ? const Color(0xFF302A22) : const Color(0xFFE8DFCB),
-      surfaceContainerHighest:
-          dark ? const Color(0xFF302A22) : const Color(0xFFE8DFCB),
-      outline: dark ? const Color(0xFF352E25) : const Color(0xFFDCD1BC),
-      outlineVariant:
-          dark ? const Color(0xFF28231C) : const Color(0xFFEAE2D1),
-      onSurface: dark ? const Color(0xFFF2EBDD) : const Color(0xFF1E1B17),
-      onSurfaceVariant:
-          dark ? const Color(0xFF9C927F) : const Color(0xFF7B7261),
-      primary: dark ? const Color(0xFF5FB98E) : const Color(0xFF1F6F50),
-      onPrimary: dark ? const Color(0xFF0F2A1E) : const Color(0xFFFFFFFF),
-      primaryContainer:
-          dark ? const Color(0xFF1B3328) : const Color(0xFFDDEEE4),
-      onPrimaryContainer:
-          dark ? const Color(0xFF5FB98E) : const Color(0xFF1F6F50),
-      secondary: dark ? const Color(0xFFD8B25E) : const Color(0xFFB8892E),
-      onSecondary: dark ? const Color(0xFF0F2A1E) : const Color(0xFFFFFFFF),
-      secondaryContainer:
-          dark ? const Color(0xFF3A3020) : const Color(0xFFF5E9CB),
-      onSecondaryContainer:
-          dark ? const Color(0xFFF2EBDD) : const Color(0xFF1E1B17),
+      surface: dark ? const Color(0xFF131714) : const Color(0xFFF5F3EC),
+      surfaceContainerLowest: dark ? const Color(0xFF1B211D) : const Color(0xFFFCFBF7),
+      surfaceContainerLow: dark ? const Color(0xFF1B211D) : const Color(0xFFFCFBF7),
+      surfaceContainer: dark ? const Color(0xFF232B25) : const Color(0xFFEFEDE4),
+      surfaceContainerHigh: dark ? const Color(0xFF2F3A32) : const Color(0xFFE6E3D8),
+      surfaceContainerHighest: dark ? const Color(0xFF2F3A32) : const Color(0xFFE6E3D8),
+      outline: dark ? const Color(0xFF2F3A32) : const Color(0xFFE4E1D5),
+      outlineVariant: dark ? const Color(0xFF232B25) : const Color(0xFFEDEBE1),
+      onSurface: dark ? const Color(0xFFEBEAE2) : const Color(0xFF2C302B),
+      onSurfaceVariant: dark ? const Color(0xFF99A299) : const Color(0xFF686B63),
+      primary: dark ? const Color(0xFF9DC7A6) : const Color(0xFF3F6F52),
+      onPrimary: dark ? const Color(0xFF14241A) : const Color(0xFFFFFFFF),
+      primaryContainer: dark ? const Color(0xFF24332A) : const Color(0xFFE0EBE1),
+      onPrimaryContainer: dark ? const Color(0xFF9DC7A6) : const Color(0xFF3F6F52),
+      secondary: dark ? const Color(0xFFC9B47E) : const Color(0xFF8A7440),
+      onSecondary: dark ? const Color(0xFF14241A) : const Color(0xFFFFFFFF),
+      secondaryContainer: dark ? const Color(0xFF332F22) : const Color(0xFFF1EBD8),
+      onSecondaryContainer: dark ? const Color(0xFFEBEAE2) : const Color(0xFF2C302B),
       error: dark ? const Color(0xFFE07A7A) : const Color(0xFFA63A3A),
       onError: const Color(0xFFFFFFFF),
-      errorContainer:
-          dark ? const Color(0xFF3A1F1F) : const Color(0xFFF6E0DE),
-      onErrorContainer:
-          dark ? const Color(0xFFF2EBDD) : const Color(0xFF1E1B17),
+      errorContainer: dark ? const Color(0xFF3A1F1F) : const Color(0xFFF6E0DE),
+      onErrorContainer: dark ? const Color(0xFFEBEAE2) : const Color(0xFF2C302B),
     );
   }
 

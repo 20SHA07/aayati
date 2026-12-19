@@ -188,6 +188,11 @@ export default function HifzApp() {
             merged.followPastMistakes = false; merged.detectMistakes = true; merged.mistakeSound = true;
             merged.mistakeModeVersion = defaultPreferences.mistakeModeVersion;
           }
+          // Light (cream) became the default. A saved 'Auto' was the old default, so move it once.
+          if (saved.themeDefaultVersion !== defaultPreferences.themeDefaultVersion) {
+            if (merged.theme === 'Auto') merged.theme = 'Light';
+            merged.themeDefaultVersion = defaultPreferences.themeDefaultVersion;
+          }
           setPreferences(merged);
         }
       } catch { /* A corrupt record must not prevent opening the app. */ }
@@ -241,7 +246,7 @@ export default function HifzApp() {
     notify(saved ? `${duration}-minute session added to Activity` : 'Session added for this visit · saving needs attention');
   }
   function renderPage(current: Page, index: number) {
-    if (current.kind === 'home') return <HomePages activeTab={activeTab} goals={goals} manualSessions={manualSessions} onSessionsChange={updateManualSessions} onGoalsChange={updateGoals} onSessionOpen={openSession} onResumeSession={resumeSession} onReview={openReview} onTabChange={setActiveTab} onAccount={() => push({ kind: 'account' })} onSettings={() => push({ kind: 'settings' })} onReader={() => push({ kind: 'reader' })} onReaderAt={openReaderAt} onPractice={() => push({ kind: 'reader', initialPracticeOpen: true })} onStreak={() => setOverlay('streak')} onReminders={() => openSetting('reminders')} onAddSession={() => setOverlay('add-session')} onNewGoal={() => push({ kind: 'new-goal' })} onMemorizationDetail={() => push({ kind: 'memorization-detail' })} onGoalEditor={(intent, origin) => push({ kind: 'goal-editor', intent, origin })} />;
+    if (current.kind === 'home') return <HomePages activeTab={activeTab} goals={goals} manualSessions={manualSessions} onSessionsChange={updateManualSessions} onGoalsChange={updateGoals} onSessionOpen={openSession} onResumeSession={resumeSession} onReview={openReview} onTabChange={setActiveTab} onAccount={() => push({ kind: 'account' })} onSettings={() => push({ kind: 'settings' })} darkMode={theme === 'dark'} onToggleTheme={() => updatePreferences({ theme: theme === 'dark' ? 'Light' : 'Dark' })} onReader={() => push({ kind: 'reader' })} onReaderAt={openReaderAt} onPractice={() => push({ kind: 'reader', initialPracticeOpen: true })} onStreak={() => setOverlay('streak')} onReminders={() => openSetting('reminders')} onAddSession={() => setOverlay('add-session')} onNewGoal={() => push({ kind: 'new-goal' })} onMemorizationDetail={() => push({ kind: 'memorization-detail' })} onGoalEditor={(intent, origin) => push({ kind: 'goal-editor', intent, origin })} />;
     if (current.kind === 'new-goal') return <NewGoalPage onBack={back} onCustom={() => push({ kind: 'goal-editor', intent: 'review', origin: 'custom' })} />;
     if (current.kind === 'goal-editor') return <GoalEditorPage intent={current.intent} origin={current.origin} onBack={back} onCommit={completeGoal} />;
     if (current.kind === 'memorization-detail') return <MemorizationDetailPage onBack={back} manualSessions={manualSessions} onReview={openReview} />;

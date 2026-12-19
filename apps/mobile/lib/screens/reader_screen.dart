@@ -753,7 +753,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_prefs.readingMode == ReadingMode.text && _prefs.tajweedColors) {
+    if (_prefs.tajweedColors) {
       _ensureTajweed();
     }
     final scheme = Theme.of(context).colorScheme;
@@ -841,8 +841,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 }
                 final mushaf = snapshot.data![0] as MushafPage;
                 final family = snapshot.data![1] as String;
-                if (_prefs.readingMode == ReadingMode.text) {
-                  if (_prefs.showTranslation) {
+                final textMode = _prefs.readingMode == ReadingMode.text;
+                // Page-glyph fonts draw one shape per word, so tajweed
+                // colours in book mode need the text renderer.
+                if (textMode || (_prefs.tajweedColors &&
+                        _script.isGlyph &&
+                        !_script.hasColorFont)) {
+                  if (textMode && _prefs.showTranslation) {
                     return FutureBuilder<Map<String, String>>(
                       future: _loadPageTranslations(mushaf),
                       builder: (context, translationSnapshot) =>

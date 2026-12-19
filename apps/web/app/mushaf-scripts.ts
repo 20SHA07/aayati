@@ -81,6 +81,20 @@ export function mushafPageUrl(script: MushafScript, page: number) {
   return `/${script.pagesPath}/${page}.json`;
 }
 
+/** The script whose glyphs carry their own tajweed colours (COLR font). CSS
+ * `color` does not reach them, so themes and hiding go through font-palette. */
+export const TAJWEED_FONT_SCRIPT = 'qpc-v4-tajweed';
+
+/** Palette rules for one colour page font: the font's own dark palette, and an
+ * all-transparent one for hidden words. */
+export function colorFontPaletteRules(family: string) {
+  const blank = Array.from({ length: 16 }, (_, index) => `${index} transparent`).join(', ');
+  return [
+    `@font-palette-values --tajweed-dark { font-family: "${family}"; base-palette: 1; }`,
+    `@font-palette-values --tajweed-blank { font-family: "${family}"; override-colors: ${blank}; }`,
+  ];
+}
+
 /** Font family registered for a page (glyph) or the whole script (text). */
 export function mushafFontFamily(script: MushafScript, page: number) {
   return script.kind === 'text' ? (script.fontFamily ?? `${script.id}-text`) : `${script.fontFamilyPrefix ?? `${script.id}-p`}${page}`;

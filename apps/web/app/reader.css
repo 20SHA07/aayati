@@ -1377,3 +1377,28 @@ to { opacity: 1; }
 .drawer-chapter-progress { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 999px; background: var(--surface-3); }
 .drawer-chapter-progress > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .drawer-tabs > button.active { background: var(--accent); color: var(--accent-ink); }
+
+/* Tajweed colours. Dark pages lighten them so the deep blues stay readable. */
+.tj { color: var(--tj); }
+.theme-dark .tj { color: color-mix(in srgb, var(--tj) 55%, #fff); }
+.tajweed-book .mushaf-token { font-family: var(--font-quran); }
+
+/* Navigation sheet: one top row, one quiet line of recents, then the list. */
+.drawer-topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.drawer-topbar .drawer-goto { flex: 1; min-width: 0; margin-bottom: 0; }
+.drawer-topbar .icon-btn { flex: 0 0 auto; }
+.drawer-heading .recent-reads { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; overflow: visible; }
+.drawer-heading .recent-reads button { height: auto; min-width: 0; min-height: 44px; padding: 6px 12px; display: block; }
+.drawer-heading .recent-reads b, .drawer-heading .recent-reads small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-heading .drawer-filters { margin-top: 0; height: 36px; display: flex; justify-content: flex-end; }
+.drawer-list-area { display: block; padding-right: 18px; }
+.drawer-heading .drawer-filter .sort-menu { left: auto; right: 0; }
+
+/* Colour tajweed font: the glyphs ignore `color`, so dark, hidden and mistake states are set here. */
+.theme-dark .tajweed-font .mushaf-token { font-palette: --tajweed-dark; }
+.tajweed-font .mushaf-token.hidden-word:not([data-letters]) { font-palette: --tajweed-blank; }
+.tajweed-font .mushaf-token.waiting-word, .tajweed-font .mushaf-token.quran-word.review-word:not(.hidden-word) { background: var(--danger-soft); }
+
+/* The tajweed Quran switch leads the layout sheet. */
+.layout-sheet > .preference-inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 4px 0 16px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-md, 12px); font-size: 15px; font-weight: 600; cursor: pointer; }
+.layout-sheet > .preference-inline input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
