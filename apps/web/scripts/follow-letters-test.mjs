@@ -16,7 +16,7 @@ import { createFollowEngine } from '../public/offline-recitation/follow/follow-e
 
 const require = createRequire(import.meta.url);
 const ort = require('onnxruntime-web/wasm');
-ort.env.wasm.numThreads = 1;
+ort.env.wasm.numThreads = Number(process.env.THREADS ?? 4);
 const root = new URL('../../../', import.meta.url);
 const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);

@@ -233,3 +233,17 @@ test('a leap seen once, then contradicted, is dropped', () => {
   follower.update(near.logProbs, near.frames, 10.6);
   assert.equal(follower.position, 3, 'carries on from the real next words');
 });
+
+test('a word whose single worst letter is far off is flagged, but not when its average fit is good, it is short, or another window saw it well', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS);
+  const session = new FollowSession(follower);
+  const word = (ordinal, extra) => ({ ordinal, settled: true, heard: ['x'], fit: -1.5, sure: -0.1, worstBest: -12, ...extra });
+  assert.equal(session.mistaken(word(5)), true, 'الصمد: a wrong letter, average fit poor too');             // 5 letters
+  assert.equal(session.mistaken(word(5, { fit: -0.3 })), false, 'average fit good: the model just hears this ending differently');
+  assert.equal(session.mistaken(word(5, { worstBest: -3 })), false, 'only mildly off');
+  assert.equal(session.mistaken(word(1)), false, 'هو is too short to judge by one letter');                    // 2 letters
+  assert.equal(session.mistaken(word(5, { sure: -0.9 })), false, 'the model is not sure of what it heard');
+  const off = new FollowSession(follower, { worstThreshold: null });
+  assert.equal(off.mistaken(word(5)), false, 'the rule can be switched off');
+});

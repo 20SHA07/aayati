@@ -70,12 +70,16 @@ test('drill bags validate word keys, draw consumes, refill tops up and Again re-
   assert.ok(candidates.includes(redrawn.id));
 });
 
-function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, seedWordKeys, media = false } = {}) {
+const OVERLAY = { qari: Array.from({ length: 100 }, (_, i) => Math.sin(i / 16)), learner: Array.from({ length: 100 }, (_, i) => (i < 10 ? null : Math.sin(i / 15))) };
+const AYAH_AUDIO = { url: 'https://verses.quran.com/Alafasy/mp3/001001.mp3', ayah: { url: 'Alafasy/mp3/001001.mp3', segments: [[1, 0, 500], [2, 500, 1000], [3, 1000, 1500], [4, 1500, 2000]] } };
+
+function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, seedWordKeys, media = false, melodyResult = OVERLAY, melodyAudio = AYAH_AUDIO } = {}) {
+  const melodyRequests = [];
   let cursor = 0; let effects = []; let dirty = true; let tree;
   const slots = [];
   const stored = storageData;
   const storage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)) };
-  const counts = { loadWords: 0, audioStop: 0, trackStop: 0, recorderStop: 0, revokeUrl: 0 };
+  const counts = { loadWords: 0, audioStop: 0, trackStop: 0, recorderStop: 0, revokeUrl: 0, resolveAyah: 0 };
   const listeners = {};
   const document = {
     visibilityState: 'visible',
@@ -145,7 +149,14 @@ function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, s
     './tajweed': { ...core, loadTajweedWords: async () => { counts.loadWords++; return words; } },
     './tajweed-quiz': tajweedQuiz,
     './tajweed-quiz-store': tajweedStore,
-    './use-word-audio': { fetchSegmentCatalog: async () => ({ version: 1, reciters: [] }), resolveSegmentReciter: (name) => (name === 'Mishari Al-Afasy' ? { slug: 'alafasy' } : null), useWordAudio: () => ({ play: async () => {}, stop: audioStop, hasSegments: true }) },
+    './use-word-audio': {
+      fetchSegmentCatalog: async () => ({ version: 1, reciters: [] }),
+      resolveSegmentReciter: (name) => (name === 'Mishari Al-Afasy' ? { slug: 'alafasy' } : null),
+      useWordAudio: () => ({ play: async () => {}, stop: audioStop, hasSegments: true }),
+      resolveAyahAudio: async () => { counts.resolveAyah++; return melodyAudio; },
+      wordWindow: (ayah, position) => (ayah?.segments.some(([word]) => word === position) ? { startSeconds: 0, endSeconds: 0.5 } : null),
+    },
+    './melody': { wordMelodyOverlay: async (request) => { melodyRequests.push(request); return melodyResult; } },
     './app-model': { defaultPreferences },
   };
   const exports = {};
@@ -166,7 +177,7 @@ function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, s
   }
   const text = (root) => root == null || typeof root === 'boolean' ? '' : typeof root !== 'object' ? String(root) : Array.isArray(root) ? root.map(text).join('') : text(root.props?.children);
   return {
-    nodes, stored, counts, mediaFakes, document, listeners, render,
+    nodes, stored, counts, mediaFakes, document, listeners, render, melodyRequests,
     async ready() { render(); await settle(); },
     text: () => text(tree),
     textOf: (root) => text(root),
@@ -287,4 +298,39 @@ test('a hidden tab discards the recording and releases the mic', async () => {
   assert.equal(recorder.state, 'inactive', 'recorder stopped on hide');
   assert.equal(host.counts.trackStop, 1, 'mic released on hide');
   assert.equal(host.counts.audioStop, 1, 'playback stopped on hide');
+});
+
+test('the melody draws both pitch lines for the current recording with no score', async () => {
+  const host = drillHost({ media: true, seedWordKeys: ['1:1:2'] });
+  await host.ready();
+  await host.click(host.button('Record my attempt'));
+  await host.click(host.button('Stop'));
+  await host.click(host.button('See the melody'));
+  assert.equal(host.melodyRequests.length, 1);
+  assert.equal(JSON.stringify(host.melodyRequests[0]), JSON.stringify({ learnerUrl: 'blob:fake', qariUrl: AYAH_AUDIO.url, window: { startSeconds: 0, endSeconds: 0.5 } }));
+  const paths = host.nodes((node) => node.type === 'path');
+  assert.equal(paths.length, 2, 'qari and learner lines');
+  assert.ok(paths.every((path) => /^M/.test(path.props.d)), 'both lines drawn');
+  assert.equal((paths[1].props.d.match(/M/g) ?? []).length, 1, 'leading silence is a gap, not a line from zero');
+  assert.match(host.text(), /Pitch shape only, not a grade/);
+  assert.doesNotMatch(host.text(), /\d+\s*%|semitone|score/i, 'no score is shown');
+  // Moving on discards the recording, and the melody goes with it.
+  await host.click(host.button('Got it'));
+  assert.equal(host.nodes((node) => node.type === 'path').length, 0);
+});
+
+test('the melody explains when no pitch was heard or the reciter has no word timings', async () => {
+  const quiet = drillHost({ media: true, seedWordKeys: ['1:1:2'], melodyResult: null });
+  await quiet.ready();
+  await quiet.click(quiet.button('Record my attempt'));
+  await quiet.click(quiet.button('Stop'));
+  await quiet.click(quiet.button('See the melody'));
+  assert.match(quiet.text(), /No clear pitch was heard/);
+  const surah = drillHost({ media: true, seedWordKeys: ['1:1:2'], melodyAudio: { url: 'https://audio.example/surah.mp3', ayah: { url: 'surah.mp3', startMs: 0, endMs: 9000, segments: [[2, 0, 500]] } } });
+  await surah.ready();
+  await surah.click(surah.button('Record my attempt'));
+  await surah.click(surah.button('Stop'));
+  await surah.click(surah.button('See the melody'));
+  assert.match(surah.text(), /needs word timings/);
+  assert.equal(surah.melodyRequests.length, 0, 'a whole surah file is never decoded for one word');
 });

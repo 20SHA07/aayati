@@ -117,7 +117,12 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const signature = JSON.stringify(words);
     if (signature === lettersSent) return;
     lettersSent = signature;
-    if (words.length) post({ type: 'letters', sessionId, end: Math.round(end * 1000) / 1000, words });
+    if (words.length) {
+      post({ type: 'letters', sessionId, end: Math.round(end * 1000) / 1000, words });
+      // For measuring the delay on real recordings: when each word's first
+      // letter-group was heard against the audio time this report was made.
+      diag('follow-letters', { end: Math.round(end * 100) / 100, words: words.map((word) => [word.ordinal, word.done ? 1 : 0, Math.round(word.marks[0][0] * 100) / 100, Math.round(word.marks.at(-1)[0] * 100) / 100]) });
+    }
   };
 
   // Before the reader knows where the reciter is, report plainly what was

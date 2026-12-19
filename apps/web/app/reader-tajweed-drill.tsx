@@ -6,8 +6,11 @@
 // The recording stays in memory (Blob + object URL) and is discarded on the
 // next word, on close, on unmount and when the tab is hidden — it is never
 // persisted, uploaded, or handed to any session/recording store.
+// "See the melody" draws the recording's pitch over the qari's clip of the
+// word (melody.ts). It is analysed in memory and, like the recording, never
+// leaves the device; there is deliberately no score (see melody.ts).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AudioLines, Mic, Play, Square, Volume2 } from 'lucide-react';
+import { Activity, AudioLines, Mic, Play, Square, Volume2 } from 'lucide-react';
 import { VERSE_WORD_COUNTS } from '@hifz/recitation-core';
 import { Sheet } from './ui';
 import { TAJWEED_COLORS, TAJWEED_LEGEND, loadTajweedWords, parseTajweed } from './tajweed';
@@ -19,8 +22,47 @@ import {
   appendTajweedDrillId, drawTajweedDrillId, loadTajweedQuizState,
   saveTajweedDrillScores, type TajweedQuizState,
 } from './tajweed-quiz-store';
-import { fetchSegmentCatalog, resolveSegmentReciter, useWordAudio, type SegmentCatalog } from './use-word-audio';
+import { fetchSegmentCatalog, resolveAyahAudio, resolveSegmentReciter, useWordAudio, wordWindow, type SegmentCatalog } from './use-word-audio';
+import { wordMelodyOverlay, type MelodyOverlay } from './melody';
 import type { Preferences } from './app-model';
+
+type MelodyState = { url: string; status: 'loading' | 'ready' | 'unclear' | 'unavailable' | 'error'; overlay?: MelodyOverlay };
+
+/** One SVG path per run of heard pitch, so silences show as gaps. */
+function contourPath(values: (number | null)[], low: number, high: number): string {
+  const span = Math.max(1, high - low);
+  let path = '';
+  let open = false;
+  values.forEach((value, index) => {
+    if (value == null) { open = false; return; }
+    const x = (index / Math.max(1, values.length - 1)) * 100;
+    const y = 36 - ((value - low) / span) * 32;
+    path += `${open ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `;
+    open = true;
+  });
+  return path.trim();
+}
+
+function melodyPanel(melody: MelodyState, reciter: string) {
+  if (melody.status === 'loading') return <p className="practice-note" role="status">Reading the pitch…</p>;
+  if (melody.status === 'unavailable') return <p className="practice-note" role="status">The melody needs word timings for {reciter}, which aren&apos;t available.</p>;
+  if (melody.status === 'unclear') return <p className="practice-note" role="status">No clear pitch was heard. Try again a little louder or closer to the microphone.</p>;
+  if (melody.status === 'error' || !melody.overlay) return <p className="practice-note" role="status">The melody couldn&apos;t be loaded. Check your connection and try again.</p>;
+  const values = [...melody.overlay.qari, ...melody.overlay.learner].filter((value): value is number => value != null);
+  const low = Math.min(...values) - 1;
+  const high = Math.max(...values) + 1;
+  return <figure className="tajweed-melody">
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={`Pitch of your recording against ${reciter}`}>
+      <path className="tajweed-melody-qari" d={contourPath(melody.overlay.qari, low, high)} />
+      <path className="tajweed-melody-mine" d={contourPath(melody.overlay.learner, low, high)} />
+    </svg>
+    <figcaption>
+      <span className="tajweed-melody-key tajweed-melody-key-qari">{reciter}</span>
+      <span className="tajweed-melody-key tajweed-melody-key-mine">You</span>
+      <span className="tajweed-melody-note">Pitch shape only, not a grade. Every qari has their own melody; use this to follow {reciter}&apos;s.</span>
+    </figcaption>
+  </figure>;
+}
 
 const FALLBACK_RECITER = 'Mishari Al-Afasy';
 const RULE_NAMES = new Map(TAJWEED_LEGEND.map((entry) => [entry.rule, entry.name]));
@@ -57,6 +99,7 @@ export function TajweedDrillSheet({
   const [recordingState, setRecordingState] = useState<'idle' | 'recording' | 'unavailable' | 'denied'>(
     () => (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia ? 'unavailable' : 'idle'));
   const [mineUrl, setMineUrl] = useState<string | null>(null);
+  const [melody, setMelody] = useState<MelodyState | null>(null);
   const seedIndexRef = useRef(0);
   const streamRef = useRef<MediaStream | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -96,6 +139,7 @@ export function TajweedDrillSheet({
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     releaseMineAudio();
+    setMelody(null);
     setMineUrl((current) => {
       if (current) URL.revokeObjectURL(current);
       return null;
@@ -228,6 +272,25 @@ export function TajweedDrillSheet({
     playMine();
   }
 
+  async function showMelody() {
+    if (!word || !mineUrl) return;
+    const url = mineUrl;
+    const target = word;
+    // A result only lands if the same recording is still the current one.
+    const settle = (next: MelodyState) => { if (mountedRef.current) setMelody((current) => (current?.url === url ? next : current)); };
+    setMelody({ url, status: 'loading' });
+    try {
+      const resolved = await resolveAyahAudio(reciter, target.chapterId, target.verseId, segmentCatalog);
+      // Surah-file packs would mean decoding a whole surah for one word.
+      const clip = resolved.ayah && resolved.ayah.startMs == null ? wordWindow(resolved.ayah, target.position) : null;
+      if (!clip) { settle({ url, status: 'unavailable' }); return; }
+      const overlay = await wordMelodyOverlay({ learnerUrl: url, qariUrl: resolved.url, window: clip });
+      settle(overlay ? { url, status: 'ready', overlay } : { url, status: 'unclear' });
+    } catch {
+      settle({ url, status: 'error' });
+    }
+  }
+
   function playMine() {
     if (!mineUrl) return;
     releaseMineAudio();
@@ -302,7 +365,9 @@ export function TajweedDrillSheet({
           ) : null}
           {mineUrl ? <button type="button" className="secondary-action" onClick={playMine}><Play size={16} />Play mine</button> : null}
           {mineUrl ? <button type="button" className="secondary-action" onClick={() => void compare()}>Compare</button> : null}
+          {mineUrl ? <button type="button" className="secondary-action" onClick={() => void showMelody()}><Activity size={16} />See the melody</button> : null}
         </div>
+        {melody && melody.url === mineUrl ? melodyPanel(melody, reciter) : null}
         {recordingState === 'unavailable' ? <p className="practice-note" role="status">Recording isn&apos;t available in this browser.</p> : null}
         {recordingState === 'denied' ? <p className="practice-note" role="status">Microphone permission was denied.</p> : null}
         <div className="tajweed-drill-verdict">

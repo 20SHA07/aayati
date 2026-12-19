@@ -29,8 +29,12 @@ export class Follower {
     // believed when seen on two updates running: thin evidence (a short window on
     // a slow device) can match a word that also occurs further on.
     this.leapWords = options.leapWords ?? 3;
+    this.leapHeard = options.leapHeard ?? 2; this.leapFit = options.leapFit ?? -0.5;
+    this.leapOverlap = options.leapOverlap ?? 0.5;  // seconds a leap's landing words may overlap audio already credited
     this.leapTarget = null; this.leapVotes = 0;
-    this.backFit = options.backFit ?? -1;
+    // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
+    // recording); the false one, other audio resembling an earlier verse, fit -0.57.
+    this.backFit = options.backFit ?? -0.3;
     this.backSure = options.backSure ?? -0.6;
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
@@ -104,12 +108,33 @@ export class Follower {
     // A leap over several words nobody was heard saying: wait to see it again.
     let leaping = false;
     if (done > this.position) {
+      // Words with no audio of their own, or only a poor match, count as unheard.
       let unheard = 0;
-      for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) if (!result.evidence.has(ordinal - first)) unheard += 1;
+      for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
+        if (!result.evidence.has(ordinal - first)) { unheard += 1; continue; }
+        const word = describe(ordinal);
+        if (word.heard.length === 0 || word.fit <= this.leapFit) unheard += 1;
+      }
       if (unheard >= this.leapWords) {
         this.leapVotes = this.leapTarget !== null && Math.abs(this.leapTarget - done) <= 2 ? this.leapVotes + 1 : 1;
         this.leapTarget = done;
-        leaping = this.leapVotes < 2;
+        // One lucky short word (a "fihi" that also sits in another verse) must not
+        // carry the reciter over everything before it: the words it lands on
+        // have to be clearly heard, at least `leapHeard` of them.
+        let landed = 0;
+        let earliest = Infinity;
+        for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
+          const item = result.evidence.get(ordinal - first);
+          if (!item) continue;
+          const word = describe(ordinal);
+          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
+        }
+        // The landing words cannot sit on audio that was already credited to
+        // earlier words: that is the same speech explained a second way (a
+        // wrong word followed by a phrase that also ends another verse), not a
+        // reciter who skipped ahead. Once newer audio follows, the claim holds.
+        const reexplains = this.heardUntil !== null && earliest < this.heardUntil - this.leapOverlap;
+        leaping = this.leapVotes < 2 || landed < this.leapHeard || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
@@ -215,9 +240,15 @@ export class FollowSession {
     // average fit but not in its single worst letter-group. A word is flagged
     // when that, in the best light any audio window showed it, is below
     // worstThreshold (null = off). Short words are too easily misheard to judge this way.
-    this.worstThreshold = options.worstThreshold ?? null;
-    this.worstMinLetters = options.worstMinLetters ?? 4;
+    // Chosen on 72 replays (3 reciters, 12 passages, 61 near misses, 1,851 correct
+    // words): near misses caught 6 -> 28 of 61 for 2 more wrongly flagged words.
+    // Alone the worst letter also flags words whose ending the model hears wrong
+    // (33:35's long run of -at/-in endings), which the average fit being
+    // good (above worstFit) rules out.
+    this.worstThreshold = options.worstThreshold === undefined ? -8 : options.worstThreshold;
+    this.worstMinLetters = options.worstMinLetters ?? 5;
     this.worstSure = options.worstSure ?? -0.5;
+    this.worstFit = options.worstFit ?? -0.8;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     this.utterance = 0;
@@ -231,7 +262,7 @@ export class FollowSession {
   mistaken(word) {
     if (!word.settled) return false;
     if (!word.heard.length) return word.fit < this.skipThreshold;
-    if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold
+    if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold && word.fit < this.worstFit
       && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters && (word.sure ?? 0) > this.worstSure) return true;
     // Part of the word heard (its start or its end), not a different word:
     // the rest fell outside the audio the model judged, which is not a mistake.
