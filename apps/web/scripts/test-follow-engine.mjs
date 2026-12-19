@@ -247,3 +247,11 @@ test('a word whose single worst letter is far off is flagged, but not when its a
   const off = new FollowSession(follower, { worstThreshold: null });
   assert.equal(off.mistaken(word(5)), false, 'the rule can be switched off');
 });
+
+test('a leap is never believed on a couple of short words that turn up further on', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(1);
+  const said = speak([id('_لم'), id('_يلد')]);                       // five letters, far ahead of where the reciter is
+  for (const time of [10, 10.6, 11.2, 11.8]) assert.deepEqual(follower.update(said.logProbs, said.frames, time).reached, [], `not believed at ${time}`);
+  assert.equal(follower.position, 1);
+});

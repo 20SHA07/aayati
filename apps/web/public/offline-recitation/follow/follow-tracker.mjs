@@ -29,7 +29,9 @@ export class Follower {
     // believed when seen on two updates running: thin evidence (a short window on
     // a slow device) can match a word that also occurs further on.
     this.leapWords = options.leapWords ?? 3;
-    this.leapHeard = options.leapHeard ?? 2; this.leapFit = options.leapFit ?? -0.5;
+    this.leapHeard = options.leapHeard ?? 2;
+    // Heard letters a leap must land on: short common words turn up everywhere.
+    this.leapLetters = options.leapLetters ?? 8; this.leapFit = options.leapFit ?? -0.5;
     this.leapOverlap = options.leapOverlap ?? 0.5;  // seconds a leap's landing words may overlap audio already credited
     this.leapTarget = null; this.leapVotes = 0;
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
@@ -129,19 +131,20 @@ export class Follower {
         // carry the reciter over everything before it: the words it lands on
         // have to be clearly heard, at least `leapHeard` of them.
         let landed = 0;
+        let letters = 0;
         let earliest = Infinity;
         for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
           const item = result.evidence.get(ordinal - first);
           if (!item) continue;
           const word = describe(ordinal);
-          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
+          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; letters += word.heard.join('').length; earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
         }
         // The landing words cannot sit on audio that was already credited to
         // earlier words: that is the same speech explained a second way (a
         // wrong word followed by a phrase that also ends another verse), not a
         // reciter who skipped ahead. Once newer audio follows, the claim holds.
         const reexplains = this.heardUntil !== null && earliest < this.heardUntil - this.leapOverlap;
-        leaping = this.leapVotes < 2 || landed < this.leapHeard || reexplains;
+        leaping = this.leapVotes < 2 || landed < this.leapHeard || letters < this.leapLetters || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
