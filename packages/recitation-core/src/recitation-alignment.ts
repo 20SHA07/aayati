@@ -467,6 +467,21 @@ export class QuranTranscriptAligner {
     return this.getSnapshot();
   }
 
+  /** A recogniser that follows the known text heard something else in the
+   * expected word's place. A lone unmatched word is ignored in a transcript
+   * (it may be a clipped sound), so it is reported here. Only the word the
+   * reciter is due to say can be marked. */
+  reportWrongWord(wordKey: string, heardText: string): AlignmentSnapshot {
+    const index = this.keys.get(wordKey);
+    if (index === undefined || this.getSnapshot().nextWordKey !== wordKey) return this.getSnapshot();
+    const issue: RecitationIssue = { kind: 'different', wordKey, heardText };
+    this.attempt = { matches: new Set(), blockedIndex: this.continuePast ? null : index, activeIndex: index, partialIndex: null, nextCursor: this.cursor, ignoredTokens: 0, issue, issues: [issue], stopIndex: null, leadingReanchor: false, cutIndex: null };
+    this.blockedIndex = this.attempt.blockedIndex;
+    this.committedIssue = issue;
+    this.committedActiveIndex = index;
+    return this.getSnapshot();
+  }
+
   /** The reciter chose to reveal the held word and move on. Release the hold
    * without crediting that word: the position moves past it, later speech is
    * followed again from the next word, and any review flag the journal already

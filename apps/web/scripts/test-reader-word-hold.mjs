@@ -82,10 +82,11 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     load() { voiceActions.push(['load']); },
     async start() { voiceActions.push(['start']); const operation = ++voiceOperation; if (voiceStart) { voiceStatus = 'starting'; dirty = true; const started = await voiceStart; if (operation !== voiceOperation) return false; if (!started) { voiceStatus = 'ready'; dirty = true; return false; } } voiceStatus = 'listening'; inputKind = 'microphone'; dirty = true; return true; },
     async startSample() { voiceStatus = 'listening'; inputKind = 'sample'; dirty = true; return true; },
+    reseat() { voiceActions.push(['reseat']); return voiceStatus === 'listening'; },
     async stop(immediate) { voiceActions.push(['stop', immediate]); voiceOperation++; if (stopFinal) { const final = stopFinal; stopFinal = null; receive(final); } voiceStatus = 'ready'; inputKind = null; dirty = true; },
     cancel() { voiceStatus = 'ready'; inputKind = null; dirty = true; }, removePack() {},
     queuedSamples: () => 320,
-    sendBias(words) { biasCalls.push([...words]); },
+    sendBias(words) { biasCalls.push([...words]); }, sendExpect() {},
     diagnostics: { available: false, seconds: 0, events: 0, note() {}, download() {}, downloadNow() { downloadNowCalls.push(1); } },
     recording: { noteFlag() {}, takeWav: () => null },
   });
@@ -473,6 +474,17 @@ test('speech from a far-off place offers to move there; Stay remembers the answe
   assert.equal(prompts().length, 0, 'Stay closes it');
   await host.jump({ ...far, completed: far.completed + 4 });
   assert.equal(prompts().length, 0, 'the same place is not offered again after Stay');
+});
+
+test('Move here keeps the microphone running and reseats the engine at the new place', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
+  await host.jump({ here: 4, start: 56684, completed: 56686 });
+  const before = host.voiceActions.length;
+  await host.clickText('Move here'); await host.settle();
+  const after = host.voiceActions.slice(before).map(([kind]) => kind);
+  assert.ok(after.includes('reseat'), 'the engine is reseated on the live microphone: ' + after);
+  assert.ok(!after.includes('stop') && !after.includes('start'), 'the microphone is not stopped and reopened: ' + after);
+  assert.equal(host.voiceStatus(), 'listening');
 });
 
 test('opening the reader prepares the voice pack once without being asked, and never while it is already ready', async () => {

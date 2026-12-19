@@ -143,7 +143,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 .progress-choice-buttons button { font-size: 13px; }
 .home-undo { position: fixed; z-index: 80; bottom: 25px; left: 50%; transform: translateX(-50%); width: min(calc(100% - 36px), 360px); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-3); color: var(--text); font-size: 15px; box-shadow: 0 8px 30px rgb(var(--black) / .53); }
 .home-undo button { padding: 6px 9px; background: transparent; color: var(--green); font-size: 15px; }
-.theme-light :is(.home-primary, .plan-summary button) { color: var(--text); }
+.theme-light :is(.home-primary, .plan-summary button) { color: var(--accent-ink); }
 .theme-light .goal-intro-page .suggestions-block > p { color: var(--muted); }
 .theme-light .chapter-progress-list :is(.chapter-number, small) { color: var(--text); }
  @media (max-width: 380px) {.tab-page { padding-left: 14px; padding-right: 14px; }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronRight, Leaf, Mic2, Play, Settings, UserCircle2 } from 'lucide-react';
+import { ChevronRight, Leaf, Mic2, Moon, Play, Settings, Sun, UserCircle2 } from 'lucide-react';
 import { findAyahIdBySurah, findPage, getAyahMeta } from 'quran-meta/hafs';
 import type { AyahNo, Surah } from 'quran-meta/hafs';
 import { chapters, type ArabicChapter } from './data';
@@ -28,6 +28,8 @@ export type HomePageProps = {
   onResumeSession: (id: string) => void;
   onSessionOpen: (id: string) => void;
   onSettings: () => void;
+  darkMode: boolean;
+  onToggleTheme: () => void;
   onAccount: () => void;
 };
 
@@ -126,6 +128,7 @@ export function HomePage(props: HomePageProps) {
           <p className="home-date">{dateCaption(now)}</p>
         </div>
         <div className="home-greeting-actions">
+          <button className="icon-btn" type="button" aria-label={props.darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={props.darkMode ? 'Light mode' : 'Dark mode'} onClick={props.onToggleTheme}>{props.darkMode ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}</button>
           <button className="icon-btn" type="button" aria-label="Account" onClick={props.onAccount}><UserCircle2 aria-hidden="true" size={21} /></button>
           <button className="icon-btn" type="button" aria-label="Settings" onClick={props.onSettings}><Settings aria-hidden="true" size={20} /></button>
         </div>

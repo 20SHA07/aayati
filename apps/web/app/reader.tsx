@@ -68,7 +68,7 @@ import {
   getRubAlHizbMeta,
 } from 'quran-meta/hafs';
 import type { AyahNo, Juz, Page as QuranPage, RubAlHizbId, Surah } from 'quran-meta/hafs';
-import { fallbackMushafManifest, fetchMushafManifest, mushafFontFamily, mushafFontStack, mushafFontUrl, mushafPageUrl, resolveMushafScript, type MushafManifest, type MushafScript } from './mushaf-scripts';
+import { TAJWEED_FONT_SCRIPT, colorFontPaletteRules, fallbackMushafManifest, fetchMushafManifest, mushafFontFamily, mushafFontStack, mushafFontUrl, mushafPageUrl, resolveMushafScript, type MushafManifest, type MushafScript } from './mushaf-scripts';
 import { fetchTafsirCatalog, fetchTafsirChapter, fetchTranslation, fetchTranslationCatalog, fetchWordTranslationCatalog, fetchWordTranslationChapter, translationLabel, wordGloss, type TafsirCatalog, type TranslationCatalog, type WordTranslationChapter, type WordTranslationCatalog } from './quran-resources';
 import { TAJWEED_COLORS, TAJWEED_LEGEND, loadTajweedWords, parseTajweed } from './tajweed';
 
@@ -87,6 +87,8 @@ type MushafWord = {
   lineNumber: number;
   chapterId: number;
   verseId: number;
+  /** Set when the glyph lives in another page's font (tajweed font script). */
+  fontPage?: number;
 };
 type MushafSpecialLine = { lineNumber: number; kind: 'surah-header' | 'basmala'; chapterId: number };
 type MushafPageData = {
@@ -96,6 +98,7 @@ type MushafPageData = {
   words: MushafWord[];
   specialLines: MushafSpecialLine[];
   centeredLines?: number[];
+  fontPages?: number[];
 };
 
 const initialRecentReads: VerseReference[] = [{ chapterId: 1, verseId: 1 }, { chapterId: 2, verseId: 1 }, { chapterId: 50, verseId: 1 }, { chapterId: 21, verseId: 91 }];
@@ -106,7 +109,7 @@ function tajweedNode(words: Record<string, string> | null, key: string, plain: s
   const marked = key ? words?.[key] : undefined;
   if (!marked) return plain;
   return parseTajweed(marked).map((span, index) => (span.rule && TAJWEED_COLORS[span.rule]
-    ? <span key={index} style={{ color: TAJWEED_COLORS[span.rule] }}>{span.text}</span>
+    ? <span key={index} className="tj" style={{ '--tj': TAJWEED_COLORS[span.rule] } as React.CSSProperties}>{span.text}</span>
     : <Fragment key={index}>{span.text}</Fragment>));
 }
 type ReadingVerse = { id: number; text: string; transliteration?: string; translation?: string };
@@ -165,6 +168,7 @@ function fetchMushafPage(script: MushafScript, pageNumber: number) {
   const request = fetch(mushafPageUrl(script, pageNumber)).then(async (response) => {
     if (!response.ok) throw new Error('Quran page unavailable');
     const data = await response.json() as MushafPageData;
+    await Promise.all((data.fontPages ?? []).map((other) => loadMushafFont(script, other)));
     if (data.pageNumber !== pageNumber || data.words.some((word) => word.lineNumber < 1 || word.lineNumber > script.linesPerPage)) throw new Error('Unexpected Quran page data');
     return data;
   }).catch((error) => { pageDataCache.delete(cacheKey); throw error; });
@@ -185,6 +189,10 @@ function loadMushafFont(script: MushafScript, pageNumber: number) {
     face.display = 'block';
     document.fonts.add(face);
     await face.load();
+    if (script.id === TAJWEED_FONT_SCRIPT) {
+      const style = document.head.appendChild(document.createElement('style'));
+      style.textContent = colorFontPaletteRules(family).join('\n');
+    }
     return family;
   })().catch((error) => { pageFontCache.delete(cacheKey); throw error; });
   pageFontCache.set(cacheKey, request);
@@ -215,7 +223,8 @@ async function prepareReaderPage(script: MushafScript, pageNumber: number, layou
 
 function shouldCenterMushafLine(script: MushafScript, page: MushafPageData | null | undefined, pageNumber: number, lineNumber: number) {
   if (page?.centeredLines) return page.centeredLines.includes(lineNumber);
-  if (script.id !== 'qpc-v1') return false;
+  // The tajweed font script keeps the V1 layout, so it centres the same lines.
+  if (script.id !== 'qpc-v1' && script.id !== TAJWEED_FONT_SCRIPT) return false;
   return pageNumber <= 2 || centeredMushafLines[pageNumber]?.includes(lineNumber) === true;
 }
 
@@ -790,8 +799,9 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const cursorTimerRef = useRef<number | null>(null);
   function clearCursorTimer() { if (cursorTimerRef.current !== null) window.clearTimeout(cursorTimerRef.current); cursorTimerRef.current = null; }
   function resetCursor() { clearCursorTimer(); setCursorOrdinal(null); }
-  function receiveCursor({ ordinal, dueIn }: { ordinal: number; dueIn: number | null }) {
+  function receiveCursor({ ordinal, dueIn, hold }: { ordinal: number; dueIn: number | null; hold: boolean }) {
     clearCursorTimer();
+    if (hold) { setCursorOrdinal(null); return; }
     // Forward only, unless the reciter has clearly gone back.
     const show = (next: number) => setCursorOrdinal((current) => (current !== null && next === current - 1 ? current : next));
     show(ordinal);
@@ -864,6 +874,21 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     dismissJump();
     if (!jump) return;
     const [chapterId, verseId] = jump.resumeKey.split(':').map(Number);
+    if (journalRef.current.isListening && voice.status === 'listening') {
+      // Hot move: the reciter is still talking, so keep the microphone and
+      // engine running. End the old session, then start a new one at the new
+      // place on the same audio stream instead of a full stop and restart.
+      cancelWordPlayback(); resetLetters(); cancelLocationJump();
+      checkpointSession('paused');
+      alignerRef.current = null; trackingGenerationRef.current++;
+      lastSnapshotRef.current = null; clearCarriedAlignment();
+      practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null);
+      sessionAttachedRef.current = false; explicitResumeRef.current = false;
+      setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setHintedWordKeys([]);
+      forcePlaceRef.current = true;
+      await startRecitation(jump.resumeKey);
+      return;
+    }
     // Opening the page ends this session; a new one starts at the word after the last one heard there.
     const loaded = await loadPage(findPage(surah(chapterId), ayah(verseId)), { chapterId, verseId });
     if (!loaded) return;
@@ -912,7 +937,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   function applyTranscript(result: VoiceResult, followPage = true) {
     extendTrackingReference();
     const startingWordKey = alignerRef.current?.getSnapshot().nextWordKey ?? null;
-    const snapshot = alignerRef.current?.update(result);
+    let snapshot = alignerRef.current?.update(result);
+    // The follow engine heard a different word where the next one belongs.
+    if (result.wrongAt !== undefined && snapshot?.nextWordKey && !snapshot.issue && referenceOrdinal(snapshot.nextWordKey) === result.wrongAt) {
+      snapshot = alignerRef.current?.reportWrongWord(snapshot.nextWordKey, result.text);
+    }
     if (!snapshot) return;
     if (followPage && snapshot.tentativeWordKeys.length) setRecitationPreviewKeys((current) => {
       const added = snapshot.tentativeWordKeys.filter((key) => !current.has(key));
@@ -1037,8 +1066,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (status !== 'ready') flash('Getting the voice engine ready. Recitation starts as soon as it is.');
     return true;
   }
-  async function startRecitation() {
-    if (voice.status !== 'ready') { if (!requestAutoStart()) setVoicePackOpen(true); return; }
+  // hotWordKey: a move to a new place while the microphone is already live.
+  // It keeps the microphone and engine running (see voice.reseat) and starts
+  // the new session at that word.
+  async function startRecitation(hotWordKey?: string) {
+    const hot = !!hotWordKey && voice.status === 'listening';
+    if (voice.status !== 'ready' && !hot) { if (!requestAutoStart()) setVoicePackOpen(true); return; }
     if (!mushafPage || pageLoading || !sessionsReady || !isActive || !allWords.length || startAttemptRef.current) return;
     voiceSearchRef.current = false; voiceSearchAcceptResultsRef.current = false;
     locationPageRetryRef.current = null;
@@ -1058,7 +1091,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const findStart = !explicitPlace && preferences.autoFindStart && !practiceRangeRef.current && !reviewWordKey
       && !(resume && (previous!.confirmedWordKeys.length || previous!.reviewWords.length));
     const segmentHints = resume ? [...new Set([...hintedWordKeys, ...previous!.segments.flatMap((segment) => segment.hintedWordKeys ?? [])])] : hintedWordKeys;
-    const selected = selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
+    const selected = hotWordKey ?? selectedWordKey ?? (selectedReference ? `${selectedReference.chapterId}:${selectedReference.verseId}:1` : referenceWordKey(allWords[0]));
     const wordKey = resume ? previous!.resumeWordKey! : selected;
     const reference = parseWordKey(wordKey);
     const targetPage = getWordPage(wordKey);
@@ -1090,7 +1123,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     setSelectedWordKey(wordKey); setSelectedReference(reference);
     setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setPausedForWord(null); setPracticeComplete(false);
     sessionAttachedRef.current = true;
-    const started = await voice.start();
+    let started: boolean;
+    if (hot) {
+      started = voice.reseat();
+      if (!started) { await voice.stop(true); started = await voice.start(); }
+    } else started = await voice.start();
     if (intent !== recordingIntentRef.current) return;
     if (started) {
       if (!findStart) updateVoiceBias(wordKey, true);
@@ -1481,7 +1518,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const surfaceRef = neighbor === 'previous' ? previousPageRef : neighbor === 'next' ? nextPageRef : pageSurfaceRef;
     const surfacePageData = prepared?.page ?? mushafPage;
     const surfacePageNumber = surfacePageData?.pageNumber ?? pageNumber;
-    const surfaceFontFamily = prepared ? prepared.fontFamily : mushafFontFamily;
+    // A page glyph is one shape per word and cannot be coloured by rule, so
+    // tajweed colours draw the Book page with Uthmani text instead.
+    const colorFont = mushafScript.id === TAJWEED_FONT_SCRIPT;
+    const tajweedText = preferences.tajweedColors && !!tajweedWords && !colorFont;
+    const surfaceFontFamily = tajweedText && mushafScript.kind !== 'text' ? null : prepared ? prepared.fontFamily : mushafFontFamily;
     const surfaceReadingVerses = prepared ? prepared.verses : readingVerses;
     const surfaceLines = preview ? groupMushafLines(surfacePageData) : wordsByLine;
     const surfaceSpecialLines = preview ? new Map((surfacePageData?.specialLines ?? []).map((line) => [line.lineNumber, line])) : specialLines;
@@ -1494,7 +1535,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     return (
 preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neighbor} data-reader-page={surfacePageNumber} aria-hidden={preview || undefined} inert={preview} className={preview ? "mushaf-frame reader-neighbor" : "mushaf-frame"}>
           <div
-            className={`quran-lines ${shortPage ? 'quran-lines-short' : ''} ${hiddenLive ? 'verses-hidden' : ''} ${surfaceFontFamily ? 'qcf-ready' : 'qcf-pending'}`}
+            className={`quran-lines ${colorFont ? 'tajweed-font' : ''} ${shortPage ? 'quran-lines-short' : ''} ${hiddenLive ? 'verses-hidden' : ''} ${surfaceFontFamily ? 'qcf-ready' : tajweedText && mushafScript.kind !== 'text' ? 'tajweed-book' : 'qcf-pending'}`}
             dir="rtl"
             key={surfacePageNumber}
             data-page={surfacePageNumber}
@@ -1523,11 +1564,12 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const revealed = isEndMarker || !hiddenLive || (!preview && globalIndex !== undefined && (waiting || ((tentative || recitationPreviewKeys.has(referenceWordKey(word)) || followedKeys.has(referenceWordKey(word))) && !letterHold.has(referenceWordKey(word))) || listeningRevealedKeys.has(referenceWordKey(word)) || hintedKeys.has(referenceWordKey(word))));
                   const listening = !preview && word.charType === 'word' && referenceWordKey(word) === listeningWordKey;
                   const similar = false;
-                  const renderedText = surfaceFontFamily && word.code != null ? word.code : isEndMarker ? `۝${word.text}` : word.text;
+                  const renderedText = surfaceFontFamily && word.code != null ? word.code : isEndMarker && !tajweedText ? `۝${word.text}` : word.text;
                   const wordKey = word.charType === 'word' ? referenceWordKey(word) : null;
                   // eslint-disable-next-line react-hooks/refs -- click handler: ref access stays inside event context
                   const clickWord = isEndMarker ? () => setContextVerse(reference) : waiting && wordKey ? () => { playWordAudio(wordKey); } : undefined;
                   return <span
+                    style={word.fontPage && surfaceFontFamily ? { fontFamily: `"${mushafScript.fontFamilyPrefix}${word.fontPage}"` } : undefined}
                     className={`mushaf-token ${word.charType === 'word' ? 'quran-word' : 'mushaf-sign'} ${isEndMarker ? 'ayah-marker' : ''} ${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${currentAyah ? 'current-ayah' : ''} ${similar ? 'similar-word' : ''} ${revealed ? '' : 'hidden-word'} ${isEndMarker && hiddenLive && preferences.hideMarkers ? 'hidden-marker' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(referenceWordKey(word)) || historyHeat.has(referenceWordKey(word))) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(referenceWordKey(word)) ? `history-heat-${historyHeat.get(referenceWordKey(word))}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(referenceWordKey(word)) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(referenceWordKey(word)) && !followedKeys.has(referenceWordKey(word)) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(referenceWordKey(word)) ? 'tashkeel-word' : ''}`}
                     lang={isEndMarker ? undefined : 'ar'}
                     aria-hidden={!isEndMarker && !revealed || undefined}
@@ -1700,26 +1742,12 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
   const [dragging, setDragging] = useState(false);
   function drawerMove(event: React.PointerEvent) { if (startYRef.current == null) return; setOffset(Math.max(0, event.clientY - startYRef.current)); }
   function drawerEnd(event: React.PointerEvent) { const finalOffset = startYRef.current == null ? offset : Math.max(0, event.clientY - startYRef.current); startYRef.current = null; setDragging(false); if (finalOffset > 100) onClose(); setOffset(0); }
-  function jumpToJuz(juzNumber: number) {
-    const scroll = listRef.current;
-    if (!scroll) return;
-    const prefix = navTab === 'Parts' ? 'part' : 'juz';
-    // Juz that contain no chapter start have no section on the Chapters tab —
-    // fall back to the nearest following one (Descending order keeps ids ascending in the DOM).
-    const target = Array.from({ length: 30 }, (_, index) => index + 1)
-      .map((offset) => scroll.querySelector<HTMLElement>(`#${prefix}-${Math.min(30, juzNumber + offset)}`))
-      .find(Boolean) ?? scroll.querySelector<HTMLElement>(`[id^="${prefix}-"]`);
-    if (target) scroll.scrollTo({ top: target.offsetTop - scroll.offsetTop, behavior: 'smooth' });
-  }
-
   return <div className="drawer-backdrop navigation-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
     <section ref={dialogRef} tabIndex={-1} className={`quran-drawer ${dragging ? 'dragging' : ''}`} role="dialog" aria-modal="true" aria-label="Quran navigation" style={{ transform: `translateY(${offset}px)` }} onPointerMove={drawerMove} onPointerUp={drawerEnd} onPointerCancel={drawerEnd}>
       <button className="drawer-grabber" type="button" onClick={onClose} onPointerDown={(event) => { startYRef.current = event.clientY - offset; setDragging(true); event.currentTarget.setPointerCapture(event.pointerId); }} aria-label="Close Quran navigation"><GripHorizontal aria-hidden="true" size={30} /></button>
       <div className="drawer-heading">
-        <div className="drawer-actions">
-          <button className="drawer-action framed-card" type="button" onClick={onHome}><Home aria-hidden="true" size={19} />Home</button>
-          <button className="drawer-action framed-card" type="button" onClick={onSettings}><Settings aria-hidden="true" size={19} />Settings</button>
-        </div>
+        <div className="drawer-topbar">
+        <button className="icon-btn" type="button" aria-label="Home" title="Home" onClick={onHome}><Home aria-hidden="true" size={20} /></button>
         <div className="drawer-goto framed-card">
           <Search aria-hidden="true" size={18} />
           <input type="search" dir="auto" aria-label="Go to" autoComplete="off" placeholder="Surah name, 2:255, page 50, juz 3" value={gotoQuery} onChange={(event) => setGotoQuery(event.target.value)} onKeyDown={(event) => {
@@ -1727,6 +1755,8 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
             else if (event.key === 'Enter') { event.preventDefault(); commitGoto(gotoResults[0]); }
           }} />
           {gotoQuery ? <button type="button" aria-label="Clear" onClick={() => setGotoQuery('')}><X aria-hidden="true" size={15} /></button> : null}
+        </div>
+        <button className="icon-btn" type="button" aria-label="Settings" title="Settings" onClick={onSettings}><Settings aria-hidden="true" size={20} /></button>
         </div>
         {gotoQuery ? <div className="goto-results" role="listbox" aria-label="Go to results">{gotoResults.length ? gotoResults.map((result, index) => {
           if (result.kind === 'error') return <p className="goto-error" role="alert" key="error">{result.message}</p>;
@@ -1736,9 +1766,7 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
           const detail = result.kind === 'page' ? `Opens at ${chapter.transliteration} ${first!.join(':')}` : result.kind === 'verse' ? `Verse ${result.chapter.id}:${result.verse} · Page ${findPage(surah(result.chapter.id), ayah(result.verse))}` : `${result.chapter.translation} · ${result.chapter.total_verses} verses`;
           return <button type="button" role="option" aria-selected={index === 0} key={result.kind === 'page' ? `page-${result.page}` : `${chapter.id}-${result.kind === 'verse' ? result.verse : ''}`} onClick={() => commitGoto(result)}><span>{label}</span><span><b>{result.kind === 'page' ? `Page ${result.page}` : chapter.transliteration}</b><small>{detail}</small></span><strong className="surah-glyph" role="img" aria-label={chapter.name}>{`surah${String(chapter.id).padStart(3, '0')}`}</strong><ChevronRight aria-hidden="true" size={16} /></button>;
         }) : <p className="goto-empty">No matches</p>}</div>
-          : <><h2 className="overline">Recently read</h2>
-        <div className="recent-reads">{recentReads.map((item) => <button className={chapterId === item.chapterId ? 'active' : ''} type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><span>{referenceKey(item)}</span><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>PG. {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight aria-hidden="true" size={26} /></button>)}</div></>}
-        <h2 className="overline">Browse</h2>
+          : <div className="recent-reads" aria-label="Recently read">{recentReads.slice(0, 3).map((item) => <button className={chapterId === item.chapterId ? 'active' : ''} type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><b>{chapters[item.chapterId - 1].transliteration}</b><small>{referenceKey(item)}</small></button>)}</div>}
         <div className="drawer-tabs" role="tablist" aria-label="Quran navigation sections">{(['Chapters', 'Parts', 'Bookmarks'] as NavTab[]).map((tab) => <button className={navTab === tab ? 'active' : ''} type="button" role="tab" aria-selected={navTab === tab} key={tab} onClick={() => { setNavTab(tab); setSortOpen(false); setProgressOpen(false); listRef.current?.scrollTo(0, 0); }}>{tab === 'Bookmarks' ? <Bookmark aria-hidden="true" size={18} fill="currentColor" /> : null}{tab}</button>)}</div>
         <div className={`drawer-filters ${navTab === 'Bookmarks' ? 'bookmarks-filters' : ''}`}>
           <div className="drawer-filter"><ArrowDownUp aria-hidden="true" size={21} /><div><button type="button" aria-haspopup="menu" aria-expanded={sortOpen} onClick={() => { setSortOpen(!sortOpen); setProgressOpen(false); }}>{navTab === 'Bookmarks' ? 'Quran order' : 'Sort'}: {sortOrder}</button></div>{sortOpen ? <div className="sort-menu" role="menu">{(['Ascending', 'Descending'] as const).map((value) => <button type="button" role="menuitemradio" aria-checked={sortOrder === value} key={value} onClick={() => { setSortOrder(value); setSortOpen(false); listRef.current?.scrollTo(0, 0); }}>{sortOrder === value ? <Check aria-hidden="true" size={16} /> : <span />}{value}</button>)}</div> : null}</div>
@@ -1747,11 +1775,10 @@ function NavigationDrawer({ chapterId, recentReads, navTab, setNavTab, sortOrder
       </div>
       <div className={`drawer-list-area ${navTab === 'Bookmarks' ? 'bookmarks-area' : ''}`}>
         <div className="drawer-scroll" ref={listRef}>
-          {navTab === 'Chapters' ? <div className="drawer-chapters" role="tabpanel">{orderedJuz.map((juzNumber) => { const items = chapters.filter((item) => chapterJuz.get(item.id) === juzNumber); if (!items.length) return null; if (sortOrder === 'Descending') items.reverse(); return <section key={juzNumber} id={`juz-${juzNumber}`}><h3>Juz {juzNumber}</h3>{items.map((item) => <button className={item.id === chapterId ? 'current' : ''} type="button" key={item.id} onClick={() => onSelect(item.id)}><span>{item.id}</span><span><b>{item.transliteration}</b><small>{item.total_verses} verses · {item.type === 'meccan' ? 'Meccan' : 'Medinan'}</small></span><strong className="surah-glyph" aria-label={item.name} role="img">{`surah${String(item.id).padStart(3, '0')}`}</strong><span className="drawer-chapter-progress" role="progressbar" aria-label={`${shownProgress}: ${chapterProgress.get(item.id) ?? 0} of ${item.total_verses} verses`} aria-valuemin={0} aria-valuemax={item.total_verses} aria-valuenow={Math.min(item.total_verses, chapterProgress.get(item.id) ?? 0)}><i style={{ width: `${Math.min(100, ((chapterProgress.get(item.id) ?? 0) / item.total_verses) * 100)}%` }} /></span></button>)}</section>; })}</div> : null}
+          {navTab === 'Chapters' ? <div className="drawer-chapters" role="tabpanel">{orderedJuz.map((juzNumber) => { const items = chapters.filter((item) => chapterJuz.get(item.id) === juzNumber); if (!items.length) return null; if (sortOrder === 'Descending') items.reverse(); return <section key={juzNumber} id={`juz-${juzNumber}`}><h3>Juz {juzNumber}</h3>{items.map((item) => <button className={item.id === chapterId ? 'current' : ''} type="button" key={item.id} onClick={() => onSelect(item.id)}><span>{item.id}</span><span><b>{item.transliteration}</b><small>{item.total_verses} verses · {item.type === 'meccan' ? 'Meccan' : 'Medinan'}</small></span><strong className="surah-glyph" aria-label={item.name} role="img">{`surah${String(item.id).padStart(3, '0')}`}</strong>{chapterProgress.get(item.id) ? <span className="drawer-chapter-progress" role="progressbar" aria-label={`${shownProgress}: ${chapterProgress.get(item.id) ?? 0} of ${item.total_verses} verses`} aria-valuemin={0} aria-valuemax={item.total_verses} aria-valuenow={Math.min(item.total_verses, chapterProgress.get(item.id) ?? 0)}><i style={{ width: `${Math.min(100, ((chapterProgress.get(item.id) ?? 0) / item.total_verses) * 100)}%` }} /></span> : null}</button>)}</section>; })}</div> : null}
           {navTab === 'Parts' ? <div className="parts-list" role="tabpanel">{orderedJuz.map((juzNumber) => { const meta = getJuzMeta(juz(juzNumber)); return <section key={juzNumber} id={`part-${juzNumber}`}><button type="button" aria-expanded={expandedJuz === juzNumber} onClick={() => setExpandedJuz(expandedJuz === juzNumber ? null : juzNumber)}><span><b>Juz {juzNumber}</b><small>{chapters[meta.first[0] - 1].transliteration} - {meta.first[0]}:{meta.first[1]}</small></span><strong dir="rtl">{snippets[`${meta.first[0]}:${meta.first[1]}`]}</strong><ChevronDown aria-hidden="true" className={expandedJuz === juzNumber ? 'rotated' : ''} size={21} /></button>{expandedJuz === juzNumber ? <div className="part-subdivisions">{Array.from({ length: 8 }, (_, quarter) => { const quarterMeta = getRubAlHizbMeta(rub((juzNumber - 1) * 8 + quarter + 1)); return <button type="button" key={quarter} onClick={() => onSelect(quarterMeta.first[0], quarterMeta.first[1])}><i>{quarter % 4 === 0 ? (juzNumber - 1) * 2 + quarter / 4 + 1 : ''}</i><span>{chapters[quarterMeta.first[0] - 1].transliteration} - {quarterMeta.first[0]}:{quarterMeta.first[1]}</span><strong dir="rtl">{snippets[`${quarterMeta.first[0]}:${quarterMeta.first[1]}`]}</strong></button>; })}</div> : null}</section>; })}</div> : null}
           {navTab === 'Bookmarks' ? sortedBookmarks.length ? <div className="bookmark-list" role="tabpanel">{sortedBookmarks.map((item) => <button type="button" key={referenceKey(item)} onClick={() => onSelect(item.chapterId, item.verseId)}><Bookmark aria-hidden="true" size={22} /><span><b>{chapters[item.chapterId - 1].transliteration}</b><small>{referenceKey(item)} · Page {findPage(surah(item.chapterId), ayah(item.verseId))}</small></span><ChevronRight aria-hidden="true" size={22} /></button>)}</div> : <div className="bookmarks-empty" role="tabpanel"><p>You have no bookmarks. To create one, long press on an ayah and then tap the bookmark button.</p></div> : null}
         </div>
-        {navTab !== 'Bookmarks' ? <aside className="juz-rail" aria-label="Jump to Juz">{Array.from({ length: 30 }, (_, index) => index + 1).map((juzNumber) => <button type="button" key={juzNumber} onClick={() => jumpToJuz(juzNumber)} aria-label={`Jump to Juz ${juzNumber}`}>{juzNumber}</button>)}</aside> : null}
       </div>
     </section>
   </div>;
@@ -1769,7 +1796,7 @@ function LayoutSheet({ preferences, updatePreferences, manifest, script, transla
   const wordTranslations = wordTranslationCatalog?.wordTranslations ?? [];
   const dialogRef = useRef<HTMLElement | null>(null);
   useReaderDialogFocus(dialogRef, onClose);
-  return <div className="drawer-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section ref={dialogRef} tabIndex={-1} className="layout-sheet" role="dialog" aria-modal="true" aria-labelledby="layout-sheet-title"><button className="sheet-close" type="button" onClick={onClose} aria-label="Close Mushaf layout"><X aria-hidden="true" size={28} /></button><h1 id="layout-sheet-title">Mushaf Layout</h1><small>READING LAYOUT</small><p>Select how you wish to read the Quran.</p><div className="layout-options" role="radiogroup" aria-label="Reading layout">{(['Book', 'Quran Text', 'Translation / Transliteration'] as const).map((item, index) => <button className={preferences.readingLayout === item ? 'selected' : ''} type="button" role="radio" aria-checked={preferences.readingLayout === item} key={item} onClick={() => updatePreferences({ readingLayout: item })}>{index === 0 ? <BookOpen aria-hidden="true" size={26} /> : index === 1 ? <Text aria-hidden="true" size={26} /> : <Languages aria-hidden="true" size={26} />}<span><b>{item}</b><small>{index === 0 ? script.name : index === 1 ? 'Resizable Quran Text' : translationName}</small></span><i /></button>)}</div><small>SCRIPT</small><div className="layout-options" role="radiogroup" aria-label="Mushaf script">{manifest.scripts.map((item) => <button className={script.id === item.id ? 'selected' : ''} type="button" role="radio" aria-checked={script.id === item.id} key={item.id} onClick={() => updatePreferences({ mushafScript: item.id })}><BookOpen aria-hidden="true" size={26} /><span><b>{item.name}</b><small>{item.pages} pages · {item.linesPerPage} lines{item.edition ? ` · ${item.edition}` : ''}</small></span><i /></button>)}</div>{wordTranslations.length ? <><small>WORD BY WORD</small><div className="layout-options" role="radiogroup" aria-label="Word by word translation"><button className={!preferences.wordTranslationId ? 'selected' : ''} type="button" role="radio" aria-checked={!preferences.wordTranslationId} onClick={() => updatePreferences({ wordTranslationId: '' })}><Languages aria-hidden="true" size={26} /><span><b>Off</b></span><i /></button>{wordTranslations.map((item) => <button className={preferences.wordTranslationId === item.id ? 'selected' : ''} type="button" role="radio" aria-checked={preferences.wordTranslationId === item.id} key={item.id} onClick={() => updatePreferences({ wordTranslationId: item.id })}><Languages aria-hidden="true" size={26} /><span><b>{item.name}</b><small>{item.languageName}</small></span><i /></button>)}</div></> : null}<button className="layout-font-row" type="button" aria-expanded={fontDetails} onClick={() => setFontDetails((value) => !value)}><span><small>MUSHAF LAYOUT AND FONT</small><b>Choose the different Mushaf layouts and fonts.</b></span><ChevronRight aria-hidden="true" size={23} className={fontDetails ? 'rotated' : ''} /></button>{fontDetails ? <div className="layout-font-details"><BookOpen aria-hidden="true" size={24} /><span><b>{script.name}</b><small>Hafs · {script.pages} pages · {script.linesPerPage} lines per page</small></span><Check aria-hidden="true" size={21} /></div> : null}<button className="layout-font-row" type="button" aria-expanded={legendOpen} onClick={() => setLegendOpen((value) => !value)}><span><small>TAJWEED</small><b>Colour the recitation rules in the text layouts.</b></span><ChevronRight aria-hidden="true" size={23} className={legendOpen ? 'rotated' : ''} /></button>{legendOpen ? <div className="layout-font-details tajweed-legend"><PreferenceRowLike title="Show Tajweed colors" value={preferences.tajweedColors} onChange={(value) => updatePreferences({ tajweedColors: value })} />{preferences.readingLayout === 'Book' && preferences.tajweedColors ? <p className="settings-service-note">Tajweed colours show in the Quran Text and Translation layouts.</p> : null}{TAJWEED_LEGEND.map((entry) => <p className="tajweed-legend-row" key={entry.rule}><i className="tajweed-swatch" style={{ background: TAJWEED_COLORS[entry.rule] ?? 'currentColor' }} /><span><b>{entry.name}</b><small>{entry.note}</small></span></p>)}</div> : null}</section></div>;
+  return <div className="drawer-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section ref={dialogRef} tabIndex={-1} className="layout-sheet" role="dialog" aria-modal="true" aria-labelledby="layout-sheet-title"><button className="sheet-close" type="button" onClick={onClose} aria-label="Close Mushaf layout"><X aria-hidden="true" size={28} /></button><h1 id="layout-sheet-title">Mushaf Layout</h1>{manifest.scripts.some((item) => item.id === TAJWEED_FONT_SCRIPT) ? <PreferenceRowLike title="Tajweed Quran" value={script.id === TAJWEED_FONT_SCRIPT} onChange={(value) => updatePreferences({ mushafScript: value ? TAJWEED_FONT_SCRIPT : manifest.default })} /> : null}<small>READING LAYOUT</small><p>Select how you wish to read the Quran.</p><div className="layout-options" role="radiogroup" aria-label="Reading layout">{(['Book', 'Quran Text', 'Translation / Transliteration'] as const).map((item, index) => <button className={preferences.readingLayout === item ? 'selected' : ''} type="button" role="radio" aria-checked={preferences.readingLayout === item} key={item} onClick={() => updatePreferences({ readingLayout: item })}>{index === 0 ? <BookOpen aria-hidden="true" size={26} /> : index === 1 ? <Text aria-hidden="true" size={26} /> : <Languages aria-hidden="true" size={26} />}<span><b>{item}</b><small>{index === 0 ? script.name : index === 1 ? 'Resizable Quran Text' : translationName}</small></span><i /></button>)}</div><small>SCRIPT</small><div className="layout-options" role="radiogroup" aria-label="Mushaf script">{manifest.scripts.map((item) => <button className={script.id === item.id ? 'selected' : ''} type="button" role="radio" aria-checked={script.id === item.id} key={item.id} onClick={() => updatePreferences({ mushafScript: item.id })}><BookOpen aria-hidden="true" size={26} /><span><b>{item.name}</b><small>{item.pages} pages · {item.linesPerPage} lines{item.edition ? ` · ${item.edition}` : ''}</small></span><i /></button>)}</div>{wordTranslations.length ? <><small>WORD BY WORD</small><div className="layout-options" role="radiogroup" aria-label="Word by word translation"><button className={!preferences.wordTranslationId ? 'selected' : ''} type="button" role="radio" aria-checked={!preferences.wordTranslationId} onClick={() => updatePreferences({ wordTranslationId: '' })}><Languages aria-hidden="true" size={26} /><span><b>Off</b></span><i /></button>{wordTranslations.map((item) => <button className={preferences.wordTranslationId === item.id ? 'selected' : ''} type="button" role="radio" aria-checked={preferences.wordTranslationId === item.id} key={item.id} onClick={() => updatePreferences({ wordTranslationId: item.id })}><Languages aria-hidden="true" size={26} /><span><b>{item.name}</b><small>{item.languageName}</small></span><i /></button>)}</div></> : null}<button className="layout-font-row" type="button" aria-expanded={fontDetails} onClick={() => setFontDetails((value) => !value)}><span><small>MUSHAF LAYOUT AND FONT</small><b>Choose the different Mushaf layouts and fonts.</b></span><ChevronRight aria-hidden="true" size={23} className={fontDetails ? 'rotated' : ''} /></button>{fontDetails ? <div className="layout-font-details"><BookOpen aria-hidden="true" size={24} /><span><b>{script.name}</b><small>Hafs · {script.pages} pages · {script.linesPerPage} lines per page</small></span><Check aria-hidden="true" size={21} /></div> : null}<button className="layout-font-row" type="button" aria-expanded={legendOpen} onClick={() => setLegendOpen((value) => !value)}><span><small>TAJWEED</small><b>Colour the recitation rules in the Quran text.</b></span><ChevronRight aria-hidden="true" size={23} className={legendOpen ? 'rotated' : ''} /></button>{legendOpen ? <div className="layout-font-details tajweed-legend"><PreferenceRowLike title="Show Tajweed colors" value={preferences.tajweedColors} onChange={(value) => updatePreferences({ tajweedColors: value })} />{TAJWEED_LEGEND.map((entry) => <p className="tajweed-legend-row" key={entry.rule}><i className="tajweed-swatch" style={{ background: TAJWEED_COLORS[entry.rule] ?? 'currentColor' }} /><span><b>{entry.name}</b><small>{entry.note}</small></span></p>)}</div> : null}</section></div>;
 }
 
 /** Compact switch row for the layout sheet's tajweed legend. */

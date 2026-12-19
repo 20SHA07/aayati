@@ -23,6 +23,7 @@ import './reader-tajweed.css';
 import './reader-tajweed-drill.css';
 import './reader-glass.css';
 import './glass.css';
+import './ios-feel.css';
 
 const inter = Inter({ variable: '--font-ui', subsets: ['latin'], display: 'swap' });
 const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz'], display: 'swap', adjustFontFallback: true });
@@ -31,9 +32,11 @@ export const metadata: Metadata = {
   title: 'Aayati — Recite, memorize & understand the Quran',
   description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
   applicationName: 'Aayati',
+  appleWebApp: { capable: true, title: 'Aayati', statusBarStyle: 'default' },
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   keywords: ['Quran', 'memorization', 'Hifz', 'revision', 'recitation', 'study'],
   manifest: '/manifest.webmanifest',
-  icons: { icon: [{ url: '/aayati-logo.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }] },
+  icons: { icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/favicon.ico' }], apple: '/apple-icon.png' },
   openGraph: {
     title: 'Aayati — Recite, memorize & understand the Quran',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
@@ -49,7 +52,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#F4E7D6',
+  themeColor: '#F5F3EC',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

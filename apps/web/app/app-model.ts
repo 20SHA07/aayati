@@ -73,12 +73,14 @@ export type Preferences = {
   voiceDiagnostics: boolean;
   /** Opt-in engine that tracks the known text word by word instead of transcribing phrases. */
   followEngine: boolean;
+  followDefaultVersion: number;
   /** With the word-by-word engine and hidden words: show each word letter by letter as it is recited, not all at once. */
   letterReveal: boolean;
   rawMicrophone: boolean;
   developerMode: boolean;
   language: string;
   theme: 'Auto' | 'Light' | 'Dark';
+  themeDefaultVersion: number;
   readingLayout: 'Book' | 'Quran Text' | 'Translation / Transliteration';
   mushafScript: string;
   translationId: string;
@@ -117,12 +119,14 @@ export const defaultPreferences: Preferences = {
   saveAudio: false,
   allowTraining: false,
   voiceDiagnostics: false,
-  followEngine: false,
+  followEngine: true,
+  followDefaultVersion: 1,
   letterReveal: true,
   rawMicrophone: false,
   developerMode: false,
   language: 'English',
-  theme: 'Auto',
+  theme: 'Light',
+  themeDefaultVersion: 1,
   readingLayout: 'Book',
   mushafScript: 'qpc-v1',
   translationId: 'quran-en',

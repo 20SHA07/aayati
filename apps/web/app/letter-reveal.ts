@@ -3,7 +3,7 @@
 // The follow engine reports, for each word, when the model committed to each
 // part of it (`marks`: audio seconds and the share of the word's letters said
 // by then). That arrives about a second after the sound and in bursts, so it
-// is replayed here on a clock of its own: at the reciter's pace, catching up
+// is replayed here as a quick sweep of its own, catching up
 // when it falls behind, and never ahead of what the engine has heard.
 //
 // Pure logic with no DOM or timers: the reader calls `advance` from an
@@ -24,11 +24,11 @@ export interface LetterFrame {
 
 export const LETTER_TUNING = Object.freeze({
   // A token's letters are spread from when it began to when the next began, at most this long.
-  tokenSeconds: 0.8,
+  tokenSeconds: 0.3,
   // ...or this long when nothing after it is known yet.
-  lastTokenSeconds: 0.45,
+  lastTokenSeconds: 0.18,
   // Behind by more than this, play faster (up to maxRate) to catch up.
-  catchUpSeconds: 0.4, catchUpGain: 2, maxRate: 4,
+  catchUpSeconds: 0.15, catchUpGain: 4, maxRate: 6,
   // A completed word is never held back longer than this (wall-clock seconds).
   holdSeconds: 5,
   // Silent stretches are skipped once the next sound is this close.

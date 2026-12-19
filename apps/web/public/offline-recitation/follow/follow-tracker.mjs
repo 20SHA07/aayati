@@ -104,7 +104,14 @@ export class Follower {
       };
     };
     const out = { reached: [], position: this.position, inside: result.insideWord == null ? null : first + result.insideWord, insideFraction: result.insideFraction, voiced, wentBack: false,
-      evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null) };
+      evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null),
+      // What the model itself reads in the audio after `time`, and how sure it is.
+      heardSince: (time) => {
+        const from = Math.max(0, Math.round((time - windowStart) / FRAME_SECONDS));
+        let sum = 0, count = 0;
+        for (let t = from; t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) { sum += scores.best[t]; count += 1; }
+        return { words: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, from, frames - 1), sure: count ? sum / count : -Infinity };
+      } };
     // A leap over several words nobody was heard saying: wait to see it again.
     let leaping = false;
     if (done > this.position) {
@@ -195,6 +202,19 @@ export class Follower {
   }
 }
 
+// One letter added, dropped or changed: close enough to be the model's own slip.
+function withinOneEdit(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i += 1;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+
+/** `heard` is `form`, or the beginning or end of it, give or take a letter. */
+export function soundsLike(heard, forms) {
+  return forms.some((form) => form.startsWith(heard) || form.endsWith(heard) || (form.length >= 4 && (withinOneEdit(heard, form) || heard.startsWith(form))));
+}
+
 // Same letters-only reduction the reader applies to Quran words
 // (normalizeArabic in @hifz/recitation-core); a test keeps the two equal.
 const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭ]/g;
@@ -251,11 +271,44 @@ export class FollowSession {
     this.worstFit = options.worstFit ?? -0.8;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
+    // A wrong last word is reported at a pause, or after this many updates.
+    this.strayUpdates = options.strayUpdates ?? 4;
+    this.strayMinSure = options.strayMinSure ?? -0.6;
     this.utterance = 0;
     this.words = [];              // current utterance: { ordinal, time, fit, heard, settled }
     this.lastText = null;
     this.quiet = 0;
     this.freeText = '';
+    this.stray = null;            // a word said that is not the next one: { position, word, seen, reported }
+  }
+
+  /**
+   * The follower only moves on words that fit, so a wrong word with nothing
+   * after it would otherwise just leave it waiting. Read what was said after the
+   * last word credited: once a word that is neither a repeat nor the next one
+   * stays there, report it in the expected word's place.
+   */
+  checkStray(update, results, paused) {
+    const { follower } = this;
+    if (this.stray && this.stray.position !== follower.position) this.stray = null;
+    if (update?.heardSince && follower.heardUntil !== null && !update.reached.length) {
+      const forms = (ordinal) => follower.forms[ordinal - follower.base] ?? [];
+      const said = [];
+      for (let ordinal = follower.position - 10; ordinal <= follower.position; ordinal += 1) said.push(...forms(ordinal));
+      const ahead = [1, 2, 3].flatMap((step) => forms(follower.position + step));
+      const { words, sure } = update.heardSince(follower.heardUntil);
+      const word = words.find((heard) => heard.length >= 3 && !soundsLike(heard, said));
+      if (word && sure > this.strayMinSure && !soundsLike(word, ahead)) {
+        this.stray = { position: follower.position, word, seen: (this.stray?.seen ?? 0) + 1, reported: this.stray?.reported ?? false };
+      } else if (this.stray && !this.stray.reported) this.stray = null;
+    }
+    const stray = this.stray;
+    if (!stray || stray.reported || stray.seen < 2 || !(paused || stray.seen >= this.strayUpdates)) return;
+    for (const item of this.words) item.settled = true;
+    this.emit(results, this.words, true); this.words = [];
+    results.push({ text: stray.word, isFinal: true, wrongAt: stray.position + 1, utteranceId: this.utterance, words: [{ ordinal: stray.position + 1, fit: this.skipThreshold, sure: 0, worst: 0, heard: stray.word, flagged: true }] });
+    this.utterance += 1; this.lastText = null;
+    stray.reported = true;
   }
 
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
@@ -315,6 +368,7 @@ export class FollowSession {
       this.words = this.words.slice(ready);
     }
     if (this.words.length) this.emit(results, this.words, false);
+    this.checkStray(update, results, paused);
     return { results, update };
   }
 
@@ -326,6 +380,7 @@ export class FollowSession {
       for (const word of this.words) word.settled = true;
       this.emit(results, this.words, true); this.words = [];
     }
+    this.checkStray(null, results, true);
     return results;
   }
 
@@ -334,6 +389,7 @@ export class FollowSession {
     const results = [];
     for (const word of this.words) word.settled = true;
     this.emit(results, this.words, true); this.words = [];
+    this.checkStray(null, results, true);
     return results;
   }
 }

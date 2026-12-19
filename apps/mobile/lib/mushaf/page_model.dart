@@ -15,6 +15,7 @@ class MushafWord {
     required this.lineNumber,
     required this.chapterId,
     required this.verseId,
+    this.fontPage,
   });
 
   /// Page-file global id (not the canonical word ordinal — use [wordKey]).
@@ -26,6 +27,9 @@ class MushafWord {
   final int lineNumber;  // 1..15
   final int chapterId;
   final int verseId;
+
+  /// Set when the glyph lives in another page's font (tajweed font script).
+  final int? fontPage;
 
   bool get isWord => charType == 'word';
   bool get isEndMarker => charType == 'end';
@@ -40,6 +44,7 @@ class MushafWord {
         lineNumber: (json['lineNumber'] as num).toInt(),
         chapterId: (json['chapterId'] as num).toInt(),
         verseId: (json['verseId'] as num).toInt(),
+        fontPage: (json['fontPage'] as num?)?.toInt(),
       );
 }
 

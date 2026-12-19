@@ -7,7 +7,7 @@ import type { LetterMessage } from './letter-reveal.ts';
 import { prepareRecitationAudio } from './recitation-audio-start.js';
 
 export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
-export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; tailSamples?: number };
+export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; wrongAt?: number; tailSamples?: number };
 export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void; downloadNow: () => void };
 export type RecordingFlag = { wordKey: string; atSeconds: number };
 export type VoiceRecordingTake = { wav: Uint8Array; seconds: number; flags: RecordingFlag[] };
@@ -56,12 +56,12 @@ export class RecitationResultGate {
     if (signature === this.current.signature) return null;
     this.current.signature = signature;
     this.current.final = message.isFinal;
-    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(message.isFinal && typeof message.tailSamples === 'number' ? { tailSamples: message.tailSamples } : {}) };
+    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(message.isFinal && typeof message.tailSamples === 'number' ? { tailSamples: message.tailSamples } : {}), ...(typeof message.wrongAt === 'number' ? { wrongAt: message.wrongAt } : {}) };
   }
 }
 
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
-export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onAudio?: (samples: Float32Array, sessionId: string) => void; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
+export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onAudio?: (samples: Float32Array, sessionId: string) => void; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null; hold: boolean }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
   const [desktopMode, setDesktopMode] = useState(false);
   const [desktopAvailable, setDesktopAvailable] = useState(false);
@@ -95,6 +95,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   const generationRef = useRef(0);
   const resultGateRef = useRef(new RecitationResultGate());
   const sequenceRef = useRef(0);
+  const captureSessionRef = useRef<string | null>(null);
   const pendingRef = useRef(new Map<number, number>());
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flushRef = useRef<(() => void) | null>(null);
@@ -224,7 +225,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, words: message.words as LetterMessage['words'] });
     } else if (message.type === 'cursor' && sessionRef.current && message.sessionId === sessionRef.current) {
       // Where the reciter probably is now, ahead of the confirmed words.
-      if (typeof message.ordinal === 'number') optionsRef.current.onCursor?.({ ordinal: message.ordinal, dueIn: typeof message.dueIn === 'number' ? message.dueIn : null });
+      if (typeof message.ordinal === 'number') optionsRef.current.onCursor?.({ ordinal: message.ordinal, dueIn: typeof message.dueIn === 'number' ? message.dueIn : null, hold: (message as { hold?: boolean }).hold === true });
     } else if (message.type === 'jump' && sessionRef.current && message.sessionId === sessionRef.current) {
       if (typeof message.here === 'number' && typeof message.start === 'number') optionsRef.current.onJump?.({ here: message.here, start: message.start, completed: typeof message.completed === 'number' ? message.completed : message.start });
     } else if (message.type === 'diagnostic') {
@@ -288,7 +289,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     if (generation !== generationRef.current || contextRef.current !== context || !activeRef.current) return null;
     const capture = new AudioWorkletNode(context, 'recitation-capture', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
     captureRef.current = capture;
-    const sessionId = crypto.randomUUID(); sessionRef.current = sessionId;
+    const sessionId = crypto.randomUUID(); sessionRef.current = sessionId; captureSessionRef.current = sessionId;
     resultGateRef.current.begin(sessionId); sequenceRef.current = 0; pendingRef.current.clear();
     const recording = optionsRef.current.diagnostics === true || optionsRef.current.developerMode === true;
     if (recording) {
@@ -317,7 +318,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       if (data.type === 'flushed') { if (captureRef.current === capture) flushRef.current?.(); return; }
       // A stop retires asynchronous starts immediately, but this exact capture
       // may still be draining its final PCM before the worker's stop command.
-      if (sessionRef.current !== sessionId || data.type !== 'audio') return;
+      // reseat() swaps the session id under a live capture, so read it per packet.
+      const sessionId = sessionRef.current;
+      if (!sessionId || captureSessionRef.current !== sessionId || data.type !== 'audio') return;
       const samples = data.samples;
       if (!(samples instanceof Float32Array) || !samples.length || samples.length > 16000) {
         fail('The microphone supplied an invalid audio packet. Restart recitation to continue.');
@@ -392,6 +395,23 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       return false;
     }
   }, [status, closeMicrophone, fail, openAudioContext, createCapture]);
+
+  /** Start a fresh recognition session on the microphone that is already open:
+   * no permission prompt, audio-context rebuild or wait for the old session's
+   * last transcript. The worker's `start` replaces its session, so the old
+   * session's audio and results are simply dropped. Returns false when there is
+   * no live microphone session to reuse (the caller then stops and starts). */
+  const reseat = useCallback((): boolean => {
+    if (!workerRef.current || status !== 'listening' || !sessionRef.current || !captureRef.current || !streamRef.current
+      || stopRequestRef.current || startingRef.current || sampleSourceRef.current) return false;
+    const sessionId = crypto.randomUUID();
+    sessionRef.current = sessionId; captureSessionRef.current = sessionId;
+    resultGateRef.current.begin(sessionId); sequenceRef.current = 0; pendingRef.current.clear();
+    const recording = optionsRef.current.diagnostics === true || optionsRef.current.developerMode === true;
+    workerRef.current.postMessage({ type: 'start', sessionId, ...(recording ? { diagnostics: true } : {}), ...(optionsRef.current.followEngine === true ? { engine: 'follow' } : {}) });
+    setTranscript('');
+    return true;
+  }, [status]);
 
   const stop = useCallback((immediate = false): Promise<void> => {
     if (stopRequestRef.current) {
@@ -615,5 +635,5 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   }, [status, followWanted, desktopMode]);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
-  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect, queuedSamples };
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect, queuedSamples };
 }

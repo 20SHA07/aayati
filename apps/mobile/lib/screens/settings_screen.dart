@@ -512,7 +512,7 @@ class MushafSettings extends StatelessWidget {
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
         child: Text(
-            'Tajweed colours show in the Quran Text layout, not in the Book layout’s calligraphy.'),
+            'For colours on the printed page, turn on Tajweed Quran under Marking.'),
       ),
       _Toggle(
         title: 'Show translation',
@@ -603,9 +603,20 @@ class MarkingSettings extends StatelessWidget {
   Widget build(BuildContext context) {
     return _scaffold('Marking', [
       _Toggle(
+        title: 'Tajweed Quran',
+        subtitle:
+            'Read from the printed tajweed mushaf, with each rule in its own colour (Book layout).',
+        value: prefs.mushafScript == 'qpc-v4-tajweed',
+        onChanged: (v) {
+          prefs.mushafScript = v ? 'qpc-v4-tajweed' : 'qpc-v1';
+          prefs.save();
+          saveSelectedScript(prefs.mushafScript);
+        },
+      ),
+      _Toggle(
         title: 'Show Tajweed colors',
         subtitle:
-            'Colour the recitation rules in the Arabic text (Quran Text layout).',
+            'Colour the recitation rules in the Arabic text.',
         value: prefs.tajweedColors,
         onChanged: (v) {
           prefs.tajweedColors = v;
