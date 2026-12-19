@@ -22,7 +22,7 @@ test('the Next config isolates the home page and every other path', () => {
 
 test('the dev server sends the same two headers', () => {
   const text = read('vite.config.ts');
-  assert.ok(text.includes("'Cross-Origin-Opener-Policy', 'same-origin'") && text.includes("'Cross-Origin-Embedder-Policy', 'credentialless'"));
+  assert.ok(text.includes("'Cross-Origin-Opener-Policy', 'same-origin'") && text.includes("'Cross-Origin-Embedder-Policy', safari ? 'require-corp' : 'credentialless'"));
 });
 
 test('the voice worker only uses threads after checking they can start', () => {

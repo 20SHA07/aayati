@@ -73,7 +73,7 @@ export function ReaderPracticeSheet({ reference, preferences, updatePreferences,
     if (!voiceAvailable || !speedAvailable) { setError('Choose an available voice and reading speed before listening.'); return; }
     const queue = buildListeningQueue({ ...range, verseRepeats, rangeRepeats, gapSeconds });
     const run = runRef.current;
-    const audio = new Audio(); audio.preload = 'auto'; audioRef.current = audio;
+    const audio = new Audio(); audio.crossOrigin = 'anonymous'; audio.preload = 'auto'; audioRef.current = audio;
     setListening(true);
     async function play(index: number) {
       if (run !== runRef.current || !mountedRef.current) return;
