@@ -1,11 +1,11 @@
 {
-  "name": "Hifz — Quran memorization companion",
-  "short_name": "Hifz",
+  "name": "Aayati — Your companion on your Quran journey",
+  "short_name": "Aayati",
   "description": "A privacy-first Quran memorization, revision, recitation, and study companion.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#121214",
-  "theme_color": "#121214",
+  "background_color": "#F4E7D6",
+  "theme_color": "#006038",
   "lang": "en",
   "dir": "ltr",
   "categories": ["education", "lifestyle"]
