@@ -50,6 +50,7 @@ class HomeScreen extends StatelessWidget {
     required this.onListen,
     required this.onOpenReview,
     required this.onOpenSettings,
+    required this.onToggleTheme,
     required this.onResumeSession,
     required this.onReaderAt,
     required this.onTabChange,
@@ -63,6 +64,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onListen;
   final VoidCallback onOpenReview;
   final VoidCallback onOpenSettings;
+  final VoidCallback onToggleTheme;
   final ValueChanged<Json> onResumeSession;
   final void Function(int chapter, int verse) onReaderAt;
   final ValueChanged<int> onTabChange;
@@ -125,6 +127,15 @@ class HomeScreen extends StatelessWidget {
                       DateCaption(now),
                     ],
                   ),
+                ),
+                IconButton(
+                  tooltip: Theme.of(context).brightness == Brightness.dark
+                      ? 'Light mode'
+                      : 'Dark mode',
+                  icon: Icon(Theme.of(context).brightness == Brightness.dark
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined),
+                  onPressed: onToggleTheme,
                 ),
                 IconButton(
                   tooltip: 'Account',

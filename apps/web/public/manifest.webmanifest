@@ -4,8 +4,8 @@
   "description": "A privacy-first Quran memorization, revision, recitation, and study companion.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F4E7D6",
-  "theme_color": "#006038",
+  "background_color": "#F5F3EC",
+  "theme_color": "#3F6F52",
   "lang": "en",
   "dir": "ltr",
   "categories": ["education", "lifestyle"]

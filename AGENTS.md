@@ -173,6 +173,17 @@ upstream renumbered its codepoints (glyph inserted at U+FB90). Afterwards run
   `pages/*.json` per-word `indopak` strings, not the differently-segmented
   `indopak-word-by-word` files.
 
+## Tajweed colour font (packages/quran-data)
+
+```sh
+npm run fetch:tajweed-font -w @hifz/quran-data   # 604 fonts + page JSON, ~62 MB
+node apps/web/scripts/sync-shared-assets.mjs     # mirror into apps/web/public
+```
+
+The fonts and page JSON for the `qpc-v4-tajweed` mushaf script are committed
+(licence confirmed by the project owner, 2026-12-19). Re-run only to rebuild
+them; font hashes are pinned in `scripts/tajweed-font.sha256.json`.
+
 ## Mobile app (apps/mobile, Flutter `hifz_mobile`)
 
 Requires Flutter stable on PATH (`C:\Users\shaha\dev\flutter\bin`),

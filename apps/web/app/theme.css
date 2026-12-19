@@ -2,38 +2,38 @@
    :root carries the dark theme (the app's historical default); .theme-light
    overrides it. Every component colour must come from this table. */
 :root {
-  --bg: #0b1612;
-  --bg-deep: #08110d;
-  --surface: #12201a;
-  --surface-2: #182a22;
-  --surface-3: #223a2f;
-  --line: #223a2f;
-  --line-soft: #182a22;
-  --hairline: rgba(76, 192, 138, .35);
-  --text: #f3ebdd;
-  --text-2: #d3cbb9;
-  --muted: #9aa899;
-  --accent: #4cc08a;
-  --accent-ink: #04200f;
-  --accent-soft: #123526;
+  --bg: #131714;
+  --bg-deep: #0f120f;
+  --surface: #1b211d;
+  --surface-2: #232b25;
+  --surface-3: #2f3a32;
+  --line: #2f3a32;
+  --line-soft: #232b25;
+  --hairline: rgba(157, 199, 166, .35);
+  --text: #ebeae2;
+  --text-2: #c9cabf;
+  --muted: #99a299;
+  --accent: #9dc7a6;
+  --accent-ink: #14241a;
+  --accent-soft: #24332a;
   --gold: #d9b25a;
   --gold-soft: #2b2412;
   --danger: #ff8f8f;
   --danger-soft: #2e1a1a;
-  --focus: #4cc08a;
+  --focus: #9dc7a6;
   --shadow: 0 10px 30px rgba(0, 0, 0, .45);
   /* Mushaf page surface (reader). */
-  --page-bg: #0b1612;
-  --page-text: #f3ebdd;
+  --page-bg: #131714;
+  --page-text: #ebeae2;
   /* Reader chrome (header chip, current-ayah band, deck pills, mic FAB). */
-  --reader-chrome: #0b1612;
+  --reader-chrome: #131714;
   --font-quran: 'UthmanicHafs', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
-  --reader-chip: #12201a;
-  --reader-chip-text: #f3ebdd;
-  --reader-chip-sub: #b3bfb0;
-  --reader-band: #182a22;
-  --mic-fab: #4cc08a;
-  --mic-fab-ink: #04200f;
+  --reader-chip: #1b211d;
+  --reader-chip-text: #ebeae2;
+  --reader-chip-sub: #b0b8ae;
+  --reader-band: #232b25;
+  --mic-fab: #9dc7a6;
+  --mic-fab-ink: #14241a;
   /* Channel tokens for translucent scrims/highlights. */
   --black: 0 0 0;
   --white: 255 255 255;
@@ -44,8 +44,8 @@
   --r-xl: 28px;
   /* Liquid glass: translucent chrome over the page. */
   --glass-blur: 18px;
-  --glass-bg: rgb(18 32 26 / .62);
-  --glass-bg-strong: rgb(18 32 26 / .82);
+  --glass-bg: rgb(27 33 29 / .62);
+  --glass-bg-strong: rgb(27 33 29 / .82);
   --glass-edge: rgb(255 255 255 / .08);
   --glass-edge-top: rgb(255 255 255 / .14);
   --glass-shadow: 0 12px 40px rgb(0 0 0 / .45), inset 0 1px 0 var(--glass-edge-top);
@@ -53,28 +53,28 @@
 }
 
 .theme-light {
-  --bg: #f4e7d6;
-  --bg-deep: #ecdcc6;
-  --surface: #fff9f0;
-  --surface-2: #f8eddd;
-  --surface-3: #ecdcc6;
-  --line: #dccbb2;
-  --line-soft: #e9dcc7;
-  --hairline: rgba(0, 96, 56, .4);
-  --text: #14261c;
-  --text-2: #3f5247;
-  --muted: #66766b;
-  --accent: #006038;
-  --accent-ink: #ffffff;
-  --accent-soft: #d6e7da;
-  --gold: #a87c26;
-  --gold-soft: #f3e4c0;
+  --bg: #f5f3ec;
+  --bg-deep: #ebe8de;
+  --surface: #fcfbf7;
+  --surface-2: #f1efe7;
+  --surface-3: #ebe8de;
+  --line: #d9d5c7;
+  --line-soft: #e4e1d5;
+  --hairline: rgba(63, 111, 82, .4);
+  --text: #2c302b;
+  --text-2: #474d45;
+  --muted: #686b63;
+  --accent: #3f6f52;
+  --accent-ink: #fcfbf7;
+  --accent-soft: #dfe8df;
+  --gold: #96793a;
+  --gold-soft: #efe7cf;
   --danger: #a63a3a;
   --danger-soft: #f6e0de;
-  --focus: #006038;
-  --shadow: 0 10px 30px rgba(60, 40, 20, .10);
-  --page-bg: #fffcf6;
-  --page-text: #14261c;
+  --focus: #3f6f52;
+  --shadow: 0 10px 30px rgba(50, 55, 40, .10);
+  --page-bg: #fcfbf7;
+  --page-text: #2c302b;
   --reader-chrome: var(--surface);
   --reader-chip: var(--surface-3);
   --reader-chip-text: var(--text);
@@ -83,13 +83,13 @@
   --mic-fab: var(--accent);
   --mic-fab-ink: #fff;
   --scrim: rgb(var(--black) / .45);
-  /* Liquid glass: frosted panes over the parchment surface. */
+  /* Liquid glass: frosted panes over the paper surface. */
   --glass-blur: 18px;
-  --glass-bg: rgb(255 250 242 / .72);
-  --glass-bg-strong: rgb(255 250 242 / .88);
-  --glass-edge: rgb(60 40 20 / .10);
+  --glass-bg: rgb(252 251 247 / .72);
+  --glass-bg-strong: rgb(252 251 247 / .88);
+  --glass-edge: rgb(50 55 40 / .10);
   --glass-edge-top: rgb(255 255 255 / .65);
-  --glass-shadow: 0 12px 40px rgb(60 40 20 / .12), inset 0 1px 0 var(--glass-edge-top);
+  --glass-shadow: 0 12px 40px rgb(50 55 40 / .12), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: light;
 }
 

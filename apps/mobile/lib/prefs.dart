@@ -66,7 +66,7 @@ class AppPrefs extends ChangeNotifier {
 
   // Appearance
   String language = 'English';
-  AppTheme theme = AppTheme.auto;
+  AppTheme theme = AppTheme.light;
 
   // Notifications (preference is stored; scheduling is not connected)
   bool streakReminder = false;
@@ -177,6 +177,10 @@ class AppPrefs extends ChangeNotifier {
       'Dark' => AppTheme.dark,
       _ => AppTheme.auto,
     };
+    // Light became the default; move an inherited 'Auto' over once.
+    if (json['themeDefaultVersion'] != 1 && theme == AppTheme.auto) {
+      theme = AppTheme.light;
+    }
     streakReminder = b('streakReminder', streakReminder);
     voiceDiagnostics = b('voiceDiagnostics', voiceDiagnostics);
     rawMicrophone = b('rawMicrophone', rawMicrophone);
@@ -205,6 +209,7 @@ class AppPrefs extends ChangeNotifier {
         'readingMode': readingMode == ReadingMode.text ? 'text' : 'book',
         'mushafScript': mushafScript,
         'tajweedColors': tajweedColors,
+        'themeDefaultVersion': 1,
         'showTranslation': showTranslation,
         'translationId': translationId,
         'tafsirId': tafsirId,

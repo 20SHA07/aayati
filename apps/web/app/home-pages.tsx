@@ -20,6 +20,8 @@ import {
   Sparkles,
   UserCircle2,
   X,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { chapters } from './data';
 import type { HomeTab, ManualSession } from './app-model';
@@ -68,6 +70,8 @@ type HomePagesProps = {
   onTabChange: (tab: HomeTab) => void;
   onAccount: () => void;
   onSettings: () => void;
+  darkMode: boolean;
+  onToggleTheme: () => void;
   onReader: () => void;
   onPractice?: () => void;
   onStreak: () => void;
@@ -128,12 +132,13 @@ function HomeDialog({ title, children, onClose }: { title: string; children: Rea
   return <dialog ref={dialog} className={`home-dialog ${closing ? 'closing' : ''}`} aria-label={title} onCancel={(event) => { event.preventDefault(); requestClose(); }} onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }} onAnimationEnd={(event) => { if (closing && event.target === dialog.current) { if (closeTimer.current) clearTimeout(closeTimer.current); closeRef.current(); } }}><div className="home-dialog-content"><header><h2>{title}</h2><button type="button" aria-label="Close" onClick={requestClose}><X aria-hidden="true" size={22} /></button></header>{children}</div></dialog>;
 }
 
-function HomeHeader({ onAccount, onSettings }: Pick<HomePagesProps, 'onAccount' | 'onSettings'>) {
+function HomeHeader({ onAccount, onSettings, darkMode, onToggleTheme }: Pick<HomePagesProps, 'onAccount' | 'onSettings' | 'darkMode' | 'onToggleTheme'>) {
   return (
     <header className="home-header">
       <div className="header-controls">
         <span className="header-spacer" />
-        <button className="icon-btn" type="button" aria-label="Account" onClick={onAccount}><UserCircle2 aria-hidden="true" size={21} /></button>
+        <button className="icon-btn" type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'} onClick={onToggleTheme}>{darkMode ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}</button>
+          <button className="icon-btn" type="button" aria-label="Account" onClick={onAccount}><UserCircle2 aria-hidden="true" size={21} /></button>
         <button className="icon-btn" type="button" aria-label="Settings" onClick={onSettings}><Settings aria-hidden="true" size={20} /></button>
       </div>
     </header>
@@ -268,7 +273,7 @@ export function HomePages(props: HomePagesProps) {
   const sessionData = { sessions, stats, now };
   return (
     <>
-      {props.activeTab !== 'Home' ? <HomeHeader onAccount={props.onAccount} onSettings={props.onSettings} /> : null}
+      {props.activeTab !== 'Home' ? <HomeHeader onAccount={props.onAccount} onSettings={props.onSettings} darkMode={props.darkMode} onToggleTheme={props.onToggleTheme} /> : null}
       <div id="home-tab-panel" role="tabpanel" aria-label={props.activeTab} key={props.activeTab}>
       {storageError ? <p className="home-storage-warning" role="alert">{storageError}</p> : null}
       {!ready ? <p className="home-storage-loading" role="status">Loading your saved practice…</p> : null}

@@ -154,6 +154,11 @@ class HomeShellState extends State<HomeShell> {
         onRecite: openReader,
         onListen: () => openReaderAt(1, 1),
         onOpenReview: () => _openReview(context),
+        onToggleTheme: () {
+          final dark = Theme.of(context).brightness == Brightness.dark;
+          widget.prefs.theme = dark ? AppTheme.light : AppTheme.dark;
+          widget.prefs.save();
+        },
         onOpenSettings: () => pushRoute(
             context, (_) => SettingsScreen(prefs: widget.prefs)),
         onResumeSession: (session) => openReader(resume: session),

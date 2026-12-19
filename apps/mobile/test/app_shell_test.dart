@@ -57,7 +57,7 @@ void main() {
       file.writeAsStringSync('{not json');
       final prefs = AppPrefs.at(file);
       await prefs.load();
-      expect(prefs.theme, AppTheme.auto);
+      expect(prefs.theme, AppTheme.light);
       expect(prefs.hiddenVerses, isTrue);
       expect(prefs.autoFindStart, isTrue);
     });

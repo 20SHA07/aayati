@@ -77,6 +77,7 @@ export type Preferences = {
   developerMode: boolean;
   language: string;
   theme: 'Auto' | 'Light' | 'Dark';
+  themeDefaultVersion: number;
   readingLayout: 'Book' | 'Quran Text' | 'Translation / Transliteration';
   mushafScript: string;
   translationId: string;
@@ -119,7 +120,8 @@ export const defaultPreferences: Preferences = {
   rawMicrophone: false,
   developerMode: false,
   language: 'English',
-  theme: 'Auto',
+  theme: 'Light',
+  themeDefaultVersion: 1,
   readingLayout: 'Book',
   mushafScript: 'qpc-v1',
   translationId: 'quran-en',
