@@ -2,38 +2,38 @@
    :root carries the dark theme (the app's historical default); .theme-light
    overrides it. Every component colour must come from this table. */
 :root {
-  --bg: #0e1113;
-  --bg-deep: #0a0c0e;
-  --surface: #171b1e;
-  --surface-2: #1e2327;
-  --surface-3: #2a3237;
-  --line: #2a3237;
-  --line-soft: #20262a;
-  --hairline: rgba(90, 169, 255, .35);
-  --text: #f1f4f5;
-  --text-2: #c7d0d5;
-  --muted: #9aa5ab;
-  --accent: #5aa9ff;
-  --accent-ink: #04203f;
-  --accent-soft: #12294a;
-  --gold: #ffb28a;
-  --gold-soft: #2b1f17;
+  --bg: #0b1612;
+  --bg-deep: #08110d;
+  --surface: #12201a;
+  --surface-2: #182a22;
+  --surface-3: #223a2f;
+  --line: #223a2f;
+  --line-soft: #182a22;
+  --hairline: rgba(76, 192, 138, .35);
+  --text: #f3ebdd;
+  --text-2: #d3cbb9;
+  --muted: #9aa899;
+  --accent: #4cc08a;
+  --accent-ink: #04200f;
+  --accent-soft: #123526;
+  --gold: #d9b25a;
+  --gold-soft: #2b2412;
   --danger: #ff8f8f;
   --danger-soft: #2e1a1a;
-  --focus: #5aa9ff;
+  --focus: #4cc08a;
   --shadow: 0 10px 30px rgba(0, 0, 0, .45);
   /* Mushaf page surface (reader). */
-  --page-bg: #0e1113;
-  --page-text: #f1f4f5;
+  --page-bg: #0b1612;
+  --page-text: #f3ebdd;
   /* Reader chrome (header chip, current-ayah band, deck pills, mic FAB). */
-  --reader-chrome: #0e1113;
+  --reader-chrome: #0b1612;
   --font-quran: 'UthmanicHafs', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
-  --reader-chip: #171b1e;
-  --reader-chip-text: #f1f4f5;
-  --reader-chip-sub: #b4bec4;
-  --reader-band: #1e2327;
-  --mic-fab: #5aa9ff;
-  --mic-fab-ink: #04203f;
+  --reader-chip: #12201a;
+  --reader-chip-text: #f3ebdd;
+  --reader-chip-sub: #b3bfb0;
+  --reader-band: #182a22;
+  --mic-fab: #4cc08a;
+  --mic-fab-ink: #04200f;
   /* Channel tokens for translucent scrims/highlights. */
   --black: 0 0 0;
   --white: 255 255 255;
@@ -44,8 +44,8 @@
   --r-xl: 28px;
   /* Liquid glass: translucent chrome over the page. */
   --glass-blur: 18px;
-  --glass-bg: rgb(23 27 30 / .62);
-  --glass-bg-strong: rgb(23 27 30 / .82);
+  --glass-bg: rgb(18 32 26 / .62);
+  --glass-bg-strong: rgb(18 32 26 / .82);
   --glass-edge: rgb(255 255 255 / .08);
   --glass-edge-top: rgb(255 255 255 / .14);
   --glass-shadow: 0 12px 40px rgb(0 0 0 / .45), inset 0 1px 0 var(--glass-edge-top);
@@ -53,28 +53,28 @@
 }
 
 .theme-light {
-  --bg: #f3f5f7;
-  --bg-deep: #e9edf1;
-  --surface: #ffffff;
-  --surface-2: #f0f3f6;
-  --surface-3: #e2e7ec;
-  --line: #d5dbe1;
-  --line-soft: #e6eaee;
-  --hairline: rgba(31, 111, 209, .4);
-  --text: #14191d;
-  --text-2: #47525a;
-  --muted: #66727a;
-  --accent: #1f6fd1;
+  --bg: #f4e7d6;
+  --bg-deep: #ecdcc6;
+  --surface: #fff9f0;
+  --surface-2: #f8eddd;
+  --surface-3: #ecdcc6;
+  --line: #dccbb2;
+  --line-soft: #e9dcc7;
+  --hairline: rgba(0, 96, 56, .4);
+  --text: #14261c;
+  --text-2: #3f5247;
+  --muted: #66766b;
+  --accent: #006038;
   --accent-ink: #ffffff;
-  --accent-soft: #dbe9fb;
-  --gold: #b3541e;
-  --gold-soft: #fbe9dd;
+  --accent-soft: #d6e7da;
+  --gold: #a87c26;
+  --gold-soft: #f3e4c0;
   --danger: #a63a3a;
   --danger-soft: #f6e0de;
-  --focus: #1f6fd1;
-  --shadow: 0 10px 30px rgba(20, 30, 45, .10);
-  --page-bg: #ffffff;
-  --page-text: #14191d;
+  --focus: #006038;
+  --shadow: 0 10px 30px rgba(60, 40, 20, .10);
+  --page-bg: #fffcf6;
+  --page-text: #14261c;
   --reader-chrome: var(--surface);
   --reader-chip: var(--surface-3);
   --reader-chip-text: var(--text);
@@ -85,11 +85,11 @@
   --scrim: rgb(var(--black) / .45);
   /* Liquid glass: frosted panes over the parchment surface. */
   --glass-blur: 18px;
-  --glass-bg: rgb(255 255 255 / .72);
-  --glass-bg-strong: rgb(255 255 255 / .88);
-  --glass-edge: rgb(20 30 45 / .10);
+  --glass-bg: rgb(255 250 242 / .72);
+  --glass-bg-strong: rgb(255 250 242 / .88);
+  --glass-edge: rgb(60 40 20 / .10);
   --glass-edge-top: rgb(255 255 255 / .65);
-  --glass-shadow: 0 12px 40px rgb(20 30 45 / .12), inset 0 1px 0 var(--glass-edge-top);
+  --glass-shadow: 0 12px 40px rgb(60 40 20 / .12), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: light;
 }
 

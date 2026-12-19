@@ -126,11 +126,34 @@
 /* The timer chip keeps just the time; "on device" is in the status line. */
 .reader-metrics .recitation-timer small { display: none; }
 
-/* The "move to this place?" prompt: the hold bar with two answers. */
-.reader-jump-prompt b { color: var(--accent); }
-.reader-jump-prompt > .reader-jump-actions { display: flex; gap: 8px; }
-.reader-jump-prompt > .reader-jump-actions > button.primary { background: var(--accent); color: var(--accent-ink); }
-.reader-jump-prompt { background: var(--glass-bg-strong); border-color: color-mix(in srgb, var(--accent) 45%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+/* The "move to this place?" prompt: a calm, accent-tinted bar with two answers. */
+.app-root.app-root .reader-jump-prompt {
+  gap: 14px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--gl-edge, transparent));
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--glass-bg-strong);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .07);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+.reader-jump-prompt > span:first-child { flex: 1 1 auto; gap: 3px; }
+.reader-jump-prompt b { color: var(--text); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+.reader-jump-prompt small { line-height: 1.35; }
+.reader-jump-prompt > .reader-jump-actions { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+.reader-jump-prompt > .reader-jump-actions > button {
+  min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  background: transparent; color: var(--muted);
+}
+.reader-jump-prompt > .reader-jump-actions > button:hover { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+.reader-jump-prompt > .reader-jump-actions > button.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 35%, transparent); }
+.reader-jump-prompt > .reader-jump-actions > button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, white); color: var(--accent-ink); }
+@media (max-width: 520px) {
+  .reader-jump-prompt { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+  .reader-jump-prompt > .reader-jump-actions { justify-content: flex-end; }
+  .reader-jump-prompt > .reader-jump-actions > button { flex: 1 1 0; }
+}
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .reader-deck { background: var(--glass-bg-strong); }

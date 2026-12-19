@@ -91,7 +91,7 @@ function harness() {
 function productionRoutes(app) {
   app.route('/quran-reference-v1.json', '{}', { headers: { 'Content-Type': 'application/json' } });
   app.route('/mushaf-manifest.json', '{}', { headers: { 'Content-Type': 'application/json' } });
-  app.route('/', '<!doctype html><html><head><link rel="stylesheet" href="/_next/static/css/main.css"></head><body>Hifz<script src="/_next/static/chunks/entry.js"></script></body></html>', { headers: { 'Content-Type': 'text/html' } });
+  app.route('/', '<!doctype html><html><head><link rel="stylesheet" href="/_next/static/css/main.css"></head><body>Aayati<script src="/_next/static/chunks/entry.js"></script></body></html>', { headers: { 'Content-Type': 'text/html' } });
   app.route('/manifest.webmanifest', '{}', { headers: { 'Content-Type': 'application/manifest+json' } });
   app.route('/_next/static/chunks/entry.js', 'import { start } from "./reader.js"; start();');
   app.route('/_next/static/chunks/reader.js', 'export function start() {}');
@@ -151,7 +151,7 @@ test('prepare caches the production shell, transitive JS, CSS font and recogniti
   app.offline = true;
   const response = await app.fetch('/', { navigate: true });
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Hifz<script/);
+  assert.match(await response.text(), /Aayati<script/);
   assert.equal((await app.fetch('/_next/static/chunks/reader.js')).status, 200);
 });
 
@@ -226,14 +226,14 @@ test('a shell update failure preserves the previous complete document', async ()
   app.route('/', '<html><body>New<script src="/_next/static/chunks/missing.js"></script></body></html>');
   assert.equal((await app.message('HIFZ_OFFLINE_PREPARE')).ok, false);
   app.offline = true;
-  assert.match(await (await app.fetch('/', { navigate: true })).text(), /Hifz<script/);
+  assert.match(await (await app.fetch('/', { navigate: true })).text(), /Aayati<script/);
 });
 
 test('uncached offline navigation gets a truthful minimal fallback', async () => {
   const app = harness(); app.offline = true;
   const response = await app.fetch('/', { navigate: true });
   assert.equal(response.status, 503);
-  assert.match(await response.text(), /saved copy of Hifz is not available/);
+  assert.match(await response.text(), /saved copy of Aayati is not available/);
   assert.match(response.headers.get('content-type'), /text\/html/);
 });
 
@@ -242,7 +242,7 @@ test('navigation uses the network first but does not replace a complete cache ea
   app.route('/', '<html>New online document</html>');
   assert.match(await (await app.fetch('/', { navigate: true })).text(), /New online/);
   app.offline = true;
-  assert.match(await (await app.fetch('/', { navigate: true })).text(), /Hifz<script/);
+  assert.match(await (await app.fetch('/', { navigate: true })).text(), /Aayati<script/);
 });
 
 test('404 and partial responses are not cached', async () => {

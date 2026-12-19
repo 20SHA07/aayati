@@ -4,7 +4,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, Check, ChevronRight, X } from 'lucide-react';
 
 export function BrandMark() {
-  return <span className="brand-glyph" aria-label="Hifz"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M22.5 12 16.44 13.84 19.42 19.42 13.84 16.44 12 22.5 10.16 16.44 4.58 19.42 7.56 13.84 1.5 12 7.56 10.16 4.58 4.58 10.16 7.56 12 1.5 13.84 7.56 19.42 4.58 16.44 10.16Z" /></svg></span>;
+  return <span className="brand-glyph" aria-label="Aayati"><svg viewBox="22 8 106 84" aria-hidden="true">
+    <g fill="currentColor"><rect x="31" y="38" width="10" height="26" rx="5" /><rect x="45" y="22" width="10" height="54" rx="5" /><rect x="59" y="30" width="10" height="40" rx="5" /><rect x="73" y="14" width="10" height="68" rx="5" /><rect x="87" y="28" width="10" height="44" rx="5" /><rect x="101" y="38" width="10" height="26" rx="5" /></g>
+    <g fill="var(--bg)"><circle cx="48" cy="34" r="1.8" /><circle cx="52" cy="34" r="1.8" /><circle cx="76" cy="26" r="1.8" /><circle cx="80" cy="26" r="1.8" /><circle cx="104" cy="48" r="1.8" /><circle cx="108" cy="48" r="1.8" /></g>
+    <g fill="var(--gold)"><circle cx="24" cy="51" r="4" /><circle cx="126" cy="51" r="4" /></g>
+  </svg></span>;
 }
 
 export function SubpageHeader({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {

@@ -20,7 +20,7 @@ const webSections = [
 
 function WebNavigation({ current, onOpen, blocked }: { current: WebDestination; onOpen: (destination: WebDestination) => void; blocked: boolean }) {
   return <aside className="web-sidebar" inert={blocked}>
-    <button className="web-brand" type="button" onClick={() => onOpen('Home')} aria-label="Hifz home"><BrandMark /><span>Hifz</span></button>
+    <button className="web-brand" type="button" onClick={() => onOpen('Home')} aria-label="Aayati home"><BrandMark /><span>Aayati</span></button>
     <button className={`web-reader-link ${current === 'reader' ? 'active' : ''}`} aria-current={current === 'reader' ? 'page' : undefined} type="button" onClick={() => onOpen('reader')}><BookOpen size={23} /><span>Open Quran</span><ChevronRight size={18} /></button>
     <nav aria-label="Workspace navigation">{webSections.map(({ name, icon: Icon }) => <button key={name} type="button" className={current === name ? 'active' : ''} aria-current={current === name ? 'page' : undefined} onClick={() => onOpen(name)}><Icon size={21} /><span>{name}</span></button>)}</nav>
     <div className="web-sidebar-footer"><button type="button" className={`web-settings-link ${current === 'settings' ? 'active' : ''}`} aria-current={current === 'settings' ? 'page' : undefined} onClick={() => onOpen('settings')}><Settings size={21} /><span>Settings</span></button><button type="button" className={`web-profile ${current === 'account' ? 'active' : ''}`} aria-current={current === 'account' ? 'page' : undefined} onClick={() => onOpen('account')}><UserCircle2 size={33} /><span><b>Musa</b><small>My account</small></span><ChevronRight size={17} /></button></div>
@@ -44,7 +44,7 @@ function HomeTabBar({ current, onOpen }: { current: HomeTab; onOpen: (destinatio
 }
 
 function Splash({ leaving = false }: { leaving?: boolean }) {
-  return <div className={`launch-splash splash-overlay girih-wash ${leaving ? 'leaving' : ''}`} aria-hidden={leaving}><div className="basmala-logo" role="img" aria-label="Bismillah ir-Rahman ir-Rahim" /><div className="splash-brand"><BrandMark /><b>Hifz</b></div></div>;
+  return <div className={`launch-splash splash-overlay girih-wash ${leaving ? 'leaving' : ''}`} aria-hidden={leaving}><div className="basmala-logo" role="img" aria-label="Bismillah ir-Rahman ir-Rahim" /><div className="splash-brand"><BrandMark /><b>Aayati</b></div></div>;
 }
 
 export default function HifzApp() {

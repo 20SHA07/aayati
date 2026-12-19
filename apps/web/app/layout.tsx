@@ -28,28 +28,28 @@ const inter = Inter({ variable: '--font-ui', subsets: ['latin'], display: 'swap'
 const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz'], display: 'swap', adjustFontFallback: true });
 
 export const metadata: Metadata = {
-  title: 'Hifz — Memorize with clarity',
+  title: 'Aayati — Recite, memorize & understand the Quran',
   description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
-  applicationName: 'Hifz',
+  applicationName: 'Aayati',
   keywords: ['Quran', 'memorization', 'Hifz', 'revision', 'recitation', 'study'],
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/favicon.ico' },
+  icons: { icon: [{ url: '/aayati-logo.svg', type: 'image/svg+xml' }, { url: '/favicon.ico' }] },
   openGraph: {
-    title: 'Hifz — Memorize with clarity',
+    title: 'Aayati — Recite, memorize & understand the Quran',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
     type: 'website',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Hifz Quran memorization companion' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Aayati, your companion on your Quran journey' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hifz — Memorize with clarity',
+    title: 'Aayati — Recite, memorize & understand the Quran',
     description: 'A privacy-first Quran memorization, revision, recitation, and study companion.',
     images: ['/og.png'],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#EDE4D3',
+  themeColor: '#F4E7D6',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

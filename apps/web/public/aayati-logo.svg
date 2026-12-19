@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 100" role="img" aria-label="Aayati">
+  <rect width="150" height="100" rx="22" fill="#F4E7D6"/>
+  <g fill="#006038">
+    <rect x="31" y="38" width="10" height="26" rx="5"/>
+    <rect x="45" y="22" width="10" height="54" rx="5"/>
+    <rect x="59" y="30" width="10" height="40" rx="5"/>
+    <rect x="73" y="14" width="10" height="68" rx="5"/>
+    <rect x="87" y="28" width="10" height="44" rx="5"/>
+    <rect x="101" y="38" width="10" height="26" rx="5"/>
+  </g>
+  <g fill="#F4E7D6">
+    <circle cx="48" cy="34" r="1.6"/><circle cx="52" cy="34" r="1.6"/>
+    <circle cx="76" cy="26" r="1.6"/><circle cx="80" cy="26" r="1.6"/>
+    <circle cx="104" cy="48" r="1.6"/><circle cx="108" cy="48" r="1.6"/>
+  </g>
+  <g fill="#C8A24A"><circle cx="17" cy="51" r="4"/><circle cx="133" cy="51" r="4"/></g>
+</svg>

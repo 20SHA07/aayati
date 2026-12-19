@@ -50,7 +50,7 @@ function failedResource(request, reason, response) {
   const url = typeof request === 'string' ? request : request.url;
   resourceFailures.set(url, reason);
   if (resourceFailures.size > 32) resourceFailures.delete(resourceFailures.keys().next().value);
-  console.warn('[Hifz offline] Could not cache resource', { url, reason, status: response?.status, contentType: response?.headers.get('content-type') });
+  console.warn('[Aayati offline] Could not cache resource', { url, reason, status: response?.status, contentType: response?.headers.get('content-type') });
   return false;
 }
 
@@ -138,7 +138,7 @@ async function prepareShell(initialResources) {
       } catch (error) {
         const reason = error instanceof Error ? error.message : 'the browser could not save this file';
         if (mandatory) throw new Error(`Could not save ${new URL(url).pathname.split('/').pop()} for offline use: ${reason}.`);
-        console.warn('[Hifz offline] Skipped an optional observed resource', { url, reason });
+        console.warn('[Aayati offline] Skipped an optional observed resource', { url, reason });
       }
     }
   }
@@ -150,7 +150,7 @@ async function prepareShell(initialResources) {
   if (disabled) throw new Error('Offline app caching is disabled in the development preview.');
   // Commit the document after its scripts/styles are cached, keeping a working shell if preparation fails.
   try { await (await caches.open(SHELL_CACHE)).put(SHELL_URL, response); }
-  catch (error) { const reason = error instanceof Error ? error.message : 'browser storage is unavailable'; console.warn('[Hifz offline] Could not save app page', reason); throw new Error(`Could not save the app page for offline use: ${reason}.`); }
+  catch (error) { const reason = error instanceof Error ? error.message : 'browser storage is unavailable'; console.warn('[Aayati offline] Could not save app page', reason); throw new Error(`Could not save the app page for offline use: ${reason}.`); }
   const observed = [];
   for (const value of initialResources.slice(0, 200)) {
     if (typeof value === 'string' && resourceKind(value)) {
@@ -189,7 +189,7 @@ async function offlineStatus(mushaf) {
 }
 
 function unavailableDocument() {
-  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hifz · Offline</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141215;color:#f1f0f2;font:18px/1.6 system-ui}main{max-width:32rem;padding:32px}h1{font-size:30px}p{color:#aca8b0}a{display:inline-block;color:#50d58a;padding:12px 0}</style><main><h1>You’re offline</h1><p>A saved copy of Hifz is not available in this browser yet. Reconnect and open the app once to prepare it for offline use.</p><a href="/">Try again</a></main></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aayati · Offline</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141215;color:#f1f0f2;font:18px/1.6 system-ui}main{max-width:32rem;padding:32px}h1{font-size:30px}p{color:#aca8b0}a{display:inline-block;color:#50d58a;padding:12px 0}</style><main><h1>You’re offline</h1><p>A saved copy of Aayati is not available in this browser yet. Reconnect and open the app once to prepare it for offline use.</p><a href="/">Try again</a></main></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 async function navigate(request) {
