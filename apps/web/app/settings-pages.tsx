@@ -74,7 +74,7 @@ export function AccountPage({ onBack }: { onBack: () => void }) {
   }
   return <main className="subpage account-page"><SubpageHeader title="Account" onBack={onBack} /><div className="subpage-scroll">
     <div className="account-overview">
-    <section className="framed-card account-profile"><span className="account-avatar">M</span><div><h1>Musa</h1><p>Local account — your data stays on this device</p></div></section>
+    <section className="framed-card account-profile"><span className="account-avatar">A</span><div><h1>Your account</h1><p>Local account — your data stays on this device</p></div></section>
     <dl className="account-facts"><div><dt>Joined</dt><dd>24/08/2026</dd></div></dl>
     <div className="account-actions"><button type="button" className="secondary-action" onClick={() => unavailableAccount('Switch Account')}>Switch account</button><button type="button" className="secondary-action" onClick={() => unavailableAccount('Log Out')}>Log out</button></div>
     </div>

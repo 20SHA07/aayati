@@ -124,7 +124,7 @@ export function HomePage(props: HomePageProps) {
     <main className="home-page">
       <header className="home-greeting">
         <div>
-          <h1>Salam, Musa</h1>
+          <h1>Salam</h1>
           <p className="home-date">{dateCaption(now)}</p>
         </div>
         <div className="home-greeting-actions">
