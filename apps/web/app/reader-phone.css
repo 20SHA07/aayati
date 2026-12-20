@@ -30,7 +30,7 @@
   }
   .app-root.app-root .reader-actions > button.mistakes-pill { order: -1; flex: 0 0 auto; width: auto; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; }
   .app-root.app-root .reader-actions > button.mistakes-pill > svg { display: none; }
-  .app-root.app-root .reader-actions > button.mistakes-pill .action-label { display: block; color: inherit; font-size: 14px; font-weight: 700; }
+  .app-root.app-root .reader-actions > button.mistakes-pill .action-label { display: block; color: inherit; font-size: 14px; font-weight: 600; }
   .app-root.app-root .reader-actions > button.active,
   .app-root.app-root .reader-actions > button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
   /* With words hidden, the reveal buttons need the room. */
@@ -38,8 +38,9 @@
 
   .app-root.app-root .reader-deck .mic-control {
     order: 1; position: relative; inset: auto; align-self: center; flex: 0 0 76px; width: 76px; height: 76px; border: 0; border-radius: 50%;
-    background: linear-gradient(135deg, #5fdca0, #a6e06a); color: #fff; box-shadow: 0 0 26px rgb(110 222 140 / 55%);
+    background: var(--mic-fab); color: var(--mic-fab-ink); box-shadow: none;
   }
+  .app-root.app-root .reader-deck .mic-control.recording { box-shadow: 0 0 0 calc(3px + var(--mic-level) * 9px) var(--accent-soft); }
   .app-root.app-root .reader-deck .mic-control > svg { width: 32px; height: 32px; }
   .app-root.app-root .reader-deck > .reader-voice-status:not(.has-error):not(.needs-setup) { display: none; }
   .app-root.app-root .reader-deck > .reader-voice-status,

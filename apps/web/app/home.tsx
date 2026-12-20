@@ -85,7 +85,7 @@ function ContinueHero(props: HomePageProps) {
   if (resumable) {
     return (
       <section className="framed-card girih-wash continue-hero" aria-label="Resume recitation">
-        <span className="overline">Resume recitation</span>
+        <span className="overline">Last recitation</span>
         <div className="continue-hero-body">
           <strong className="surah-glyph" role="img" aria-label={chapter.name}>{`surah${String(chapterId).padStart(3, '0')}`}</strong>
           <span className="continue-hero-copy"><b>{verseLabel(resumable.resumeWordKey!)}</b><small>{durationLabel(resumable.durationSeconds)} saved · {resumable.confirmedWordKeys.length} confirmed words</small></span>
@@ -153,7 +153,6 @@ export function HomePage(props: HomePageProps) {
           <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><small>Quran covered</small><strong>{percentLabel(stats.completionPercent)}</strong></button>
           <button className="stat-tile" type="button" onClick={() => props.onTabChange('Memorize')}><small>Memorized verses</small><strong>{stats.memorizedVerseKeys.length}</strong></button>
           <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><small>Practice time</small><strong>{durationLabel(stats.durationSeconds)}</strong></button>
-          <button className="stat-tile" type="button" onClick={props.onStreak} aria-label={`Streak, ${stats.currentStreak} days. View streak details`}><small>Streak days</small><strong>{stats.currentStreak}</strong><span className="streak-dots" aria-hidden="true">{days.map((day) => <i key={day.key} className={`${day.active ? 'filled' : ''} ${day.today ? 'today' : ''}`} />)}</span></button>
         </div>
       </section>
       <section className="home-section home-recent" aria-labelledby="home-recent-title">

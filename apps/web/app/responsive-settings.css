@@ -32,7 +32,7 @@
 .settings-hub .setting-row-icon svg { width: 23px; height: 23px; }
 .setting-detail .detail-card { border-radius: 13px; }
 .settings-detail-section { margin-bottom: 30px; }
-.settings-detail-section > h2 { margin: 0 0 13px; font-size: 18px; font-weight: 550; }
+.settings-detail-section > h2 { margin: 0 0 13px; font-size: 18px; font-weight: 500; }
 .preference-row { padding-inline: 22px; }
 .preference-control { min-height: 72px; gap: 16px; }
 .preference-control > b { font-size: 18px; }

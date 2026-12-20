@@ -17,7 +17,6 @@ import {
   Mic2,
   Plus,
   Settings,
-  Sparkles,
   UserCircle2,
   X,
   Moon,
@@ -188,7 +187,7 @@ function MemorizationPage({ onDetail, onGoalEditor, onManageGoals, onReview, goa
       </div>
       <p className="home-helper">Practice coverage is tracked separately from your own memory marks. It is not an assessment of mastery.</p>
       <div className="section-title-row"><h2>Goals</h2></div>
-      <button className="list-row" type="button" onClick={() => memorizeGoal ? onManageGoals() : onGoalEditor('memorize', 'memorization')}><span className="list-row-icon"><Sparkles aria-hidden="true" size={18} /></span><span className="list-row-copy"><b>Memorization goal</b><small>{memorizeGoal?.name || 'Not set'}</small></span><ChevronRight aria-hidden="true" size={18} /></button>
+      <button className="list-row" type="button" onClick={() => memorizeGoal ? onManageGoals() : onGoalEditor('memorize', 'memorization')}><span className="list-row-icon"><Target aria-hidden="true" size={18} /></span><span className="list-row-copy"><b>Memorization goal</b><small>{memorizeGoal?.name || 'Not set'}</small></span><ChevronRight aria-hidden="true" size={18} /></button>
       <button className="list-row" type="button" onClick={() => reviewGoal ? onManageGoals() : onGoalEditor('review', 'review')}><span className="list-row-icon"><BookOpen aria-hidden="true" size={18} /></span><span className="list-row-copy"><b>Review goal</b><small>{reviewGoal?.name || 'Not set'}</small></span><ChevronRight aria-hidden="true" size={18} /></button>
       </div>
       </div>
@@ -289,7 +288,7 @@ export function HomePages(props: HomePagesProps) {
 type Suggestion = { name: string; range: 'baqarah' | 'amma' };
 const suggestedGoals: Suggestion[] = [{ name: 'Surah Baqarah Challenge', range: 'baqarah' }, { name: 'Juz Amma Challenge', range: 'amma' }];
 function Suggestions({ onSelect }: { onSelect: (suggestion: Suggestion) => void }) {
-  return <div className="suggestion-list">{suggestedGoals.map((suggestion, index) => <button className="list-row" type="button" key={suggestion.name} onClick={() => onSelect(suggestion)}><span className="list-row-icon">{index ? <BookOpen aria-hidden="true" size={18} /> : <Sparkles aria-hidden="true" size={18} />}</span><span className="list-row-copy"><b>{suggestion.name}</b><small>A little each day, a lasting routine.</small></span><ChevronRight aria-hidden="true" size={18} /></button>)}</div>;
+  return <div className="suggestion-list">{suggestedGoals.map((suggestion, index) => <button className="list-row" type="button" key={suggestion.name} onClick={() => onSelect(suggestion)}><span className="list-row-icon">{index ? <BookOpen aria-hidden="true" size={18} /> : <Target aria-hidden="true" size={18} />}</span><span className="list-row-copy"><b>{suggestion.name}</b><small>A little each day, a lasting routine.</small></span><ChevronRight aria-hidden="true" size={18} /></button>)}</div>;
 }
 
 export function NewGoalPage({ onBack, onCustom }: { onBack: () => void; onCustom: () => void }) {

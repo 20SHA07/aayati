@@ -121,7 +121,7 @@ TextStyle hifzDisplay(BuildContext context, double size) =>
 TextStyle hifzOverline(BuildContext context) => TextStyle(
       fontSize: 11,
       fontWeight: FontWeight.w600,
-      letterSpacing: 0.9,
+      letterSpacing: 0,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
 

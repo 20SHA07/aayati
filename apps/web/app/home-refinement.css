@@ -1,6 +1,6 @@
 .tab-page { padding: 18px 18px calc(32px + env(safe-area-inset-bottom)); }
 .tab-page .section-title-row { min-height: 34px; margin-bottom: 5px; }
-.tab-page .section-title-row h2 { font-size: 18px; font-weight: 550; }
+.tab-page .section-title-row h2 { font-size: 18px; font-weight: 500; }
 .tab-page .section-title-row button { color: var(--text-2); font-size: 16px; }
 .goals-section { margin-top: 18px; }
 .goals-section h1 { font-size: 20px; font-weight: 500; }
@@ -33,14 +33,14 @@
 .period-tabs button.active { background: var(--green); color: var(--accent-ink); border-color: var(--green); }
 .stats-list { margin: 0; }
 .stats-list > div { position: relative; min-height: 71px; padding: 10px; border-color: var(--line); }
-.stats-list b { margin: 0; font-size: 25px; font-weight: 300; line-height: 1; }
+.stats-list b { margin: 0; font-size: 25px; font-weight: 400; line-height: 1; }
 .stats-list small { margin-top: 11px; font-size: 14px; color: var(--text-2); }
 .stats-list div > span { position: absolute; right: 10px; top: 12px; color: var(--green); }
 .stats-list svg { width: 18px; height: 18px; }
 /* Intention forms and memorization details */
 .goal-intro-page .subpage-scroll, .goal-editor-page .subpage-scroll, .memorization-detail .subpage-scroll { padding: 9px 18px calc(30px + env(safe-area-inset-bottom)); }
 .goal-hero { padding: 22px 20px; }
-.goal-hero h2 { margin-top: 10px; font-family: var(--font-display), Georgia, serif; font-size: 30px; font-weight: 560; letter-spacing: -.01em; }
+.goal-hero h2 { margin-top: 10px; font-family: var(--font-display), Georgia, serif; font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
 .goal-hero > p { max-width: none; margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.45; }
 .goal-hero-arabic { margin-top: 18px; font-family: var(--font-quran); font-size: 24px; line-height: 1.8; color: var(--text); }
 .goal-hero blockquote { position: static; margin: 8px 0 0; padding: 0; border: 0; font-family: var(--font-display), Georgia, serif; font-style: italic; font-size: 18px; line-height: 1.5; color: var(--text-2); }
@@ -56,7 +56,7 @@
 .intention-line > span { display: flex; align-items: center; gap: 5px; font-size: 16px; color: var(--text); }
 .intention-line > span svg { color: var(--muted); }
 .intention-line p { margin: 0; text-align: center; font-size: 18px; line-height: 1.9; white-space: nowrap; color: var(--text); }
-.intention-line select, .intention-line input[type=number] { display: inline-block; min-height: 31px; border: 1px solid var(--accent); border-radius: 20px; padding: 1px 8px; background: var(--green-dark); color: var(--text); font-weight: 650; font-size: 17px; appearance: none; text-align: center; }
+.intention-line select, .intention-line input[type=number] { display: inline-block; min-height: 31px; border: 1px solid var(--accent); border-radius: 20px; padding: 1px 8px; background: var(--green-dark); color: var(--text); font-weight: 600; font-size: 17px; appearance: none; text-align: center; }
 .intention-line select { max-width: 100%; }
 .intention-line input[type=number] { width: 34px; padding: 1px 3px; margin-right: 4px; -moz-appearance: textfield; }
 .intention-line input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -114,7 +114,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 .home-dialog::backdrop { background: rgb(var(--black) / .67); backdrop-filter: blur(4px); }
 .home-dialog-content { padding: 22px; }
 .home-dialog-content > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
-.home-dialog h2 { margin: 0; font-size: 22px; font-weight: 550; }
+.home-dialog h2 { margin: 0; font-size: 22px; font-weight: 500; }
 .home-dialog-content > header button { width: 31px; height: 31px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--text) 5%, transparent); }
 .home-dialog p { font-size: 16px; line-height: 1.45; color: var(--muted); }
 .home-helper, .home-dialog p.home-helper { margin: 14px 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -125,11 +125,11 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 .home-field.inline-datetime { display: flex; align-items: center; justify-content: space-between; }
 .inline-datetime input { width: 80%; font-size: 15px; }
 .home-primary, .home-secondary { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 24px; margin-top: 10px; font-size: 16px; }
-.home-primary { background: var(--green); color: var(--accent-ink); font-weight: 550; }
+.home-primary { background: var(--green); color: var(--accent-ink); font-weight: 500; }
 .home-primary:disabled { opacity: .45; cursor: not-allowed; }
 .home-secondary { background: transparent; border: 1px solid var(--muted); color: var(--text); }
 .home-info-card { display: grid; gap: 12px; text-align: center; padding: 22px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 2%, transparent); border: 1px solid var(--line); }
-.home-info-card strong { color: var(--green); font-size: 28px; font-weight: 450; }
+.home-info-card strong { color: var(--green); font-size: 28px; font-weight: 400; }
 .home-info-card span { font-size: 15px; }
 .session-history-list > button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 13px; margin-top: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); text-align: left; font-size: 15px; }
 .session-history-list span { flex: 1; min-width: 0; }
@@ -164,7 +164,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 
 /* ---- Phase B: shared tab-page header ---- */
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.page-head h1 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 30px; font-weight: 560; line-height: 1.15; }
+.page-head h1 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.15; }
 .page-head p { margin: 6px 0 0; max-width: 62ch; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .goals-page, .memorization-page, .activity-page { display: grid; gap: 18px; align-content: start; }
 .goals-page > .rule, .memorization-page > .rule, .activity-page > .rule { grid-column: 1 / -1; }
@@ -197,7 +197,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
   cursor: pointer;
   font: inherit;
 }
-.goal-card .goal-card-name { font-family: var(--font-display), Georgia, serif; font-size: 20px; font-weight: 560; }
+.goal-card .goal-card-name { font-family: var(--font-display), Georgia, serif; font-size: 20px; font-weight: 600; }
 .goal-card > small { color: var(--muted); font-size: 13px; }
 .goal-card > svg { position: absolute; right: 14px; top: 16px; color: var(--muted); }
 .empty-card {
@@ -239,7 +239,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
   cursor: pointer;
   font: inherit;
 }
-.memo-marks-card > strong { font-family: var(--font-display), Georgia, serif; font-size: 44px; font-weight: 560; font-variant-numeric: tabular-nums; line-height: 1; }
+.memo-marks-card > strong { font-family: var(--font-display), Georgia, serif; font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 .memo-marks-card > small { color: var(--muted); font-size: 13px; line-height: 1.45; }
 .memo-marks-card .rule { margin: 4px 0; }
 .memo-marks-card > svg { position: absolute; right: 16px; top: 20px; color: var(--muted); }
@@ -249,7 +249,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 .activity-top-stats { grid-template-columns: 1fr 1fr; }
 .activity-extra-tile { display: none; }
 .calendar-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.calendar-weekdays span { color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; text-align: center; overflow: hidden; text-overflow: clip; }
+.calendar-weekdays span { color: var(--muted); font-size: 10px; letter-spacing: 0; text-align: center; overflow: hidden; text-overflow: clip; }
 .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .calendar-days > button {
   position: relative;
@@ -291,7 +291,7 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
   cursor: pointer;
 }
 .period-tabs button.active, .period-tabs button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); color: var(--text); box-shadow: var(--shadow); }
-.stats-list > div > b { font-family: var(--font-display), Georgia, serif; font-weight: 560; font-variant-numeric: tabular-nums; }
+.stats-list > div > b { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: tabular-nums; }
 .session-history-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .session-history-filters button {
   border: 1px solid var(--line);
@@ -322,9 +322,10 @@ to { transform: rotate(360deg); border-color: var(--accent-ink); }
 
 
 /* Plan: one clear empty state instead of two unlabelled boxes. */
+.goals-section.plan-empty { grid-template-columns: minmax(0, 1fr); }
 .plan-empty { display: grid; justify-items: center; gap: 10px; padding: 34px 20px; border: 1px dashed var(--line); border-radius: var(--r-lg); text-align: center; }
 .plan-empty-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
-.plan-empty h2 { margin: 4px 0 0; font-size: 22px; font-weight: 560; }
+.plan-empty h2 { margin: 4px 0 0; font-size: 22px; font-weight: 600; }
 .goals-section.plan-empty > p { max-width: 42ch; margin: 0; padding: 0; border: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
 .plan-empty .primary-action { width: auto; min-width: 220px; margin-top: 8px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
 /* Activity: section headings sit above their panels, not on the panel border. */

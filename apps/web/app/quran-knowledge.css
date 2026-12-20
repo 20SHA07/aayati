@@ -1,7 +1,7 @@
 /* Surah information, topics, ayah themes and word roots (QUL knowledge data). */
 .verse-knowledge { flex: 1 1 100%; display: grid; gap: 4px; padding: 2px 4px 4px; color: var(--text-2); font-size: 13px; line-height: 1.45; }
 .verse-knowledge p { margin: 0; }
-.verse-knowledge small { color: var(--text-3, var(--text-2)); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.verse-knowledge small { color: var(--text-3, var(--text-2)); font-size: 11px; letter-spacing: 0; }
 .verse-knowledge-word { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .verse-knowledge-word b { color: var(--text); font-family: var(--font-quran); font-size: 19px; font-weight: 500; }
 .verse-knowledge-theme { color: var(--text); }

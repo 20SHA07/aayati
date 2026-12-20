@@ -1315,23 +1315,13 @@ class _BottomBar extends StatelessWidget {
                   height: 76,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF5FDCA0), Color(0xFFA6E06A)],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF6EDE8C).withValues(alpha: 0.55),
-                        blurRadius: 26,
-                      ),
-                    ],
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   child: IconButton(
                     tooltip:
                         listening ? 'Stop recitation' : 'Start recitation',
                     iconSize: 32,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     icon: Icon(listening ? Icons.stop : Icons.mic),
                     onPressed: onMic,
                   ),
