@@ -59,7 +59,7 @@ class _HifzAppState extends State<HifzApp> {
     return ListenableBuilder(
       listenable: prefs,
       builder: (context, _) => MaterialApp(
-        title: 'Hifz recitation',
+        title: 'Aayati',
         theme: HifzTheme.light(),
         darkTheme: HifzTheme.dark(),
         scrollBehavior: const CupertinoScrollBehavior(),
@@ -225,7 +225,7 @@ class _BrandMark extends StatelessWidget {
       children: [
         Icon(Icons.graphic_eq, color: hifz.gold, size: 40),
         const SizedBox(height: 10),
-        Text('Hifz', style: hifzDisplay(context, 28)),
+        Text('Aayati', style: hifzDisplay(context, 28)),
       ],
     );
   }
