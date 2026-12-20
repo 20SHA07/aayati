@@ -138,6 +138,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
   dependencies['./mistake-heat'] = load(source('../app/mistake-heat.ts'));
   dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
+  dependencies['./verse-sheet'] = { VerseSheet: 'VerseSheet' };
   dependencies['./quran-resources'] = { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) };
   dependencies['./use-word-audio'] = { SEGMENT_RECITERS: {}, useWordAudio: () => wordAudioStub };
   if (realWarning) {
