@@ -296,7 +296,12 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   function schedule() {
     if (busy || !sessionId || total - lastRun < hop || length < SAMPLE_RATE * 0.4) return;
     busy = true;
-    idle = update()
+    const mine = generation;
+    // Take in all the audio already waiting before listening to it. After a
+    // stall the messages are queued up, and starting straight away would let
+    // only one hop in per update, leaving the display seconds behind.
+    idle = new Promise((resolve) => setTimeout(resolve, 0))
+      .then(() => (mine === generation ? update() : undefined))
       .catch((error) => { post({ type: 'error', message: (error && error.message) || 'The follow engine stopped. Please restart recitation.' }); })
       .finally(() => { busy = false; idle = null; schedule(); });
   }
