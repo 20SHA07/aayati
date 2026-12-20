@@ -2,19 +2,19 @@ html { scroll-behavior: smooth; }
 button { border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .section-title-row { min-height: 22px; display: flex; align-items: center; justify-content: space-between; }
-.section-title-row h2 { margin: 0; color: var(--text); font-size: 12px; font-weight: 620; }
+.section-title-row h2 { margin: 0; color: var(--text); font-size: 12px; font-weight: 600; }
 .section-title-row button { padding: 4px 0; background: transparent; color: var(--muted); font-size: 9px; }
  @media (prefers-reduced-motion: reduce) {*, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 
 }
 .subpage { position: relative; min-height: 100svh; background: var(--app-bg); }
 .subpage-header { position: sticky; top: 0; z-index: 30; height: 60px; padding: max(8px, env(safe-area-inset-top)) 13px 0; display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; background: color-mix(in srgb, var(--app-bg) 94%, transparent); border-bottom: 1px solid var(--line-soft); backdrop-filter: blur(20px); }
-.subpage-header h1 { margin: 0; text-align: center; font-size: 14px; font-weight: 560; }
+.subpage-header h1 { margin: 0; text-align: center; font-size: 14px; font-weight: 600; }
 .subpage-right { display: flex; justify-content: flex-end; }
 .plain-icon { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 50%; color: var(--text-2); background: transparent; }
 .plain-icon.active { color: var(--green); background: var(--green-dark); }
 .subpage-scroll { padding: 13px 13px calc(42px + env(safe-area-inset-bottom)); }
-.primary-action, .secondary-action{ width: 100%; min-height: 45px; border-radius: 999px; font-size: 11px; font-weight: 730; }
+.primary-action, .secondary-action{ width: 100%; min-height: 45px; border-radius: 999px; font-size: 11px; font-weight: 600; }
 .primary-action { background: var(--green); color: var(--accent-ink); }
 .primary-action:disabled { background: var(--surface-3); color: var(--muted); cursor: not-allowed; }
 .secondary-action { margin-top: 9px; border: 1px solid var(--line); background: transparent; }
@@ -40,7 +40,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .goals-section h1{ margin: 0; font-size: 14px; }
 .goals-section > p { margin: 6px 0 18px; color: var(--faint); font-size: 8px; }
 .goal-bucket { margin: 0 0 15px; }
-.goal-bucket > small { display: block; margin-bottom: 6px; color: var(--muted); font-size: 7px; font-weight: 700; }
+.goal-bucket > small { display: block; margin-bottom: 6px; color: var(--muted); font-size: 7px; font-weight: 600; }
 .goal-bucket > div{ min-height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font-size: 9px; } .statistics-card { position: relative; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .analytics-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .analytics-heading b, .analytics-heading small { display: block; }
@@ -115,7 +115,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .edit-circle { width: 17px; height: 17px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--green); }
 /* Account and settings */
 .account-profile { min-height: 94px; display: flex; align-items: center; gap: 13px; }
-.account-profile > span { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg,var(--accent-soft),var(--accent-soft)); color: var(--accent); font-size: 16px; font-weight: 800; }
+.account-profile > span { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg,var(--accent-soft),var(--accent-soft)); color: var(--accent); font-size: 16px; font-weight: 600; }
 .account-profile h1 { margin: 0; font-size: 17px; }
 .account-profile p { margin: 4px 0; color: var(--text-2); font-size: 9px; }
 .account-profile small { color: var(--muted); font-size: 7px; } .detail-card { margin-bottom: 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }

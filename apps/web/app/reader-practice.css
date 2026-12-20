@@ -2,10 +2,10 @@
 .reader-similar-sheet { width: min(100%, 620px); max-height: 88dvh; overflow-y: auto; padding: 15px 8px; }
 .reader-similar-sheet > .sheet-close { display: none; }
 .practice-eyebrow { display: block; font-family: var(--font-sans, inherit); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; margin-bottom: 10px; }
-.reader-practice-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 560; line-height: 1.2; margin: 0 28px 12px 0; }
+.reader-practice-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.2; margin: 0 28px 12px 0; }
 .reader-practice-sheet > p { font-size: 13px; line-height: 1.6; color: var(--text-2); }
 .practice-fields { border: 0; padding: 0; margin: 23px 0 20px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; min-width: 0; }
-.practice-fields legend { font-family: var(--font-sans, inherit); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 0 15px; }
+.practice-fields legend { font-family: var(--font-sans, inherit); font-weight: 600; font-size: 11px; letter-spacing: 0; color: var(--muted); padding: 0 0 15px; }
 .practice-fields label { display: grid; gap: 7px; font-size: 11px; color: var(--text-2); min-width: 0; }
 .practice-fields .practice-chapter { grid-column: 1 / -1; }
 .practice-fields select, .practice-fields input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); color: var(--text); font-size: 13px; }

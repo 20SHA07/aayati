@@ -1,8 +1,8 @@
 .voice-pack-sheet { width: min(100%,500px); padding: 28px 24px max(24px,env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto; }
 .voice-pack-heading { display: flex; gap: 15px; align-items: center; padding-right: 24px; }
 .voice-pack-icon { width: 52px; height: 52px; flex-shrink: 0; border-radius: 16px; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb,var(--accent) 18%,transparent); }
-.voice-pack-eyebrow { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .13em; }
-.voice-pack-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 25px; font-weight: 560; line-height: 1.2; margin: 5px 0 0; }
+.voice-pack-eyebrow { color: var(--accent); font-size: 10px; font-weight: 600; letter-spacing: .13em; }
+.voice-pack-sheet h1 { font-family: var(--font-display), Georgia, serif; font-size: 25px; font-weight: 600; line-height: 1.2; margin: 5px 0 0; }
 .voice-pack-sheet p { color: var(--text-2); font-size: 14px; line-height: 1.6; margin: 14px 0; }
 .voice-pack-sheet .voice-pack-intro { margin: 18px 0 20px; max-width: 39ch; }
 .voice-pack-steps { display: flex; justify-content: space-between; gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; color: var(--muted); font-size: 12px; }
@@ -97,5 +97,5 @@
 }
 
 /* The setup prompt is an action, not a text field. */
-.reader-voice-status.needs-setup { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.reader-voice-status.needs-setup { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .reader-voice-status.needs-setup svg:last-child { margin-left: auto; }

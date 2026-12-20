@@ -1,0 +1,28 @@
+/* The sheet that opens for one verse: the verse, what you can do with it, and what it means. */
+.bottom-sheet.verse-sheet { width: min(100%, 640px); height: min(88dvh, 860px); display: flex; flex-direction: column; gap: 10px; padding: 26px 14px calc(8px + env(safe-area-inset-bottom)); overflow: hidden; }
+.verse-sheet-title { display: flex; align-items: center; gap: 8px; }
+.verse-sheet-title h2 { flex: 1; margin: 0; font-size: 17px; text-align: center; padding-inline-start: 36px; }
+.verse-sheet-title button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--text); }
+.verse-sheet-arabic { flex: 0 0 auto; max-height: 20dvh; overflow-y: auto; margin: 0; font-family: var(--font-quran); font-size: 25px; line-height: 2; text-align: center; color: var(--text); }
+.verse-sheet-actions { display: flex; justify-content: space-between; border-block: 1px solid var(--line); padding-block: 4px; }
+.verse-sheet-actions button { flex: 1 1 0; min-width: 0; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; background: none; color: var(--text-2); font-size: 11px; }
+.verse-sheet-actions button svg { color: var(--accent); }
+.verse-sheet-note { flex: 0 0 auto; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font: inherit; resize: vertical; }
+.verse-sheet-chips { flex: 0 0 auto; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.verse-sheet-chips button { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text-2); font-size: 13px; }
+.verse-sheet-chips button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.verse-sheet-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-user-select: text; user-select: text; }
+.verse-sheet-source { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 10px; color: var(--muted); font-size: 11px; }
+.verse-sheet-source select { width: 100%; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 16px; }
+.verse-sheet-text { margin: 0; color: var(--text); font-size: 17px; line-height: 1.8; }
+.verse-words { list-style: none; margin: 0; padding: 0; }
+.verse-words li { border-bottom: 1px solid var(--line); }
+.verse-words button { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: none; color: var(--text); text-align: start; }
+.verse-words button span { font-size: 15px; }
+.verse-words button b { font-family: var(--font-quran); font-size: 25px; font-weight: 400; }
+.verse-words p { display: grid; gap: 2px; margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.verse-words p b { color: var(--text); font-size: 18px; }
+.verse-sheet-links { display: flex; gap: 8px; margin-top: 14px; }
+.verse-sheet-links button, .verse-sheet-nav button { min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 13px; }
+.verse-sheet-nav { flex: 0 0 auto; display: flex; justify-content: space-between; }
+.verse-sheet-nav button:disabled { opacity: .4; }

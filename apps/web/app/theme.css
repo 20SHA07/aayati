@@ -47,7 +47,7 @@
   --glass-bg: rgb(27 33 29 / .62);
   --glass-bg-strong: rgb(27 33 29 / .82);
   --glass-edge: rgb(255 255 255 / .08);
-  --glass-edge-top: rgb(255 255 255 / .14);
+  --glass-edge-top: transparent;
   --glass-shadow: 0 12px 40px rgb(0 0 0 / .45), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: dark;
 }
@@ -88,7 +88,7 @@
   --glass-bg: rgb(252 251 247 / .72);
   --glass-bg-strong: rgb(252 251 247 / .88);
   --glass-edge: rgb(50 55 40 / .10);
-  --glass-edge-top: rgb(255 255 255 / .65);
+  --glass-edge-top: transparent;
   --glass-shadow: 0 12px 40px rgb(50 55 40 / .12), inset 0 1px 0 var(--glass-edge-top);
   color-scheme: light;
 }
@@ -133,7 +133,7 @@ h1, h2, h3,
 .plan-preview h2,
 .commit-section h2 {
   font-family: var(--font-display), Georgia, serif;
-  font-weight: 560;
+  font-weight: 600;
   letter-spacing: -.02em;
 }
 .stat-numeral, .stat-tile strong, .saved-session-metrics dd, .stats-list b, .memory-coverage-summary strong, .completion-card span strong {
@@ -149,8 +149,7 @@ h1[tabindex="-1"]:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: no
   font-size: 11px;
   font-weight: 600;
   line-height: 14px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
   margin: 0 0 8px;
   border: 0;
@@ -178,18 +177,6 @@ h1[tabindex="-1"]:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: no
   margin: 20px 0;
   border: 0;
   background: var(--line);
-}
-.rule::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 13px;
-  height: 13px;
-  transform: translate(-50%, -50%);
-  background: var(--gold);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 5.2L20 4l-2.2 5.4L23 12l-5.2 2.6L20 20l-5.4-2.2L12 23l-2.6-5.2L4 20l2.2-5.4L1 12l5.2-2.6L4 4l5.4 2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 5.2L20 4l-2.2 5.4L23 12l-5.2 2.6L20 20l-5.4-2.2L12 23l-2.6-5.2L4 20l2.2-5.4L1 12l5.2-2.6L4 4l5.4 2.2z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .girih-wash { position: relative; isolation: isolate; }
 .girih-wash::before {
@@ -219,8 +206,8 @@ h1[tabindex="-1"]:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: no
   color: var(--text);
   text-align: left;
 }
-.stat-tile > .stat-label { color: var(--muted); font-size: 11px; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; }
-.stat-tile > strong { font-family: var(--font-display), Georgia, serif; font-size: 28px; font-weight: 560; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat-tile > .stat-label { color: var(--muted); font-size: 11px; line-height: 14px; letter-spacing: 0; }
+.stat-tile > strong { font-family: var(--font-display), Georgia, serif; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .stat-tile > small { color: var(--muted); font-size: 13px; line-height: 18px; }
 .icon-btn {
   width: 40px;
@@ -342,4 +329,4 @@ h1[tabindex="-1"]:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: no
 
 /* Direction D: one sans voice. Headings use the UI face at a heavier weight instead of the serif display face. */
 .app-canvas { --font-display: var(--font-ui); }
-.app-canvas :is(h1, h2, .stat-tile > strong, .goal-card-name) { font-weight: 700; letter-spacing: -0.02em; }
+.app-canvas :is(h1, h2, .stat-tile > strong, .goal-card-name) { font-weight: 600; letter-spacing: -0.02em; }
