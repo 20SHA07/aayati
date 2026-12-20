@@ -6,7 +6,7 @@
 // One recording:
 //   node --experimental-strip-types apps/web/scripts/follow-replay.mjs \
 //     --wav <file.wav> --start 22:1:1 [--window 6] [--hop 0.45] [--output out.json]
-//     [--corrupt swap|near|extra|drop] [--verbose]
+//     [--corrupt swap|near|extra|drop] [--verbose] [--cache <dir>]
 // An evaluation set built by packages/voice-pack/scripts/follow-eval-build.py:
 //   ... follow-replay.mjs --manifest <dir>/manifest.json [--filter text] [--output results.json]
 //
@@ -60,6 +60,19 @@ ort.env.wasm.numThreads = 1;
 const encoderBytes = new Uint8Array(readFileSync(packFile('models/encoder.onnx')));
 shortenEncoder(encoderBytes);
 const encoder = await ort.InferenceSession.create(encoderBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+
+// --cache <dir> keeps each window's model output: it depends on the audio only, so
+// other expected texts and judging thresholds can then be tried in seconds.
+const cacheDir = arg('cache');
+async function cached(key, compute) {
+  if (!cacheDir) return compute();
+  const path = join(cacheDir, `${key.replace(/[^\w.-]/g, '_')}.lp`);
+  if (existsSync(path)) { const b = readFileSync(path); return { frames: b.readUInt32LE(0), lp: new Float32Array(b.buffer.slice(b.byteOffset + 4, b.byteOffset + b.length)) }; }
+  const out = await compute();
+  const header = Buffer.alloc(4); header.writeUInt32LE(out.frames);
+  writeFileSync(path, Buffer.concat([header, Buffer.from(out.lp.buffer)]));
+  return out;
+}
 
 async function logProbs(samples) {
   const { data, frames } = encoderInput(samples);
@@ -174,7 +187,7 @@ async function run(clip) {
     let fed = samples;
     if (PAD > 0) { fed = new Float32Array(samples.length + Math.round(PAD * SAMPLE_RATE)); fed.set(samples); for (let i = samples.length; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * PAD_NOISE; }
     fed = fed.subarray(leadingQuiet(fed.subarray(0, samples.length)));   // as the engine does
-    const { lp, frames } = await logProbs(fed);
+    const { lp, frames } = await cached(`${clip.name ?? clip.wav.split(/[\\/]/).pop()}-${WINDOW}-${HOP}-${PAD}-${PAD_NOISE}-${end.toFixed(2)}`, () => logProbs(fed));
     encodeMs.push(performance.now() - began);
     const step = session.update(lp, frames, end + PAD);
     deliver(step.results, end);

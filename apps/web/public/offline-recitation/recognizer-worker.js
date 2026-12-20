@@ -133,9 +133,12 @@ function ensureFollowEngine() {
     ort.env.wasm.wasmPaths = new URL('follow/ort/', BASE).href;
     // Several threads when the page is cross-origin isolated (it is when the
     // server sends the isolation headers); otherwise, or if that fails, one.
+    // Timed on a 10-core, 12-thread laptop: 8 was fastest (6.5 s of audio in
+    // ~228 ms, 6 threads ~272 ms) and 12 was slower than 4. Devices reporting 8
+    // or fewer (phones) keep half.
     const head = new Float32Array(await headResponse.arrayBuffer());
     const cores = (self.navigator && self.navigator.hardwareConcurrency) || 2;
-    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(6, Math.floor(cores / 2))) : 1;
+    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(8, Math.max(Math.floor(cores / 2), cores - 4))) : 1;
     const create = () => engine.createFollowEngine({
       ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head,
       post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
