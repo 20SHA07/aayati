@@ -1,0 +1,61 @@
+# Trial: an unsigned .ipa of the iOS shell (ios-shell/), which shows the web app.
+# Install it with Sideloadly or AltStore using a free Apple ID.
+#
+# The address the app opens comes from the AAYATI_SHELL_URL repository secret, or
+# from the input below. It must be https and reachable from the phone.
+
+name: iOS shell trial
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: 'https address of the running web app (empty = AAYATI_SHELL_URL secret)'
+        required: false
+        default: ''
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios-shell
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Dependencies
+        run: npm ci
+
+      - name: Point the shell at the web app
+        env:
+          INPUT_URL: ${{ github.event.inputs.app_url }}
+          SECRET_URL: ${{ secrets.AAYATI_SHELL_URL }}
+        run: |
+          export AAYATI_SHELL_URL="${INPUT_URL:-$SECRET_URL}"
+          case "$AAYATI_SHELL_URL" in
+            https://*) ;;
+            *) echo "Set an https address (input or AAYATI_SHELL_URL secret)."; exit 1 ;;
+          esac
+          npx cap sync ios
+
+      - name: Build iOS (unsigned release)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr aayati-shell-unsigned.ipa Payload
+          ls -lh aayati-shell-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aayati-shell-unsigned-ipa
+          path: ios-shell/aayati-shell-unsigned.ipa
+          retention-days: 14
