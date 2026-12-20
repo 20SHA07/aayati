@@ -52,6 +52,11 @@ class AppPrefs extends ChangeNotifier {
   // to a downloaded file served by QuranResources.
   String translationId = 'quran-en';
   String tafsirId = 'en-tafsir-mokhtasar';
+  String wordTranslationId = 'en-wbw-qul';
+
+  // Verses the reader saved and their notes, keyed 'chapter:verse'.
+  Set<String> bookmarks = {};
+  Map<String, String> verseNotes = {};
   bool mistakeHistory = false;
   bool similarPhrases = false;
 
@@ -155,6 +160,21 @@ class AppPrefs extends ChangeNotifier {
     if (json['tafsirId'] is String) {
       tafsirId = json['tafsirId'] as String;
     }
+    if (json['wordTranslationId'] is String) {
+      wordTranslationId = json['wordTranslationId'] as String;
+    }
+    final savedBookmarks = json['bookmarks'];
+    if (savedBookmarks is List) {
+      bookmarks = savedBookmarks.whereType<String>().toSet();
+    }
+    final savedNotes = json['verseNotes'];
+    if (savedNotes is Map) {
+      verseNotes = {
+        for (final entry in savedNotes.entries)
+          if (entry.key is String && entry.value is String)
+            entry.key as String: entry.value as String,
+      };
+    }
     mistakeHistory = b('mistakeHistory', mistakeHistory);
     similarPhrases = b('similarPhrases', similarPhrases);
     hiddenVerses = b('hiddenVerses', hiddenVerses);
@@ -213,6 +233,9 @@ class AppPrefs extends ChangeNotifier {
         'showTranslation': showTranslation,
         'translationId': translationId,
         'tafsirId': tafsirId,
+        'wordTranslationId': wordTranslationId,
+        'bookmarks': bookmarks.toList(),
+        'verseNotes': verseNotes,
         'mistakeHistory': mistakeHistory,
         'similarPhrases': similarPhrases,
         'hiddenVerses': hiddenVerses,

@@ -39,7 +39,7 @@ import '../quran_meta.dart';
 import '../theme.dart';
 import 'goals_screen.dart';
 import 'settings_screen.dart';
-import 'tafsir_sheet.dart';
+import 'verse_sheet.dart';
 import 'sessions_screen.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -422,7 +422,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       return;
     }
     if (!_listening) {
-      _session?.selectStart(word.wordKey);
+      _openVerse(word);
       return;
     }
     final held = _session?.waitingKey ?? _session?.issueKey;
@@ -432,41 +432,40 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  /// Long-press: "Play from this word" (when the reciter has segments) plus
-  /// the per-verse tafsir entry.
-  void _onWordLongPress(MushafWord word) {
+  void _onWordLongPress(MushafWord word) => _openVerse(word);
+
+  /// The verse's actions and meaning (web: VerseSheet).
+  void _openVerse(MushafWord word) {
+    final chapterId = word.chapterId;
     showModalBottomSheet<void>(
       context: context,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_audioSupported)
-              ListTile(
-                leading: const Icon(Icons.play_circle_outline),
-                title: Text('Play from this word — ${word.wordKey}'),
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  _playAudio(
-                      chapterId: word.chapterId,
-                      verseId: word.verseId,
-                      position: word.position,
-                      from: true);
-                },
-              ),
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: Text('Tafsir — ${word.chapterId}:${word.verseId}'),
-              onTap: () {
-                Navigator.of(sheet).pop();
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => TafsirSheet(
-                        prefs: _prefs,
-                        chapterId: word.chapterId,
-                        verseId: word.verseId)));
-              },
-            ),
-          ],
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: .92,
+        child: VerseSheet(
+          prefs: _prefs,
+          chapterId: chapterId,
+          verseId: word.verseId,
+          position: word.charType == 'word' ? word.position : null,
+          onPlay: _audioSupported
+              ? (verseId, position) => _playAudio(
+                  chapterId: chapterId,
+                  verseId: verseId,
+                  position: position,
+                  from: true)
+              : null,
+          onRecite: (verseId) {
+            _session?.selectStart('$chapterId:$verseId:1');
+            setState(() {});
+          },
+          onSelectVerse: (chapter, verse) {
+            final target = wordPage('$chapter:$verse:1');
+            if (target == null || !_pageController.hasClients) return;
+            _pageController.jumpToPage(target - 1);
+            setState(() => _page = target);
+          },
         ),
       ),
     );

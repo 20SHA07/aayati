@@ -19,5 +19,14 @@ flutter:
     - assets/recitation-segments/
     - assets/quran-reference-v1.json
     - assets/quran-search-index-v1.json
+    - assets/word-translations/catalog.json
+    - assets/word-translations/bn-wbw-qul/
+    - assets/word-translations/en-wbw-qul/
+    - assets/word-translations/id-wbw-qul/
+    - assets/word-translations/tr-wbw-qul/
+    - assets/word-translations/ur-wbw-qul/
+    - assets/word-morphology/
+    - assets/ayah-themes-v1.json
+    - assets/similar-ayah-v1.json
     - assets/bismillah.svg
     - assets/ATTRIBUTIONS.md

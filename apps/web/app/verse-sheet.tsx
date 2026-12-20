@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { referenceOrdinal } from '@hifz/recitation-core';
 import { Bookmark, ChevronLeft, ChevronRight, Copy, Mic, NotebookPen, Play, Share2, X } from 'lucide-react';
 import type { Preferences } from './app-model';
 import { chapters } from './data';
@@ -16,8 +17,21 @@ const TABS: Array<[Tab, string]> = [['words', 'Word by word'], ['translation', '
 const NOTES_KEY = 'hifz-verse-notes-v1';
 const DEFAULT_WORDS = 'en-wbw-qul';
 
-// Pause marks and other signs stand alone in the text but are not words.
-const LETTER = /[ء-يٱ-ۓ]/;
+// The verse's words numbered as the app numbers them everywhere else. Splitting
+// the verse text on spaces gets a few verses wrong.
+let wordList: Promise<string[]> | null = null;
+function verseWords(chapterId: number, verseId: number): Promise<string[]> {
+  wordList ??= fetch('/quran-reference-v1.json')
+    .then((response) => { if (!response.ok) throw new Error('Word list unavailable'); return response.json() as Promise<{ words: string[] }>; })
+    .then((data) => data.words)
+    .catch((error) => { wordList = null; throw error; });
+  return wordList.then((words) => {
+    const found: string[] = [];
+    for (let position = 1; ; position += 1) {
+      try { found.push(words[referenceOrdinal(`${chapterId}:${verseId}:${position}`)]); } catch { return found; }
+    }
+  });
+}
 
 function useAsync<T>(key: string, load: () => Promise<T>): { value?: T; failed: boolean } {
   const [state, setState] = useState<{ key: string; value?: T; failed: boolean }>({ key: '', failed: false });
@@ -93,7 +107,7 @@ export function VerseSheet({ reference, verseCount, bookmarked, preferences, upd
       {TABS.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
     </div>
     <div className="verse-sheet-body" role="tabpanel">
-      {tab === 'words' ? <Words key={verseKey} reference={reference} position={position} text={verse?.text} preferences={preferences} updatePreferences={updatePreferences} /> : null}
+      {tab === 'words' ? <Words key={verseKey} reference={reference} position={position} preferences={preferences} updatePreferences={updatePreferences} /> : null}
       {tab === 'translation' ? <Translation chapterId={chapterId} verseId={verseId} bundled={verse?.translation} preferences={preferences} updatePreferences={updatePreferences} /> : null}
       {tab === 'tafsir' ? <Tafsir chapterId={chapterId} verseId={verseId} preferences={preferences} updatePreferences={updatePreferences} /> : null}
       {tab === 'similar' ? <SimilarPhrasesPanel reference={{ chapterId, verseId }} onSelect={onSelectVerse} onClose={() => setTab('words')} /> : null}
@@ -117,12 +131,13 @@ function Choices<T extends { id: string; name: string; languageName: string }>({
   </label>;
 }
 
-function Words({ reference, position, text, preferences, updatePreferences }: { reference: VerseSheetReference; position?: number; text?: string } & Settings) {
+function Words({ reference, position, preferences, updatePreferences }: { reference: VerseSheetReference; position?: number } & Settings) {
   const { chapterId, verseId } = reference;
   const source = preferences.wordTranslationId || DEFAULT_WORDS;
   const catalog = useAsync('word-catalog', fetchWordTranslationCatalog);
   const glosses = useAsync(`words:${source}:${chapterId}`, () => fetchWordTranslationChapter(`${source}::${chapterId}`));
-  const words = (text ?? '').split(/\s+/).filter((word) => LETTER.test(word));
+  const list = useAsync(`word-list:${chapterId}:${verseId}`, () => verseWords(chapterId, verseId));
+  const words = list.value ?? [];
   const [open, setOpen] = useState(position ?? 0);
   const details = useAsync<WordMorphology | null>(`root:${chapterId}:${verseId}:${open}`, () => open ? fetchWordMorphology(chapterId, verseId, open) : Promise.resolve(null));
   return <>
