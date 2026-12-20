@@ -154,6 +154,8 @@ h1[tabindex="-1"]:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: no
   color: var(--muted);
   margin: 0 0 8px;
   border: 0;
+  /* Tailwind also has an `overline` utility, which would draw a line above the text. */
+  text-decoration: none;
 }
 
 /* Shared primitives — §5. */

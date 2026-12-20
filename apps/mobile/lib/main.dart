@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoScrollBehavior;
 import 'package:flutter/material.dart';
 import 'package:recitation_core/recitation_core.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'goals/goals_store.dart';
 import 'memorization/memorization_store.dart';
@@ -19,7 +20,13 @@ import 'theme.dart';
 import 'ui/routes.dart';
 import 'widgets/tab_bar.dart';
 
-void main() => runApp(const HifzApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The screen stays on while the app is in front; the system takes over again
+  // once it is in the background.
+  WakelockPlus.enable().catchError((_) {});
+  runApp(const HifzApp());
+}
 
 /// App root: loads the unified preferences (prefs.json) once, applies the
 /// theme choice app-wide, then hands off to the tab shell.
