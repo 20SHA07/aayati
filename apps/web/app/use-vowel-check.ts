@@ -31,24 +31,32 @@ export function useVowelCheck(enabled: boolean, onReports: (id: string, reports:
   useEffect(() => { handlers.current = { onReports, onReady, onUnavailable }; });
   useEffect(() => {
     if (!enabled || typeof Worker === 'undefined') return;
-    const worker = new Worker('/offline-recitation/vowels/vowel-worker.mjs', { type: 'module' });
     const keys = keysRef.current;
     let current = true;
+    let worker!: Worker;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const unavailable = (message?: string) => {
       if (!current) return;
-      current = false; workerRef.current = null; worker.terminate(); setReady(false);
+      current = false; workerRef.current = null; clearTimeout(timer); worker.terminate(); setReady(false);
       console.warn('Closer vowel check unavailable:', message);
       handlers.current.onUnavailable();
     };
-    worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
-      if (data.type === 'ready') { if (current) { workerRef.current = worker; setReady(true); handlers.current.onReady(); } }
+    // Starting the models on several threads never finishes in some browsers:
+    // if nothing came back in time, start over on one thread.
+    const start = (single: boolean) => {
+      worker = new Worker('/offline-recitation/vowels/vowel-worker.mjs', { type: 'module' });
+      worker.onmessage = onMessage; worker.onerror = (event) => unavailable(event.message);
+      worker.postMessage({ type: 'load', single });
+      if (!single) timer = setTimeout(() => { if (!current || workerRef.current) return; worker.terminate(); start(true); }, 40000);
+    };
+    const onMessage = ({ data }: MessageEvent<WorkerMessage>) => {
+      if (data.type === 'ready') { if (current) { clearTimeout(timer); workerRef.current = worker; setReady(true); handlers.current.onReady(); } }
       else if (data.type === 'reports' && data.id !== undefined) handlers.current.onReports(data.id, (data.reports ?? []).flatMap(({ ordinal, ...report }) => { const key = keys.get(ordinal); return key ? [{ ...report, key }] : []; }));
       else if (data.type === 'unavailable' || data.type === 'failed') unavailable(data.message);
     };
-    worker.onerror = (event) => unavailable(event.message);
-    worker.postMessage({ type: 'load' });
+    start(false);
     return () => {
-      current = false; workerRef.current = null; setReady(false);
+      current = false; workerRef.current = null; setReady(false); clearTimeout(timer);
       worker.postMessage({ type: 'close' }); // finishes the phrase it is checking, then ends
     };
   }, [enabled]);

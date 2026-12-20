@@ -27,11 +27,12 @@ async function model(path) {
   try { await cache?.put(url, new Response(bytes)); } catch { /* Storage is full: it still works now. */ }
   return bytes;
 }
-async function load() {
+async function load(single) {
   const [ort, phonetic] = await Promise.all([import(new URL('../follow/ort/ort.wasm.min.mjs', BASE).href), read('phonetic.json').then((r) => r.json())]);
   ort.env.wasm.wasmPaths = new URL('../follow/ort/', BASE).href;
   // Stay light: the recogniser is working at the same time.
-  ort.env.wasm.numThreads = self.crossOriginIsolated === true && (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1;
+  // `single`: the page restarts this worker that way when threaded start-up never finished (some browsers hang there).
+  ort.env.wasm.numThreads = !single && self.crossOriginIsolated === true && (navigator.hardwareConcurrency || 2) >= 4 ? 2 : 1;
   const create = () => createVowelChecker({ ort, letters: () => model('models/letters.onnx'), sounds: () => model('models/sounds.onnx'), phonetic });
   try { checker = await create(); }
   catch (error) {
@@ -46,7 +47,7 @@ function take(from, to) {
   return out;
 }
 self.onmessage = ({ data }) => {
-  if (data.type === 'load') load().then(() => self.postMessage({ type: 'ready' }), (error) => self.postMessage({ type: 'unavailable', message: String(error?.message ?? error) }));
+  if (data.type === 'load') load(data.single === true).then(() => self.postMessage({ type: 'ready' }), (error) => self.postMessage({ type: 'unavailable', message: String(error?.message ?? error) }));
   else if (data.type === 'audio') {
     if (data.session !== session) { session = data.session; total = phraseStart = previousFrom = 0; }
     for (const sample of data.samples) { ring[total % CAPACITY] = sample; total += 1; }
