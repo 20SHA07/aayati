@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
 import { referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
-import { LetterReveal } from '../app/letter-reveal.ts';
+import { LetterReveal, WordGlide, letterEdge } from '../app/letter-reveal.ts';
 import { createFollowEngine } from '../public/offline-recitation/follow/follow-engine.mjs';
 
 const require = createRequire(import.meta.url);
@@ -69,20 +69,35 @@ for (let i = 0; i < Math.min(audio.length, limit * 16000); i += 1600) {
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
 await engine.finish();
-// What the screen shows: the letter scheduler plus the reader's glide.
-const edges = new Map();
+// What the screen shows: the letter scheduler plus the reader's own glide
+// (WordGlide), at 60 frames a second, exactly as reader.tsx drives them.
+const glide = new WordGlide();
+const trace = new Map();             // ordinal -> [[time, shown share]] while it was changing
 const END = limit + 2;
 for (let now = 0, next = 0; now < END; now += 1 / 60) {
   while (next < timeline.length && timeline[next][0] <= now) { reveal.accept(timeline[next][1]); next += 1; }
-  for (const change of reveal.advance(1 / 60).changes) edges.set(change.ordinal, { shown: edges.get(change.ordinal)?.shown ?? 0, target: change.fraction });
-  for (const [ordinal, edge] of edges) {
-    edge.shown += (edge.target - edge.shown) * (1 - Math.exp(-(1 / 60) / GLIDE));
+  for (const { ordinal, fraction } of reveal.advance(1 / 60).changes) glide.aim(String(ordinal), ordinal, letterEdge(reference[ordinal], fraction));
+  for (const { key, shown } of glide.step(1 / 60).changes) {
+    const ordinal = Number(key);
     const row = shownAt.get(ordinal) ?? { start: null, half: null, full: null };
-    if (row.start === null && edge.shown >= 0.1) row.start = now;
-    if (row.half === null && edge.shown >= 0.5) row.half = now;
-    if (row.full === null && edge.shown >= 0.97) row.full = now;
+    if (row.start === null && shown >= 0.1) row.start = now;
+    if (row.half === null && shown >= 0.5) row.half = now;
+    if (row.full === null && shown >= 0.97) row.full = now;
     shownAt.set(ordinal, row);
+    const points = trace.get(ordinal) ?? []; points.push([now, shown]); trace.set(ordinal, points);
   }
+}
+// How the sweep looks: seconds from 10% to 90% of the word, and the longest
+// stretch with no progress in between.
+const sweeps = [], stalls = [], steps = [];
+for (const points of trace.values()) {
+  const from = points.find(([, v]) => v >= 0.1), to = points.find(([, v]) => v >= 0.9);
+  if (!from || !to) continue;
+  sweeps.push(to[0] - from[0]);
+  const inside = points.filter(([t]) => t >= from[0] && t <= to[0]);
+  let stall = 0;
+  for (let i = 1; i < inside.length; i += 1) { stall = Math.max(stall, inside[i][0] - inside[i - 1][0]); steps.push(inside[i][1] - inside[i - 1][1]); }
+  stalls.push(stall);
 }
 
 // Truth: word k is spoken between end(k-1) and end(k).
@@ -114,4 +129,5 @@ console.log(JSON.stringify({
   screenHalfLagMedian: med(rows.map((row) => row.screenHalfLag)), shownBeforeSaid: rows.filter((row) => row.screenStartLag != null && row.screenStartLag < -0.1).length,
   ...(swapped.size ? { wrongWords: rows.filter((row) => swapped.has(row.ordinal)).length, wrongWordsShown: rows.filter((row) => swapped.has(row.ordinal) && row.screenStartLag != null).map((row) => row.ordinal) } : {}),
   neverShown: rows.filter((row) => row.screenStartLag == null).length,
+  sweepMedian: med(sweeps) === null ? null : Number(med(sweeps).toFixed(2)), poppedUnder0_1s: sweeps.filter((v) => v < 0.1).length, sweepWords: sweeps.length, longestPause: Number(Math.max(0, ...stalls).toFixed(2)), pausesOver0_3s: stalls.filter((v) => v > 0.3).length, biggestJump: Number(Math.max(0, ...steps).toFixed(2)),
 }));
