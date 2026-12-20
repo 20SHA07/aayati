@@ -265,13 +265,16 @@ export class FollowSession {
     // worstThreshold (null = off). Short words are too easily misheard to judge this way.
     // Chosen on 72 replays (3 reciters, 12 passages, 61 near misses, 1,851 correct
     // words): near misses caught 6 -> 28 of 61 for 2 more wrongly flagged words.
+    // Loosened from -8 / five letters / -0.8 after 90 professional replays (3
+    // reciters, 4,135 correct words, 281 near misses): caught 93 -> 170 for 5
+    // more wrong flags; on the user's 22 recordings 32 -> 44 of 64 for 7 more.
     // Alone the worst letter also flags words whose ending the model hears wrong
     // (33:35's long run of -at/-in endings), which the average fit being
     // good (above worstFit) rules out.
-    this.worstThreshold = options.worstThreshold === undefined ? -8 : options.worstThreshold;
-    this.worstMinLetters = options.worstMinLetters ?? 5;
+    this.worstThreshold = options.worstThreshold === undefined ? -6 : options.worstThreshold;
+    this.worstMinLetters = options.worstMinLetters ?? 4;
     this.worstSure = options.worstSure ?? -0.5;
-    this.worstFit = options.worstFit ?? -0.8;
+    this.worstFit = options.worstFit ?? -0.4;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     // A wrong last word is reported at a pause, or after this many updates.

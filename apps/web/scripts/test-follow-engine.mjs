@@ -248,6 +248,18 @@ test('a word whose single worst letter is far off is flagged, but not when its a
   assert.equal(off.mistaken(word(5)), false, 'the rule can be switched off');
 });
 
+test('one badly heard letter is enough in a four-letter word whose average fit is only fair', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS);
+  const session = new FollowSession(follower);
+  const word = (ordinal, extra) => ({ ordinal, settled: true, heard: ['x'], fit: -0.6, sure: -0.1, worstBest: -7, ...extra });
+  const four = WORDS.findIndex((forms) => forms[0].length === 4);
+  assert.ok(four >= 0, 'the passage has a four-letter word');
+  assert.equal(session.mistaken(word(four)), true);
+  assert.equal(session.mistaken(word(four, { fit: -0.3 })), false, 'average fit good');
+  assert.equal(session.mistaken(word(four, { worstBest: -5 })), false, 'only mildly off');
+});
+
 test('a leap is never believed on a couple of short words that turn up further on', () => {
   const follower = new Follower(vocabulary, skeletons, wordStart);
   follower.setWords(0, WORDS); follower.setPosition(1);
