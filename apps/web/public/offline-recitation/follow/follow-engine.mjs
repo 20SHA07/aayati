@@ -5,7 +5,8 @@ import { encoderInput, SAMPLE_RATE } from './features.mjs';
 import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
 import { Follower, FollowSession, parseTokens, soundsLike, FRAME_SECONDS } from './follow-tracker.mjs';
 import { StartFinder } from './start-finder.mjs';
-import { cursorAt } from './cursor.mjs';
+import { cursorAt, pace } from './cursor.mjs';
+import { Lead } from './lead.mjs';
 
 // lettersMinFit: how well the audio must fit the unfinished word before its
 // letters are reported (0 = exactly what the model heard; a different word
@@ -14,7 +15,10 @@ import { cursorAt } from './cursor.mjs';
 // model waits for what comes after a word before committing it; with a tail
 // that looks like "the word ended" it commits the newest word sooner (measured
 // against published word timings; see follow-replay.mjs --pad).
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2 });
+// leadWindowSeconds: the newest audio read between full updates, only to show
+// the word being said (lead.mjs). fullShare: how much of the time full updates
+// may take; the rest goes to those quick looks.
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, leadWindowSeconds: 2, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6 });
 
 /**
  * @param {object} deps
@@ -50,7 +54,9 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let startLength = 0;
   let length = 0;                 // valid samples at the head of buffer
   let total = 0;                  // samples heard this session
-  let lastRun = 0;                // `total` at the last update
+  let lastRun = 0;                // `total` at the last full update
+  let lastLook = 0;               // `total` at the last update of either kind
+  const lead = new Lead(vocabulary, skeletons, wordStart);
   let hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
   let busy = false;
   let generation = 0;
@@ -105,10 +111,18 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let lettersSent = '';
   const saidAt = new Map();       // ordinal -> audio seconds, words actually heard
   let cursorSent = '';
+  const letters = (ordinal) => Math.max(2, follower.forms[ordinal - follower.base]?.[0]?.length ?? 4);
+  // Words heard by the quick looks but not credited yet, with the time each ended.
+  const leading = () => {
+    const ahead = follow?.stray ? [] : lead.said(follower.position);
+    const done = new Map(saidAt);
+    for (const word of ahead) done.set(word.ordinal - 1, word.marks[0][0]);
+    return { ahead, done, position: ahead.length ? ahead.at(-1).ordinal - 1 : follower.position };
+  };
   const sendCursor = (end, quiet, delay, supported = false) => {
-    const letters = (ordinal) => Math.max(2, follower.forms[ordinal - follower.base]?.[0]?.length ?? 4);
+    const { ahead, done, position } = leading();
     // Past the next word only when the audio shows the reciter is on it.
-    const cursor = supported ? cursorAt({ done: saidAt, position: follower.position, letters, now: end, quiet, delay }) : { ordinal: follower.position + 1, dueIn: null };
+    const cursor = supported || ahead.length ? cursorAt({ done, position, letters, now: end, quiet, delay }) : { ordinal: follower.position + 1, dueIn: null };
     // A wrong word was heard: take back anything shown further on.
     const hold = !!follow?.stray;
     const signature = `${cursor.ordinal}:${cursor.dueIn === null}:${hold}`;
@@ -126,7 +140,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const words = [];
     const add = (item, done) => {
       if (!item || item.unheard || !item.marks?.length || item.fit < FOLLOW_TUNING.lettersMinFit) return;
-      words.push({ ordinal: item.ordinal, done, marks: item.marks.map(([time, share]) => [Math.round(time * 1000) / 1000, Math.round(share * 1000) / 1000]) });
+      words.push({ ordinal: item.ordinal, done, marks: roundMarks(item.marks) });
     };
     for (const item of update.reached) add(item, true);
     // The word under way: only the next one, and only while what was heard of it
@@ -134,12 +148,24 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     if (nextSupported(update)) add(update.evidence(follower.position + 1), false);
     return words;
   };
-  const sendLetters = (words, end) => {
+  const roundMarks = (marks) => marks.map(([time, share]) => [Math.round(time * 1000) / 1000, Math.round(share * 1000) / 1000]);
+  // What the quick looks heard past the words in `words`.
+  const withLead = (words) => {
+    const out = new Map(words.map((word) => [word.ordinal, word]));
+    for (const { ordinal, marks } of leading().ahead) {
+      const known = out.get(ordinal);
+      if (!known || (!known.done && known.marks.at(-1)[1] < marks.at(-1)[1])) out.set(ordinal, { ordinal, done: false, marks: roundMarks(marks) });
+    }
+    return [...out.values()].sort((a, b) => a.ordinal - b.ordinal);
+  };
+  const sendLetters = (words, end, delay) => {
     const signature = JSON.stringify(words);
     if (signature === lettersSent) return;
     lettersSent = signature;
     if (words.length) {
-      post({ type: 'letters', sessionId, end: Math.round(end * 1000) / 1000, words });
+      // `now`: where the voice is by the time this arrives; `pace`: seconds per letter lately.
+      const { done, position } = leading();
+      post({ type: 'letters', sessionId, end: Math.round(end * 1000) / 1000, now: Math.round((end + delay) * 1000) / 1000, pace: Math.round(pace(done, position, letters) * 1000) / 1000, words: words.map((word) => ({ ...word, letters: letters(word.ordinal) })) });
       // For measuring the delay on real recordings: when each word's first
       // letter-group was heard against the audio time this report was made.
       diag('follow-letters', { end: Math.round(end * 100) / 100, words: words.map((word) => [word.ordinal, word.done ? 1 : 0, Math.round(word.marks[0][0] * 100) / 100, Math.round(word.marks.at(-1)[0] * 100) / 100]) });
@@ -215,12 +241,37 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     diag('follow-relocated', { here, start: found.start, completed: found.completed, words: found.best.words, lead: found.lead });
   }
 
+  // A quick look at the newest audio, to show the word being said.
+  async function look() {
+    const mine = generation;
+    const end = total / SAMPLE_RATE;
+    const used = Math.min(length, Math.round(FOLLOW_TUNING.leadWindowSeconds * SAMPLE_RATE));
+    lastLook = total;
+    const fed = new Float32Array(used + Math.round(FOLLOW_TUNING.padSeconds * SAMPLE_RATE));
+    fed.set(buffer.subarray(length - used, length));
+    let recent = 0, newest = 0, peak = 0;
+    const tail = Math.min(used, SAMPLE_RATE);
+    for (let i = used - tail; i < used; i += 1) recent += fed[i] * fed[i];
+    for (let i = Math.max(0, used - 4800); i < used; i += 1) newest += fed[i] * fed[i];
+    if (Math.sqrt(recent / Math.max(1, tail)) < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) return;
+    for (let i = 0; i < used; i += 1) peak = Math.max(peak, Math.abs(fed[i]));
+    const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
+    for (let i = 0; i < used; i += 1) fed[i] *= gain;
+    const began = performance.now();
+    const { lp, frames } = await logProbs(fed);
+    if (mine !== generation || !follow || follow.stray) return;
+    const ahead = lead.update(follower, lp, frames, end + FOLLOW_TUNING.padSeconds);
+    const delay = (performance.now() - began) / 1000;
+    if (ahead.length) { sendLetters(withLead([]), end, delay); sendCursor(end, Math.sqrt(newest / Math.min(used, 4800)) * gain < 0.03, delay); }
+    diag('follow-look', { seconds: Number(end.toFixed(2)), ms: Math.round(delay * 1000), front: lead.front(follower.position) });
+  }
+
   async function update() {
     const mine = generation;
     const end = total / SAMPLE_RATE;
     const used = Math.min(length, Math.round(windowSeconds * SAMPLE_RATE));
     const samples = buffer.slice(length - used, length);
-    lastRun = total;
+    lastRun = total; lastLook = total;
     // Loudness of the newest second against the loudest speech so far.
     const tail = Math.min(used, SAMPLE_RATE);
     let recent = 0;
@@ -254,7 +305,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       const step = follow.update(lp, frames, end + padCount / SAMPLE_RATE);
       // Letters first: the reader holds a word back while its letters play,
       // so that must be known before the transcript that completes the word.
-      sendLetters(lettersOf(step.update), end);
+      if (step.update?.wentBack) lead.reset();
+      sendLetters(withLead(lettersOf(step.update)), end, encodeMs / 1000);
       deliver(step.results);
       // Speech that matches nothing near the reader's place for a few updates:
       // the reciter may have jumped (skipped a verse or more, or gone elsewhere).
@@ -290,25 +342,28 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       if (cost > FOLLOW_TUNING.slowUpdateSeconds && windowSeconds > FOLLOW_TUNING.minWindowSeconds) windowSeconds -= 1;
       else if (cost < FOLLOW_TUNING.fastUpdateSeconds && windowSeconds < FOLLOW_TUNING.windowSeconds) windowSeconds += 1;
     }
-    hop = SAMPLE_RATE * Math.min(FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minHopSeconds, cost * FOLLOW_TUNING.hopHeadroom));
+    hop = SAMPLE_RATE * (follow
+      ? Math.min(2 * FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minFullHopSeconds, cost / FOLLOW_TUNING.fullShare))
+      : Math.min(FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minHopSeconds, cost * FOLLOW_TUNING.hopHeadroom)));
   }
 
   function schedule() {
-    if (busy || !sessionId || total - lastRun < hop || length < SAMPLE_RATE * 0.4) return;
+    if (busy || !sessionId || length < SAMPLE_RATE * 0.4) return;
+    if (total - lastRun < hop && !(follow && total - lastLook >= FOLLOW_TUNING.leadHopSeconds * SAMPLE_RATE)) return;
     busy = true;
     const mine = generation;
     // Take in all the audio already waiting before listening to it. After a
     // stall the messages are queued up, and starting straight away would let
     // only one hop in per update, leaving the display seconds behind.
     idle = new Promise((resolve) => setTimeout(resolve, 0))
-      .then(() => (mine === generation ? update() : undefined))
+      .then(() => (mine !== generation ? undefined : total - lastRun >= hop ? update() : look()))
       .catch((error) => { post({ type: 'error', message: (error && error.message) || 'The follow engine stopped. Please restart recitation.' }); })
       .finally(() => { busy = false; idle = null; schedule(); });
   }
 
   return {
     begin(id) {
-      generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; peakRms = 0;
+      generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; lastLook = 0; peakRms = 0; lead.reset();
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
@@ -326,7 +381,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       const drift = expected.next - 1 - follower.position;
       // The reader's place wins when the two disagree by more than a re-read
       // or a few words the reader has not credited yet.
-      if (!follow || drift > 14 || drift < -40) follower.setPosition(expected.next - 1);
+      if (!follow || drift > 14 || drift < -40) { follower.setPosition(expected.next - 1); lead.reset(); }
       if (!follow) { dropFree(); follow = new FollowSession(follower); startLength = 0; }
     },
     accept(samples) {

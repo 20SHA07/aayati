@@ -2,17 +2,18 @@
 //
 // The follow engine reports, for each word, when the model committed to each
 // part of it (`marks`: audio seconds and the share of the word's letters said
-// by then). That arrives about a second after the sound and in bursts, so it
-// is replayed here as a quick sweep of its own, catching up
-// when it falls behind, and never ahead of what the engine has heard.
+// by then). The clock here is the voice's own: letters whose sound has already
+// passed are shown at once, and the rest of a word that is being said follows
+// at the reciter's pace. A word with nothing heard of it is never shown.
 //
 // Pure logic with no DOM or timers: the reader calls `advance` from an
 // animation frame and applies the fractions it returns.
 
 /** [audio seconds, share of the word's letters said by then] */
 export type LetterMark = [number, number];
-export interface LetterWord { ordinal: number; done: boolean; marks: LetterMark[] }
-export interface LetterMessage { end: number; words: LetterWord[] }
+export interface LetterWord { ordinal: number; done: boolean; marks: LetterMark[]; letters?: number }
+/** `now`: where the voice is when the message arrives; `pace`: the reciter's seconds per letter. */
+export interface LetterMessage { end: number; now?: number; pace?: number; words: LetterWord[] }
 export interface LetterFrame {
   /** Words whose revealed share grew, with the new share (0..1). */
   changes: Array<{ ordinal: number; fraction: number }>;
@@ -23,16 +24,12 @@ export interface LetterFrame {
 }
 
 export const LETTER_TUNING = Object.freeze({
-  // A token's letters are spread from when it began to when the next began, at most this long.
-  tokenSeconds: 0.3,
-  // ...or this long when nothing after it is known yet.
-  lastTokenSeconds: 0.18,
-  // Behind by more than this, play faster (up to maxRate) to catch up.
-  catchUpSeconds: 0.15, catchUpGain: 4, maxRate: 6,
+  // The letters of one heard part are spread at the reciter's pace, within these limits.
+  paceSeconds: 0.14, minPartSeconds: 0.08, maxPartSeconds: 1,
+  // Of a word that is only partly heard yet, how much of the rest may follow at that pace.
+  ahead: 0.5,
   // A completed word is never held back longer than this (wall-clock seconds).
   holdSeconds: 5,
-  // Silent stretches are skipped once the next sound is this close.
-  gapSeconds: 0.06,
 });
 
 interface Segment { from: number; to: number; shareFrom: number; shareTo: number }
@@ -57,41 +54,33 @@ export class LetterReveal {
 
   accept(message: LetterMessage): void {
     const words = [...message.words].filter((word) => word.marks.length > 0 && !this.finished.has(word.ordinal)).sort((a, b) => a.ordinal - b.ordinal);
-    const caughtUp = this.clock >= this.latest;
-    let earliest = Number.POSITIVE_INFINITY;
+    const pace = message.pace ?? LETTER_TUNING.paceSeconds;
+    const span = (letters: number) => Math.min(LETTER_TUNING.maxPartSeconds, Math.max(LETTER_TUNING.minPartSeconds, letters * pace));
     words.forEach((word, index) => {
+      const count = word.letters ?? 4;
       const segments: Segment[] = [];
       let before = 0;
       word.marks.forEach(([time, share], j) => {
-        const next = j + 1 < word.marks.length ? word.marks[j + 1][0] : words.slice(index + 1).find((other) => other.marks.length)?.marks[0][0];
-        const to = next === undefined ? time + LETTER_TUNING.lastTokenSeconds : Math.min(next, time + LETTER_TUNING.tokenSeconds);
-        segments.push({ from: time, to: Math.max(to, time + 0.05), shareFrom: before, shareTo: share });
+        const next = j + 1 < word.marks.length ? word.marks[j + 1][0] : words[index + 1]?.marks[0][0] ?? Number.POSITIVE_INFINITY;
+        const to = Math.max(time + 0.05, Math.min(next, time + span((share - before) * count)));
+        segments.push({ from: time, to, shareFrom: before, shareTo: share });
         before = share;
       });
+      const last = segments[segments.length - 1];
       // A completed word ends with all of its letters.
-      if (word.done) segments[segments.length - 1].shareTo = 1;
+      if (word.done) last.shareTo = 1;
+      else if (before < 1) segments.push({ from: last.to, to: last.to + span((1 - before) * LETTER_TUNING.ahead * count), shareFrom: before, shareTo: before + (1 - before) * LETTER_TUNING.ahead });
       const known = this.words.get(word.ordinal);
       this.words.set(word.ordinal, { done: word.done || known?.done === true, segments, shown: known?.shown ?? 0, age: known?.age ?? 0 });
-      earliest = Math.min(earliest, segments[0].from);
       this.latest = Math.max(this.latest, segments[segments.length - 1].to);
     });
-    // Idle until now: start at this speech rather than replaying the quiet before it.
-    if (words.length && (caughtUp || this.clock === Number.NEGATIVE_INFINITY)) this.clock = Math.max(this.clock === Number.NEGATIVE_INFINITY ? earliest - 0.05 : this.clock, earliest - 0.05);
+    if (words.length) this.clock = Math.max(this.clock, message.now ?? message.end);
   }
 
   advance(seconds: number): LetterFrame {
     const frame: LetterFrame = { changes: [], released: [], active: false };
     if (!this.words.size) return frame;
-    const backlog = this.latest - this.clock;
-    const rate = Math.min(LETTER_TUNING.maxRate, 1 + Math.max(0, backlog - LETTER_TUNING.catchUpSeconds) * LETTER_TUNING.catchUpGain);
-    this.clock = Math.min(this.latest, this.clock + seconds * rate);
-    // Skip a silent stretch: jump to just before the next sound.
-    let activeNow = false, nextFrom = Number.POSITIVE_INFINITY;
-    for (const word of this.words.values()) for (const segment of word.segments) {
-      if (segment.from <= this.clock && this.clock < segment.to) activeNow = true;
-      else if (segment.from > this.clock && segment.from < nextFrom) nextFrom = segment.from;
-    }
-    if (!activeNow && nextFrom <= this.latest && nextFrom - this.clock > LETTER_TUNING.gapSeconds) this.clock = nextFrom - LETTER_TUNING.gapSeconds;
+    this.clock += seconds;
 
     for (const [ordinal, word] of [...this.words]) {
       word.age += seconds;

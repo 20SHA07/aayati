@@ -35,7 +35,15 @@ const followForms = (text) => { const forms = new Set(orthographicForms(text)); 
 
 const start = referenceOrdinal(clip.start);
 const base = Math.max(0, start - 5);
-const forms = reference.slice(base, start + 400).map(followForms);
+// --swap: every 9th expected word is replaced by another one, which is the same
+// as the reciter saying a wrong word there. Its letters must not be shown.
+const swapped = new Set();
+const forms = reference.slice(base, start + 400).map((word, i) => {
+  const ordinal = base + i;
+  if (!args.includes('--swap') || ordinal < start || (ordinal - start) % 9 !== 5) return followForms(word);
+  swapped.add(ordinal);
+  return followForms(reference[(ordinal + 211) % reference.length]);
+});
 let heard = 0;                       // seconds of audio fed so far
 let t0 = 0;                          // the voice's clock: real time since the first sample, also while the model is computing
 const timeline = [];                 // [real seconds, message], replayed through the display afterwards at 60 frames a second
@@ -56,14 +64,16 @@ t0 = performance.now();
 for (let i = 0; i < Math.min(audio.length, limit * 16000); i += 1600) {
   engine.accept(audio.slice(i, i + 1600));
   heard = (i + 1600) / 16000;
-  await new Promise((resolve) => setTimeout(resolve, Math.max(0, t0 + heard * 1000 - performance.now())));
+  // A browser hands over every waiting piece before the next timer: so does this.
+  const wait = t0 + heard * 1000 - performance.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
 await engine.finish();
 // What the screen shows: the letter scheduler plus the reader's glide.
 const edges = new Map();
 const END = limit + 2;
 for (let now = 0, next = 0; now < END; now += 1 / 60) {
-  while (next < timeline.length && timeline[next][0] <= now) { reveal.accept(timeline[next][1], now - timeline[next][0]); next += 1; }
+  while (next < timeline.length && timeline[next][0] <= now) { reveal.accept(timeline[next][1]); next += 1; }
   for (const change of reveal.advance(1 / 60).changes) edges.set(change.ordinal, { shown: edges.get(change.ordinal)?.shown ?? 0, target: change.fraction });
   for (const [ordinal, edge] of edges) {
     edge.shown += (edge.target - edge.shown) * (1 - Math.exp(-(1 / 60) / GLIDE));
@@ -102,5 +112,6 @@ console.log(JSON.stringify({
   screenStartLagMedian: med(rows.map((row) => row.screenStartLag)), screenStartLagP90: p90(rows.map((row) => row.screenStartLag)),
   screenFullLagMedian: med(rows.map((row) => row.screenFullLag)), screenFullLagP90: p90(rows.map((row) => row.screenFullLag)),
   screenHalfLagMedian: med(rows.map((row) => row.screenHalfLag)), shownBeforeSaid: rows.filter((row) => row.screenStartLag != null && row.screenStartLag < -0.1).length,
+  ...(swapped.size ? { wrongWords: rows.filter((row) => swapped.has(row.ordinal)).length, wrongWordsShown: rows.filter((row) => swapped.has(row.ordinal) && row.screenStartLag != null).map((row) => row.ordinal) } : {}),
   neverShown: rows.filter((row) => row.screenStartLag == null).length,
 }));

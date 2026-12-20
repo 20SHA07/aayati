@@ -529,7 +529,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   let highlightWordKey = activeWordKey;
   if (cursorOrdinal !== null && voice.status === 'listening' && !listeningWordKey && !alignment?.issue && !alignment?.blockedWordKey && alignment?.activeWordKey) {
     const ahead = cursorOrdinal - referenceOrdinal(alignment.activeWordKey);
-    const word = ahead > 0 && ahead <= 2 ? mushafPage?.words.find((item) => item.charType === 'word' && referenceOrdinal(referenceWordKey(item)) === cursorOrdinal) : undefined;
+    const word = ahead > 0 && ahead <= 6 ? mushafPage?.words.find((item) => item.charType === 'word' && referenceOrdinal(referenceWordKey(item)) === cursorOrdinal) : undefined;
     if (word) highlightWordKey = referenceWordKey(word);
   }
   const highlightGlobalWord = highlightWordKey === activeWordKey ? activeGlobalWord : allWords.findIndex((word) => referenceWordKey(word) === highlightWordKey);
@@ -834,7 +834,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
         }
       }
       // Ease toward the target, so a burst from the engine glides instead of jumping.
-      const ease = 1 - Math.exp(-seconds / 0.12);
+      const ease = 1 - Math.exp(-seconds / 0.06);
       let gliding = false;
       for (const [key, edge] of letterEdgesRef.current) {
         if (edge.shown === edge.target) continue;

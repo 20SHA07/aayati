@@ -1,5 +1,5 @@
-// Letter-by-letter reveal: the replay clock that turns the engine's per-word
-// token timings into letters appearing at the reciter's pace.
+// Letter-by-letter reveal: the clock that turns the engine's per-word token
+// timings into letters appearing with the reciter's voice.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LETTER_TUNING, LetterReveal, letterEdge } from '../app/letter-reveal.ts';
@@ -15,48 +15,40 @@ function play(reveal, seconds, step = 0.02) {
   return { trace, released };
 }
 
-test('a single-token word is revealed gradually over its own span, not at once', () => {
+test('a word that is still being said appears letter by letter at the reciter\'s pace', () => {
   const reveal = new LetterReveal();
-  reveal.accept({ end: 3, words: [{ ordinal: 10, done: true, marks: [[1, 1]] }, { ordinal: 11, done: true, marks: [[1.5, 1]] }] });
-  assert.equal(reveal.holds(10), true, 'held back until its letters have played');
-  const { trace, released } = play(reveal, 3);
-  const first = trace.filter((item) => item.ordinal === 10);
-  assert.ok(first.length >= 5, `several steps, got ${first.length}`);
-  assert.ok(first.every((item, i) => i === 0 || item.fraction >= first[i - 1].fraction), 'only ever grows');
-  assert.ok(first[0].fraction < 0.2, 'starts small');
-  assert.deepEqual(released.slice(0, 2), [10, 11]);
-  assert.equal(reveal.holds(10), false);
+  // Heard 0.1 s after it began; four letters at 0.2 s each.
+  reveal.accept({ end: 1, now: 1.1, pace: 0.2, words: [{ ordinal: 10, done: false, letters: 4, marks: [[1, 1]] }] });
+  assert.equal(reveal.holds(10), false, 'an unfinished word is never held back');
+  const { trace } = play(reveal, 1);
+  const at = (seconds) => trace.filter((item) => item.at <= seconds + 1e-9).at(-1)?.fraction ?? 0;
+  assert.ok(Math.abs(at(0.1) - 0.25) < 0.05, `one letter in: ${at(0.1)}`);
+  assert.ok(Math.abs(at(0.4) - 0.625) < 0.05, `partway: ${at(0.4)}`);
+  assert.equal(at(1), 1);
+  assert.ok(trace.every((item, i) => i === 0 || item.fraction >= trace[i - 1].fraction), 'only ever grows');
 });
 
-test('multi-token words follow their tokens: shares come in at the token times', () => {
+test('letters whose sound has already passed are shown at once', () => {
   const reveal = new LetterReveal();
-  reveal.accept({ end: 3, words: [{ ordinal: 4, done: true, marks: [[1, 0.25], [1.4, 0.5], [1.8, 1]] }] });
-  const { trace } = play(reveal, 3);
-  // Wall time starts at the word's first token (audio 1 s); the clock runs a
-  // little fast because 1.3 s of speech arrived at once.
-  const at = (seconds) => trace.filter((item) => item.at <= seconds).at(-1)?.fraction ?? 0;
-  assert.ok(at(0.1) > 0.05 && at(0.1) < 0.5, `partway early on: ${at(0.1)}`);
-  assert.ok(at(0.4) > at(0.1) && at(0.4) < 1, `more later, not yet complete: ${at(0.4)}`);
-  assert.equal(at(3), 1);
-  const steps = new Set(trace.map((item) => item.fraction));
-  assert.ok(steps.size >= 8, `a smooth sweep, not three jumps: ${steps.size} distinct steps`);
+  reveal.accept({ end: 3, now: 3.2, words: [{ ordinal: 4, done: true, marks: [[1, 0.25], [1.4, 0.5], [1.8, 1]] }, { ordinal: 5, done: true, marks: [[2.2, 1]] }] });
+  const frame = reveal.advance(0.02);
+  assert.deepEqual(frame.changes, [{ ordinal: 4, fraction: 1 }, { ordinal: 5, fraction: 1 }]);
+  assert.deepEqual(frame.released, [4, 5]);
 });
 
-test('an unfinished word shows what is known and is never held back', () => {
+test('a partly heard word runs on a little but is not completed until it is heard', () => {
   const reveal = new LetterReveal();
   reveal.accept({ end: 2, words: [{ ordinal: 7, done: false, marks: [[1, 0.4]] }] });
-  assert.equal(reveal.holds(7), false);
   const { trace, released } = play(reveal, 2);
   const last = trace.filter((item) => item.ordinal === 7).at(-1);
-  assert.ok(last.fraction <= 0.4 + 1e-6, `never beyond what was heard: ${last.fraction}`);
+  assert.ok(last.fraction > 0.4 && last.fraction <= 0.4 + 0.6 * LETTER_TUNING.ahead + 1e-6, `at most half of the rest: ${last.fraction}`);
   assert.deepEqual(released, []);
   // ...and completes when the word is reported finished.
   reveal.accept({ end: 3, words: [{ ordinal: 7, done: true, marks: [[1, 0.4], [1.3, 1]] }] });
-  const rest = play(reveal, 2);
-  assert.deepEqual(rest.released, [7]);
+  assert.deepEqual(play(reveal, 2).released, [7]);
 });
 
-test('a backlog is played faster than real time, but still in order', () => {
+test('a backlog is shown at once, in order', () => {
   const reveal = new LetterReveal();
   const words = Array.from({ length: 6 }, (_, i) => ({ ordinal: i, done: true, marks: [[i * 0.5, 1]] }));   // 3 s of speech arrives at once
   reveal.accept({ end: 4, words });
