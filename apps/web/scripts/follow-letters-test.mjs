@@ -24,6 +24,7 @@ const manifestPath = arg('manifest');
 const clip = JSON.parse(readFileSync(manifestPath, 'utf8')).find((item) => item.name === arg('clip'));
 if (!clip) { console.error('clip not found'); process.exit(1); }
 const limit = Number(arg('seconds', '25'));
+const GLIDE = Number(arg('glide', '0.12'));   // reader.tsx eases toward the target with this time constant
 const b = readFileSync(join(dirname(manifestPath), `${clip.name}.wav`)); const data = b.indexOf('data', 12) + 8;
 const pcm = new Int16Array(b.buffer, b.byteOffset + data, (b.length - data) >> 1);
 const audio = Float32Array.from(pcm, (v) => v / 32768);
@@ -36,6 +37,8 @@ const start = referenceOrdinal(clip.start);
 const base = Math.max(0, start - 5);
 const forms = reference.slice(base, start + 400).map(followForms);
 let heard = 0;                       // seconds of audio fed so far
+let t0 = 0;                          // the voice's clock: real time since the first sample, also while the model is computing
+const timeline = [];                 // [real seconds, message], replayed through the display afterwards at 60 frames a second
 const messages = [];
 const reveal = new LetterReveal();
 const shownAt = new Map();           // ordinal -> { start, full } in audio seconds, as the screen would show it
@@ -44,19 +47,33 @@ const engine = await createFollowEngine({
   encoder: readFileSync(new URL('packages/voice-pack/offline-recitation/models/encoder.onnx', root)),
   tokensText: readFileSync(new URL('packages/voice-pack/offline-recitation/models/tokens.txt', root), 'utf8'),
   head: new Float32Array(readFileSync(new URL('packages/voice-pack/offline-recitation/follow/ctc-head.bin', root)).buffer.slice(0)),
-  post: (message) => { if (message.type === 'letters') { reveal.accept(message); for (const word of message.words) messages.push({ at: heard, ...word }); } },
+  post: (message) => { const at = (performance.now() - t0) / 1000; if (message.type === 'letters') { timeline.push([at, message]); for (const word of message.words) messages.push({ at, ...word }); } },
   diag: (event, payload) => { if (event === 'follow-update' && args.includes('--raw')) console.log(`${payload.seconds.toFixed(1)}s pos ${payload.position} voiced ${payload.voiced} inside ${payload.inside ?? '-'} frac ${payload.insideFraction ?? '-'} fit ${payload.insideFit ?? '-'} reached ${payload.reached.map((r) => r.ordinal).join(',')}`); },
 });
 engine.begin('letters');
 engine.expect({ base, next: start, forms });
-const t0 = performance.now();
+t0 = performance.now();
 for (let i = 0; i < Math.min(audio.length, limit * 16000); i += 1600) {
   engine.accept(audio.slice(i, i + 1600));
   heard = (i + 1600) / 16000;
-  { const frame = reveal.advance(0.1); for (const change of frame.changes) { const row = shownAt.get(change.ordinal) ?? { start: heard, full: null }; if (change.fraction >= 0.999) row.full = heard; shownAt.set(change.ordinal, row); } }
   await new Promise((resolve) => setTimeout(resolve, Math.max(0, t0 + heard * 1000 - performance.now())));
 }
 await engine.finish();
+// What the screen shows: the letter scheduler plus the reader's glide.
+const edges = new Map();
+const END = limit + 2;
+for (let now = 0, next = 0; now < END; now += 1 / 60) {
+  while (next < timeline.length && timeline[next][0] <= now) { reveal.accept(timeline[next][1], now - timeline[next][0]); next += 1; }
+  for (const change of reveal.advance(1 / 60).changes) edges.set(change.ordinal, { shown: edges.get(change.ordinal)?.shown ?? 0, target: change.fraction });
+  for (const [ordinal, edge] of edges) {
+    edge.shown += (edge.target - edge.shown) * (1 - Math.exp(-(1 / 60) / GLIDE));
+    const row = shownAt.get(ordinal) ?? { start: null, half: null, full: null };
+    if (row.start === null && edge.shown >= 0.1) row.start = now;
+    if (row.half === null && edge.shown >= 0.5) row.half = now;
+    if (row.full === null && edge.shown >= 0.97) row.full = now;
+    shownAt.set(ordinal, row);
+  }
+}
 
 // Truth: word k is spoken between end(k-1) and end(k).
 const spans = clip.words.map((word, k) => ({ ordinal: referenceOrdinal(word.key), from: k ? clip.words[k - 1].end : 0, to: word.end }));
@@ -69,7 +86,8 @@ for (const span of spans) {
   const row = { ordinal: span.ordinal, from: span.from, to: span.to, marks: marks.length, steps: marks.map(([t, f]) => `${t.toFixed(2)}:${f.toFixed(2)}`).join(' '),
     startError: marks.length ? Number((marks[0][0] - span.from).toFixed(2)) : null, endError: marks.length ? Number((marks.at(-1)[0] - span.to).toFixed(2)) : null,
     arrivedLate: done && marks.length ? Number((done.at - marks.at(-1)[0]).toFixed(2)) : null, underWayReports: early.length,
-    screenStartLag: shownAt.get(span.ordinal) ? Number((shownAt.get(span.ordinal).start - span.from).toFixed(2)) : null, screenFullLag: shownAt.get(span.ordinal)?.full != null ? Number((shownAt.get(span.ordinal).full - span.to).toFixed(2)) : null };
+    screenStartLag: shownAt.get(span.ordinal)?.start != null ? Number((shownAt.get(span.ordinal).start - span.from).toFixed(2)) : null, screenFullLag: shownAt.get(span.ordinal)?.full != null ? Number((shownAt.get(span.ordinal).full - span.to).toFixed(2)) : null };
+  row.screenHalfLag = shownAt.get(span.ordinal)?.half != null ? Number((shownAt.get(span.ordinal).half - (span.from + span.to) / 2).toFixed(2)) : null;
   rows.push(row);
   if (args.includes('--verbose')) console.log(JSON.stringify(row));
 }
@@ -83,5 +101,6 @@ console.log(JSON.stringify({
   arrivedLateMedian: med(covered.map((row) => row.arrivedLate)), arrivedLateP90: p90(covered.map((row) => row.arrivedLate)),
   screenStartLagMedian: med(rows.map((row) => row.screenStartLag)), screenStartLagP90: p90(rows.map((row) => row.screenStartLag)),
   screenFullLagMedian: med(rows.map((row) => row.screenFullLag)), screenFullLagP90: p90(rows.map((row) => row.screenFullLag)),
+  screenHalfLagMedian: med(rows.map((row) => row.screenHalfLag)), shownBeforeSaid: rows.filter((row) => row.screenStartLag != null && row.screenStartLag < -0.1).length,
   neverShown: rows.filter((row) => row.screenStartLag == null).length,
 }));
