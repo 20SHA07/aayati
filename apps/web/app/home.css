@@ -9,7 +9,7 @@
 }
 .home-greeting { display: flex; align-items: start; gap: 12px; }
 .home-greeting > div:first-child { flex: 1; min-width: 0; }
-.home-greeting h1 { margin: 0; font-size: 30px; line-height: 1.15; min-height: 1.15em; font-weight: 560; }
+.home-greeting h1 { margin: 0; font-size: 30px; line-height: 1.15; min-height: 1.15em; font-weight: 600; }
 .home-date { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
 .home-greeting-actions { display: flex; gap: 4px; margin-top: 2px; }
 
@@ -21,7 +21,7 @@
 .continue-hero-body .surah-glyph { font-size: 44px; color: var(--accent); }
 .continue-hero-copy { min-width: 0; min-height: 72px; }
 .continue-hero-copy b, .continue-hero-copy small { display: block; }
-.continue-hero-copy b { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 560; letter-spacing: -.01em; }
+.continue-hero-copy b { font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
 .continue-hero-copy small { margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .continue-verse {
   margin: 0;
@@ -32,7 +32,8 @@
   border-top: 1px solid var(--line-soft);
   padding-top: 12px;
 }
-.continue-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.continue-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+.continue-actions > button { margin: 0; min-height: 48px; }
 .continue-actions .primary-action { flex: 1 1 160px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .continue-actions .secondary-action { flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 
@@ -68,7 +69,7 @@ p.home-quiet-row { margin: 0; padding: 8px 2px; font-size: 14px; }
   background: transparent;
   color: var(--accent);
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .ghost-action:hover { background: var(--accent-soft); }
 
@@ -136,17 +137,18 @@ p.home-quiet-row { margin: 0; padding: 8px 2px; font-size: 14px; }
 }
 .home-today, .home-recent { min-height: 100px; }
 .home-progress { min-height: 120px; }
+.home-progress .stat-grid > :nth-child(3) { grid-column: 1 / -1; }
 
 /* Week strip: the streak as the last seven days, filled when practised. */
 .home-week { grid-area: auto; width: 100%; padding: 16px; display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--text); text-align: left; }
 .home-week-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.home-week-head strong { font-size: 22px; font-weight: 700; color: var(--accent); }
+.home-week-head strong { font-size: 22px; font-weight: 600; color: var(--accent); }
 .home-week-head small { font-size: 13px; color: var(--text-2); }
 .home-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .home-week-days > span { display: grid; justify-items: center; gap: 6px; }
 .home-week-days small { font-size: 12px; color: var(--text-2); }
-.home-week-days .today small { color: var(--text); font-weight: 700; }
+.home-week-days .today small { color: var(--text); font-weight: 600; }
 .home-week-days i { width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--surface-3); border-radius: 50%; }
 .home-week-days .today i { border-color: var(--accent); }
-.home-week-days .active i { border-color: var(--accent); background: var(--accent); }
+.home-week-days .active i { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--gold); }
 @media (min-width: 900px) { .home-week { grid-area: week; grid-template-columns: auto minmax(0, 420px); align-items: center; justify-content: space-between; padding: 18px 22px; } .home-week-head { display: grid; gap: 4px; } }

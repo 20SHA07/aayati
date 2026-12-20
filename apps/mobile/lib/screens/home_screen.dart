@@ -323,7 +323,7 @@ class _ContinueCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Overline(
-                resumable != null ? 'Resume recitation' : 'Begin reading'),
+                resumable != null ? 'Last recitation' : 'Begin reading'),
             const SizedBox(height: 6),
             FutureBuilder<String>(
               future: chapterName(chapterId),

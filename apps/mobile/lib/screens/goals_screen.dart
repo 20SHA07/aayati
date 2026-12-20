@@ -171,8 +171,8 @@ class _GoalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final percent = ((progress['percent'] as num?) ?? 0) / 100;
     final archived = goal['archived'] == true;
-    final bucket =
-        (goal['action'] as String? ?? 'recite').toUpperCase();
+    final action = goal['action'] as String? ?? 'recite';
+    final bucket = '${action[0].toUpperCase()}${action.substring(1)}';
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
       child: Padding(

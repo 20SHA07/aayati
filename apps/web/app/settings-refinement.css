@@ -36,7 +36,7 @@
 .setting-detail .manage-downloads { width: 100%; min-height: 39px; height: auto; margin: 9px 0 0; padding: 7px 9px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 9px; color: var(--text); font-size: 16px; }
 .setting-detail .speed-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding: 17px 18px; gap: 7px; }
 .setting-detail .speed-grid button { height: 29px; padding: 0 1px; border: 1px solid var(--text); border-radius: 4px; background: transparent; color: var(--text); font-size: 14px; }
-.setting-detail .speed-grid button.active { border-color: var(--text); background: var(--text); color: var(--app-bg); font-weight: 650; }
+.setting-detail .speed-grid button.active { border-color: var(--text); background: var(--text); color: var(--app-bg); font-weight: 600; }
 .sound-effect-row { display: flex; align-items: center; width: 100%; gap: 11px; min-height: 38px; padding: 0 13px 14px; background: transparent; font-size: 18px; text-align: left; }
 .sound-effect-row > span { flex: 1; }
 .sound-effect-row > b { color: var(--faint); font-size: 15px; font-weight: 400; }
@@ -71,7 +71,7 @@
 .reading-layout-option .radio-row.selected > i::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
 .reading-layout-option .radio-row.selected > i > svg { display: none; }
 .mushaf-font-choice { width: 100%; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; padding: 0 4px 11px; border-bottom: 1px solid var(--line-soft); background: transparent; text-align: left; }
-.mushaf-font-choice b { display: block; font-size: 12px; font-weight: 700; line-height: 1.1; }
+.mushaf-font-choice b { display: block; font-size: 12px; font-weight: 600; line-height: 1.1; }
 .mushaf-font-choice small { display: block; margin-top: 1px; color: var(--faint); font-size: 12px; line-height: 1.15; }
 .mushaf-font-choice svg { color: var(--faint); }
 .setting-detail .mushaf-preview { margin: 0; padding: 42px 44px 26px; border: 1px solid var(--line); border-radius: 9px; box-shadow: none; background: var(--surface); color: var(--text); }
@@ -119,14 +119,14 @@
 .audio-data-illustration > i:nth-of-type(2) { left: 42px; top: 19px; }
 .audio-data-illustration > i:nth-of-type(3) { left: 55px; top: 35px; }
 .delete-audio-page > p{ max-width: none; margin: 0 0 15px; font-size: 14px; line-height: 1.35; color: var(--text); }
-.delete-audio-page > h2 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+.delete-audio-page > h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
 .delete-audio-page > ul { list-style: none; padding: 0; margin: 0 0 15px; gap: 0; }
 .delete-audio-page > ul > li { display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 14px; color: var(--text); }
 .delete-audio-page li > svg { color: var(--surface); background: var(--green); border-radius: 50%; padding: 2px; }
 .delete-audio-page .primary-action { min-height: 45px; border-radius: 30px; font-size: 16px; }
 .account-page .account-profile { min-height: 121px; gap: 26px; padding: 0 0 15px; }
-.account-profile > span { flex: 0 0 88px; width: 88px; height: 88px; background: var(--surface); color: var(--text); font-size: 41px; font-weight: 650; }
-.account-profile h1 { font-size: 24px; line-height: 1.2; font-weight: 700; }
+.account-profile > span { flex: 0 0 88px; width: 88px; height: 88px; background: var(--surface); color: var(--text); font-size: 41px; font-weight: 600; }
+.account-profile h1 { font-size: 24px; line-height: 1.2; font-weight: 600; }
 .account-profile p { margin: 7px 0 0; color: var(--text); font-size: 17px; }
 .account-facts { margin: 9px 0 0; }
 .account-facts > div { display: flex; justify-content: space-between; gap: 20px; min-height: 46px; align-items: center; border-top: 1px solid var(--line-soft); font-size: 16px; }
@@ -229,7 +229,7 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
-.subpage-header h1 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 560; text-align: left; }
+.subpage-header h1 { margin: 0; font-family: var(--font-display), Georgia, serif; font-size: 22px; font-weight: 600; text-align: left; }
 .subpage-header > * { translate: none; }
 .subpage-header .subpage-right { margin-left: auto; }
 
@@ -244,7 +244,7 @@
 .settings-hub .setting-row.danger .setting-row-icon { background: var(--danger-soft); color: var(--danger); }
 
 /* Detail sections */
-.settings-detail-section > h2 { margin: 0 4px 10px; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+.settings-detail-section > h2 { margin: 0 4px 10px; color: var(--muted); font-size: 11px; letter-spacing: 0; font-weight: 500; }
 .settings-detail-section > p, .settings-explanation { color: var(--muted); font-size: 13px; }
 .setting-detail .radio-row.selected, .settings-notice .standalone-radio-list > .radio-row.selected { border-color: var(--accent); box-shadow: none; }
 .setting-detail .radio-row > i { border: 2px solid var(--line); }
@@ -268,17 +268,17 @@
   color: var(--gold);
   font-family: var(--font-display), Georgia, serif;
   font-size: 24px;
-  font-weight: 560;
+  font-weight: 600;
 }
 .account-page .account-profile { min-height: 0; gap: 16px; }
-.account-profile h1 { font-family: var(--font-display), Georgia, serif; font-weight: 560; }
+.account-profile h1 { font-family: var(--font-display), Georgia, serif; font-weight: 600; }
 .account-profile p { color: var(--muted); font-size: 14px; }
 
 /* Sheets + toast + dialogs */
 .sheet-backdrop { background: var(--scrim); }
 .bottom-sheet { border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface); box-shadow: var(--shadow); }
 .sheet-grabber { display: block; position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; transform: translateX(-50%); border-radius: 99px; background: var(--line); }
-.bottom-sheet > h1, .bottom-sheet > h2 { font-family: var(--font-display), Georgia, serif; font-weight: 560; }
+.bottom-sheet > h1, .bottom-sheet > h2 { font-family: var(--font-display), Georgia, serif; font-weight: 600; }
 .sheet-backdrop:has(> .streak-sheet) { background: var(--scrim); backdrop-filter: none; }
 .bottom-sheet.streak-sheet { width: min(100%, 440px); min-height: 0; max-height: calc(100svh - 48px); padding: 46px 26px 35px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface); box-shadow: var(--shadow); }
 .streak-sheet > .sheet-grabber { display: block; }
@@ -291,7 +291,7 @@
 .add-session-sheet .memory-check.selected > i { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .home-dialog { border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .home-dialog::backdrop { background: var(--scrim); }
-.home-dialog h2 { font-family: var(--font-display), Georgia, serif; font-weight: 560; }
+.home-dialog h2 { font-family: var(--font-display), Georgia, serif; font-weight: 600; }
 .app-toast { background: var(--text); color: var(--bg); border: 0; border-radius: 999px; backdrop-filter: none; }
 .app-toast > svg { color: var(--bg); }
 

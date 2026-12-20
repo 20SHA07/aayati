@@ -223,7 +223,7 @@ class _BrandMark extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.auto_awesome, color: hifz.gold, size: 40),
+        Icon(Icons.graphic_eq, color: hifz.gold, size: 40),
         const SizedBox(height: 10),
         Text('Hifz', style: hifzDisplay(context, 28)),
       ],

@@ -91,7 +91,7 @@ class _GirihPainter extends CustomPainter {
   bool shouldRepaint(_GirihPainter old) => old.color != color;
 }
 
-/// Small-caps section label — caller passes already-uppercase or plain text.
+/// Quiet section label, in sentence case.
 class Overline extends StatelessWidget {
   const Overline(this.text, {super.key});
 
@@ -99,58 +99,16 @@ class Overline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: hifzOverline(context));
+      Text(text, style: hifzOverline(context));
 }
 
-/// 1px hairline rule with a small centred gold 8-point star.
+/// 1px hairline rule.
 class Rule extends StatelessWidget {
   const Rule({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 15,
-      child: Row(
-        children: [
-          Expanded(child: Divider(color: scheme.outlineVariant)),
-          CustomPaint(
-            size: const Size(13, 13),
-            painter: _StarPainter(context.hifz.gold),
-          ),
-          Expanded(child: Divider(color: scheme.outlineVariant)),
-        ],
-      ),
-    );
-  }
-}
-
-class _StarPainter extends CustomPainter {
-  const _StarPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
-    final path = Path();
-    for (var i = 0; i < 16; i++) {
-      final angle = i * math.pi / 8 - math.pi / 2;
-      final radius = i.isEven ? r : r * 0.42;
-      final point = c + Offset(math.cos(angle), math.sin(angle)) * radius;
-      if (i == 0) {
-        path.moveTo(point.dx, point.dy);
-      } else {
-        path.lineTo(point.dx, point.dy);
-      }
-    }
-    path.close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_StarPainter old) => old.color != color;
+  Widget build(BuildContext context) => Divider(
+      height: 15, color: Theme.of(context).colorScheme.outlineVariant);
 }
 
 /// Stat tile: overline label over a display-sized value.

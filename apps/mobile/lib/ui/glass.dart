@@ -44,8 +44,8 @@ class GlassContainer extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: dark ? const Color(0x73000000) : const Color(0x1F3C280A),
-                blurRadius: 40,
-                offset: const Offset(0, 12),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
             ],
           ),

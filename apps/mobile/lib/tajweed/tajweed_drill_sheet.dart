@@ -364,7 +364,7 @@ class _TajweedDrillSheetState extends State<TajweedDrillSheet> with WidgetsBindi
                         ? Theme.of(context).colorScheme.primary
                         : Theme.of(context).textTheme.bodySmall?.color,
                     fontWeight:
-                        p == position ? FontWeight.bold : FontWeight.normal,
+                        p == position ? FontWeight.w600 : FontWeight.normal,
                   ),
                 ),
             ]),
@@ -380,7 +380,7 @@ class _TajweedDrillSheetState extends State<TajweedDrillSheet> with WidgetsBindi
               TextSpan(
                   text: _ruleName(rule),
                   style: TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                       color: tajweedColors[rule])),
               TextSpan(text: ' — ${_ruleNote(rule)}'),
             ]), style: Theme.of(context).textTheme.bodySmall),

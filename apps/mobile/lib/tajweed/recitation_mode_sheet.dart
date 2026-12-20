@@ -140,7 +140,7 @@ class _RecitationModeSheetState extends State<RecitationModeSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                   Text(subtitle,
                       style: Theme.of(context).textTheme.bodySmall),
                 ],
