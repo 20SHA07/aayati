@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { normalizeArabic, orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
-import { encoderInput, logMel } from '../public/offline-recitation/follow/features.mjs';
+import { encoderInput, leadingQuiet, logMel } from '../public/offline-recitation/follow/features.mjs';
 import { align, buildGraph, createVocabulary, frameScores, greedyWords } from '../public/offline-recitation/follow/ctc-align.mjs';
 import { Follower, FollowSession, bareLetters, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
 
@@ -254,4 +254,17 @@ test('a leap is never believed on a couple of short words that turn up further o
   const said = speak([id('_لم'), id('_يلد')]);                       // five letters, far ahead of where the reciter is
   for (const time of [10, 10.6, 11.2, 11.8]) assert.deepEqual(follower.update(said.logProbs, said.frames, time).reached, [], `not believed at ${time}`);
   assert.equal(follower.position, 1);
+});
+
+test('quiet before the voice is left out, and nothing else is', () => {
+  const voice = Float32Array.from({ length: 16000 }, (_, i) => Math.sin(i / 8) * 0.3);
+  const after = (seconds, noise = 0) => { const out = new Float32Array(seconds * 16000 + voice.length); for (let i = 0; i < out.length; i += 1) out[i] = Math.sin(i * 1.7) * noise; out.set(voice, seconds * 16000); return out; };
+  assert.equal(leadingQuiet(voice), 0);
+  for (const audio of [after(1.4), after(1.4, 0.005)]) {
+    const cut = leadingQuiet(audio) / 16000;
+    assert.ok(cut > 1.25 && cut < 1.4, `starts just before the voice: ${cut}`);
+  }
+  const click = after(1.4); click[3000] = 0.9;
+  assert.ok(leadingQuiet(click) > 16000, 'a click is not the voice');
+  assert.equal(leadingQuiet(new Float32Array(16000)), 0);
 });

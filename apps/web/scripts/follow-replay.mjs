@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { QuranTranscriptAligner, normalizeArabic, orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
 import { RecitationReferenceWindow, referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
-import { encoderInput, SAMPLE_RATE } from '../public/offline-recitation/follow/features.mjs';
+import { encoderInput, leadingQuiet, SAMPLE_RATE } from '../public/offline-recitation/follow/features.mjs';
+import { shortenEncoder } from '../public/offline-recitation/follow/short-encoder.mjs';
 import { createVocabulary } from '../public/offline-recitation/follow/ctc-align.mjs';
 import { Follower, FollowSession, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
 
@@ -56,7 +57,9 @@ const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
 const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
 
 ort.env.wasm.numThreads = 1;
-const encoder = await ort.InferenceSession.create(readFileSync(packFile('models/encoder.onnx')), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+const encoderBytes = new Uint8Array(readFileSync(packFile('models/encoder.onnx')));
+shortenEncoder(encoderBytes);
+const encoder = await ort.InferenceSession.create(encoderBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 
 async function logProbs(samples) {
   const { data, frames } = encoderInput(samples);
@@ -170,6 +173,7 @@ async function run(clip) {
     const began = performance.now();
     let fed = samples;
     if (PAD > 0) { fed = new Float32Array(samples.length + Math.round(PAD * SAMPLE_RATE)); fed.set(samples); for (let i = samples.length; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * PAD_NOISE; }
+    fed = fed.subarray(leadingQuiet(fed.subarray(0, samples.length)));   // as the engine does
     const { lp, frames } = await logProbs(fed);
     encodeMs.push(performance.now() - began);
     const step = session.update(lp, frames, end + PAD);

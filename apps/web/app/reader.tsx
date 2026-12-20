@@ -49,7 +49,7 @@ import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
 import { useVowelCheck, wordRuns, type VowelReport } from './use-vowel-check';
-import { LetterReveal, letterEdge, type LetterMessage } from './letter-reveal';
+import { LetterReveal, WordGlide, letterEdge, type LetterMessage } from './letter-reveal';
 import { wordKeyAt } from './verse-keys';
 import { SurahInfoSheet, TopicsSheet, VerseKnowledge } from './quran-knowledge-sheets';
 import { loadRecitationReference, RecitationReferenceWindow, referenceOrdinal } from '@hifz/recitation-core';
@@ -782,7 +782,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const letterWordsRef = useRef(new Map<number, { key: string; text: string }>());
   const letterLoopRef = useRef<{ frame: number } | null>(null);
   // What is on screen for each word, gliding toward what the scheduler asks for.
-  const letterEdgesRef = useRef(new Map<string, { shown: number; target: number }>());
+  const wordGlideRef = useRef(new WordGlide());
   const [letterHold, setLetterHold] = useState<Set<string>>(() => new Set());
   function letterWordFor(ordinal: number) {
     const cached = letterWordsRef.current.get(ordinal);
@@ -814,6 +814,13 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     for (const [ordinal, word] of letterWordsRef.current) if (letterRevealRef.current.holds(ordinal)) held.add(word.key);
     setLetterHold((current) => (current.size === held.size && [...held].every((key) => current.has(key)) ? current : held));
   }
+  function drawWord(key: string, shown: number) {
+    readerRef.current?.querySelectorAll<HTMLElement>(`[data-word-key="${key}"]`).forEach((element) => {
+      // All there, and no longer hidden: an ordinary word again.
+      if (shown >= 1 && !element.matches('.hidden-word, .hidden-flow-word')) { delete element.dataset.letters; element.style.removeProperty('--letters'); return; }
+      element.dataset.letters = '1'; element.style.setProperty('--letters', shown.toFixed(3));
+    });
+  }
   function startLetterLoop() {
     if (letterLoopRef.current) return;
     const state = { frame: 0 };
@@ -827,34 +834,48 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       if (root) {
         for (const { ordinal, fraction } of frame.changes) {
           const word = letterWordsRef.current.get(ordinal);
-          if (!word) continue;
-          const edge = letterEdgesRef.current.get(word.key) ?? { shown: 0, target: 0 };
-          edge.target = letterEdge(word.text, fraction);
-          letterEdgesRef.current.set(word.key, edge);
+          if (word) wordGlideRef.current.aim(word.key, ordinal, letterEdge(word.text, fraction));
         }
       }
-      // Ease toward the target, so a burst from the engine glides instead of jumping.
-      const ease = 1 - Math.exp(-seconds / 0.06);
-      let gliding = false;
-      for (const [key, edge] of letterEdgesRef.current) {
-        if (edge.shown === edge.target) continue;
-        edge.shown += (edge.target - edge.shown) * ease;
-        const settled = edge.target - edge.shown < 0.004;
-        if (settled) edge.shown = edge.target; else gliding = true;
-        root?.querySelectorAll<HTMLElement>(`[data-word-key="${key}"]`).forEach((element) => { element.dataset.letters = '1'; element.style.setProperty('--letters', edge.shown.toFixed(3)); });
-      }
+      // Glide toward the target, so a burst from the engine sweeps in instead of jumping.
+      const glide = wordGlideRef.current.step(seconds);
+      for (const { key, shown } of glide.changes) drawWord(key, shown);
       if (frame.released.length) syncLetterHold();
-      if (frame.active || gliding) state.frame = requestAnimationFrame(tick); else letterLoopRef.current = null;
+      if (frame.active || glide.moving) state.frame = requestAnimationFrame(tick); else letterLoopRef.current = null;
     };
     state.frame = requestAnimationFrame(tick);
   }
   function resetLetters() {
     resetCursor();
     if (letterLoopRef.current) cancelAnimationFrame(letterLoopRef.current.frame);
-    letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear(); letterEdgesRef.current.clear();
+    letterLoopRef.current = null; letterRevealRef.current.reset(); letterWordsRef.current.clear(); wordGlideRef.current.reset();
     readerRef.current?.querySelectorAll<HTMLElement>('[data-letters]').forEach((element) => { delete element.dataset.letters; element.style.removeProperty('--letters'); });
     setLetterHold((current) => (current.size ? new Set() : current));
   }
+  // Every hidden word that becomes visible sweeps in, whether or not its
+  // letters were timed: one that was partly shown carries on from there. Runs
+  // before the browser paints, so a word is never seen whole first.
+  const visibleWordsRef = useRef<{ hidden: boolean; keys: Set<string> }>({ hidden: false, keys: new Set() });
+  useLayoutEffect(() => {
+    const keys = new Set([...followedKeys, ...tentativeKeys, ...recitationPreviewKeys].filter((key) => !letterHold.has(key)));
+    if (waitingWordKey) keys.add(waitingWordKey);
+    for (const key of hintedKeys) keys.add(key);
+    const before = visibleWordsRef.current;
+    visibleWordsRef.current = { hidden: hiddenLive, keys };
+    if (!hiddenLive) { if (before.hidden) resetLetters(); return; }
+    const added = [...keys].filter((key) => !before.keys.has(key));
+    // A whole saved session coming back is not something being recited.
+    if (!before.hidden || recitation === 'idle' || added.length > 12 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      for (const key of added) if (wordGlideRef.current.shown(key) !== null) { wordGlideRef.current.forget(key); drawWord(key, 1); }
+      return;
+    }
+    for (const key of added) {
+      try { wordGlideRef.current.aim(key, referenceOrdinal(key), 1); } catch { continue; }
+      drawWord(key, wordGlideRef.current.shown(key) ?? 0);
+    }
+    if (added.length) startLetterLoop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers only touch refs
+  }, [followedKeys, tentativeKeys, recitationPreviewKeys, letterHold, waitingWordKey, hintedKeys, hiddenLive, recitation]);
   // The reciter started reciting somewhere else, outside what the engine can
   // follow from their place. Ask before moving there; reciting on from the old
   // place is the answer "Stay".
@@ -913,7 +934,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (!(preferences.letterReveal && preferences.followEngine && hiddenLive)) return;
     const words = message.words.filter((word) => letterWordFor(word.ordinal));
     if (!words.length) return;
-    letterRevealRef.current.accept({ end: message.end, words });
+    letterRevealRef.current.accept({ ...message, words });
     syncLetterHold(); startLetterLoop();
   }
   const followSlabRef = useRef<{ base: number; end: number; forms: string[][] } | null>(null);
@@ -1522,7 +1543,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       const waiting = !preview && key === waitingWordKey;
       const listening = !preview && key === listeningWordKey;
       const revealed = !hiddenLive || (!preview && (waiting || ((tentative || recitationPreviewKeys.has(key) || followedKeys.has(key)) && !letterHold.has(key)) || listeningRevealedKeys.has(key) || hintedKeys.has(key)));
-      return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-listening-word={listening || undefined} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : listeningRevealedKeys.has(key) ? 'listening' : recitationPreviewKeys.has(key) ? 'unconfirmed' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyHeat.has(key)) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(key) ? `history-heat-${historyHeat.get(key)}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(key) ? 'tashkeel-word' : ''}`} key={key} onClick={preview ? undefined : () => setContextVerse({ chapterId: word.chapterId, verseId: word.verseId, position: word.position })}>{revealed && tajweedWords ? tajweedNode(tajweedWords, key, word.text) : word.text}{' '}</span>;
+      return <span lang="ar" aria-hidden={!revealed || undefined} data-word-key={key} data-listening-word={listening || undefined} data-recitation-waiting={waiting || undefined} data-recitation-evidence={preview ? undefined : tentative ? 'tentative' : followedKeys.has(key) ? 'confirmed' : hintedKeys.has(key) ? 'hint' : listeningRevealedKeys.has(key) ? 'listening' : recitationPreviewKeys.has(key) ? 'unconfirmed' : undefined} className={`${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${!revealed ? 'hidden-flow-word' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(key) || historyHeat.has(key)) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(key) ? `history-heat-${historyHeat.get(key)}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(key) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(key) && !followedKeys.has(key) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(key) ? 'tashkeel-word' : ''}`} key={key} onClick={preview ? undefined : () => setContextVerse({ chapterId: word.chapterId, verseId: word.verseId, position: word.position })}>{tajweedWords ? tajweedNode(tajweedWords, key, word.text) : word.text}{' '}</span>;
     });
   }
 
@@ -1604,7 +1625,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                     onPointerLeave={cancelLongPress}
                     onContextMenu={(event) => event.preventDefault()}
                     onKeyDown={isEndMarker ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setContextVerse(reference); } } : undefined}
-                  ><span aria-hidden="true">{!isEndMarker && revealed && !(surfaceFontFamily && word.code != null) && tajweedWords ? tajweedNode(tajweedWords, referenceWordKey(word), word.text) : renderedText}</span>{!isEndMarker && revealed ? <span className="reader-accessible-word">{word.text}</span> : null}</span>;
+                  ><span aria-hidden="true">{!isEndMarker && !(surfaceFontFamily && word.code != null) && tajweedWords ? tajweedNode(tajweedWords, referenceWordKey(word), word.text) : renderedText}</span>{!isEndMarker && revealed ? <span className="reader-accessible-word">{word.text}</span> : null}</span>;
                 })}
               </div>;
             })}

@@ -222,7 +222,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       resultRef.current(result);
     } else if (message.type === 'letters' && sessionRef.current && message.sessionId === sessionRef.current) {
       // The follow engine's per-word letter timings, for the letter-by-letter reveal.
-      if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, words: message.words as LetterMessage['words'] });
+      if (Array.isArray(message.words) && typeof message.end === 'number') optionsRef.current.onLetters?.({ end: message.end, ...(typeof message.now === 'number' ? { now: message.now } : {}), ...(typeof message.pace === 'number' ? { pace: message.pace } : {}), words: message.words as LetterMessage['words'] });
     } else if (message.type === 'cursor' && sessionRef.current && message.sessionId === sessionRef.current) {
       // Where the reciter probably is now, ahead of the confirmed words.
       if (typeof message.ordinal === 'number') optionsRef.current.onCursor?.({ ordinal: message.ordinal, dueIn: typeof message.dueIn === 'number' ? message.dueIn : null, hold: (message as { hold?: boolean }).hold === true });

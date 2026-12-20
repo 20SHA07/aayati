@@ -92,3 +92,23 @@ export function encoderInput(samples) {
   }
   return { data: out, frames };
 }
+
+/**
+ * How many samples of quiet to leave out at the front. Silence before the first
+ * word garbles the model's reading of it ("حية" for "بسم الله الرحمن" after
+ * 1.4 s), so audio is handed over from just before the voice starts.
+ */
+export function leadingQuiet(samples, { share = 0.06, keepSeconds = 0.08, leaveSeconds = 0.4 } = {}) {
+  const block = SAMPLE_RATE / 50;
+  const levels = [];
+  for (let from = 0; from + block <= samples.length; from += block) {
+    let sum = 0;
+    for (let i = from; i < from + block; i += 1) sum += samples[i] * samples[i];
+    levels.push(Math.sqrt(sum / block));
+  }
+  const loudest = levels.reduce((a, b) => Math.max(a, b), 0);
+  // Two blocks running, so a click does not count as the voice.
+  const onset = loudest > 0 ? levels.findIndex((level, i) => level > loudest * share && levels[i + 1] > loudest * share) : -1;
+  if (onset <= 0) return 0;
+  return Math.max(0, Math.min(onset * block - Math.round(keepSeconds * SAMPLE_RATE), samples.length - Math.round(leaveSeconds * SAMPLE_RATE)));
+}

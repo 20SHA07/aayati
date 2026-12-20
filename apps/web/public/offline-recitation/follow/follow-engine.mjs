@@ -1,12 +1,13 @@
 // The follow engine as the voice worker runs it: microphone PCM in,
 // partial/final transcripts out, in the same message shapes as the classic
 // phrase recognizer. See ctc-align.mjs for the idea.
-import { encoderInput, SAMPLE_RATE } from './features.mjs';
+import { encoderInput, leadingQuiet, SAMPLE_RATE } from './features.mjs';
 import { createVocabulary, frameScores, greedyWords } from './ctc-align.mjs';
 import { Follower, FollowSession, parseTokens, soundsLike, FRAME_SECONDS } from './follow-tracker.mjs';
 import { StartFinder } from './start-finder.mjs';
 import { cursorAt, pace } from './cursor.mjs';
 import { Lead } from './lead.mjs';
+import { shortenEncoder } from './short-encoder.mjs';
 
 // lettersMinFit: how well the audio must fit the unfinished word before its
 // letters are reported (0 = exactly what the model heard; a different word
@@ -18,12 +19,16 @@ import { Lead } from './lead.mjs';
 // leadWindowSeconds: the newest audio read between full updates, only to show
 // the word being said (lead.mjs). fullShare: how much of the time full updates
 // may take; the rest goes to those quick looks.
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, leadWindowSeconds: 2, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6 });
+// openingSeconds: until the first word is found, everything said so far (up to
+// this much) is read, not just the newest window. Otherwise an opening word that
+// was missed once, as when the engine was still loading as the reciter began,
+// slides out of the window and nothing after it is ever shown.
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, leadWindowSeconds: 2, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6, openingSeconds: 10 });
 
 /**
  * @param {object} deps
  * @param {*} deps.ort onnxruntime-web module
- * @param {Uint8Array} deps.encoder the voice pack's encoder.onnx bytes
+ * @param {Uint8Array} deps.encoder the voice pack's encoder.onnx bytes (edited in place, see short-encoder.mjs)
  * @param {string} deps.tokensText the pack's tokens.txt
  * @param {Float32Array} deps.head CTC head: [vocab * dim] weights then [vocab] bias
  * @param {(message: object) => void} deps.post result messages
@@ -36,6 +41,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   const V = skeletons.length;
   const D = (head.length - V) / V;
   if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
+  diag('follow-encoder', { shortened: shortenEncoder(encoder) });
   const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   // Built in the background (about 2 s): until it is ready the reader finds
   // the start from the plain reading, as the standard engine does.
@@ -58,6 +64,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let lastLook = 0;               // `total` at the last update of either kind
   const lead = new Lead(vocabulary, skeletons, wordStart);
   let hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
+  let opened = false;             // a word has been heard at the reader's place
   let busy = false;
   let generation = 0;
   let sessionId = null;
@@ -186,7 +193,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
           let peak = 0; for (const v of all) peak = Math.max(peak, Math.abs(v));
           const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
           for (let i = 0; i < all.length; i += 1) all[i] *= gain;
-          const whole = await logProbs(all);
+          const whole = await logProbs(all.subarray(leadingQuiet(all)));
           found.start = finder.firstSpoken(whole.lp, whole.frames, found);
         }
         // Hand the reader the passage the audio matched, in its own words: a
@@ -258,7 +265,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     for (let i = 0; i < used; i += 1) fed[i] *= gain;
     const began = performance.now();
-    const { lp, frames } = await logProbs(fed);
+    const { lp, frames } = await logProbs(fed.subarray(leadingQuiet(fed.subarray(0, used))));
     if (mine !== generation || !follow || follow.stray) return;
     const ahead = lead.update(follower, lp, frames, end + FOLLOW_TUNING.padSeconds);
     const delay = (performance.now() - began) / 1000;
@@ -269,8 +276,10 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   async function update() {
     const mine = generation;
     const end = total / SAMPLE_RATE;
-    const used = Math.min(length, Math.round(windowSeconds * SAMPLE_RATE));
-    const samples = buffer.slice(length - used, length);
+    const windowed = Math.min(length, Math.round(windowSeconds * SAMPLE_RATE));
+    const opening = follow && !opened ? Math.min(startLength, FOLLOW_TUNING.openingSeconds * SAMPLE_RATE) : 0;
+    const used = Math.max(windowed, opening);
+    const samples = opening > windowed ? startBuffer.slice(startLength - used, startLength) : buffer.slice(length - used, length);
     lastRun = total; lastLook = total;
     // Loudness of the newest second against the loudest speech so far.
     const tail = Math.min(used, SAMPLE_RATE);
@@ -297,7 +306,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       fed.set(samples);
       for (let i = used; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * FOLLOW_TUNING.padNoise;
     }
-    const { lp, frames } = await logProbs(fed);
+    const { lp, frames } = await logProbs(fed.subarray(leadingQuiet(fed.subarray(0, used))));
     if (mine !== generation) return;
     const encodeMs = performance.now() - began;
     if (follow) {
@@ -313,6 +322,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       const u = step.update;
       if (u?.wentBack) for (const ordinal of saidAt.keys()) if (ordinal > follower.position) saidAt.delete(ordinal);
       for (const item of u?.reached ?? []) if (!item.unheard) saidAt.set(item.ordinal, item.time);
+      if (u?.reached.some((item) => !item.unheard)) opened = true;
       if (u?.voiced) {
         // Loudness of the last 0.3 s (the window is scaled to a 0.5 peak).
         let energy = 0;
@@ -338,7 +348,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     // Never start updates faster than this device finishes them.
     // An occasional search for a new place is not the cost of following: leave it out.
     const cost = (performance.now() - began - searchMs) / 1000;
-    if (used >= windowSeconds * SAMPLE_RATE - 1) {
+    if (used === windowed && used >= windowSeconds * SAMPLE_RATE - 1) {
       if (cost > FOLLOW_TUNING.slowUpdateSeconds && windowSeconds > FOLLOW_TUNING.minWindowSeconds) windowSeconds -= 1;
       else if (cost < FOLLOW_TUNING.fastUpdateSeconds && windowSeconds < FOLLOW_TUNING.windowSeconds) windowSeconds += 1;
     }
@@ -363,7 +373,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
 
   return {
     begin(id) {
-      generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; lastLook = 0; peakRms = 0; lead.reset();
+      generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; lastLook = 0; opened = false; peakRms = 0; lead.reset();
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
       utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;

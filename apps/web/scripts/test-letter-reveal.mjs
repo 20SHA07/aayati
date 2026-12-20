@@ -2,7 +2,7 @@
 // timings into letters appearing with the reciter's voice.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LETTER_TUNING, LetterReveal, letterEdge } from '../app/letter-reveal.ts';
+import { LETTER_TUNING, LetterReveal, WordGlide, letterEdge } from '../app/letter-reveal.ts';
 
 // Plays the reveal for `seconds` of wall time in 20 ms steps; returns what it did.
 function play(reveal, seconds, step = 0.02) {
@@ -103,4 +103,33 @@ test('letterEdge grows from 0 to 1 with the share of letters and counts only let
   // "ساا" shows more by its first letter than "ااس" does.
   assert.ok(letterEdge('ساا', 1 / 3) > letterEdge('ااس', 1 / 3));
   assert.equal(letterEdge('', 0.5), 1);
+});
+
+// What the screen does, frame by frame, for words asked for all at once.
+function sweep(glide, seconds, step = 1 / 60) {
+  const frames = [];
+  for (let t = step; t <= seconds; t += step) frames.push({ t, changes: glide.step(step).changes });
+  return frames;
+}
+const firstAt = (frames, key, share) => frames.find((frame) => frame.changes.some((change) => change.key === key && change.shown >= share))?.t ?? Infinity;
+
+test('a word that arrives whole still sweeps in', () => {
+  const glide = new WordGlide(); glide.aim('a', 1, 1);
+  const frames = sweep(glide, 0.5);
+  let last = 0; for (const frame of frames) for (const change of frame.changes) { assert.ok(change.shown - last < 0.12, 'no frame adds more than a sliver'); last = change.shown; }
+  assert.ok(firstAt(frames, 'a', 0.5) > 0.07 && firstAt(frames, 'a', 1) < 0.45);
+});
+
+test('words that arrive together appear one after another, in reading order', () => {
+  const glide = new WordGlide(); glide.aim('c', 3, 1); glide.aim('a', 1, 1); glide.aim('b', 2, 1);
+  const frames = sweep(glide, 1);
+  assert.ok(firstAt(frames, 'a', 0.01) < firstAt(frames, 'b', 0.01) && firstAt(frames, 'b', 0.01) < firstAt(frames, 'c', 0.01));
+  assert.ok(firstAt(frames, 'c', 1) < 0.7, 'and the burst is over quickly');
+});
+
+test('a partly said word does not hold up the next one, and a slow frame does not jump', () => {
+  const glide = new WordGlide(); glide.aim('a', 1, 0.3); sweep(glide, 0.5); glide.aim('b', 2, 1);
+  const jump = glide.step(0.6).changes.find((change) => change.key === 'b').shown;
+  assert.ok(jump > 0 && jump < 0.2, `one slow frame: ${jump}`);
+  glide.aim('a', 1, 0.1); assert.equal(glide.shown('a'), 0.3, 'never shrinks');
 });

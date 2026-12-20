@@ -108,7 +108,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './follow-forms': { followForms: (text) => [text] },
     './use-vowel-check': { wordRuns, useVowelCheck: (enabled, onReports) => { vowelReports = onReports; return { ready: enabled, accept() {}, check: (...args) => vowelChecks.push(args) }; } },
     './verse-keys': { wordKeyAt: (ordinal) => (ordinal >= 56000 ? '36:5:1' : '1:4:1') },
-    './letter-reveal': { LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
+    './letter-reveal': { WordGlide: class { reset() {} shown() { return null; } forget() {} aim() {} step() { return { changes: [], moving: false }; } }, LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
     './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
     './use-mushaf-fit': { useMushafLineFit: () => {} },
     './reader-page-swipe': { useReaderPageSwipe: (options) => ({ viewportRef: { current: null }, surfaceRef: { current: null }, previousRef: { current: null }, nextRef: { current: null },
@@ -116,7 +116,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   };
   const load = (code) => {
     const exports = {};
-    vm.runInNewContext(code, { exports, require(name) { assert.ok(name in dependencies, `Unexpected dependency: ${name}`); return dependencies[name]; },
+    vm.runInNewContext(code, { exports, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, require(name) { assert.ok(name in dependencies, `Unexpected dependency: ${name}`); return dependencies[name]; },
       console, structuredClone, setTimeout, clearTimeout, AbortController, crypto: webcrypto, performance: { now: () => elapsed * 1000 }, queueMicrotask,
       FontFace: class { constructor() {} async load() { return this; } },
       fetch: async (path) => { if (path === '/quran-reference-v1.json' && referenceLoad) await referenceLoad; if (pageFetch && /^\/quran-pages-v1\/\d+\.json$/.test(path)) await pageFetch(path); return { ok:true, json:async () => json(path) }; },

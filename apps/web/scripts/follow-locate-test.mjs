@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
 import { encoderInput, SAMPLE_RATE } from '../public/offline-recitation/follow/features.mjs';
+import { shortenEncoder } from '../public/offline-recitation/follow/short-encoder.mjs';
 import { createVocabulary } from '../public/offline-recitation/follow/ctc-align.mjs';
 import { parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
 import { StartFinder } from '../public/offline-recitation/follow/start-finder.mjs';
@@ -35,7 +36,9 @@ let t = performance.now();
 const finder = new StartFinder(vocabulary, skeletons, wordStart, reference);
 console.error(`index built in ${Math.round(performance.now() - t)} ms`);
 ort.env.wasm.numThreads = 1;
-const encoder = await ort.InferenceSession.create(readFileSync(join(pack, 'models/encoder.onnx')), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+const encoderBytes = new Uint8Array(readFileSync(join(pack, 'models/encoder.onnx')));
+shortenEncoder(encoderBytes);
+const encoder = await ort.InferenceSession.create(encoderBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 
 function readWav(path) {
   const b = readFileSync(path);

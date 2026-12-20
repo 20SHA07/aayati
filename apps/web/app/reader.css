@@ -36,7 +36,9 @@
 .mushaf-token.hidden-word { color: transparent; text-shadow: none; background: transparent; box-shadow: none; }
 /* Letter by letter: a hidden word that is being recited shows its first --letters share (written by the reader as the reciter goes), from the start of the word. */
 .mushaf-token.hidden-word[data-letters] { color: var(--page-text); }
-.mushaf-token.hidden-word[data-letters] > span:first-child { clip-path: inset(-.6em 0 -.6em calc((1 - var(--letters, 0)) * 100%)); }
+/* The front of the sweep is soft, so letters fade in. The padding keeps marks and tails that reach past the word's box inside the mask without moving anything. */
+.mushaf-token[data-letters] { transition: background .15s; }
+.mushaf-token[data-letters] > span:first-child, .flow-arabic span[data-letters] { padding: .6em .2em; margin-inline: -.2em; --sweep: calc(var(--letters, 0) * (100% + .5em)); -webkit-mask-image: linear-gradient(to left, #000 calc(var(--sweep) - .5em), transparent var(--sweep)); mask-image: linear-gradient(to left, #000 calc(var(--sweep) - .5em), transparent var(--sweep)); }
 .mushaf-token.ayah-marker { color: var(--page-text); }
 .mushaf-token.hidden-marker { opacity: 0; }
 .quran-lines.verses-hidden .mushaf-text-line:not(.empty-line)::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; top: 79%; border-top: 1px solid color-mix(in srgb, var(--muted) 2%, transparent); }
@@ -106,7 +108,8 @@ to { opacity: 1; }
 .reading-verse-reference svg[fill="currentColor"] { color: var(--gold); }
 .flow-arabic { font-size: var(--reading-text-size,30px); margin: 10px 0; font-family: var(--font-quran); line-height: 2; }
 .hidden-flow-word { color: transparent; }
-.flow-arabic span.hidden-flow-word[data-letters] { color: inherit; clip-path: inset(-.6em 0 -.6em calc((1 - var(--letters, 0)) * 100%)); }
+.flow-arabic span.hidden-flow-word[data-letters] { color: inherit; }
+.flow-arabic span[data-letters] { background: transparent; }
 .hidden-flow { background: repeating-linear-gradient(transparent 0px,transparent calc(2em - 1px),var(--surface-3) calc(2em - 1px),var(--surface-3) 2em); user-select: none; }
 .verse-transliteration { color: var(--muted); font-size: 13px; line-height: 1.7; }
 .verse-translation { color: var(--text-2); font-size: 15px; line-height: 1.7; }
@@ -1381,6 +1384,7 @@ to { opacity: 1; }
 /* Tajweed colours. Dark pages lighten them so the deep blues stay readable. */
 .tj { color: var(--tj); }
 .theme-dark .tj { color: color-mix(in srgb, var(--tj) 55%, #fff); }
+:is(.hidden-word, .hidden-flow-word):not([data-letters]) .tj { color: transparent; }
 .tajweed-book .mushaf-token { font-family: var(--font-quran); }
 
 /* Navigation sheet: one top row, one quiet line of recents, then the list. */

@@ -125,3 +125,45 @@ export function letterEdge(text: string, share: number): number {
   if (whole < letters.length) edge += (position - whole) * weights[whole];
   return Math.min(1, edge / total);
 }
+
+// followSeconds: how closely the screen trails its target. fullWordSeconds: no
+// word sweeps in faster than this, however late it arrives. lead: how much of a
+// word must be on screen before the next one starts. maxStepSeconds: a slow
+// frame moves the sweep by no more than this, so it never jumps; nor does any
+// frame add more than maxStep of a word.
+export const GLIDE_TUNING = Object.freeze({ followSeconds: 0.06, fullWordSeconds: 0.18, lead: 0.6, maxStepSeconds: 0.034, maxStep: 0.2 });
+
+/**
+ * What is really on screen for each word, moving smoothly toward what should
+ * be. Words that arrive together sweep in one after another, in reading order.
+ */
+export class WordGlide {
+  private edges = new Map<string, { order: number; shown: number; target: number }>();
+
+  reset(): void { this.edges.clear(); }
+  shown(key: string): number | null { return this.edges.get(key)?.shown ?? null; }
+  forget(key: string): void { this.edges.delete(key); }
+  /** Ask for this share (0..1) of the word's width; it never shrinks. */
+  aim(key: string, order: number, share: number): void {
+    const edge = this.edges.get(key);
+    if (!edge) this.edges.set(key, { order, shown: 0, target: Math.min(1, share) });
+    else edge.target = Math.max(edge.target, Math.min(1, share));
+  }
+  step(seconds: number): { changes: Array<{ key: string; shown: number }>; moving: boolean } {
+    const dt = Math.min(seconds, GLIDE_TUNING.maxStepSeconds);
+    const waiting = [...this.edges].filter(([, edge]) => edge.shown < edge.target).sort((a, b) => a[1].order - b[1].order);
+    // Two or more words behind: catch up faster, still one after another.
+    const behind = waiting.reduce((sum, [, edge]) => sum + edge.target - edge.shown, 0);
+    const most = Math.min(GLIDE_TUNING.maxStep, (dt / GLIDE_TUNING.fullWordSeconds) * Math.max(1, behind / 2));
+    const ease = 1 - Math.exp(-dt / GLIDE_TUNING.followSeconds);
+    const changes: Array<{ key: string; shown: number }> = [];
+    let moving = false;
+    for (const [key, edge] of waiting) {
+      edge.shown += Math.min(most, (edge.target - edge.shown) * ease);
+      if (edge.target - edge.shown < 0.004) edge.shown = edge.target; else moving = true;
+      changes.push({ key, shown: edge.shown });
+      if (edge.shown < edge.target && edge.shown < GLIDE_TUNING.lead) break;
+    }
+    return { changes, moving: moving || waiting.length > changes.length };
+  }
+}
