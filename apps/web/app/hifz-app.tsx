@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useKeepAwake } from './use-keep-awake';
 import { BookOpen, Brain, CalendarCheck, ChartNoAxesCombined, ChevronRight, House, Settings, UserCircle2 } from 'lucide-react';
 import type { HomeTab, ManualSession, Page, Preferences, SettingKey } from './app-model';
 import { defaultPreferences } from './app-model';
@@ -48,6 +49,7 @@ function Splash({ leaving = false }: { leaving?: boolean }) {
 }
 
 export default function HifzApp() {
+  useKeepAwake();
   const [showSplash, setShowSplash] = useState(true);
   const [splashGone, setSplashGone] = useState(false);
   const [pages, setPages] = useState<Page[]>([{ kind: 'home' }]);
