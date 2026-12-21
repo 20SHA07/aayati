@@ -32,12 +32,16 @@ export class Follower {
     this.leapHeard = options.leapHeard ?? 2;
     // Heard letters a leap must land on: short common words turn up everywhere.
     this.leapLetters = options.leapLetters ?? 8; this.leapFit = options.leapFit ?? -0.5;
+    this.leapPerWord = options.leapPerWord ?? 2;  // extra landing letters needed per word stepped over beyond the first four
     this.leapOverlap = options.leapOverlap ?? 0.5;  // seconds a leap's landing words may overlap audio already credited
     this.leapTarget = null; this.leapVotes = 0;
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
     // recording); the false one, other audio resembling an earlier verse, fit -0.57.
     this.backFit = options.backFit ?? -0.3;
     this.backSure = options.backSure ?? -0.6;
+    // A word counts only beside one heard clearly: this many letters and this fit.
+    this.goodLetters = options.goodLetters ?? 2; this.goodFit = options.goodFit ?? -0.5; this.maxUnsure = options.maxUnsure ?? 1;
+    this.unsure = this.maxUnsure;  // poorly heard words credited since the last clear one
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
     this.forms = [];
@@ -51,7 +55,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
+  setPosition(ordinal) { this.position = ordinal; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -82,7 +86,7 @@ export class Follower {
     const key = `${first}:${last}`;
     if (key !== this.graphKey) { this.graph = buildGraph(this.vocabulary, this.forms.slice(first - this.base, last - this.base)); this.graphKey = key; }
     const result = align(this.vocabulary, this.graph, scores, { prefer: this.position + 1 - first, pull: 0.02 });
-    const done = first + result.completed;       // absolute ordinal of the last finished word
+    let done = first + result.completed;       // absolute ordinal of the last finished word
     const windowStart = windowEnd - frames * FRAME_SECONDS;
     const describe = (ordinal) => {
       const item = result.evidence.get(ordinal - first);
@@ -144,7 +148,8 @@ export class Follower {
         // wrong word followed by a phrase that also ends another verse), not a
         // reciter who skipped ahead. Once newer audio follows, the claim holds.
         const reexplains = this.heardUntil !== null && earliest < this.heardUntil - this.leapOverlap;
-        leaping = this.leapVotes < 2 || landed < this.leapHeard || letters < this.leapLetters || reexplains;
+        // The further it claims to leap, the more clearly heard letters it must land on: two chance matches cannot carry the reciter over a whole page.
+        leaping = this.leapVotes < 2 || landed < this.leapHeard || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
@@ -153,6 +158,22 @@ export class Follower {
     } else if (done > this.position) {
       this.leapVotes = 0; this.leapTarget = null;
       for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) out.reached.push(describe(ordinal));
+      // Nothing is credited on poor evidence alone. Noise, a hum, or a different
+      // verse still lines up with a few short words of the expected text, so a
+      // word counts only beside one that was clearly heard: words before the last
+      // clear one are kept (a merged or slurred word), and after it at most
+      // `maxUnsure` in a row (a real slip is one word, then the reciter goes on).
+      let lastGood = -1;
+      for (let i = 0; i < out.reached.length; i += 1) {
+        const item = out.reached[i];
+        if (!item.unheard && item.heard.join('').length >= this.goodLetters && item.fit > this.goodFit) lastGood = i;
+      }
+      let unsure = lastGood >= 0 ? 0 : this.unsure;
+      let keep = lastGood + 1;
+      while (keep < out.reached.length && unsure < this.maxUnsure) { keep += 1; unsure += 1; }
+      this.unsure = unsure;
+      out.reached.length = keep;
+      done = keep > 0 ? out.reached[keep - 1].ordinal : this.position;
       // A run of words with no audio of their own, between two words that
       // were heard: if there was not even time to say them, they were skipped
       // (a missed verse). If there was time, the tracker lost its place on
@@ -182,7 +203,7 @@ export class Follower {
         i = j - 1;
       }
       this.position = done; this.backVotes = 0; this.backTarget = null;
-      this.stallClarity = 0; this.stallFrames = 0;
+      if (keep > 0) { this.stallClarity = 0; this.stallFrames = 0; }
     } else if (done < this.position - 1) {
       // Going back (a re-read) must be seen twice running before it is believed.
       // ...and the words it lands on must be clearly heard: unclear audio can
@@ -194,7 +215,7 @@ export class Follower {
       if (this.backVotes >= 2) {
         out.reached.push(describe(done)); out.wentBack = true;
         // After a jump back the clock between words is not comparable.
-        this.heardUntil = null;
+        this.heardUntil = null; this.unsure = 0;
         this.position = done; this.backVotes = 0; this.backTarget = null;
       }
     } else { this.backVotes = 0; this.backTarget = null; }

@@ -280,3 +280,15 @@ test('quiet before the voice is left out, and nothing else is', () => {
   assert.ok(leadingQuiet(click) > 16000, 'a click is not the voice');
   assert.equal(leadingQuiet(new Float32Array(16000)), 0);
 });
+
+test('words are credited only beside one that was clearly heard: a word that is not the next one moves nothing', () => {
+  const run = (said) => {
+    const follower = new Follower(vocabulary, skeletons, wordStart);
+    follower.setWords(0, WORDS); follower.setPosition(1);            // قل هو are done; الله احد الله come next
+    const heard = speak(said);
+    follower.update(heard.logProbs, heard.frames, 10);
+    return follower.position;
+  };
+  assert.equal(run([id('_الله')]), 2, 'a clearly heard word is credited');
+  assert.equal(run([id('_يلد')]), 1, 'a different word that is not the next one moves nothing');
+});
