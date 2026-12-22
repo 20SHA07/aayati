@@ -110,6 +110,9 @@ class HomeScreen extends StatelessWidget {
             .toList();
         final ayahKey = ayahOfDayKey(now);
         final ayahParts = ayahKey.split(':').map(int.parse).toList();
+        final fresh = sessions.sessions.isEmpty &&
+            manualSessions.sessions.isEmpty &&
+            memorization.marks.values.every((count) => count == 0);
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
@@ -155,6 +158,11 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 4),
             const Rule(),
             const SizedBox(height: 12),
+            if (fresh) ...[
+              const Text(
+                  'Tap Recite and read aloud. The app follows you word by word.'),
+              const SizedBox(height: 12),
+            ],
             _ContinueCard(
               resumable: resumable.isNotEmpty ? resumable.first : null,
               ayahChapter: ayahParts[0],
@@ -200,6 +208,7 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
             ),
+            if (!fresh) ...[
             const SizedBox(height: 16),
             const Overline('Progress'),
             const SizedBox(height: 6),
@@ -251,6 +260,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
             const SizedBox(height: 12),
             // Quick actions.
             Row(

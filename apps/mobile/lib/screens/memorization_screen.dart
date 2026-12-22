@@ -59,11 +59,6 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
             // Page header.
             Text('Memorize',
                 style: theme.textTheme.headlineMedium),
-            Text(
-              'Mark what you carry in memory, in your own words.',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
             const SizedBox(height: 8),
             const Rule(),
             const SizedBox(height: 12),

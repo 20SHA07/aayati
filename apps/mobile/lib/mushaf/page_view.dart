@@ -105,15 +105,31 @@ class MushafPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The first two pages have only a few lines: sit them in the middle.
+    final used = [...page.wordsByLine.keys, ...page.specialByLine.keys]
+        .fold(0, (last, line) => line > last ? line : last);
     final lines = Directionality(
       textDirection: TextDirection.rtl,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var line = 1; line <= page.linesPerPage; line++)
-            Expanded(child: _buildLine(context, line)),
-        ],
-      ),
+      child: page.pageNumber <= 2 && used > 0 && used < page.linesPerPage && script.isGlyph
+          ? LayoutBuilder(
+              builder: (context, box) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var line = 1; line <= used; line++)
+                    SizedBox(
+                        height: box.maxHeight / page.linesPerPage,
+                        child: _buildLine(context, line)),
+                ],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var line = 1; line <= page.linesPerPage; line++)
+                  Expanded(child: _buildLine(context, line)),
+              ],
+            ),
     );
     // Flutter cannot pick the font's dark palette, so its black ink stays on
     // light paper in dark mode.

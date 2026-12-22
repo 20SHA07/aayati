@@ -50,17 +50,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
         final days =
             (stats['days'] as List?)?.cast<Json>() ?? const <Json>[];
         final theme = Theme.of(context);
-        final scheme = theme.colorScheme;
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           children: [
             // Page header.
             Text('Activity', style: theme.textTheme.headlineMedium),
-            Text(
-              'Your practice, day by day.',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
             const SizedBox(height: 8),
             const Rule(),
             const SizedBox(height: 12),

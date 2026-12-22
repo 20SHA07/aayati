@@ -778,7 +778,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
+      // While reciting the page gets the top bar's room too.
+      appBar: _listening ? null : AppBar(
         backgroundColor: scheme.surface.withValues(alpha: 0.88),
         surfaceTintColor: Colors.transparent,
         flexibleSpace: ClipRect(
@@ -872,7 +873,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
       ),
       body: SafeArea(
-        top: false,
+        top: _listening,
         child: PageView.builder(
           controller: _pageController,
           // RTL mushaf: swipe right → next page.
@@ -1258,20 +1259,36 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    Widget round(
-        {required String tooltip,
+    // Each button says what it does.
+    Widget action(
+        {required String label,
+        required String tooltip,
         required IconData icon,
         required VoidCallback? onPressed}) {
-      return IconButton(
-        tooltip: tooltip,
-        onPressed: onPressed,
-        iconSize: 22,
-        style: IconButton.styleFrom(
-          fixedSize: const Size(46, 46),
-          backgroundColor: scheme.surfaceContainerHighest,
-          foregroundColor: scheme.onSurface,
+      final color = onPressed == null ? theme.disabledColor : scheme.onSurface;
+      return Expanded(
+        child: Tooltip(
+          message: tooltip,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onPressed,
+            child: SizedBox(
+              height: 54,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 22, color: color),
+                  const SizedBox(height: 3),
+                  Text(label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(fontSize: 11, color: color)),
+                ],
+              ),
+            ),
+          ),
         ),
-        icon: Icon(icon),
       );
     }
 
@@ -1286,30 +1303,27 @@ class _BottomBar extends StatelessWidget {
           children: [
             Row(
               children: [
-                FilledButton(
-                  onPressed: onOpenMistakes,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 46),
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    foregroundColor: scheme.onSurface,
-                  ),
-                  child: const Text('Mistakes'),
-                ),
-                const SizedBox(width: 8),
-                round(
+                action(
+                  label: 'Layout',
                   tooltip: textMode ? 'Show the book page' : 'Show as text',
                   icon: Icons.menu_book_outlined,
                   onPressed: onToggleLayout,
                 ),
-                const SizedBox(width: 8),
-                round(
+                action(
+                  label: 'Hide',
                   tooltip: hidden ? 'Show verses' : 'Hide verses',
                   icon: hidden
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
                   onPressed: onToggleHidden,
                 ),
-                const Spacer(),
+                action(
+                  label: 'Mistakes',
+                  tooltip: 'Open mistakes',
+                  icon: Icons.border_color_outlined,
+                  onPressed: onOpenMistakes,
+                ),
+                const SizedBox(width: 8),
                 Container(
                   width: 76,
                   height: 76,

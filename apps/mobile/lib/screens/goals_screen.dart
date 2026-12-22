@@ -81,13 +81,6 @@ class _GoalsScreenState extends State<GoalsScreen> {
                               style: Theme.of(context)
                                   .textTheme
                                   .headlineMedium),
-                          Text(
-                            'A steady intention, a page at a time.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(color: scheme.onSurfaceVariant),
-                          ),
                         ],
                       ),
                     ),
