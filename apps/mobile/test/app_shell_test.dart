@@ -58,7 +58,7 @@ void main() {
       final prefs = AppPrefs.at(file);
       await prefs.load();
       expect(prefs.theme, AppTheme.light);
-      expect(prefs.hiddenVerses, isTrue);
+      expect(prefs.hiddenVerses, isFalse);
       expect(prefs.autoFindStart, isTrue);
     });
   });

@@ -184,48 +184,48 @@ class MushafPageView extends StatelessWidget {
     // Never wrap or overflow; shrink the whole row if it is wider than the
     // viewport so relative word geometry is preserved.
     if (centered || words.length == 1) {
-      return KeyedSubtree(
-          key: Key('line-$lineNumber'),
-          child: Center(
-              child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                      mainAxisSize: MainAxisSize.min, children: row.children))));
+      return _ruled(
+          context,
+          words,
+          KeyedSubtree(
+              key: Key('line-$lineNumber'),
+              child: Center(
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: row.children)))));
     }
-    return FittedBox(
-            fit: BoxFit.scaleDown,
-            child: KeyedSubtree(key: Key('line-$lineNumber'), child: row));
+    return _ruled(
+        context,
+        words,
+        FittedBox(
+            fit: BoxFit.contain,
+            child: KeyedSubtree(
+                key: Key('line-$lineNumber'),
+                child: Row(
+                    mainAxisSize: MainAxisSize.min, children: row.children))));
   }
 
-  /// Neutral bar standing in for an unrevealed word (or a hidden ayah-end
-  /// marker). Width approximates the word's Unicode length.
-  Widget _placeholderBar(MushafWord word) {
-    final bar = Container(
-      key: Key(word.isWord ? 'hidden-${word.wordKey}' : 'hidden-marker-${word.id}'),
-      width: (word.text.length * 11.0 * textScale + 12).clamp(18.0, 220.0),
-      height: 16 * textScale + 4,
-      decoration: BoxDecoration(
-        color: const Color(0xFF475569),
-        borderRadius: BorderRadius.circular(4),
-      ),
-    );
-    if (!word.isWord || (onWordTap == null && onWordLongPress == null)) {
-      return bar;
-    }
-    return GestureDetector(
-      onTap: onWordTap == null ? null : () => onWordTap!(word),
-      onLongPress:
-          onWordLongPress == null ? null : () => onWordLongPress!(word),
-      behavior: HitTestBehavior.opaque,
-      child: bar,
-    );
-  }
+  bool _isHidden(MushafWord word) =>
+      (word.isWord || (word.isEndMarker && hideMarkers)) &&
+      (isWordHidden?.call(word.wordKey) ?? false);
+
+  /// A faint rule under any line that still holds hidden words.
+  Widget _ruled(BuildContext context, List<MushafWord> words, Widget line) =>
+      words.any(_isHidden)
+          ? DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                  border: Border(
+                      bottom: BorderSide(
+                          color: Theme.of(context).colorScheme.outline))),
+              child: line)
+          : line;
 
   Widget _wordWidget(
       BuildContext context, MushafWord word, double fontSize) {
-    final hidden = (word.isWord || (word.isEndMarker && hideMarkers)) &&
-        (isWordHidden?.call(word.wordKey) ?? false);
-    if (hidden) return _placeholderBar(word);
+    final hidden = _isHidden(word);
     final state =
         word.isWord && wordState != null ? wordState!(word.wordKey) : RecitationWordState.none;
     final listening = word.isWord && word.wordKey == listeningKey;
@@ -245,21 +245,22 @@ class MushafPageView extends StatelessWidget {
       fontSize: fontSize * textScale,
       height: 1.0,
       // A mistake is red text only; nothing is underlined while reciting.
+      // Recited words stay in normal ink, as on the web.
       color: listening
           ? const Color(0xFF9FD8FF)
           : switch (state) {
-              RecitationWordState.confirmed => const Color(0xFF166534),
               RecitationWordState.issue ||
               RecitationWordState.waiting =>
                 const Color(0xFFDC2626),
               _ => baseColor,
             },
-      backgroundColor: listening
+      backgroundColor: hidden
+          ? null
+          : listening
           ? const Color(0x552E5A76)
           : !script.hasColorFont
               ? null
               : switch (state) {
-                  RecitationWordState.confirmed => const Color(0x33166534),
                   RecitationWordState.issue ||
                   RecitationWordState.waiting =>
                     const Color(0x40DC2626),
@@ -269,7 +270,7 @@ class MushafPageView extends StatelessWidget {
           ? const [Shadow(color: Color(0xFF94A3B8), blurRadius: 0)]
           : null,
     );
-    final child = Text(
+    Widget child = Text(
       rendered,
       key: word.isWord ? Key('word-${word.wordKey}') : Key('marker-${word.id}'),
       style: style,
@@ -277,6 +278,20 @@ class MushafPageView extends StatelessWidget {
       overflow: TextOverflow.visible,
       textDirection: TextDirection.rtl,
     );
+    // A hidden word keeps its exact place and fades in when it is revealed.
+    // (Colour fonts ignore the text colour, so the whole glyph is faded.)
+    final id = word.isWord ? word.wordKey : 'marker-${word.id}';
+    child = AnimatedOpacity(
+        key: Key('fade-$id'),
+        duration: const Duration(milliseconds: 180),
+        opacity: hidden ? 0 : 1,
+        child: hidden
+            ? KeyedSubtree(
+                key: Key(word.isWord
+                    ? 'hidden-${word.wordKey}'
+                    : 'hidden-marker-${word.id}'),
+                child: child)
+            : child);
     if (!word.isWord || (onWordTap == null && onWordLongPress == null)) {
       return child;
     }

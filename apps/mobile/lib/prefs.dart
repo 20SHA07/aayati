@@ -61,7 +61,7 @@ class AppPrefs extends ChangeNotifier {
   bool similarPhrases = false;
 
   // Hidden verses (memorization mode)
-  bool hiddenVerses = true;
+  bool hiddenVerses = false;
   bool hideMarkers = false;
 
   // Listening

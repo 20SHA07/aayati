@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 
 import '../capture.dart';
 import '../phrase_segmenter.dart';
+import '../recognition_worker.dart';
 import '../recognizer.dart';
-import '../silero_vad.dart';
 import '../voice_pack.dart';
 
 /// Settings → Voice pack: download/remove the on-device recognition pack,
@@ -31,7 +31,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
   final _lines = <_Line>[];
 
   QuranRecognizer? _recognizer;
-  SpeechDetector? _detector;
+  RecognitionWorker? _worker;
   Map<String, String> _paths = const {};
   Capture? _capture;
   StreamSubscription<SegmentResult>? _sub;
@@ -90,13 +90,6 @@ class _RecitationScreenState extends State<RecitationScreen> {
           joiner: _paths['joiner.onnx']!,
           tokens: _paths['tokens.txt']!,
         ));
-    // Silero VAD is optional: a missing file or a failed construction falls
-    // back to the energy-only path (the segmenter logs 'vad-fallback').
-    try {
-      _detector = await Future(() => SileroSpeechDetector(_paths['silero_vad.onnx']!));
-    } catch (_) {
-      _detector = null;
-    }
   }
 
   Future<void> _toggleMic() async {
@@ -110,8 +103,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
       setState(() => _status = 'Download the voice pack first.');
       return;
     }
-    _capture =
-        Capture(decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
+    final worker = _worker ??= await RecognitionWorker.spawn(_paths);
+    _capture = Capture(worker);
     _sub = _capture!.results.listen((r) {
       setState(() {
         if (r.text.isEmpty) return;
@@ -160,8 +153,6 @@ class _RecitationScreenState extends State<RecitationScreen> {
       await _pack.remove();
       _recognizer?.free();
       _recognizer = null;
-      _detector?.free();
-      _detector = null;
       setState(() => _status = 'Voice pack removed.');
     } catch (e) {
       setState(() => _status = 'Remove failed: $e');
@@ -196,6 +187,7 @@ class _RecitationScreenState extends State<RecitationScreen> {
   void dispose() {
     _sub?.cancel();
     _capture?.dispose();
+    _worker?.dispose();
     _recognizer?.free();
     super.dispose();
   }

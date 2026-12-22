@@ -8,22 +8,17 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:record/record.dart';
 
 import 'phrase_segmenter.dart';
+import 'recognition_worker.dart';
 
 class Capture {
-  Capture({required PhraseDecoder decode, SpeechDetector? detector})
-      : _segmenter = PhraseSegmenter(decode: decode, detector: detector) {
-    _detector = detector;
-    if (detector == null) {
-      // Equivalent of the worker's 'vad-fallback' diagnostic: the energy
-      // detector still drives the session when the VAD model is missing.
-      debugPrint('[recitation] vad-fallback: energy detection only');
-    }
-  }
+  Capture(this._worker);
+
+  /// Owns the recognizer and segmenter; it outlives this capture.
+  final RecognitionWorker _worker;
 
   final AudioRecorder _recorder = AudioRecorder();
-  final PhraseSegmenter _segmenter;
-  SpeechDetector? _detector;
   StreamSubscription<Uint8List>? _sub;
+  StreamSubscription<SegmentResult>? _heard;
   StreamController<SegmentResult>? _results;
 
   /// Optional diagnostics tap: receives each Float32 PCM chunk (16 kHz mono)
@@ -44,7 +39,9 @@ class Capture {
     if (!granted.isGranted) {
       throw Exception('Microphone permission was denied.');
     }
-    _segmenter.begin();
+    _worker.begin();
+    _heard ??= _worker.results.listen((r) => _results?.add(r),
+        onError: (Object e) => _results?.addError(e));
     final stream = await _recorder.startStream(
       RecordConfig(
         encoder: AudioEncoder.pcm16bits,
@@ -64,11 +61,7 @@ class Capture {
           pcm[i] = view.getInt16(i * 2, Endian.little) / 32768.0;
         }
         onPcm?.call(pcm);
-        _segmenter.acceptAudio(pcm);
-        _segmenter.flushPartial();
-        for (final r in _segmenter.drainResults()) {
-          _results?.add(r);
-        }
+        _worker.accept(pcm);
       },
       onError: (Object e) {
         _results?.addError(e is Exception ? e : Exception('$e'));
@@ -81,18 +74,16 @@ class Capture {
     await _sub?.cancel();
     _sub = null;
     await _recorder.stop();
-    _segmenter.decodePhrase(isFinal: true);
-    _segmenter.end();
-    for (final r in _segmenter.drainResults()) {
-      _results?.add(r);
-    }
+    await _worker.finish();
+    // Let the last result reach the listeners before the caller moves on.
+    await Future<void>.delayed(Duration.zero);
   }
 
   Future<void> dispose() async {
     await stop();
     await _recorder.dispose();
-    _detector?.free();
-    _detector = null;
+    await _heard?.cancel();
+    _heard = null;
     await _results?.close();
   }
 }

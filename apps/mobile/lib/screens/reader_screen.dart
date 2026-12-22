@@ -20,13 +20,12 @@ import '../mushaf/page_view.dart';
 import '../mushaf/text_page_view.dart';
 import '../phrase_segmenter.dart';
 import '../prefs.dart';
-import '../recognizer.dart';
+import '../recognition_worker.dart';
 import '../recitation/session_controller.dart';
 import '../recitation/session_recording.dart';
 import '../resources/quran_resources.dart';
 import '../review/review_screen.dart';
 import '../sessions/session_store.dart';
-import '../silero_vad.dart';
 import '../tajweed/tajweed.dart';
 import '../tajweed/recitation_mode_sheet.dart';
 import '../tajweed/tajweed_drill_sheet.dart';
@@ -78,8 +77,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   final Map<int, Future<String>> _fontCache = {};
 
   SessionController? _session;
-  QuranRecognizer? _recognizer;
-  SpeechDetector? _detector;
+  RecognitionWorker? _recognizer;
   String? _packVersion;
   Map<String, String> _paths = const {};
   Capture? _capture;
@@ -110,6 +108,28 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<String> _loadFont(int page) =>
       _fontCache.putIfAbsent(page, () => MushafFonts.load(_script, page));
+
+  /// Pages already loaded, so a swipe shows them at once with no spinner.
+  final Map<int, List<Object>> _ready = {};
+
+  Future<List<Object>> _pageAssets(int page) async {
+    final script = _script.id;
+    final assets = await Future.wait<Object>([
+      _loadPage(page),
+      _loadFont(page).catchError((_) => ''),
+    ]);
+    if (script == _script.id) _ready[page] = assets;
+    return assets;
+  }
+
+  /// Loads the pages either side of the one being read.
+  void _preload(int page) {
+    for (final next in [page - 1, page + 1]) {
+      if (next >= 1 && next <= _script.pages && !_ready.containsKey(next)) {
+        unawaited(_pageAssets(next).then((_) {}, onError: (_) {}));
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -180,20 +200,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Future<void> _loadRecognizer() async {
     _paths = await _pack.paths();
     setState(() => _status = 'Loading recognizer…');
-    _recognizer = await Future(() => QuranRecognizer.create(
-          encoder: _paths['encoder.onnx']!,
-          decoder: _paths['decoder.onnx']!,
-          joiner: _paths['joiner.onnx']!,
-          tokens: _paths['tokens.txt']!,
-        ));
-    // Silero VAD is optional: a missing file or a failed construction falls
-    // back to the energy-only path (the segmenter logs 'vad-fallback').
-    try {
-      _detector =
-          await Future(() => SileroSpeechDetector(_paths['silero_vad.onnx']!));
-    } catch (_) {
-      _detector = null;
+    final worker = await RecognitionWorker.spawn(_paths);
+    if (!mounted) {
+      await worker.dispose();
+      return;
     }
+    _recognizer = worker;
   }
 
   void _onSessionChanged() {
@@ -291,8 +303,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final recognizer = _recognizer;
     final session = _session;
     if (recognizer == null || session == null) return;
-    _capture = Capture(
-        decode: (pcm) => recognizer.transcribe(pcm), detector: _detector);
+    _capture = Capture(recognizer);
     // Live preferences are read at each capture start, like the web options.
     session.detectTashkeel = _prefs.detectTashkeel;
     // Diagnostics recorder: opt-in, in-memory only. Mirrors the web recorder —
@@ -416,6 +427,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
         !session.revealed.contains(word.wordKey)) {
       session.recordHint(word.wordKey);
       setState(() {});
+      return;
+    }
+    if (!_listening && _isWordHidden(word.wordKey)) {
+      setState(() => _peeked.add(word.wordKey));
       return;
     }
     if (!_listening) {
@@ -701,8 +716,41 @@ class _ReaderScreenState extends State<ReaderScreen> {
   /// as a placeholder bar.
   bool _isWordHidden(String key) {
     final session = _session;
-    if (session == null || !session.memorizationActive) return false;
-    return !session.revealed.contains(key);
+    if (session != null && session.memorizationActive) {
+      return !session.revealed.contains(key);
+    }
+    // Before reciting, the eye hides the page straight away.
+    return !_listening && _prefs.hiddenVerses && !_peeked.contains(key);
+  }
+
+  /// Words shown by hand while the page is hidden and nothing is recording.
+  final Set<String> _peeked = {};
+
+  /// The "<" and "<<" buttons: show the next hidden word, or the rest of
+  /// its verse. While reciting they count as hints, not as recited.
+  Future<void> _reveal({required bool wholeVerse}) async {
+    final page = await _loadPage(_page);
+    final words = [
+      for (final line in page.wordsByLine.keys.toList()..sort())
+        ...page.wordsByLine[line]!.where((w) => w.isWord),
+    ];
+    final next = words.where((w) => _isWordHidden(w.wordKey)).toList();
+    if (next.isEmpty || !mounted) return;
+    final show = wholeVerse
+        ? next.where((w) =>
+            w.chapterId == next.first.chapterId &&
+            w.verseId == next.first.verseId)
+        : [next.first];
+    final session = _session;
+    setState(() {
+      for (final word in show.toList()) {
+        if (session != null && session.memorizationActive) {
+          session.recordHint(word.wordKey);
+        } else {
+          _peeked.add(word.wordKey);
+        }
+      }
+    });
   }
 
   RecitationWordState _wordState(String key) {
@@ -755,7 +803,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _audio?.dispose();
     _sub?.cancel();
     _capture?.dispose();
-    _recognizer?.free();
+    unawaited(_recognizer?.dispose() ?? Future.value());
     _pageController.dispose();
     super.dispose();
   }
@@ -884,11 +932,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
           },
           itemBuilder: (context, index) {
             final page = index + 1;
+            _preload(page);
             return FutureBuilder<List<Object>>(
-              future: Future.wait<Object>([
-                _loadPage(page),
-                _loadFont(page).catchError((_) => ''),
-              ]),
+              initialData: _ready[page],
+              future: _pageAssets(page),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
@@ -973,11 +1020,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
               onToggleHidden: _listening
                   ? null
                   : () => setState(() {
+                        _peeked.clear();
                         _prefs.hiddenVerses = !_prefs.hiddenVerses;
                         _prefs.save();
                       }),
               onOpenMistakes: _openSessions,
               onListen: _openPractice,
+              onReveal: _reveal,
             ),
           ],
         ),
@@ -1243,6 +1292,7 @@ class _BottomBar extends StatelessWidget {
     required this.onToggleHidden,
     required this.onOpenMistakes,
     required this.onListen,
+    required this.onReveal,
   });
 
   final bool listening;
@@ -1254,6 +1304,7 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback? onToggleHidden;
   final VoidCallback onOpenMistakes;
   final VoidCallback onListen;
+  final Future<void> Function({required bool wholeVerse}) onReveal;
 
   @override
   Widget build(BuildContext context) {
@@ -1264,7 +1315,7 @@ class _BottomBar extends StatelessWidget {
             required Widget child,
             required VoidCallback? onPressed}) =>
         Padding(
-          padding: const EdgeInsets.only(right: 8),
+          padding: const EdgeInsets.only(right: 6),
           child: Tooltip(
             message: tooltip,
             child: Material(
@@ -1310,6 +1361,11 @@ class _BottomBar extends StatelessWidget {
               ),
             Row(
               children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(children: [
                 chip(
                   tooltip: 'Open mistakes',
                   onPressed: onOpenMistakes,
@@ -1334,12 +1390,28 @@ class _BottomBar extends StatelessWidget {
                           : Icons.visibility_outlined,
                       onToggleHidden),
                 ),
-                chip(
-                  tooltip: 'Practice & listening',
-                  onPressed: onListen,
-                  child: icon(Icons.headphones_outlined, onListen),
+                if (hidden) ...[
+                  chip(
+                    tooltip: 'Show next word',
+                    onPressed: () => onReveal(wholeVerse: false),
+                    child: const Icon(Icons.chevron_left, size: 24),
+                  ),
+                  chip(
+                    tooltip: 'Show next verse',
+                    onPressed: () => onReveal(wholeVerse: true),
+                    child: const Icon(Icons.keyboard_double_arrow_left,
+                        size: 24),
+                  ),
+                ] else
+                  chip(
+                    tooltip: 'Practice & listening',
+                    onPressed: onListen,
+                    child: icon(Icons.headphones_outlined, onListen),
+                  ),
+                    ]),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Container(
                   width: 66,
                   height: 66,
