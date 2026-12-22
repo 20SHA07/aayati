@@ -42,14 +42,15 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   const D = (head.length - V) / V;
   if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
   diag('follow-encoder', { shortened: shortenEncoder(encoder) });
-  const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
-  // Built in the background (about 2 s): until it is ready the reader finds
+  // Started before the audio model loads and built beside it (about 2 s): until it is ready the reader finds
   // the start from the plain reading, as the standard engine does.
   let finder = null;
   if (loadReference) {
     void loadReference().then((words) => { finder = new StartFinder(vocabulary, skeletons, wordStart, words); diag('follow-finder-ready', {}); })
       .catch((error) => diag('follow-finder-unavailable', { message: String((error && error.message) || error) }));
   }
+
+  const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 
   const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
   const buffer = new Float32Array(capacity);
