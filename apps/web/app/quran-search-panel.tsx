@@ -104,7 +104,7 @@ export function SimilarPhrasesPanel({ reference, onSelect, onClose }: { referenc
         {similarAyahs.slice(0, 5).map((match) => {
           const verse = index.byReference.get(match.key);
           if (!verse) return null;
-          return <VerseMatch key={match.key} match={{ verse, ranges: wordRangesToTextRanges(verse, match.ranges), language: 'ar' }} onSelect={onSelect} caption={`${match.words} words · ${Math.round(match.coverage)}% coverage · score ${match.score}`} />;
+          return <VerseMatch key={match.key} match={{ verse, ranges: wordRangesToTextRanges(verse, match.ranges), language: 'ar' }} onSelect={onSelect} caption={`${match.words} shared ${match.words === 1 ? 'word' : 'words'}`} />;
         })}
       </div></> : null}
     </> : <>
