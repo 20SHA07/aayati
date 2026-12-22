@@ -28,11 +28,13 @@ export const LETTER_TUNING = Object.freeze({
   paceSeconds: 0.14, minPartSeconds: 0.08, maxPartSeconds: 1,
   // Of a word that is only partly heard yet, how much of the rest may follow at that pace.
   ahead: 0.5,
+  // That rest is approached ever more slowly, for this many times its usual length.
+  stretch: 12,
   // A completed word is never held back longer than this (wall-clock seconds).
   holdSeconds: 5,
 });
 
-interface Segment { from: number; to: number; shareFrom: number; shareTo: number }
+interface Segment { from: number; to: number; shareFrom: number; shareTo: number; open?: boolean }
 interface Tracked { done: boolean; segments: Segment[]; shown: number; age: number }
 
 export class LetterReveal {
@@ -69,10 +71,11 @@ export class LetterReveal {
       const last = segments[segments.length - 1];
       // A completed word ends with all of its letters.
       if (word.done) last.shareTo = 1;
-      else if (before < 1) segments.push({ from: last.to, to: last.to + span((1 - before) * LETTER_TUNING.ahead * count), shareFrom: before, shareTo: before + (1 - before) * LETTER_TUNING.ahead });
+      else if (before < 1) segments.push({ from: last.to, to: last.to + span((1 - before) * LETTER_TUNING.ahead * count), shareFrom: before, shareTo: before + (1 - before) * LETTER_TUNING.ahead, open: true });
       const known = this.words.get(word.ordinal);
       this.words.set(word.ordinal, { done: word.done || known?.done === true, segments, shown: known?.shown ?? 0, age: known?.age ?? 0 });
-      this.latest = Math.max(this.latest, segments[segments.length - 1].to);
+      const end = segments[segments.length - 1];
+      this.latest = Math.max(this.latest, end.open ? end.from + LETTER_TUNING.stretch * (end.to - end.from) : end.to);
     });
     if (words.length) this.clock = Math.max(this.clock, message.now ?? message.end);
   }
@@ -87,7 +90,9 @@ export class LetterReveal {
       let share = 0;
       for (const segment of word.segments) {
         if (this.clock <= segment.from) continue;        // not started: the segment before it holds the share so far
-        const progress = Math.min(1, (this.clock - segment.from) / (segment.to - segment.from));
+        const passed = (this.clock - segment.from) / (segment.to - segment.from);
+        // A stretched word (a long madd) slows down instead of stopping.
+        const progress = segment.open ? passed / (1 + passed) : Math.min(1, passed);
         share = Math.max(share, segment.shareFrom + (segment.shareTo - segment.shareFrom) * progress);
       }
       if (word.done && word.age >= LETTER_TUNING.holdSeconds) share = 1;

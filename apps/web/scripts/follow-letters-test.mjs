@@ -6,7 +6,14 @@
 //
 //   node --experimental-strip-types apps/web/scripts/follow-letters-test.mjs \
 //     --manifest packages/voice-pack/build/follow-eval/manifest.json --clip alafasy-001-001 [--seconds 25] [--verbose]
-import { readFileSync } from 'node:fs';
+//
+// --simulate <cache dir>: a virtual clock instead of real time. Each model run
+// is charged what it takes on the test laptop (--cost "fixed,per second" in ms),
+// and its output is kept, so results repeat exactly, clips can run side by side
+// and a change to the display logic is tried in seconds.
+// --start <chapter:verse:word>: expect another place than the one recited: anything shown is wrong.
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
@@ -29,11 +36,39 @@ const b = readFileSync(join(dirname(manifestPath), `${clip.name}.wav`)); const d
 const pcm = new Int16Array(b.buffer, b.byteOffset + data, (b.length - data) >> 1);
 const audio = Float32Array.from(pcm, (v) => v / 32768);
 
+const simulate = arg('simulate');
+const pendingRuns = [];              // model runs under way on the virtual clock
+let computing = 0, clock = 0;
+const realNow = performance.now.bind(performance), timeOrigin = performance.timeOrigin;   // the model runtime waits on the real clock, the engine reads the virtual one
+if (simulate) { mkdirSync(simulate, { recursive: true }); ort.env.wasm.numThreads = 1; globalThis.setTimeout = (run) => setImmediate(run); }
+const [fixedCost, secondCost] = arg('cost', '40,26').split(',').map(Number);
+const runtime = !simulate ? ort : { Tensor: ort.Tensor, InferenceSession: { create: async (...input) => {
+  let loaded = null;                 // the big model is only loaded when an output is not kept yet
+  const session = { run: async (feeds) => (await (loaded ??= ort.InferenceSession.create(...input))).run(feeds) };
+  return { run: async (feeds) => {
+    if (!feeds.audio_signal) { computing += 1; try { return await session.run(feeds); } finally { computing -= 1; } }
+    computing += 1;
+    const path = join(simulate, createHash('sha1').update(new Uint8Array(feeds.audio_signal.data.buffer, feeds.audio_signal.data.byteOffset, feeds.audio_signal.data.byteLength)).digest('hex'));
+    let output;
+    if (existsSync(path)) { const saved = readFileSync(path); const values = new Float32Array(saved.buffer.slice(saved.byteOffset, saved.byteOffset + saved.length)); output = new ort.Tensor('float32', values, [1, 512, values.length / 512]); }
+    else { const out = await session.run(feeds); output = out.outputs ?? Object.values(out)[0]; writeFileSync(path, new Uint8Array(output.data.buffer, output.data.byteOffset, output.data.byteLength)); }
+    await new Promise((resolve) => { pendingRuns.push({ at: clock + fixedCost + secondCost * feeds.audio_signal.dims[2] / 100, resolve }); computing -= 1; });
+    return { outputs: output };
+  } };
+} } };
+/** Let the engine work until it waits for audio or for a model run. */
+const settle = async () => { for (let quiet = 0; quiet < 4; quiet = computing ? 0 : quiet + 1) await new Promise((resolve) => setTimeout(resolve, 1)); };
+async function until(time) {
+  await settle();
+  while (pendingRuns.length && pendingRuns[0].at <= time) { const next = pendingRuns.shift(); clock = Math.max(clock, next.at); next.resolve(); await settle(); }
+  clock = Math.max(clock, time);
+}
+
 const reference = JSON.parse(readFileSync(new URL('packages/quran-data/assets/quran-reference-v1.json', root), 'utf8')).words;
 const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
 const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
 
-const start = referenceOrdinal(clip.start);
+const start = referenceOrdinal(arg('start', clip.start));
 const base = Math.max(0, start - 5);
 // --swap: every 9th expected word is replaced by another one, which is the same
 // as the reciter saying a wrong word there. Its letters must not be shown.
@@ -51,13 +86,14 @@ const messages = [];
 const reveal = new LetterReveal();
 const shownAt = new Map();           // ordinal -> { start, full } in audio seconds, as the screen would show it
 const engine = await createFollowEngine({
-  ort,
+  ort: runtime,
   encoder: readFileSync(new URL('packages/voice-pack/offline-recitation/models/encoder.onnx', root)),
   tokensText: readFileSync(new URL('packages/voice-pack/offline-recitation/models/tokens.txt', root), 'utf8'),
   head: new Float32Array(readFileSync(new URL('packages/voice-pack/offline-recitation/follow/ctc-head.bin', root)).buffer.slice(0)),
-  post: (message) => { const at = (performance.now() - t0) / 1000; if (message.type === 'letters') { timeline.push([at, message]); for (const word of message.words) messages.push({ at, ...word }); } },
+  post: (message) => { if (message.type === 'error') { console.error(message.message); process.exit(1); } const at = (performance.now() - t0) / 1000; if (message.type === 'letters') { timeline.push([at, message]); for (const word of message.words) messages.push({ at, ...word }); } },
   diag: (event, payload) => { if (event === 'follow-update' && args.includes('--raw')) console.log(`${payload.seconds.toFixed(1)}s pos ${payload.position} voiced ${payload.voiced} inside ${payload.inside ?? '-'} frac ${payload.insideFraction ?? '-'} fit ${payload.insideFit ?? '-'} reached ${payload.reached.map((r) => r.ordinal).join(',')}`); },
 });
+if (simulate) globalThis.performance = { timeOrigin, now: () => (computing ? realNow() : clock) };
 engine.begin('letters');
 engine.expect({ base, next: start, forms });
 t0 = performance.now();
@@ -65,15 +101,16 @@ for (let i = 0; i < Math.min(audio.length, limit * 16000); i += 1600) {
   engine.accept(audio.slice(i, i + 1600));
   heard = (i + 1600) / 16000;
   // A browser hands over every waiting piece before the next timer: so does this.
+  if (simulate) { await until(heard * 1000); continue; }
   const wait = t0 + heard * 1000 - performance.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
-await engine.finish();
+{ const ended = engine.finish(); if (simulate) { let over = false; void ended.then(() => { over = true; }); while (!over) await until(clock + 100); } await ended; }
 // What the screen shows: the letter scheduler plus the reader's own glide
 // (WordGlide), at 60 frames a second, exactly as reader.tsx drives them.
 const glide = new WordGlide();
 const trace = new Map();             // ordinal -> [[time, shown share]] while it was changing
-const END = limit + 2;
+const END = Math.min(limit, audio.length / 16000) + 2;
 for (let now = 0, next = 0; now < END; now += 1 / 60) {
   while (next < timeline.length && timeline[next][0] <= now) { reveal.accept(timeline[next][1]); next += 1; }
   for (const { ordinal, fraction } of reveal.advance(1 / 60).changes) glide.aim(String(ordinal), ordinal, letterEdge(reference[ordinal], fraction));
@@ -128,6 +165,7 @@ console.log(JSON.stringify({
   screenFullLagMedian: med(rows.map((row) => row.screenFullLag)), screenFullLagP90: p90(rows.map((row) => row.screenFullLag)),
   screenHalfLagMedian: med(rows.map((row) => row.screenHalfLag)), shownBeforeSaid: rows.filter((row) => row.screenStartLag != null && row.screenStartLag < -0.1).length,
   ...(swapped.size ? { wrongWords: rows.filter((row) => swapped.has(row.ordinal)).length, wrongWordsShown: rows.filter((row) => swapped.has(row.ordinal) && row.screenStartLag != null).map((row) => row.ordinal) } : {}),
+  wordsShown: [...shownAt.values()].filter((row) => row.start !== null).length,
   neverShown: rows.filter((row) => row.screenStartLag == null).length,
   sweepMedian: med(sweeps) === null ? null : Number(med(sweeps).toFixed(2)), poppedUnder0_1s: sweeps.filter((v) => v < 0.1).length, sweepWords: sweeps.length, longestPause: Number(Math.max(0, ...stalls).toFixed(2)), pausesOver0_3s: stalls.filter((v) => v > 0.3).length, biggestJump: Number(Math.max(0, ...steps).toFixed(2)),
 }));

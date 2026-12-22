@@ -55,3 +55,8 @@ test('words scrolled out of the short window stay, and the follower taking over 
   lead.reset();
   assert.equal(lead.front(0), 0);
 });
+
+test('one letter starts the next word only right after a word that was clearly heard', () => {
+  assert.deepEqual(look(make(), { position: 2 }, ['_الله', '_ا']), [3], 'the first letter of احد, straight after الله');
+  assert.deepEqual(look(make(), { position: 2 }, ['_ا']), [], 'one letter on its own shows nothing');
+});

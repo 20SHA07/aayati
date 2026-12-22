@@ -133,3 +133,16 @@ test('a partly said word does not hold up the next one, and a slow frame does no
   assert.ok(jump > 0 && jump < 0.2, `one slow frame: ${jump}`);
   glide.aim('a', 1, 0.1); assert.equal(glide.shown('a'), 0.3, 'never shrinks');
 });
+
+test('a stretched word slows down instead of stopping, and never finishes on its own', () => {
+  const reveal = new LetterReveal();
+  reveal.accept({ end: 1, now: 1, pace: 0.14, words: [{ ordinal: 1, done: false, marks: [[0.9, 0.25]], letters: 4 }] });
+  let before = 0;
+  for (let second = 0; second < 3; second += 1) {
+    for (let i = 0; i < 60; i += 1) reveal.advance(1 / 60);
+    const shown = reveal.shown(1);
+    assert.ok(shown > before, `still moving after ${second + 1} s`);
+    before = shown;
+  }
+  assert.ok(before < 0.25 + 0.75 * 0.5, 'no more than half of what was not heard');
+});

@@ -13,6 +13,7 @@ export class Lead {
     this.back = options.back ?? 10;      // words already said that the window may still hold
     this.ahead = options.ahead ?? 3;     // words past the newest one shown that one look may add
     this.reach = options.reach ?? 8;     // never further than this past the follower
+    this.clearFit = options.clearFit ?? -0.5;   // how well one letter, and the word before it, must fit
     this.words = new Map();              // ordinal -> [[audio seconds, share of letters]], words past the follower
     this.graphKey = '';
   }
@@ -40,12 +41,23 @@ export class Lead {
     const start = windowEnd - frames * FRAME_SECONDS;
     // Audio that was already credited to an earlier word cannot be a new one.
     let after = follower.heardUntil === null ? -Infinity : follower.heardUntil - 0.25;
+    const reading = (item) => (item ? greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last).join('') : '');
+    const fitOf = (item) => (item.fit - item.bestFit) / (item.last - item.first + 1);
+    // The first letter alone is enough to start a word, but only right after a
+    // word that is clearly heard in the same audio: on its own, one letter
+    // matches almost anything.
+    const opens = (ordinal, item, heard, marks) => {
+      const before = evidence.get(ordinal - 1 - first);
+      const said = reading(before);
+      return heard.length === 1 && marks.at(-1)[1] < 1 && fitOf(item) >= this.clearFit && (forms[ordinal - base] ?? []).some((form) => form.startsWith(heard))
+        && said.length >= 2 && fitOf(before) >= this.clearFit && soundsLike(said, forms[ordinal - 1 - base] ?? []);
+    };
     for (let ordinal = position + 1; ordinal < last; ordinal += 1) {
       const item = evidence.get(ordinal - first);
       const known = this.words.get(ordinal);
       const marks = item ? item.marks.map(([t, share]) => [start + (t + 0.5) * FRAME_SECONDS, share]) : [];
-      const heard = item && marks.length ? greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last).join('') : '';
-      const supported = heard.length >= 2 && marks[0][0] > after && (item.fit - item.bestFit) / (item.last - item.first + 1) >= this.minFit && soundsLike(heard, forms[ordinal - base] ?? []);
+      const heard = marks.length ? reading(item) : '';
+      const supported = marks.length > 0 && marks[0][0] > after && ((heard.length >= 2 && fitOf(item) >= this.minFit && soundsLike(heard, forms[ordinal - base] ?? [])) || opens(ordinal, item, heard, marks));
       if (supported) {
         // The window can open in the middle of a word: keep the fuller reading.
         if (!known || (marks.at(-1)[1] >= known.at(-1)[1] && marks[0][0] <= known[0][0] + 0.2)) this.words.set(ordinal, marks);

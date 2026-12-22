@@ -29,7 +29,7 @@ export class Follower {
     // believed when seen on two updates running: thin evidence (a short window on
     // a slow device) can match a word that also occurs further on.
     this.leapWords = options.leapWords ?? 2;
-    this.leapHeard = options.leapHeard ?? 3;
+    this.leapHeard = options.leapHeard ?? 3; this.leapLong = options.leapLong ?? 12;
     // Heard letters a leap must land on: short common words turn up everywhere.
     this.leapLetters = options.leapLetters ?? 8; this.leapFit = options.leapFit ?? -0.5;
     this.leapPerWord = options.leapPerWord ?? 2;  // extra landing letters needed per word stepped over beyond the first four
@@ -149,7 +149,9 @@ export class Follower {
         // reciter who skipped ahead. Once newer audio follows, the claim holds.
         const reexplains = this.heardUntil !== null && earliest < this.heardUntil - this.leapOverlap;
         // The further it claims to leap, the more clearly heard letters it must land on: two chance matches cannot carry the reciter over a whole page.
-        leaping = this.leapVotes < 2 || landed < this.leapHeard || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
+        // Two long words count as much as three short ones: fast speech merges the short ones away.
+        const enough = landed >= this.leapHeard || (landed === this.leapHeard - 1 && letters >= this.leapLong);
+        leaping = this.leapVotes < 2 || !enough || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }

@@ -18,13 +18,15 @@ import { buildHeadModel } from './head-model.mjs';
 // that looks like "the word ended" it commits the newest word sooner (measured
 // against published word timings; see follow-replay.mjs --pad).
 // leadWindowSeconds: the newest audio read between full updates, only to show
-// the word being said (lead.mjs). fullShare: how much of the time full updates
+// the word being said (lead.mjs). With less than 3 s the model loses a stretched
+// word and reads nonsense; more only costs time. A device that needs longer than
+// slowLookSeconds three times running goes down to shortLeadSeconds. fullShare: how much of the time full updates
 // may take; the rest goes to those quick looks.
 // openingSeconds: until the first word is found, everything said so far (up to
 // this much) is read, not just the newest window. Otherwise an opening word that
 // was missed once, as when the engine was still loading as the reciter began,
 // slides out of the window and nothing after it is ever shown.
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, leadWindowSeconds: 2, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6, openingSeconds: 10 });
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, leadWindowSeconds: 3, shortLeadSeconds: 2, slowLookSeconds: 0.3, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6, openingSeconds: 10 });
 
 /**
  * @param {object} deps
@@ -69,6 +71,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   let lastRun = 0;                // `total` at the last full update
   let lastLook = 0;               // `total` at the last update of either kind
   const lead = new Lead(vocabulary, skeletons, wordStart);
+  let leadSeconds = FOLLOW_TUNING.leadWindowSeconds;
+  let slowLooks = 0;              // slow quick looks in a row
   let hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
   let opened = false;             // a word has been heard at the reader's place
   let busy = false;
@@ -260,7 +264,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   async function look() {
     const mine = generation;
     const end = total / SAMPLE_RATE;
-    const used = Math.min(length, Math.round(FOLLOW_TUNING.leadWindowSeconds * SAMPLE_RATE));
+    const used = Math.min(length, Math.round(leadSeconds * SAMPLE_RATE));
     lastLook = total;
     const fed = new Float32Array(used + Math.round(FOLLOW_TUNING.padSeconds * SAMPLE_RATE));
     fed.set(buffer.subarray(length - used, length));
@@ -277,6 +281,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     if (mine !== generation || !follow || follow.stray) return;
     const ahead = lead.update(follower, lp, frames, end + FOLLOW_TUNING.padSeconds);
     const delay = (performance.now() - began) / 1000;
+    slowLooks = delay > FOLLOW_TUNING.slowLookSeconds ? slowLooks + 1 : 0;
+    if (slowLooks >= 3) leadSeconds = FOLLOW_TUNING.shortLeadSeconds;
     if (ahead.length) { sendLetters(withLead([]), end, delay); sendCursor(end, Math.sqrt(newest / Math.min(used, 4800)) * gain < 0.03, delay); }
     diag('follow-look', { seconds: Number(end.toFixed(2)), ms: Math.round(delay * 1000), front: lead.front(follower.position) });
   }
@@ -384,7 +390,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; lastLook = 0; opened = false; peakRms = 0; lead.reset();
       hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
-      utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds;
+      utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds; leadSeconds = FOLLOW_TUNING.leadWindowSeconds; slowLooks = 0;
       lettersSent = ''; stalled = 0; lastJump = null;
       saidAt.clear(); cursorSent = '';
     },
