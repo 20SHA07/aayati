@@ -1635,7 +1635,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
   );
 
   return (
-    <main ref={readerRef} className="reader-page" tabIndex={-1}>
+    <main ref={readerRef} className={`reader-page ${recitation === 'live' ? 'reciting' : ''}`} tabIndex={-1}>
       <header className="reader-header">
         <button className="icon-btn" type="button" onClick={() => setOverlay('navigation')} aria-label="Open Quran navigation"><Menu aria-hidden="true" size={22} /></button>
         <div className="reader-location-chip">

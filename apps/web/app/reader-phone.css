@@ -21,20 +21,29 @@
   .app-root.app-root .reader-deck::before { content: none; }
   .app-root.app-root .reader-deck-main { flex: 1 1 0; min-width: 0; max-width: none; order: 0; }
   .app-root.app-root .reader-deck .reader-metrics:not(:has(> :nth-child(2))) { display: none; }
-  .app-root.app-root .reader-actions { flex-wrap: nowrap; align-items: center; gap: 8px; height: auto; margin: 0; }
-  .app-root.app-root .reader-actions .action-label { display: none; }
+  .app-root.app-root .reader-actions { flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 2px; width: 100%; height: auto; margin: 0; padding: 0; }
+  /* Each button says what it does. */
   .app-root.app-root .reader-actions > button,
   .app-root.app-root .hidden-verse-controls > button {
-    flex: 0 0 46px; width: 46px; height: 46px; min-width: 46px; display: grid; place-items: center; border-radius: 50%;
-    background: var(--surface-2); color: var(--text);
+    flex: 1 1 0; width: auto; height: 54px; min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border-radius: 14px; background: none; color: var(--text);
   }
-  .app-root.app-root .reader-actions > button.mistakes-pill { order: -1; flex: 0 0 auto; width: auto; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; }
-  .app-root.app-root .reader-actions > button.mistakes-pill > svg { display: none; }
-  .app-root.app-root .reader-actions > button.mistakes-pill .action-label { display: block; color: inherit; font-size: 14px; font-weight: 600; }
+  .app-root.app-root .reader-actions .action-label { display: block; color: inherit; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .app-root.app-root .reader-actions .hidden-verse-controls { flex: 1 1 0; min-width: 0; display: flex; }
+  .app-root.app-root .reader-actions .hidden-verse-controls.enabled { flex-basis: 100%; }
   .app-root.app-root .reader-actions > button.active,
   .app-root.app-root .reader-actions > button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
   /* With words hidden, the reveal buttons need the room. */
   .app-root.app-root .reader-actions:has(.hidden-verse-controls.enabled) > :not(.hidden-verse-controls) { display: none; }
+
+  /* While reciting the page gets the top bar's room too. */
+  .app-root.app-root .reader-page.reciting .reader-header { display: none; }
+  .app-root.app-root .reader-page.reciting .mushaf-viewport { padding-top: max(6px, env(safe-area-inset-top)); }
+
+  /* The first two pages have only a few lines: sit them in the middle. */
+  .app-root.app-root .layout-book .mushaf-frame:has(.quran-lines-short) { display: flex; flex-direction: column; justify-content: center; }
+  .app-root.app-root .layout-book .mushaf-frame .quran-lines-short { flex: 0 0 auto; height: auto; min-height: 0; }
+  .app-root.app-root .mushaf-viewport.layout-book:has(.quran-lines-short) .reader-page-window { height: 100%; }
 
   .app-root.app-root .reader-deck .mic-control {
     order: 1; position: relative; inset: auto; align-self: center; flex: 0 0 76px; width: 76px; height: 76px; border: 0; border-radius: 50%;

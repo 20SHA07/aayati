@@ -16,11 +16,7 @@ import {
   Leaf,
   Mic2,
   Plus,
-  Settings,
-  UserCircle2,
   X,
-  Moon,
-  Sun,
 } from 'lucide-react';
 import { chapters } from './data';
 import type { HomeTab, ManualSession } from './app-model';
@@ -131,19 +127,6 @@ function HomeDialog({ title, children, onClose }: { title: string; children: Rea
   return <dialog ref={dialog} className={`home-dialog ${closing ? 'closing' : ''}`} aria-label={title} onCancel={(event) => { event.preventDefault(); requestClose(); }} onClick={(event) => { if (event.target === event.currentTarget) requestClose(); }} onAnimationEnd={(event) => { if (closing && event.target === dialog.current) { if (closeTimer.current) clearTimeout(closeTimer.current); closeRef.current(); } }}><div className="home-dialog-content"><header><h2>{title}</h2><button type="button" aria-label="Close" onClick={requestClose}><X aria-hidden="true" size={22} /></button></header>{children}</div></dialog>;
 }
 
-function HomeHeader({ onAccount, onSettings, darkMode, onToggleTheme }: Pick<HomePagesProps, 'onAccount' | 'onSettings' | 'darkMode' | 'onToggleTheme'>) {
-  return (
-    <header className="home-header">
-      <div className="header-controls">
-        <span className="header-spacer" />
-        <button className="icon-btn" type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'} onClick={onToggleTheme}>{darkMode ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}</button>
-          <button className="icon-btn" type="button" aria-label="Account" onClick={onAccount}><UserCircle2 aria-hidden="true" size={21} /></button>
-        <button className="icon-btn" type="button" aria-label="Settings" onClick={onSettings}><Settings aria-hidden="true" size={20} /></button>
-      </div>
-    </header>
-  );
-}
-
 function GoalBucket({ label, goals = [], onOpen, sessions, manualSessions, now }: { label: string; goals?: SavedGoal[]; onOpen: (goal: SavedGoal) => void; sessions: RecitationSession[]; manualSessions: ManualSession[]; now: Date }) {
   return <section className="goal-bucket">{goals.length ? goals.map((goal) => {
     const progress = getGoalProgress(goal, sessions, manualSessions, now);
@@ -163,7 +146,7 @@ function GoalsPage({ onNewGoal, goals, onGoalsChange, onReader, sessions, manual
   function save(event: React.FormEvent) { event.preventDefault(); if (!selected || !selectedValid) return; onGoalsChange?.(goals.map((goal) => goal.id === selected.id ? { ...selected, name: selected.name.trim() } : goal)); setSelected(null); }
   return (
     <main className="tab-page goals-page">
-      <header className="page-head"><div><h1>Plan</h1><p>Progress updates from the sessions included in each goal. Tap a goal for details.</p></div><button className="new-goal-cta" type="button" onClick={onNewGoal}><Plus aria-hidden="true" size={17} /> New goal</button></header><hr className="rule" />
+      <header className="page-head"><div><h1>Plan</h1></div><button className="new-goal-cta" type="button" onClick={onNewGoal}><Plus aria-hidden="true" size={17} /> New goal</button></header><hr className="rule" />
       {active.length ? <section className="goals-section goal-buckets"><GoalBucket label="Current" goals={today} {...bucketProps} /><GoalBucket label="Upcoming" goals={upcoming} {...bucketProps} /></section> : <section className="goals-section plan-empty"><span className="plan-empty-icon" aria-hidden="true"><Target size={26} /></span><h2>No goals yet</h2><p>Set how much to memorize, review or recite each day or week. Your sessions fill the goal in automatically.</p><button className="primary-action" type="button" onClick={onNewGoal}><Plus aria-hidden="true" size={17} /> Create your first goal</button></section>}
       <details className="goal-archive"><summary><span><b>Archived</b><small>Goals you completed or are no longer working towards.</small></span><ChevronDown aria-hidden="true" size={20} /></summary><GoalBucket label="Archived" goals={goals.filter((goal) => goal.archived)} {...bucketProps} /></details>
       {selected ? <HomeDialog title="Your Goal" onClose={() => setSelected(null)}><div className="goal-progress-summary"><GoalProgress goal={selected} sessions={sessions} manualSessions={manualSessions} now={now} /><p>{selectedProgress?.totalValue} {selectedProgress?.unit} covered since this goal began.</p><small>{rangeName(selected.range || 'quran')} · {selectedProgress ? goalPeriodLabel(selectedProgress.periodStart, selectedProgress.periodEnd) : ''}</small></div><form onSubmit={save}><label className="home-field">Goal name<input required maxLength={80} value={selected.name} onChange={(event) => setSelected({ ...selected, name: event.target.value })} /></label><div className="home-field-pair"><label className="home-field">{selected.unit || 'Pages'} per period<input type="number" min={1} max={selectedQuantity} required value={selected.pages} onChange={(event) => setSelected({ ...selected, pages: Number(event.target.value) })} /></label><label className="home-field">Every {selected.interval || 'day'}(s)<input type="number" min={1} max={365} required value={selected.frequency} onChange={(event) => setSelected({ ...selected, frequency: Number(event.target.value) })} /></label></div><ToggleSettingRow title="Strict Quran order" description="Count words from the start of this range in order" value={!!selected.strict} onChange={(strict) => setSelected({ ...selected, strict })} /><ToggleSettingRow title="Recitation sessions" value={selected.recitation !== false} onChange={(recitation) => setSelected({ ...selected, recitation })} /><ToggleSettingRow title="Manually added sessions" value={selected.offPlatform !== false} onChange={(offPlatform) => setSelected({ ...selected, offPlatform })} /><p className="home-helper">Only complete {selected.unit || 'pages'} count. {selected.action === 'recite' ? 'Saved recitations and included manual records count.' : 'Only memorization-mode recitations and manual records marked as memorization count.'} Sample tests, reading and listening do not count. Your period stays anchored to the starting date.</p><button className="home-primary" type="submit" disabled={!selectedValid || (selected.recitation === false && selected.offPlatform === false)}>Save changes</button><button className="home-secondary" type="button" onClick={() => { setSelected(null); onReader(); }}>Open Quran reader</button><button className="home-secondary" type="button" onClick={() => { onGoalsChange?.(goals.map((goal) => goal.id === selected.id ? { ...goal, archived: !goal.archived } : goal)); setSelected(null); }}>{selected.archived ? 'Restore goal' : 'Archive goal'}</button></form></HomeDialog> : null}
@@ -177,7 +160,7 @@ function MemorizationPage({ onDetail, onGoalEditor, onManageGoals, onReview, goa
   const reviewGoal = goals.find((goal) => goal.action === 'review' && !goal.archived);
   return (
     <main className="tab-page memorization-page">
-      <header className="page-head"><div><h1>Memorize</h1><p>Your own marks and recorded practice, saved on this device.</p></div></header><hr className="rule" />
+      <header className="page-head"><div><h1>Memorize</h1></div></header><hr className="rule" />
       <div className="memo-layout">
       <button className="framed-card memo-marks-card" type="button" onClick={onDetail}><span className="overline">Memorization marks</span><strong>{percentage}%</strong><progress className="progress-bar" max={100} value={Math.min(100, Number(percentage) || 0)} aria-label={`${percentage}% of the Quran marked as memorized`} /><hr className="rule" /><small>Mark verses as memorized by chapter, juz, or hizb.</small><ChevronRight aria-hidden="true" size={18} /></button>
       <div className="memo-side">
@@ -242,7 +225,7 @@ function ActivityPage(props: Pick<HomePagesProps, 'onStreak' | 'onAddSession' | 
   const streakDays = Array.from({ length: 7 }, (_, index) => { const day = new Date(props.now); day.setDate(day.getDate() - 6 + index); const key = dateKey(day); return { key, active: props.stats.days.some((item) => item.date === key && item.sessions > 0), today: index === 6 }; });
   return (
     <main className="tab-page activity-page real-activity-page">
-      <header className="page-head"><div><h1>Activity</h1><p>Your saved practice, sessions, and streaks.</p></div></header><hr className="rule" />
+      <header className="page-head"><div><h1>Activity</h1></div></header><hr className="rule" />
       <div className="stat-grid activity-top-stats">
         <button className="stat-tile" type="button" onClick={props.onStreak} aria-label={`Streak, ${props.stats.currentStreak} days. Longest ${props.stats.longestStreak} days. View streak details`}><small>Streak</small><strong>{props.stats.currentStreak} {props.stats.currentStreak === 1 ? 'day' : 'days'}</strong><small>Longest {props.stats.longestStreak} {props.stats.longestStreak === 1 ? 'day' : 'days'}</small><span className="streak-dots" aria-hidden="true">{streakDays.map((day) => <i key={day.key} className={`${day.active ? 'filled' : ''} ${day.today ? 'today' : ''}`} />)}</span></button>
         <button className="stat-tile" type="button" onClick={() => setHistoryOpen(true)}><small>{props.sessions.filter((session) => session.kind === 'sample').length ? 'Sessions saved · includes labelled sample tests' : 'Sessions saved'}</small><strong>{records.length}</strong></button>
@@ -272,7 +255,6 @@ export function HomePages(props: HomePagesProps) {
   const sessionData = { sessions, stats, now };
   return (
     <>
-      {props.activeTab !== 'Home' ? <HomeHeader onAccount={props.onAccount} onSettings={props.onSettings} darkMode={props.darkMode} onToggleTheme={props.onToggleTheme} /> : null}
       <div id="home-tab-panel" role="tabpanel" aria-label={props.activeTab} key={props.activeTab}>
       {storageError ? <p className="home-storage-warning" role="alert">{storageError}</p> : null}
       {!ready ? <p className="home-storage-loading" role="status">Loading your saved practice…</p> : null}

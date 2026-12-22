@@ -119,6 +119,8 @@ export function HomePage(props: HomePageProps) {
   const manualSessions = props.manualSessions || [];
   const todayGoals = props.goals.filter((goal) => !goal.archived && !getGoalProgress(goal, props.sessions, manualSessions, now).upcoming);
   const days = Array.from({ length: 7 }, (_, index) => { const day = new Date(now); day.setDate(day.getDate() - 6 + index); const key = dateKey(day); return { key, label: day.toLocaleDateString('en-US', { weekday: 'short' }), active: stats.days.some((item) => item.date === key && item.sessions > 0), today: index === 6 }; });
+  // Nothing to count yet: show how to start instead of a screen of zeros.
+  const fresh = !props.sessions.length && !manualSessions.length && !stats.memorizedVerseKeys.length;
   const recent = [...props.sessions.map((session) => ({ type: 'recitation' as const, session })), ...manualSessions.map((session) => ({ type: 'manual' as const, session }))].sort((a, b) => b.session.startedAt.localeCompare(a.session.startedAt)).slice(0, 3);
   return (
     <main className="home-page">
@@ -133,10 +135,10 @@ export function HomePage(props: HomePageProps) {
           <button className="icon-btn" type="button" aria-label="Settings" onClick={props.onSettings}><Settings aria-hidden="true" size={20} /></button>
         </div>
       </header>
-      <button className="home-week" type="button" onClick={props.onStreak} aria-label={`Streak, ${stats.currentStreak} days. Longest ${stats.longestStreak} days. View streak details`}>
+      {fresh ? <p className="home-welcome">Tap Recite and read aloud. The app follows you word by word.</p> : <button className="home-week" type="button" onClick={props.onStreak} aria-label={`Streak, ${stats.currentStreak} days. Longest ${stats.longestStreak} days. View streak details`}>
         <span className="home-week-head"><strong>{stats.currentStreak} {stats.currentStreak === 1 ? 'day' : 'days'}</strong><small>Longest streak {stats.longestStreak} {stats.longestStreak === 1 ? 'day' : 'days'}</small></span>
         <span className="home-week-days" aria-hidden="true">{days.map((day) => <span key={day.key} className={`${day.active ? 'active' : ''} ${day.today ? 'today' : ''}`}><small>{day.label}</small><i /></span>)}</span>
-      </button>
+      </button>}
       <ContinueHero {...props} />
       <hr className="rule" />
       <section className="home-section home-today" aria-labelledby="home-today-title">
@@ -147,7 +149,7 @@ export function HomePage(props: HomePageProps) {
         }) : <button className="list-row home-quiet-row" type="button" onClick={props.onNewGoal}><span className="list-row-copy"><b>Set a daily plan</b></span><ChevronRight aria-hidden="true" size={18} /></button>}
       </section>
       {stats.reviewQueue.length ? <button className="list-row home-review-row" type="button" onClick={props.onReview}><span className="list-row-copy"><b>{stats.reviewQueue.length} {stats.reviewQueue.length === 1 ? 'word' : 'words'} to revisit</b></span><ChevronRight aria-hidden="true" size={18} /></button> : null}
-      <section className="home-section home-progress" aria-labelledby="home-progress-title">
+      {fresh ? null : <><section className="home-section home-progress" aria-labelledby="home-progress-title">
         <div className="section-title-row"><h2 id="home-progress-title">Progress</h2></div>
         <div className="stat-grid">
           <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><small>Quran covered</small><strong>{percentLabel(stats.completionPercent)}</strong></button>
@@ -165,7 +167,7 @@ export function HomePage(props: HomePageProps) {
           <button className="ghost-action" type="button" onClick={props.onAddSession}>Add session</button>
           <button className="ghost-action" type="button" onClick={() => props.onTabChange('Activity')}>All activity</button>
         </div>
-      </section>
+      </section></>}
     </main>
   );
 }
