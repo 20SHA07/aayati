@@ -25,17 +25,17 @@
     {
       "path": "models/decoder.onnx",
       "size": 15753086,
-      "sha256": "3939240c2ae6e8eddcc63b76654e346287abcf3671722f0761275b11bd3c96ca"
+      "sha256": "989ba579de171954b9d02b7b5e661a6239c2738a79514ace2739183d34fa8b43"
     },
     {
       "path": "models/encoder.onnx",
-      "size": 174291641,
-      "sha256": "28aaea9ed73bb27a30e9d338dfc69da75afa1c44f767c01d2c33b6180f865a1a"
+      "size": 174291640,
+      "sha256": "2963cac3df5cc3d6c45d3c7f9f6f98ab391ab1ff86b34cd7469fbf18635bb98f"
     },
     {
       "path": "models/joiner.onnx",
       "size": 5584034,
-      "sha256": "be8b0c6cea99d4b21a34d27a09033752d5207c8c2d2382067ab48e54a5f99440"
+      "sha256": "7ea3e0938ee7fdb43d33d5baab1832ea96807bb3d3eae02ed86130a908ac9083"
     },
     {
       "path": "models/silero_vad.onnx",
@@ -68,7 +68,7 @@
       "sha256": "893059fc0c135106167ef335947799e388a261b18ba616aeaa58e6efa3b76e42"
     }
   ],
-  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0",
+  "packVersion": "arabic-fastconformer-v1.1-offline-phrase-6-9d5590ebfac0-vowels1",
   "mode": "offline-phrase-cumulative",
   "recognitionTuning": {
     "partialMinSeconds": 0.6,
