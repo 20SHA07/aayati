@@ -290,7 +290,7 @@ export function parseTokens(text) {
 export class FollowSession {
   constructor(follower, options = {}) {
     this.follower = follower;
-    this.settleSeconds = options.settleSeconds ?? 0.9;   // a word is judged once this much audio follows it
+    this.settleSeconds = options.settleSeconds ?? 1.2;   // a word is judged once this much audio follows it
     this.fitThreshold = options.fitThreshold ?? -2.2;    // below this the audio does not say the expected word
     // A word with nothing heard in its place is only called skipped on much
     // stronger evidence: thin audio (a stalled device, a very short word) also
@@ -299,8 +299,8 @@ export class FollowSession {
     // A different word is only reported when the model is sure of what it
     // heard instead; an unsure reading (fast or unclear speech) gets the
     // benefit of the doubt.
-    this.sureThreshold = options.sureThreshold ?? -0.22;
-    this.shortSureThreshold = options.shortSureThreshold ?? -0.1;
+    this.sureThreshold = options.sureThreshold ?? -0.3;
+    this.shortSureThreshold = options.shortSureThreshold ?? -0.2;
     // One wrong letter in a word that is otherwise heard well hides in the word's
     // average fit but not in its single worst letter-group. A word is flagged
     // when that, in the best light any audio window showed it, is below
@@ -313,8 +313,12 @@ export class FollowSession {
     // Alone the worst letter also flags words whose ending the model hears wrong
     // (33:35's long run of -at/-in endings), which the average fit being
     // good (above worstFit) rules out.
+    // worstMinLetters, the two sure thresholds and settleSeconds: re-tuned 2026-12-23 for the
+    // 20-reciter model on 21 of the user's recordings and 36 professional clips:
+    // swapped words caught 367 -> 386 of 436, near misses 218 -> 227 of 348,
+    // correct words wrongly flagged 27 -> 26.
     this.worstThreshold = options.worstThreshold === undefined ? -6 : options.worstThreshold;
-    this.worstMinLetters = options.worstMinLetters ?? 4;
+    this.worstMinLetters = options.worstMinLetters ?? 3;
     this.worstSure = options.worstSure ?? -0.5;
     this.worstFit = options.worstFit ?? -0.4;
     this.finalWords = options.finalWords ?? 5;
