@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import '../theme.dart';
 import 'mushaf_script.dart';
 import 'page_model.dart';
+import 'surah_banner.dart';
 
 enum RecitationWordState { none, tentative, confirmed, waiting, issue, tashkeel }
 
@@ -329,19 +330,11 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = Theme.of(context).dividerColor;
-    // The surah title as the Mushaf's calligraphy, framed across the page.
+    // The surah title as the Mushaf's calligraphy, in the web reader's banner.
     return Center(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        width: double.infinity,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          border: Border.all(color: line),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: SurahBanner(
           child: FutureBuilder<String>(
             future: loadSurahName(chapterId),
             builder: (context, name) => Text(
@@ -349,7 +342,7 @@ class _SurahHeader extends StatelessWidget {
               semanticsLabel: name.data,
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                  fontFamily: 'SurahNames', fontSize: 28, height: 1.2),
+                  fontFamily: 'SurahNames', fontSize: 26, height: 1.2),
             ),
           ),
         ),

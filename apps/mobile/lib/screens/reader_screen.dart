@@ -103,22 +103,26 @@ class _ReaderScreenState extends State<ReaderScreen> {
   bool _listening = false;
   int _page = 1; // 1-based Mushaf page
 
-  Future<MushafPage> _loadPage(int page) => _pageCache.putIfAbsent(
-      page, () => loadMushafPage(_script, page));
+  /// Nothing is read before the chosen print is known: a page cached from the
+  /// fallback script would stay on screen in the wrong print.
+  late final Future<MushafScript> _scriptLoaded =
+      loadSelectedScript().then((script) => _script = script);
 
-  Future<String> _loadFont(int page) =>
-      _fontCache.putIfAbsent(page, () => MushafFonts.load(_script, page));
+  Future<MushafPage> _loadPage(int page) => _pageCache.putIfAbsent(
+      page, () async => loadMushafPage(await _scriptLoaded, page));
+
+  Future<String> _loadFont(int page) => _fontCache.putIfAbsent(
+      page, () async => MushafFonts.load(await _scriptLoaded, page));
 
   /// Pages already loaded, so a swipe shows them at once with no spinner.
   final Map<int, List<Object>> _ready = {};
 
   Future<List<Object>> _pageAssets(int page) async {
-    final script = _script.id;
     final assets = await Future.wait<Object>([
       _loadPage(page),
       _loadFont(page).catchError((_) => ''),
     ]);
-    if (script == _script.id) _ready[page] = assets;
+    _ready[page] = assets;
     return assets;
   }
 
@@ -138,7 +142,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _init() async {
-    _script = await loadSelectedScript();
+    await _scriptLoaded;
     if (mounted) setState(() {});
     try {
       // Parse the 1.5 MB reference JSON off the UI isolate.
@@ -819,7 +823,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }.take(3).toList();
     if (!mounted) return;
     final choice =
-        await showQuranNavSheet(context, recent: recent, search: search);
+        await showQuranNavSheet(context,
+            recent: recent,
+            bookmarks: _prefs.bookmarks.toList()
+              ..sort((a, b) {
+                List<int> at(String ref) =>
+                    ref.split(':').map(int.parse).toList();
+                final x = at(a), y = at(b);
+                return x[0] != y[0] ? x[0] - y[0] : x[1] - y[1];
+              }),
+            search: search);
     if (choice == null || !mounted) return;
     if (choice.home) {
       Navigator.of(context).maybePop();
@@ -859,7 +872,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           onTap: _openNav,
           child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          padding: const EdgeInsets.fromLTRB(10, 3, 0, 3),
           decoration: BoxDecoration(
             color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(8),
@@ -872,7 +885,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
             final chapterId =
                 int.tryParse(first.split(':').first) ?? 1;
             final meta = verseMeta(first);
-            return Column(
+            final marked = _prefs.bookmarks.contains(first);
+            final title = Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -893,6 +907,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 ),
               ],
             );
+            return Row(children: [
+              Expanded(child: title),
+              IconButton(
+                tooltip: marked ? 'Remove bookmark' : 'Bookmark verse',
+                visualDensity: VisualDensity.compact,
+                iconSize: 20,
+                icon: Icon(marked ? Icons.bookmark : Icons.bookmark_border),
+                onPressed: () {
+                  setState(() {
+                    if (!_prefs.bookmarks.remove(first)) {
+                      _prefs.bookmarks.add(first);
+                    }
+                  });
+                  _prefs.save();
+                },
+              ),
+            ]);
           },
           ),
           ),
@@ -1310,32 +1341,36 @@ class _BottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    Widget chip(
-            {required String tooltip,
-            required Widget child,
-            required VoidCallback? onPressed}) =>
-        Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: Tooltip(
-            message: tooltip,
-            child: Material(
-              color: scheme.surfaceContainer,
-              shape: const StadiumBorder(),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: onPressed,
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(minWidth: 44, minHeight: 44),
-                  child: Center(widthFactor: 1, child: child),
-                ),
+    // Web `.reader-toolbar`: an icon over its name for each action.
+    Widget item(String label, IconData data, VoidCallback? onPressed,
+        {required String tooltip}) {
+      final color =
+          onPressed == null ? theme.disabledColor : scheme.onSurface;
+      return Expanded(
+        child: Tooltip(
+          message: tooltip,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(data, size: 22, color: color),
+                  const SizedBox(height: 4),
+                  Text(label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: TextStyle(fontSize: 11, color: color)),
+                ],
               ),
             ),
           ),
-        );
-    Widget icon(IconData data, VoidCallback? onPressed) => Icon(data,
-        size: 21,
-        color: onPressed == null ? theme.disabledColor : scheme.onSurface);
+        ),
+      );
+    }
 
     final problem = status.contains('failed') ||
         status.contains('could not') ||
@@ -1361,56 +1396,28 @@ class _BottomBar extends StatelessWidget {
               ),
             Row(
               children: [
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(children: [
-                chip(
-                  tooltip: 'Open mistakes',
-                  onPressed: onOpenMistakes,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('Mistakes',
-                        style: TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-                chip(
-                  tooltip: textMode ? 'Show the book page' : 'Show as text',
-                  onPressed: onToggleLayout,
-                  child: icon(Icons.menu_book_outlined, onToggleLayout),
-                ),
-                chip(
-                  tooltip: hidden ? 'Show verses' : 'Hide verses',
-                  onPressed: onToggleHidden,
-                  child: icon(
-                      hidden
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      onToggleHidden),
-                ),
+                item('Layout', Icons.menu_book_outlined, onToggleLayout,
+                    tooltip:
+                        textMode ? 'Show the book page' : 'Show as text'),
+                item(
+                    hidden ? 'Show' : 'Hide',
+                    hidden
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    onToggleHidden,
+                    tooltip: hidden ? 'Show verses' : 'Hide verses'),
+                item('Mistakes', Icons.border_color_outlined, onOpenMistakes,
+                    tooltip: 'Open mistakes'),
                 if (hidden) ...[
-                  chip(
-                    tooltip: 'Show next word',
-                    onPressed: () => onReveal(wholeVerse: false),
-                    child: const Icon(Icons.chevron_left, size: 24),
-                  ),
-                  chip(
-                    tooltip: 'Show next verse',
-                    onPressed: () => onReveal(wholeVerse: true),
-                    child: const Icon(Icons.keyboard_double_arrow_left,
-                        size: 24),
-                  ),
+                  item('Word', Icons.chevron_left,
+                      () => onReveal(wholeVerse: false),
+                      tooltip: 'Show next word'),
+                  item('Verse', Icons.keyboard_double_arrow_left,
+                      () => onReveal(wholeVerse: true),
+                      tooltip: 'Show next verse'),
                 ] else
-                  chip(
-                    tooltip: 'Practice & listening',
-                    onPressed: onListen,
-                    child: icon(Icons.headphones_outlined, onListen),
-                  ),
-                    ]),
-                  ),
-                ),
+                  item('Practise', Icons.headphones_outlined, onListen,
+                      tooltip: 'Practice & listening'),
                 const SizedBox(width: 6),
                 Container(
                   width: 66,

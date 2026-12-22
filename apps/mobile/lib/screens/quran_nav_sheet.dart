@@ -14,6 +14,7 @@ typedef QuranNavChoice = ({String? ref, bool home});
 Future<QuranNavChoice?> showQuranNavSheet(
   BuildContext context, {
   required List<String> recent,
+  List<String> bookmarks = const [],
   bool search = false,
 }) =>
     showModalBottomSheet<QuranNavChoice>(
@@ -22,7 +23,8 @@ Future<QuranNavChoice?> showQuranNavSheet(
       useSafeArea: true,
       builder: (_) => FractionallySizedBox(
         heightFactor: 0.92,
-        child: _QuranNav(recent: recent, search: search),
+        child: _QuranNav(
+            recent: recent, bookmarks: bookmarks, search: search),
       ),
     );
 
@@ -43,9 +45,11 @@ String _plain(String text) =>
     text.toLowerCase().replaceAll(RegExp(r"[^a-z0-9:]"), '');
 
 class _QuranNav extends StatefulWidget {
-  const _QuranNav({required this.recent, required this.search});
+  const _QuranNav(
+      {required this.recent, required this.bookmarks, required this.search});
 
   final List<String> recent;
+  final List<String> bookmarks;
   final bool search;
 
   @override
@@ -116,6 +120,23 @@ class _QuranNavState extends State<_QuranNav> {
                 runSpacing: 8,
                 children: [
                   for (final ref in widget.recent)
+                    OutlinedButton(
+                      onPressed: () => _go(ref),
+                      child: Text(
+                          '${names[int.parse(ref.split(':').first) - 1]} $ref'),
+                    ),
+                ],
+              ),
+            ],
+            if (query.isEmpty && widget.bookmarks.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Text('Bookmarks', style: hifzDisplay(context, 16)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final ref in widget.bookmarks)
                     OutlinedButton(
                       onPressed: () => _go(ref),
                       child: Text(
