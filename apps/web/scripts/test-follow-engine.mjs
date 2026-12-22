@@ -292,3 +292,17 @@ test('words are credited only beside one that was clearly heard: a word that is 
   assert.equal(run([id('_الله')]), 2, 'a clearly heard word is credited');
   assert.equal(run([id('_يلد')]), 1, 'a different word that is not the next one moves nothing');
 });
+
+test('a hum does not count as a word: enough of its own letters must be heard', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, [['الرحمن'], ['يتساءلون'], ['عم'], ['الله']]);
+  const heard = (ordinal, text) => follower.clearlyHeard({ ordinal, heard: [text] });
+  // What a 30 s hum was read as, against the words it was credited to (2026-12-22).
+  assert.equal(heard(0, 'ان'), false);
+  assert.equal(heard(1, 'واؤ'), false);
+  assert.equal(heard(1, 'وااءاءام'), false);
+  assert.equal(heard(0, 'الرحمن'), true);
+  assert.equal(heard(0, 'رحمن'), true, 'a word whose start fell outside the window');
+  assert.equal(heard(2, 'عم'), true, 'a two-letter word');
+  assert.equal(heard(3, 'اله'), true, 'one letter dropped');
+});

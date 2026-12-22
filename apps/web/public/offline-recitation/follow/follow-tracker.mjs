@@ -28,8 +28,8 @@ export class Follower {
     // Stepping over this many words or more with no audio of their own is only
     // believed when seen on two updates running: thin evidence (a short window on
     // a slow device) can match a word that also occurs further on.
-    this.leapWords = options.leapWords ?? 3;
-    this.leapHeard = options.leapHeard ?? 2;
+    this.leapWords = options.leapWords ?? 2;
+    this.leapHeard = options.leapHeard ?? 3;
     // Heard letters a leap must land on: short common words turn up everywhere.
     this.leapLetters = options.leapLetters ?? 8; this.leapFit = options.leapFit ?? -0.5;
     this.leapPerWord = options.leapPerWord ?? 2;  // extra landing letters needed per word stepped over beyond the first four
@@ -40,7 +40,7 @@ export class Follower {
     this.backFit = options.backFit ?? -0.3;
     this.backSure = options.backSure ?? -0.6;
     // A word counts only beside one heard clearly: this many letters and this fit.
-    this.goodLetters = options.goodLetters ?? 2; this.goodFit = options.goodFit ?? -0.5; this.maxUnsure = options.maxUnsure ?? 1;
+    this.goodLetters = options.goodLetters ?? 2; this.goodFit = options.goodFit ?? -0.5; this.maxUnsure = options.maxUnsure ?? 1; this.goodShare = options.goodShare ?? 0.5;
     this.unsure = this.maxUnsure;  // poorly heard words credited since the last clear one
     this.voicedFrames = options.voicedFrames ?? 2;      // spoken frames needed in the newest two seconds
     this.base = 0;                 // absolute ordinal of forms[0]
@@ -166,7 +166,8 @@ export class Follower {
       let lastGood = -1;
       for (let i = 0; i < out.reached.length; i += 1) {
         const item = out.reached[i];
-        if (!item.unheard && item.heard.join('').length >= this.goodLetters && item.fit > this.goodFit) lastGood = i;
+        // At least half the word's own letters, in order: a hum reads as a stray "an", which also ends many longer words.
+        if (!item.unheard && item.fit > this.goodFit && this.clearlyHeard(item)) lastGood = i;
       }
       let unsure = lastGood >= 0 ? 0 : this.unsure;
       let keep = lastGood + 1;
@@ -224,6 +225,24 @@ export class Follower {
     out.position = this.position;
     return out;
   }
+
+  /** Enough of the word's own letters were heard to count as that word. */
+  clearlyHeard(item) {
+    const heard = item.heard.join('');
+    return heard.length >= this.goodLetters && (this.forms[item.ordinal - this.base] ?? [])
+      .some((form) => sharedLetters(form, heard) >= Math.max(Math.min(this.goodLetters, form.length), this.goodShare * form.length));
+  }
+}
+
+// How many letters of `a` appear in `b` in the same order.
+function sharedLetters(a, b) {
+  let row = new Array(b.length + 1).fill(0);
+  for (const letter of a) {
+    const next = [0];
+    for (let j = 1; j <= b.length; j += 1) next.push(letter === b[j - 1] ? row[j - 1] + 1 : Math.max(row[j], next[j - 1]));
+    row = next;
+  }
+  return row[b.length];
 }
 
 // One letter added, dropped or changed: close enough to be the model's own slip.

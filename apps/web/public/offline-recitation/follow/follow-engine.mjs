@@ -8,6 +8,7 @@ import { StartFinder } from './start-finder.mjs';
 import { cursorAt, pace } from './cursor.mjs';
 import { Lead } from './lead.mjs';
 import { shortenEncoder } from './short-encoder.mjs';
+import { buildHeadModel } from './head-model.mjs';
 
 // lettersMinFit: how well the audio must fit the unfinished word before its
 // letters are reported (0 = exactly what the model heard; a different word
@@ -51,6 +52,10 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
   }
 
   const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  // The head runs in the runtime too (several threads); the plain sums below are the fallback.
+  let headSession = null;
+  try { headSession = await ort.InferenceSession.create(buildHeadModel(head, V, D), { executionProviders: ['wasm'] }); }
+  catch (error) { diag('follow-head-fallback', { message: String((error && error.message) || error) }); }
 
   const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
   const buffer = new Float32Array(capacity);
@@ -83,7 +88,9 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
     const { data, frames } = encoderInput(samples);
     const out = await session.run({ audio_signal: new ort.Tensor('float32', data, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]) });
     const tensor = out.outputs ?? Object.values(out)[0];
-    const enc = tensor.data; const T = tensor.dims[2];
+    const T = tensor.dims[2];
+    if (headSession) return { lp: (await headSession.run({ encoded: tensor })).logProbs.data, frames: T };
+    const enc = tensor.data;
     const lp = new Float32Array(T * V);
     const column = new Float32Array(D);
     for (let t = 0; t < T; t += 1) {
