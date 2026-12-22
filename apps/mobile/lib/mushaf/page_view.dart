@@ -31,10 +31,28 @@ class MushafFonts {
         return '';
       }
       final family = script.familyFor(page);
-      final loader = FontLoader(family)..addFont(rootBundle.load(asset));
+      var bytes = rootBundle.load(asset);
+      if (script.stripColour) bytes = bytes.then(withoutColour);
+      final loader = FontLoader(family)..addFont(bytes);
       await loader.load();
       return family;
     });
+  }
+
+  /// A copy of a TrueType font whose colour table is renamed out of the way,
+  /// leaving the plain outlines. The new tag keeps the directory sorted.
+  static ByteData withoutColour(ByteData font) {
+    if (font.lengthInBytes < 12 || font.getUint32(0) != 0x00010000) return font;
+    final copy = Uint8List.fromList(
+        font.buffer.asUint8List(font.offsetInBytes, font.lengthInBytes));
+    final data = ByteData.sublistView(copy);
+    for (var i = 0; i < data.getUint16(4); i++) {
+      final record = 12 + 16 * i;
+      if (data.getUint32(record) == 0x434F4C52) {
+        data.setUint32(record, 0x434F4C58); // 'COLR' -> 'COLX'
+      }
+    }
+    return data;
   }
 
   static void evict(MushafScript script, int page) =>
@@ -172,7 +190,7 @@ class MushafPageView extends StatelessWidget {
     // Pages 1–2 of the 1405H print centre their short lines; imported scripts
     // carry explicit centeredLines from the layout's is_centered flags.
     final centered = page.centeredLines?.contains(lineNumber) ??
-        ((script.id == 'qpc-v1' || script.id == 'qpc-v4-tajweed') &&
+        ((script.id != 'indopak' && script.isGlyph) &&
             page.pageNumber <= 2);
     final row = Row(
       mainAxisAlignment:

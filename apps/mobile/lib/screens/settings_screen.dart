@@ -524,15 +524,19 @@ class MushafSettings extends StatelessWidget {
             Text('Script', style: Theme.of(context).textTheme.titleSmall),
       ),
       FutureBuilder<MushafManifest>(
-        future: MushafManifest.load(),
+        future: MushafManifest.load().then((manifest) async {
+          // The selection file decides what the reader draws.
+          prefs.mushafScript = (await loadSelectedScript()).id;
+          return manifest;
+        }),
         builder: (context, snapshot) {
           final scripts = snapshot.data?.scripts ?? [fallbackScript];
           return RadioGroup<String>(
             groupValue: prefs.mushafScript,
-            onChanged: (v) {
+            onChanged: (v) async {
               prefs.mushafScript = v!;
+              await saveSelectedScript(v);
               prefs.save();
-              saveSelectedScript(v);
             },
             child: Column(
               children: [
@@ -601,7 +605,7 @@ class MarkingSettings extends StatelessWidget {
             'Read from the printed tajweed mushaf, with each rule in its own colour (Book layout).',
         value: prefs.mushafScript == 'qpc-v4-tajweed',
         onChanged: (v) {
-          prefs.mushafScript = v ? 'qpc-v4-tajweed' : 'qpc-v1';
+          prefs.mushafScript = v ? 'qpc-v4-tajweed' : 'qpc-v4';
           prefs.save();
           saveSelectedScript(prefs.mushafScript);
         },

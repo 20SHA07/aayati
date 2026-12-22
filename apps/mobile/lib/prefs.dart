@@ -44,7 +44,7 @@ class AppPrefs extends ChangeNotifier {
 
   // Mushaf / marking
   ReadingMode readingMode = ReadingMode.book;
-  String mushafScript = 'qpc-v1';
+  String mushafScript = 'qpc-v4';
   bool tajweedColors = false;
   bool showTranslation = false;
 

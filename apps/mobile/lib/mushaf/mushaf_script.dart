@@ -21,6 +21,7 @@ class MushafScript {
     this.fontFamilyPrefix,
     this.fontFamily,
     this.edition,
+    this.stripColour = false,
   });
 
   final String id;
@@ -36,6 +37,10 @@ class MushafScript {
   final String? fontFamilyPrefix;
   final String? fontFamily;
   final String? edition;
+
+  /// Load the page fonts without their colour table: the tajweed fonts then
+  /// draw the newer 1441H print in plain ink.
+  final bool stripColour;
 
   bool get isGlyph => kind == 'glyph';
 
@@ -70,6 +75,20 @@ class MushafScript {
       );
 }
 
+/// The newer Madani print. It reuses the tajweed pages and fonts, so it costs
+/// no extra download; only the phone app offers it.
+const newPrintScript = MushafScript(
+  id: 'qpc-v4',
+  name: 'Madani (1441H) — newer print',
+  kind: 'glyph',
+  pages: 604,
+  linesPerPage: 15,
+  pagesPath: 'quran-pages-v4-tajweed',
+  fontsPath: 'quran-fonts/v4-tajweed',
+  fontFamilyPrefix: 'qcf4p-p',
+  stripColour: true,
+);
+
 const fallbackScript = MushafScript(
   id: 'qpc-v1',
   name: 'Madani (Uthman Taha 1405H) — QPC V1',
@@ -102,6 +121,11 @@ class MushafManifest {
           .map((item) => MushafScript.fromJson(item as Map<String, dynamic>))
           .toList();
       if (scripts.isEmpty) return fallback;
+      if (scripts.any((s) => s.id == 'qpc-v4-tajweed')) {
+        return MushafManifest(
+            scripts: [newPrintScript, ...scripts],
+            defaultId: newPrintScript.id);
+      }
       return MushafManifest(
           scripts: scripts, defaultId: json['default'] as String? ?? scripts.first.id);
     } catch (_) {
