@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:recitation_core/recitation_core.dart';
 
+import '../theme.dart';
 import '../goals/goals_store.dart';
 import '../sessions/session_store.dart';
 import '../ui/primitives.dart';
@@ -97,11 +98,35 @@ class _GoalsScreenState extends State<GoalsScreen> {
                 const Rule(),
                 const SizedBox(height: 12),
                 if (goals.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Text(
-                        'No goals yet.\nCreate one to track a daily or weekly portion.',
-                        textAlign: TextAlign.center),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                      child: Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: scheme.primaryContainer,
+                            child: Icon(Icons.track_changes,
+                                color: scheme.primary, size: 28),
+                          ),
+                          const SizedBox(height: 16),
+                          Text('No goals yet',
+                              style: hifzDisplay(context, 20)),
+                          const SizedBox(height: 8),
+                          Text(
+                              'Set how much to memorize, review or recite each day or week. Your sessions fill the goal in automatically.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  color: scheme.onSurfaceVariant)),
+                          const SizedBox(height: 18),
+                          FilledButton.icon(
+                            onPressed: _create,
+                            icon: const Icon(Icons.add, size: 18),
+                            label: const Text('Create your first goal'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 for (final goal in active)
                   _GoalTile(

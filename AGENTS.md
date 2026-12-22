@@ -218,6 +218,11 @@ flutter build apk --debug
 flutter run --dart-define=VOICE_PACK_URL=http://<lan-ip>:3000/offline-recitation/
 ```
 
+Flutter cannot read the WOFF2 page fonts, so the iOS workflow first runs
+`packages/quran-data/scripts/unpack-mobile-fonts.py` (rewrites them to TrueType
+in place; needs fonttools + brotli). Run it on a throwaway checkout before a
+local release build, or the mushaf draws garbled letters.
+
 The app downloads the voice pack from the web dev server (`npm run dev` at the
 repo root serves `/offline-recitation/`). Default base URL targets the Android
 emulator (`10.0.2.2`); physical phones need the LAN `--dart-define` above.

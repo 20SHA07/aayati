@@ -17,27 +17,31 @@ class HifzTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    Widget item(int index, IconData icon, IconData selected, String label) {
+    Widget item(int index, IconData icon, String label) {
       final active = tab == index;
+      final color = active ? scheme.primary : scheme.onSurfaceVariant;
       return Expanded(
         child: InkWell(
+          borderRadius: BorderRadius.circular(999),
           onTap: () => onTab(index),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Container(
+            height: 52,
+            decoration: BoxDecoration(
+              color: active ? scheme.primaryContainer : null,
+              borderRadius: BorderRadius.circular(999),
+            ),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(active ? selected : icon,
-                    size: 22,
-                    color:
-                        active ? scheme.primary : scheme.onSurfaceVariant),
-                const SizedBox(height: 2),
+                Icon(icon, size: 21, color: color),
+                const SizedBox(height: 3),
                 Text(label,
+                    maxLines: 1,
                     style: TextStyle(
-                      fontSize: 11,
-                      color:
-                          active ? scheme.primary : scheme.onSurfaceVariant,
-                    )),
+                        fontSize: 11,
+                        fontWeight:
+                            active ? FontWeight.w600 : FontWeight.w400,
+                        color: color)),
               ],
             ),
           ),
@@ -45,52 +49,61 @@ class HifzTabBar extends StatelessWidget {
       );
     }
 
-    return Container(
-      height: 64 + MediaQuery.paddingOf(context).bottom,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        border: Border(top: BorderSide(color: scheme.outlineVariant)),
-      ),
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    // A floating capsule, as on the web app.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 14, 12, bottom > 0 ? bottom : 10),
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Row(
-            children: [
-              item(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-              item(1, Icons.event_note_outlined, Icons.event_note_rounded,
-                  'Plan'),
-              const Expanded(child: SizedBox()),
-              item(2, Icons.psychology_outlined, Icons.psychology_rounded,
-                  'Memorize'),
-              item(3, Icons.insights_outlined, Icons.insights_rounded,
-                  'Activity'),
-            ],
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: scheme.outline),
+              boxShadow: const [
+                BoxShadow(
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                    color: Color(0x1A000000)),
+              ],
+            ),
+            child: Row(
+              children: [
+                item(0, Icons.home_outlined, 'Home'),
+                item(1, Icons.event_available_outlined, 'Plan'),
+                const SizedBox(width: 68),
+                item(2, Icons.psychology_outlined, 'Memorize'),
+                item(3, Icons.bar_chart_rounded, 'Activity'),
+              ],
+            ),
           ),
           Positioned(
-            top: -12,
+            top: -14,
             child: Semantics(
               button: true,
               label: 'Open Quran',
-              child: Material(
-                shape: const CircleBorder(),
-                color: scheme.primary,
-                elevation: 4,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: onOpenReader,
-                  child: Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border:
-                          Border.all(color: scheme.surface, width: 4),
-                    ),
-                    child: Icon(Icons.menu_book_outlined,
-                        color: scheme.onPrimary, size: 24),
+              child: GestureDetector(
+                onTap: onOpenReader,
+                child: Container(
+                  width: 62,
+                  height: 62,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.primary,
+                    border: Border.all(
+                        color: scheme.surfaceContainerLow, width: 5),
+                    boxShadow: const [
+                      BoxShadow(
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                          color: Color(0x26000000)),
+                    ],
                   ),
+                  child: Icon(Icons.menu_book_outlined,
+                      color: scheme.onPrimary, size: 24),
                 ),
               ),
             ),

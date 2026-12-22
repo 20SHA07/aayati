@@ -12,6 +12,7 @@ import '../quran_meta.dart';
 import '../recitation/session_controller.dart' show wordPage;
 import '../sessions/session_store.dart';
 import '../stores/manual_sessions.dart';
+import '../theme.dart';
 import '../ui/primitives.dart';
 
 String durationLabel(double seconds) {
@@ -108,8 +109,6 @@ class HomeScreen extends StatelessWidget {
         final active = goals.goals
             .where((goal) => goal['archived'] != true)
             .toList();
-        final ayahKey = ayahOfDayKey(now);
-        final ayahParts = ayahKey.split(':').map(int.parse).toList();
         final fresh = sessions.sessions.isEmpty &&
             manualSessions.sessions.isEmpty &&
             memorization.marks.values.every((count) => count == 0);
@@ -147,9 +146,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            const Rule(),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             if (fresh) ...[
               const Text(
                   'Tap Recite and read aloud. The app follows you word by word.'),
@@ -157,20 +154,27 @@ class HomeScreen extends StatelessWidget {
             ],
             _ContinueCard(
               resumable: resumable.isNotEmpty ? resumable.first : null,
-              ayahChapter: ayahParts[0],
-              ayahVerse: ayahParts[1],
-              ayahKey: ayahKey,
               passageLabel:
                   resumable.isNotEmpty ? _passageLabel(resumable.first) : null,
               onResume: resumable.isNotEmpty
                   ? () => onResumeSession(resumable.first)
                   : null,
-              onRead: () => onReaderAt(ayahParts[0], ayahParts[1]),
+              onRead: () => onReaderAt(1, 1),
               onRecite: onRecite,
             ),
+            const SizedBox(height: 20),
+            const Divider(),
             const SizedBox(height: 16),
-            const Overline('Today'),
-            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                    child: Text('Today', style: hifzDisplay(context, 18))),
+                TextButton(
+                    onPressed: () => onTabChange(1),
+                    child: const Text('Plan')),
+              ],
+            ),
+            const SizedBox(height: 4),
             Card(
               child: Column(
                 children: [
@@ -202,13 +206,14 @@ class HomeScreen extends StatelessWidget {
             ),
             if (!fresh) ...[
             const SizedBox(height: 16),
-            const Overline('Progress'),
+            Text('Progress', style: hifzDisplay(context, 18)),
             const SizedBox(height: 6),
             _ProgressGrid(stats: stats, now: now),
             const SizedBox(height: 16),
             Row(
               children: [
-                const Expanded(child: Overline('Recent')),
+                Expanded(
+                    child: Text('Recent', style: hifzDisplay(context, 18))),
                 TextButton(
                     onPressed: () => onTabChange(3),
                     child: const Text('Add session')),
@@ -253,27 +258,6 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 12),
-            // Quick actions.
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    icon: const Icon(Icons.mic),
-                    label: const Text('Recite'),
-                    onPressed: onRecite,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.headphones_outlined),
-                    label: const Text('Listen'),
-                    onPressed: onListen,
-                  ),
-                ),
-              ],
-            ),
           ],
         );
       },
@@ -281,14 +265,10 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Hero continue card — girih-ornamented framed card. Shows the resumable
-/// session when one exists, otherwise the ayah of the day.
+/// Hero card: where to carry on, or Al-Fatihah on a first run.
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({
     required this.resumable,
-    required this.ayahChapter,
-    required this.ayahVerse,
-    required this.ayahKey,
     required this.passageLabel,
     required this.onResume,
     required this.onRead,
@@ -296,9 +276,6 @@ class _ContinueCard extends StatelessWidget {
   });
 
   final Json? resumable;
-  final int ayahChapter;
-  final int ayahVerse;
-  final String ayahKey;
   final String? passageLabel;
   final VoidCallback? onResume;
   final VoidCallback onRead;
@@ -308,85 +285,92 @@ class _ContinueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: scheme.onSurfaceVariant, fontSize: 13);
     final resumeKey = resumable?['resumeWordKey'] as String?;
-    final resumeRef = resumeKey?.split(':').take(2).join(':');
-    final chapterId = resumeRef != null
-        ? int.tryParse(resumeRef.split(':').first) ?? ayahChapter
-        : ayahChapter;
-    final meta = verseMeta(resumeRef ?? ayahKey);
-    final page = resumeKey != null
-        ? wordPage(resumeKey)
-        : wordPage('$ayahChapter:$ayahVerse:1');
+    final ref = resumeKey?.split(':').take(2).join(':') ?? '1:1';
+    final chapterId = int.tryParse(ref.split(':').first) ?? 1;
+    final verseId = int.tryParse(ref.split(':').last) ?? 1;
+    final meta = verseMeta(ref);
+    final page = wordPage('$ref:1');
     return FramedCard(
       girih: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Overline(
                 resumable != null ? 'Last recitation' : 'Begin reading'),
-            const SizedBox(height: 6),
-            FutureBuilder<String>(
-              future: chapterName(chapterId),
-              builder: (context, name) => Text(name.data ?? 'Quran',
-                  style: theme.textTheme.titleLarge),
-            ),
-            Text(
-              resumable != null
-                  ? '${passageLabel ?? resumeRef} · '
-                      '${(resumable!['confirmedWordKeys'] as List?)?.length ?? 0} confirmed words'
-                  : 'Ayah of the day · $ayahKey',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-            Text(
-              'Page ${page ?? '—'} · Juz ${meta.juz} · Hizb ${meta.hizb}',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-            FutureBuilder<String?>(
-              future: verseText(chapterId,
-                  resumeRef == null ? ayahVerse : int.tryParse(resumeRef.split(':').last) ?? ayahVerse),
-              builder: (context, snapshot) {
-                final text = snapshot.data;
-                if (text == null || text.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                final words = text.split(' ').take(12).join(' ');
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(words,
-                      textDirection: TextDirection.rtl,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontFamily: 'Noto Naskh Arabic',
-                          fontSize: 24,
-                          height: 1.6)),
-                );
-              },
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               children: [
+                Text('surah${'$chapterId'.padLeft(3, '0')}',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                        fontFamily: 'SurahNames',
+                        fontSize: 38,
+                        height: 1.2,
+                        color: scheme.primary)),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: FilledButton(
-                    onPressed: resumable != null ? onResume : onRead,
-                    child: Text(resumable != null
-                        ? 'Resume'
-                        : 'Continue reading'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onRecite,
-                    icon: const Icon(Icons.mic_none, size: 18),
-                    label: const Text('Recite'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FutureBuilder<String>(
+                        future: chapterName(chapterId),
+                        builder: (context, name) => Text(name.data ?? 'Quran',
+                            style: hifzDisplay(context, 22)),
+                      ),
+                      FutureBuilder<String>(
+                        future: chapterMeaning(chapterId),
+                        builder: (context, meaning) =>
+                            Text(meaning.data ?? '', style: muted),
+                      ),
+                      Text(
+                          'Page ${page ?? '—'} · Juz ${meta.juz} · $ref',
+                          style: muted),
+                    ],
                   ),
                 ),
               ],
+            ),
+            if (resumable != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                  '${passageLabel ?? ref} · '
+                  '${(resumable!['confirmedWordKeys'] as List?)?.length ?? 0} confirmed words',
+                  style: muted),
+            ],
+            const SizedBox(height: 10),
+            Divider(color: scheme.outlineVariant),
+            FutureBuilder<String?>(
+              future: verseText(chapterId, verseId),
+              builder: (context, snapshot) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                    (snapshot.data ?? '').split(' ').take(10).join(' '),
+                    textDirection: TextDirection.rtl,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontFamily: 'Noto Naskh Arabic',
+                        fontSize: 20,
+                        height: 1.8,
+                        color: scheme.onSurfaceVariant)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            FilledButton.icon(
+              onPressed: onRecite,
+              icon: const Icon(Icons.mic_none, size: 19),
+              label: const Text('Recite'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: resumable != null ? onResume : onRead,
+              child: Text(
+                  resumable != null ? 'Resume' : 'Continue reading'),
             ),
           ],
         ),

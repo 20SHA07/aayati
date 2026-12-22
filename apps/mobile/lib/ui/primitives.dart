@@ -16,29 +16,13 @@ class FramedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hairline = context.hifz.hairline;
-    Widget inner = Container(
-      margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        border: Border.all(color: hairline),
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: child,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: girih
+          ? CustomPaint(
+              painter: _GirihPainter(context.hifz.gold), child: child)
+          : child,
     );
-    if (girih) {
-      inner = Container(
-        margin: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          border: Border.all(color: hairline),
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: CustomPaint(
-          painter: _GirihPainter(context.hifz.gold),
-          child: child,
-        ),
-      );
-    }
-    return Card(clipBehavior: Clip.antiAlias, child: inner);
   }
 }
 

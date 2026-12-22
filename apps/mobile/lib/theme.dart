@@ -102,16 +102,18 @@ extension HifzColorsX on BuildContext {
   }
 }
 
-/// Display serif — Georgia ships on iOS and most desktops; serif fallback
-/// covers platforms missing it.
+/// The web app sets one family, Inter, for headings and body alike.
+const hifzFont = 'Inter';
+const hifzFontFallback = ['InterExt', 'Noto Naskh Arabic'];
+
 TextStyle hifzDisplayStyle(double size,
         {Color? color, FontWeight? weight}) =>
     TextStyle(
-      fontFamily: 'Georgia',
-      fontFamilyFallback: const ['Times New Roman', 'serif'],
+      fontFamily: hifzFont,
+      fontFamilyFallback: hifzFontFallback,
       fontSize: size,
       fontWeight: weight ?? FontWeight.w600,
-      letterSpacing: -0.4,
+      letterSpacing: size >= 24 ? -0.5 : -0.2,
       color: color,
     );
 
@@ -119,8 +121,10 @@ TextStyle hifzDisplay(BuildContext context, double size) =>
     hifzDisplayStyle(size, color: Theme.of(context).colorScheme.onSurface);
 
 TextStyle hifzOverline(BuildContext context) => TextStyle(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
+      fontFamily: hifzFont,
+      fontFamilyFallback: hifzFontFallback,
+      fontSize: 12,
+      fontWeight: FontWeight.w500,
       letterSpacing: 0,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     );
@@ -160,7 +164,11 @@ class HifzTheme {
   static ThemeData _build(Brightness b) {
     final dark = b == Brightness.dark;
     final scheme = _scheme(b);
-    final base = ThemeData(brightness: b, useMaterial3: true);
+    final base = ThemeData(
+        brightness: b,
+        useMaterial3: true,
+        fontFamily: hifzFont,
+        fontFamilyFallback: hifzFontFallback);
     TextStyle display(double size, {FontWeight? w}) =>
         hifzDisplayStyle(size, color: scheme.onSurface, weight: w);
     return base.copyWith(
@@ -199,14 +207,24 @@ class HifzTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: hifzFont,
+              fontFamilyFallback: hifzFontFallback,
+              fontSize: 15,
+              fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 48),
           shape: const StadiumBorder(),
-          side: BorderSide(color: scheme.outline),
+          foregroundColor: scheme.onSurface,
+          side: BorderSide(color: scheme.onSurfaceVariant.withValues(alpha: 0.55)),
+          textStyle: const TextStyle(
+              fontFamily: hifzFont,
+              fontFamilyFallback: hifzFontFallback,
+              fontSize: 15,
+              fontWeight: FontWeight.w600),
         ),
       ),
       segmentedButtonTheme: const SegmentedButtonThemeData(
@@ -219,6 +237,7 @@ class HifzTheme {
         backgroundColor: scheme.surfaceContainerLow,
         indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
+          fontFamily: hifzFont,
           fontSize: 11,
           color: scheme.onSurfaceVariant,
         )),

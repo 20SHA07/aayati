@@ -53,6 +53,14 @@ jobs:
         working-directory: .
         run: git lfs pull --include="packages/quran-data/assets/word-translations/**"
 
+      # Flutter cannot read the WOFF2 page fonts the web app uses.
+      - name: Unpack the mushaf page fonts
+        working-directory: .
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fonts"
+          "$RUNNER_TEMP/fonts/bin/pip" install --quiet fonttools==4.66.0 brotli==1.2.0
+          "$RUNNER_TEMP/fonts/bin/python" packages/quran-data/scripts/unpack-mobile-fonts.py
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.5'

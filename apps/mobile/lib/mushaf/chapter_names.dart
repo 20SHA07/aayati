@@ -21,6 +21,17 @@ Future<String> chapterName(int chapterId) {
   });
 }
 
+/// English meaning of the chapter name ("The Opener").
+Future<String> chapterMeaning(int chapterId) async {
+  try {
+    final decoded = jsonDecode(await rootBundle.loadString(
+        'packages/quran_data/assets/quran-en/$chapterId.json')) as Map;
+    return (decoded['translation'] as String?) ?? '';
+  } catch (_) {
+    return '';
+  }
+}
+
 /// Revelation order (`revelation-order-v1.json`, chapter → N). Loaded once.
 Map<int, int>? _revelationOrder;
 

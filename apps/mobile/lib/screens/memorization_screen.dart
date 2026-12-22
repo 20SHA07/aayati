@@ -256,7 +256,7 @@ class _MarkRow extends StatelessWidget {
               FutureBuilder<int?>(
                 future: revelationOrder(id),
                 builder: (context, order) => Text(order.data == null
-                    ? 'Revealed #—'
+                    ? 'Surah'
                     : 'Revealed #${order.data}'),
               ),
             Text(isChapter

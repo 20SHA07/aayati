@@ -74,7 +74,8 @@ class _RecitationScreenState extends State<RecitationScreen> {
       await _loadRecognizer();
       setState(() => _status = 'Voice pack ready (${manifest.packVersion})');
     } catch (e) {
-      setState(() => _status = 'Download failed: $e');
+      setState(() => _status =
+          'Download failed. Keep the phone on the same Wi-Fi as the server, and allow Aayati under Settings > Privacy & Security > Local Network.\n$e');
     } finally {
       setState(() => _downloading = false);
     }

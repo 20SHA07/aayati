@@ -169,9 +169,16 @@ class MushafPageView extends StatelessWidget {
     );
     // Never wrap or overflow; shrink the whole row if it is wider than the
     // viewport so relative word geometry is preserved.
-    return centered || words.length == 1
-        ? KeyedSubtree(key: Key('line-$lineNumber'), child: row)
-        : FittedBox(
+    if (centered || words.length == 1) {
+      return KeyedSubtree(
+          key: Key('line-$lineNumber'),
+          child: Center(
+              child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                      mainAxisSize: MainAxisSize.min, children: row.children))));
+    }
+    return FittedBox(
             fit: BoxFit.scaleDown,
             child: KeyedSubtree(key: Key('line-$lineNumber'), child: row));
   }
@@ -220,7 +227,7 @@ class MushafPageView extends StatelessWidget {
           : fontFamily ?? (script.isGlyph ? null : 'Noto Naskh Arabic'),
       fontFamilyFallback:
           const ['Noto Nastaliq Urdu', 'Noto Naskh Arabic'],
-      fontSize: 22 * textScale,
+      fontSize: 22 * textScale * (script.isGlyph && page.pageNumber <= 2 ? 1.5 : 1),
       height: 1.0,
       // A mistake is red text only; nothing is underlined while reciting.
       color: listening
@@ -274,30 +281,29 @@ class _SurahHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final line = Theme.of(context).dividerColor;
+    // The surah title as the Mushaf's calligraphy, framed across the page.
     return Center(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        width: double.infinity,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).dividerColor),
-          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: line),
+          borderRadius: BorderRadius.circular(8),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('﴾'),
-            const SizedBox(width: 8),
-            FutureBuilder<String>(
-              future: loadSurahName(chapterId),
-              builder: (context, snapshot) => Text(
-                'سُورَةُ ${snapshot.data ?? '…'}',
-                style: const TextStyle(
-                    fontFamilyFallback: ['Noto Naskh Arabic'],
-                    fontSize: 20),
-              ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: FutureBuilder<String>(
+            future: loadSurahName(chapterId),
+            builder: (context, name) => Text(
+              'surah${'$chapterId'.padLeft(3, '0')}',
+              semanticsLabel: name.data,
+              textDirection: TextDirection.ltr,
+              style: const TextStyle(
+                  fontFamily: 'SurahNames', fontSize: 28, height: 1.2),
             ),
-            const SizedBox(width: 8),
-            const Text('﴿'),
-          ],
+          ),
         ),
       ),
     );
