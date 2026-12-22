@@ -192,7 +192,9 @@ class HomeShellState extends State<HomeShell> {
                       openReader(reviewWordKey: key)))),
     ];
     return Scaffold(
-      body: IndexedStack(index: _tab, children: pages),
+      // The tabs have no app bar, so keep them clear of the status bar.
+      body: SafeArea(
+          bottom: false, child: IndexedStack(index: _tab, children: pages)),
       bottomNavigationBar: HifzTabBar(
         tab: _tab,
         onTab: (tab) => setState(() => _tab = tab),

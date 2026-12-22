@@ -12,7 +12,6 @@ import 'package:recitation_core/recitation_core.dart';
 
 import '../audio/word_audio.dart';
 import '../capture.dart';
-import '../goals/goals_store.dart';
 import '../practice/practice_sheet.dart';
 import '../practice/spot_bag.dart';
 import '../mushaf/mushaf_script.dart';
@@ -37,7 +36,7 @@ import '../voice_pack.dart';
 import '../mushaf/chapter_names.dart';
 import '../quran_meta.dart';
 import '../theme.dart';
-import 'goals_screen.dart';
+import 'quran_nav_sheet.dart';
 import 'settings_screen.dart';
 import 'verse_sheet.dart';
 import 'sessions_screen.dart';
@@ -91,7 +90,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
   WordAudioPlayer? _audio;
   SessionStore? _store;
   SessionRecordingBuffer? _recording;
-  GoalsStore? _goals;
   SpotBagStore? _bags;
   TajweedStore? _tajweedStore;
   Timer? _checkpointTimer;
@@ -133,7 +131,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ..onPracticeComplete = _onPracticeComplete;
       _session!.sessionStore = widget.sessions ?? await SessionStore.open();
       _store = _session!.sessionStore;
-      _goals = await GoalsStore.open();
       _bags = await SpotBagStore.open();
       // Anchors passed in by the shell: resume a saved session, jump to a
       // review word, or arm a practice range.
@@ -734,14 +731,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  void _openGoals() {
-    final goals = _goals;
-    final store = _store;
-    if (goals == null || store == null) return;
-    Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => GoalsScreen(goals: goals, sessions: store)));
-  }
-
   String get _statusText {
     if (_listening && _session != null) {
       switch (_session!.status) {
@@ -771,6 +760,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
     super.dispose();
   }
 
+  /// The surah / juz sheet behind the menu, title and search buttons.
+  Future<void> _openNav({bool search = false}) async {
+    final store = await SessionStore.open();
+    final recent = <String>{
+      for (final session in [...store.sessions]..sort((a, b) =>
+          '${b['updatedAt']}'.compareTo('${a['updatedAt']}')))
+        if (session['resumeWordKey'] is String)
+          (session['resumeWordKey'] as String).split(':').take(2).join(':'),
+    }.take(3).toList();
+    if (!mounted) return;
+    final choice =
+        await showQuranNavSheet(context, recent: recent, search: search);
+    if (choice == null || !mounted) return;
+    if (choice.home) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    final target = wordPage('${choice.ref}:1');
+    if (target == null || !_pageController.hasClients) return;
+    _pageController.jumpToPage(target - 1);
+    setState(() => _page = target);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_prefs.tajweedColors) {
@@ -790,7 +802,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
         centerTitle: true,
         titleSpacing: 0,
-        title: Container(
+        leading: IconButton(
+          tooltip: 'Surahs and juz',
+          icon: const Icon(Icons.menu),
+          onPressed: _openNav,
+        ),
+        title: GestureDetector(
+          onTap: _openNav,
+          child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
@@ -828,13 +847,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
             );
           },
           ),
+          ),
         ),
         actions: [
           IconButton(
-            tooltip: 'Practice & listening',
+            tooltip: 'Search',
             iconSize: 22,
-            icon: const Icon(Icons.headphones_outlined),
-            onPressed: _openPractice,
+            icon: const Icon(Icons.search),
+            onPressed: () => _openNav(search: true),
           ),
           IconButton(
             tooltip: 'Settings',
@@ -842,29 +862,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => SettingsScreen(prefs: _prefs))),
-          ),
-          PopupMenuButton<String>(
-            iconSize: 22,
-            onSelected: (value) {
-              if (value == 'sessions') _openSessions();
-              if (value == 'goals') _openGoals();
-              if (value == 'find') {
-                setState(() {
-                  _prefs.autoFindStart = !_prefs.autoFindStart;
-                  _prefs.save();
-                });
-              }
-            },
-            itemBuilder: (_) => [
-              CheckedPopupMenuItem(
-                  value: 'find',
-                  enabled: !_listening,
-                  checked: _prefs.autoFindStart,
-                  child: const Text('Find my starting place')),
-              const PopupMenuItem(
-                  value: 'sessions', child: Text('Sessions & progress')),
-              const PopupMenuItem(value: 'goals', child: Text('Goals')),
-            ],
           ),
         ],
         bottom: const PreferredSize(
@@ -936,7 +933,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 }
                 return Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 6),
+                      horizontal: 6, vertical: 4),
                   child: MushafPageView(
                     page: mushaf,
                     script: _script,
@@ -980,6 +977,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         _prefs.save();
                       }),
               onOpenMistakes: _openSessions,
+              onListen: _openPractice,
             ),
           ],
         ),
@@ -1244,6 +1242,7 @@ class _BottomBar extends StatelessWidget {
     required this.onToggleLayout,
     required this.onToggleHidden,
     required this.onOpenMistakes,
+    required this.onListen,
   });
 
   final bool listening;
@@ -1254,97 +1253,52 @@ class _BottomBar extends StatelessWidget {
   final VoidCallback onToggleLayout;
   final VoidCallback? onToggleHidden;
   final VoidCallback onOpenMistakes;
+  final VoidCallback onListen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // Each button says what it does.
-    Widget action(
-        {required String label,
-        required String tooltip,
-        required IconData icon,
-        required VoidCallback? onPressed}) {
-      final color = onPressed == null ? theme.disabledColor : scheme.onSurface;
-      return Expanded(
-        child: Tooltip(
-          message: tooltip,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onPressed,
-            child: SizedBox(
-              height: 54,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 22, color: color),
-                  const SizedBox(height: 3),
-                  Text(label,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.fade,
-                      style: TextStyle(fontSize: 11, color: color)),
-                ],
+    Widget chip(
+            {required String tooltip,
+            required Widget child,
+            required VoidCallback? onPressed}) =>
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Tooltip(
+            message: tooltip,
+            child: Material(
+              color: scheme.surfaceContainer,
+              shape: const StadiumBorder(),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onPressed,
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(minWidth: 44, minHeight: 44),
+                  child: Center(widthFactor: 1, child: child),
+                ),
               ),
             ),
           ),
-        ),
-      );
-    }
+        );
+    Widget icon(IconData data, VoidCallback? onPressed) => Icon(data,
+        size: 21,
+        color: onPressed == null ? theme.disabledColor : scheme.onSurface);
 
     final problem = status.contains('failed') ||
         status.contains('could not') ||
         status.contains('Download the voice pack');
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                action(
-                  label: 'Layout',
-                  tooltip: textMode ? 'Show the book page' : 'Show as text',
-                  icon: Icons.menu_book_outlined,
-                  onPressed: onToggleLayout,
-                ),
-                action(
-                  label: 'Hide',
-                  tooltip: hidden ? 'Show verses' : 'Hide verses',
-                  icon: hidden
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  onPressed: onToggleHidden,
-                ),
-                action(
-                  label: 'Mistakes',
-                  tooltip: 'Open mistakes',
-                  icon: Icons.border_color_outlined,
-                  onPressed: onOpenMistakes,
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  child: IconButton(
-                    tooltip:
-                        listening ? 'Stop recitation' : 'Start recitation',
-                    iconSize: 32,
-                    color: Theme.of(context).colorScheme.onPrimary,
-                    icon: Icon(listening ? Icons.stop : Icons.mic),
-                    onPressed: onMic,
-                  ),
-                ),
-              ],
-            ),
             if ((listening || problem) && status.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   status,
                   overflow: TextOverflow.ellipsis,
@@ -1354,6 +1308,56 @@ class _BottomBar extends StatelessWidget {
                   ),
                 ),
               ),
+            Row(
+              children: [
+                chip(
+                  tooltip: 'Open mistakes',
+                  onPressed: onOpenMistakes,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('Mistakes',
+                        style: TextStyle(
+                            fontSize: 13, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+                chip(
+                  tooltip: textMode ? 'Show the book page' : 'Show as text',
+                  onPressed: onToggleLayout,
+                  child: icon(Icons.menu_book_outlined, onToggleLayout),
+                ),
+                chip(
+                  tooltip: hidden ? 'Show verses' : 'Hide verses',
+                  onPressed: onToggleHidden,
+                  child: icon(
+                      hidden
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      onToggleHidden),
+                ),
+                chip(
+                  tooltip: 'Practice & listening',
+                  onPressed: onListen,
+                  child: icon(Icons.headphones_outlined, onListen),
+                ),
+                const Spacer(),
+                Container(
+                  width: 66,
+                  height: 66,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.primary,
+                  ),
+                  child: IconButton(
+                    tooltip:
+                        listening ? 'Stop recitation' : 'Start recitation',
+                    iconSize: 30,
+                    color: scheme.onPrimary,
+                    icon: Icon(listening ? Icons.stop : Icons.mic),
+                    onPressed: onMic,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

@@ -253,11 +253,9 @@ class _MarkRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (isChapter)
-              FutureBuilder<int?>(
-                future: revelationOrder(id),
-                builder: (context, order) => Text(order.data == null
-                    ? 'Surah'
-                    : 'Revealed #${order.data}'),
+              FutureBuilder<String>(
+                future: chapterMeaning(id),
+                builder: (context, meaning) => Text(meaning.data ?? ''),
               ),
             Text(isChapter
                 ? '$count / $total self-marked · $practiced practiced'

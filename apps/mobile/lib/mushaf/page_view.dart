@@ -5,6 +5,8 @@
 // entirely from the QCF glyph codes.
 import 'dart:convert';
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -110,7 +112,16 @@ class MushafPageView extends StatelessWidget {
         .fold(0, (last, line) => line > last ? line : last);
     final lines = Directionality(
       textDirection: TextDirection.rtl,
-      child: page.pageNumber <= 2 && used > 0 && used < page.linesPerPage && script.isGlyph
+      child: LayoutBuilder(builder: (context, area) {
+        // A page font is drawn to fill the line, so its size follows the
+        // width (but never outgrows the line's height).
+        final double fontSize = !script.isGlyph
+            ? 22
+            : page.pageNumber <= 2
+                ? area.maxWidth / 12
+                : math.min(area.maxWidth / 15.6,
+                    area.maxHeight / page.linesPerPage / 1.3);
+        return page.pageNumber <= 2 && used > 0 && used < page.linesPerPage && script.isGlyph
           ? LayoutBuilder(
               builder: (context, box) => Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -119,7 +130,7 @@ class MushafPageView extends StatelessWidget {
                   for (var line = 1; line <= used; line++)
                     SizedBox(
                         height: box.maxHeight / page.linesPerPage,
-                        child: _buildLine(context, line)),
+                        child: _buildLine(context, line, fontSize)),
                 ],
               ),
             )
@@ -127,9 +138,10 @@ class MushafPageView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var line = 1; line <= page.linesPerPage; line++)
-                  Expanded(child: _buildLine(context, line)),
+                  Expanded(child: _buildLine(context, line, fontSize)),
               ],
-            ),
+            );
+      }),
     );
     // Flutter cannot pick the font's dark palette, so its black ink stays on
     // light paper in dark mode.
@@ -143,7 +155,7 @@ class MushafPageView extends StatelessWidget {
     return lines;
   }
 
-  Widget _buildLine(BuildContext context, int lineNumber) {
+  Widget _buildLine(BuildContext context, int lineNumber, double fontSize) {
     final special = page.specialByLine[lineNumber];
     if (special?.kind == 'surah-header') {
       return _SurahHeader(
@@ -165,7 +177,9 @@ class MushafPageView extends StatelessWidget {
     final row = Row(
       mainAxisAlignment:
           centered ? MainAxisAlignment.center : MainAxisAlignment.spaceBetween,
-      children: [for (final word in words) _wordWidget(context, word)],
+      children: [
+        for (final word in words) _wordWidget(context, word, fontSize)
+      ],
     );
     // Never wrap or overflow; shrink the whole row if it is wider than the
     // viewport so relative word geometry is preserved.
@@ -207,7 +221,8 @@ class MushafPageView extends StatelessWidget {
     );
   }
 
-  Widget _wordWidget(BuildContext context, MushafWord word) {
+  Widget _wordWidget(
+      BuildContext context, MushafWord word, double fontSize) {
     final hidden = (word.isWord || (word.isEndMarker && hideMarkers)) &&
         (isWordHidden?.call(word.wordKey) ?? false);
     if (hidden) return _placeholderBar(word);
@@ -227,7 +242,7 @@ class MushafPageView extends StatelessWidget {
           : fontFamily ?? (script.isGlyph ? null : 'Noto Naskh Arabic'),
       fontFamilyFallback:
           const ['Noto Nastaliq Urdu', 'Noto Naskh Arabic'],
-      fontSize: 22 * textScale * (script.isGlyph && page.pageNumber <= 2 ? 1.5 : 1),
+      fontSize: fontSize * textScale,
       height: 1.0,
       // A mistake is red text only; nothing is underlined while reciting.
       color: listening
