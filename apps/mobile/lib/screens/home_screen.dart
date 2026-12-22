@@ -141,14 +141,6 @@ class HomeScreen extends StatelessWidget {
                   onPressed: onToggleTheme,
                 ),
                 IconButton(
-                  tooltip: 'Account',
-                  icon: const Icon(Icons.person_outline),
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text(
-                              'Account is local on this device'))),
-                ),
-                IconButton(
                   tooltip: 'Settings',
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: onOpenSettings,

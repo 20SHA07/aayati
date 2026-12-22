@@ -46,7 +46,12 @@ jobs:
         working-directory: apps/mobile
     steps:
       - uses: actions/checkout@v4
-        # Voice-pack models and corpus are runtime downloads — skip LFS.
+
+      # Word-by-word translations are bundled into the app and stored in LFS;
+      # the rest of LFS (voice models, tafsir) is downloaded at runtime.
+      - name: Fetch bundled LFS files
+        working-directory: .
+        run: git lfs pull --include="packages/quran-data/assets/word-translations/**"
 
       - uses: subosito/flutter-action@v2
         with:

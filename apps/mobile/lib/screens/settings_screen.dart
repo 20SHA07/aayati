@@ -78,7 +78,6 @@ class SettingsScreen extends StatelessWidget {
                 MarkingSettings(prefs: prefs)),
           ]),
           _section(context, 'Appearance', [
-            tile(Icons.language, 'Language', LanguageSettings(prefs: prefs)),
             tile(Icons.wb_sunny_outlined, 'Theme', ThemeSettings(prefs: prefs)),
           ]),
           _section(context, 'Notifications', [
@@ -88,12 +87,6 @@ class SettingsScreen extends StatelessWidget {
           _section(context, 'Sounds & Haptics', [
             tile(Icons.report_outlined, 'Mistake Feedback',
                 MistakeSettings(prefs: prefs)),
-            tile(Icons.mic, 'Session Start & Stop',
-                const _Unavailable('Session start and stop sounds and vibration are not available.')),
-            tile(Icons.cloud_outlined, 'Dropped Connection',
-                const _Unavailable('Connection sounds and vibration are not available. Recitation recognition works offline after the voice pack is ready.')),
-            tile(Icons.headphones_outlined, 'Spot Testing',
-                const _Unavailable('Spot-test sounds and vibration are not available.')),
           ]),
           _section(context, 'Downloads', [
             tile(Icons.download_outlined, 'Voice pack',

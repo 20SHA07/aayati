@@ -5,9 +5,9 @@ import { previewRecitationWarning } from './use-recitation-warning';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Bell, BookOpen, Bug, Check, ChevronDown, ChevronRight, CircleHelp,
-  Cloud, Copy, Database, Download, EyeOff, FileText, Globe,
+  Copy, Database, Download, EyeOff, FileText, 
   Headphones, Highlighter, Info, Languages, LockKeyhole,
-  Mail, MessageSquareWarning, Mic2, OctagonAlert, Palette,
+  MessageSquareWarning, Mic2, OctagonAlert, Palette,
   Pause, Play, Share2, Sun, Trash2, Vibrate, Volume2, Waves,
 } from 'lucide-react';
 import type { ManualSession, Preferences, SettingKey } from './app-model';
@@ -53,7 +53,6 @@ export function AccountPage({ onBack }: { onBack: () => void }) {
   const [featureText, setFeatureText] = useState(() => readLocalChoice('hifz-feature-request-draft', ''));
   const [draftSaved, setDraftSaved] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const unavailableAccount = (title: string) => setNotice({ title, body: 'You are using a local demo account. Account sign-in and account changes are not connected yet. Your saved goals and reading preferences remain on this device.' });
   const accountLinks = [
     { title: 'About Aayati', icon: <Info />, action: () => setNotice({ title: 'About Aayati', body: <><p>A personal space for reading, reviewing, and memorizing the Quran.</p><p>Read the Madani Mushaf, hide verses to practice, create goals, and keep track of your sessions.</p><p className="notice-muted">Preview edition · Your progress is saved on this device.</p></> }) },
     { title: 'Request a Feature', icon: <MessageSquareWarning />, action: () => { setDraftSaved(false); setFeature(true); } },
@@ -61,8 +60,6 @@ export function AccountPage({ onBack }: { onBack: () => void }) {
     { title: 'Share Application', icon: <Share2 />, action: () => setShareUrl(window.location.origin) },
     { title: 'Terms of Service', icon: <ChevronRight />, action: () => setNotice({ title: 'Terms of Service', body: 'This is a personal preview of Aayati. Cloud accounts and external services are not enabled, and every feature is free. Published service terms will be available when those services launch.' }) },
     { title: 'Privacy Policy', icon: <ChevronRight />, action: () => setNotice({ title: 'Privacy Policy', body: <><p>Your reading preferences, goals, and saved sessions are kept in this browser on this device.</p><p>This preview does not upload recitation audio or send it for AI training. You can review the audio choices under Settings → Data Usage.</p></> }) },
-    { title: 'Switch to Email Login', icon: <Mail />, action: () => unavailableAccount('Switch to Email Login') },
-    { title: 'Delete Account', icon: <Trash2 />, danger: true, action: () => setNotice({ title: 'Delete Account', body: 'There is no cloud account connected to this preview, so there is no account to delete. No data has been removed.' }) },
   ];
   async function copyLink() {
     try { await navigator.clipboard.writeText(shareUrl ?? window.location.origin); setShareUrl(null); setNotice({ title: 'Link copied', body: 'The address is copied. Because this app is running locally, the link works only on this computer.' }); }
@@ -75,11 +72,9 @@ export function AccountPage({ onBack }: { onBack: () => void }) {
   return <main className="subpage account-page"><SubpageHeader title="Account" onBack={onBack} /><div className="subpage-scroll">
     <div className="account-overview">
     <section className="framed-card account-profile"><span className="account-avatar">A</span><div><h1>Your account</h1><p>Local account — your data stays on this device</p></div></section>
-    <dl className="account-facts"><div><dt>Joined</dt><dd>24/08/2026</dd></div></dl>
-    <div className="account-actions"><button type="button" className="secondary-action" onClick={() => unavailableAccount('Switch Account')}>Switch account</button><button type="button" className="secondary-action" onClick={() => unavailableAccount('Log Out')}>Log out</button></div>
     </div>
     <div className="account-information">
-    <section className="card account-links">{accountLinks.map((link) => <button type="button" className={`list-row account-link ${link.danger ? 'danger' : ''}`} key={link.title} onClick={link.action}><span className="list-row-icon">{link.icon}</span><span className="list-row-copy"><b>{link.title}</b></span><ChevronRight aria-hidden="true" size={18} /></button>)}</section>
+    <section className="card account-links">{accountLinks.map((link) => <button type="button" className="list-row account-link" key={link.title} onClick={link.action}><span className="list-row-icon">{link.icon}</span><span className="list-row-copy"><b>{link.title}</b></span><ChevronRight aria-hidden="true" size={18} /></button>)}</section>
     </div>
   </div>
     {notice ? <NoticeSheet notice={notice} onClose={() => setNotice(null)} /> : null}
@@ -91,8 +86,8 @@ export function AccountPage({ onBack }: { onBack: () => void }) {
 const settingsSections: Array<{ title: string; rows: Array<{ key: SettingKey; icon: ReactNode; danger?: boolean }> }> = [
   { title: 'Recitation & listening', rows: [{ key: 'recitation', icon: <Mic2 /> }, { key: 'listening', icon: <Play fill="currentColor" /> }, { key: 'reciters', icon: <Headphones /> }] },
   { title: 'Quran appearance', rows: [{ key: 'mushaf', icon: <BookOpen /> }, { key: 'hidden', icon: <EyeOff /> }, { key: 'marking', icon: <Highlighter fill="currentColor" /> }, { key: 'translations', icon: <Languages /> }, { key: 'tafsir', icon: <BookOpen /> }] },
-  { title: 'Appearance', rows: [{ key: 'language', icon: <Globe /> }, { key: 'theme', icon: <Sun /> }] },
-  { title: 'Feedback', rows: [{ key: 'reminders', icon: <Bell /> }, { key: 'mistake-feedback', icon: <OctagonAlert /> }, { key: 'session-feedback', icon: <Mic2 /> }, { key: 'connection-feedback', icon: <Cloud /> }, { key: 'testing-feedback', icon: <Headphones /> }] },
+  { title: 'Appearance', rows: [{ key: 'theme', icon: <Sun /> }] },
+  { title: 'Feedback', rows: [{ key: 'reminders', icon: <Bell /> }, { key: 'mistake-feedback', icon: <OctagonAlert /> }] },
   { title: 'Data', rows: [{ key: 'data-usage', icon: <LockKeyhole /> }, { key: 'delete-audio', icon: <Trash2 />, danger: true }] },
 ];
 
