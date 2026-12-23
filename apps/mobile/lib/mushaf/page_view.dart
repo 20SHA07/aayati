@@ -338,11 +338,11 @@ class _SurahHeader extends StatelessWidget {
           child: FutureBuilder<String>(
             future: loadSurahName(chapterId),
             builder: (context, name) => Text(
-              'surah${'$chapterId'.padLeft(3, '0')}',
+              'surah${'$chapterId'.padLeft(3, '0')} surah-icon',
               semanticsLabel: name.data,
               textDirection: TextDirection.ltr,
               style: const TextStyle(
-                  fontFamily: 'SurahNames', fontSize: 26, height: 1.2),
+                  fontFamily: 'SurahNames', fontSize: 32, height: 1.1),
             ),
           ),
         ),
