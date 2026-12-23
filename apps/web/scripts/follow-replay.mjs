@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path';
 import { QuranTranscriptAligner, normalizeArabic, orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
 import { RecitationReferenceWindow, referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
 import { encoderInput, leadingQuiet, SAMPLE_RATE } from '../public/offline-recitation/follow/features.mjs';
+import { quranWordForms as followForms } from '../public/offline-recitation/follow/start-finder.mjs';
 import { shortenEncoder } from '../public/offline-recitation/follow/short-encoder.mjs';
 import { createVocabulary } from '../public/offline-recitation/follow/ctc-align.mjs';
 import { Follower, FollowSession, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
@@ -52,14 +53,15 @@ const head = new Float32Array(readFileSync(packFile('follow/ctc-head.bin')).buff
 const V = skeletons.length, D = (head.length - V) / V;
 const reference = JSON.parse(readFileSync(join(root, 'packages/quran-data/assets/quran-reference-v1.json'), 'utf8')).words;
 const knownWords = new Set(reference.flatMap((word) => [...orthographicForms(word)]));
-// Same rule as apps/web/app/follow-forms.ts.
-const SEATED_HAMZA = /ـ[ً-ٕٓ-ٟ]*ٔ/g;
-const followForms = (text) => { const forms = new Set(orthographicForms(text)); if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographicForms(text.replace(SEATED_HAMZA, 'ئ'))) forms.add(form); if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1)); return [...forms]; };
 
 ort.env.wasm.numThreads = 1;
-const encoderBytes = new Uint8Array(readFileSync(packFile('models/encoder.onnx')));
-shortenEncoder(encoderBytes);
-const encoder = await ort.InferenceSession.create(encoderBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+// Loaded on first use: a fully cached replay never needs it.
+let encoderReady = null;
+const loadEncoder = () => (encoderReady ??= (() => {
+  const encoderBytes = new Uint8Array(readFileSync(packFile('models/encoder.onnx')));
+  shortenEncoder(encoderBytes);
+  return ort.InferenceSession.create(encoderBytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+})());
 
 // --cache <dir> keeps each window's model output: it depends on the audio only, so
 // other expected texts and judging thresholds can then be tried in seconds.
@@ -75,6 +77,7 @@ async function cached(key, compute) {
 }
 
 async function logProbs(samples) {
+  const encoder = await loadEncoder();
   const { data, frames } = encoderInput(samples);
   const out = await encoder.run({ audio_signal: new ort.Tensor('float32', data, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]) });
   const enc = out.outputs.data; const T = out.outputs.dims[2];
@@ -171,7 +174,7 @@ async function run(clip) {
   const deliver = (results, at) => {
     for (const result of results) {
       events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt === undefined ? undefined : startOrdinal + result.wrongAt, utteranceId: `follow:${result.utteranceId}` });
-      for (const word of result.words ?? []) { judged.set(word.ordinal, word.flagged); if (args.includes('--judged')) console.log(`JUDGED ${word.ordinal} ${changed.get(word.ordinal) ?? 'clean'} fit ${word.fit} sure ${word.sure} worst ${word.worst} len ${normalizeArabic(expected[word.ordinal]).length} ${word.flagged ? 'FLAG' : ''} | ${normalizeArabic(expected[word.ordinal])} | ${word.heard}`); }
+      for (const word of result.words ?? []) { judged.set(word.ordinal, word.flagged); if (args.includes('--judged')) console.log(`JUDGED ${word.ordinal} ${changed.get(word.ordinal) ?? 'clean'} fit ${word.fit} sure ${word.sure} worst ${word.worst} len ${normalizeArabic(expected[word.ordinal]).length} ${word.flagged ? 'FLAG' : ''}${word.added ? ` ADDED ${word.added} before ${word.before}` : ''} | ${normalizeArabic(expected[word.ordinal])} | ${word.heard}`); }
     }
   };
   const audio = readWav(clip.wav);

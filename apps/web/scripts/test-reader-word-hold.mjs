@@ -1,6 +1,7 @@
 // Exercises the real ReaderPage JSX, aligner, journal and durable storage path.
 // Voice input and the browser shell are deterministic doubles; these checks do
 // not measure ASR accuracy, audio playback or physical-device rendering.
+import { movesByItself } from '../app/jump-rule.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -106,6 +107,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-offline-recitation': { useOfflineRecitation: (callback, _active, options) => { receive = callback; jumpHandler = options && options.onJump; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
+    './jump-rule': { movesByItself },
     './use-vowel-check': { wordRuns, useVowelCheck: (enabled, onReports) => { vowelReports = onReports; return { ready: enabled, accept() {}, check: (...args) => vowelChecks.push(args) }; } },
     './verse-keys': { wordKeyAt: (ordinal) => (ordinal >= 56000 ? '36:5:1' : '1:4:1') },
     './letter-reveal': { WordGlide: class { reset() {} shown() { return null; } forget() {} aim() {} step() { return { changes: [], moving: false }; } }, LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
@@ -464,7 +466,8 @@ test('asking to recite while the voice engine is still loading starts on its own
 test('speech from a far-off place offers to move there; Stay remembers the answer', async () => {
   const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
   // The follow engine heard recitation that belongs in Ya-Sin (36:5), far from the reader's place.
-  const far = { here: 4, start: 56684, completed: 56686 };
+  // Two words are not enough to move there without asking (jump-rule.ts).
+  const far = { here: 4, start: 56684, completed: 56685 };
   await host.jump(far);
   const prompts = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt'));
   assert.equal(prompts().length, 1, 'the question is asked');
@@ -477,9 +480,26 @@ test('speech from a far-off place offers to move there; Stay remembers the answe
   assert.equal(prompts().length, 0, 'the same place is not offered again after Stay');
 });
 
+test('beginning a verse of another surah moves there without asking, and Go back returns for good', async () => {
+  const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
+  const bars = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt')).map((node) => JSON.stringify(node));
+  const kinds = (from) => host.voiceActions.slice(from).map(([kind]) => kind);
+  const far = { here: 4, start: 56684, completed: 56686 };
+  let before = host.voiceActions.length;
+  await host.jump(far); await host.settle();
+  assert.equal(bars().length, 1); assert.ok(bars()[0].includes('Moved to ') && bars()[0].includes('Ya-Sin') && !bars()[0].includes('Stay'), bars()[0].slice(0, 300));
+  assert.ok(kinds(before).includes('reseat') && !kinds(before).includes('stop') && !kinds(before).includes('start'), 'the microphone keeps running: ' + kinds(before));
+  before = host.voiceActions.length;
+  await host.clickText('Go back'); await host.settle();
+  assert.ok(kinds(before).includes('reseat'), 'back at the old place: ' + kinds(before));
+  assert.equal(bars().length, 0);
+  before = host.voiceActions.length;
+  await host.jump(far); await host.settle();
+  assert.equal(bars().length, 0, 'it does not move there again'); assert.ok(!kinds(before).includes('reseat'));
+});
 test('Move here keeps the microphone running and reseats the engine at the new place', async () => {
   const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
-  await host.jump({ here: 4, start: 56684, completed: 56686 });
+  await host.jump({ here: 4, start: 56684, completed: 56685 });
   const before = host.voiceActions.length;
   await host.clickText('Move here'); await host.settle();
   const after = host.voiceActions.slice(before).map(([kind]) => kind);

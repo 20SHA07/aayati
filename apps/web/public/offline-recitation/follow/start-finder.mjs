@@ -15,6 +15,7 @@ export function quranWordForms(text) {
   const forms = new Set(orthographic(text));
   if (/ـ[ً-ٕٓ-ٟ]*ٔ/.test(text)) for (const form of orthographic(text.replace(/ـ[ً-ٕٓ-ٟ]*ٔ/g, 'ئ'))) forms.add(form);
   if (text.includes('ً')) for (const form of [...forms]) if (form.length > 2 && form.endsWith('ا')) forms.add(form.slice(0, -1));
+  for (const form of [...forms]) if (/.ء./.test(form)) for (const seat of 'ؤئا') forms.add(form.replace(/(?<=.)ء(?=.)/, seat));
   return [...forms];
 }
 
