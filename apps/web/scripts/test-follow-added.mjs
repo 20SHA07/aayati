@@ -62,3 +62,13 @@ test('a bare hamza is accepted on the seat ordinary spelling gives it, and other
   assert.ok(!quranWordForms('رُءۡيَاكَ').includes('ريياك'));
   assert.deepEqual(quranWordForms('شَآءَ').filter((form) => /[ؤئ]/.test(form)), [], 'a hamza at the end is left alone');
 });
+
+test('other speech swallowed by a word is not letters added to it (2:278 begun a few words early, 2026-11-22)', () => {
+  const follower = { base: 0, forms: EXPECTED.map((word) => [word]) };
+  const session = new FollowSession(follower);
+  const word = (heard, more = {}) => ({ ordinal: 8, settled: true, fit: -1, sure: -0.05, worst: 0, worstBest: 0, extraBest: -9, heard, ...more });
+  assert.equal(session.mistaken(word(['والمتصدقت'])), true);
+  assert.equal(session.mistaken(word(['يعلمون', 'والمصدقت'])), false, 'a whole phrase in one word');
+  assert.equal(session.addedLettersIn(word(['والقنتت'])), false, 'a different word is for the other rules to judge');
+  assert.equal(session.mistaken(word(['والمتصدقت'], { extraBest: undefined })), false, 'nothing clear was heard before it');
+});

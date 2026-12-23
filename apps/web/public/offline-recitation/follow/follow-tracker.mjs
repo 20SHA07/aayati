@@ -96,6 +96,10 @@ export class Follower {
     const result = align(this.vocabulary, this.graph, scores, { prefer: this.position + 1 - first, pull: 0.02 });
     let done = first + result.completed;       // absolute ordinal of the last finished word
     const windowStart = windowEnd - frames * FRAME_SECONDS;
+    const clearlyBefore = (ordinal) => {
+      const item = result.evidence.get(ordinal - 1 - first);
+      return !!item && (item.fit - item.bestFit) / (item.last - item.first + 1) > this.clearFit;
+    };
     const describe = (ordinal) => {
       const item = result.evidence.get(ordinal - first);
       // Passed without any audio of its own (the alignment restarted beyond
@@ -113,9 +117,9 @@ export class Follower {
         // The worst single letter-group of the word (0 = every one as good as the model's best).
         worst: item.worst,
         // The same for letters said that the word does not have: inside it, and between it and the word before.
-        extra: item.extra,
-        // Only between two words this window heard: before its first word it may have cut one in half.
-        ...(result.evidence.has(ordinal - 1 - first) ? { before: item.before, added: item.beforeFrom < 0 ? [] : greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.beforeFrom, item.first - 1) } : {}),
+        // Only after a word this window heard clearly: other speech before the first word
+        // it knows, or the rest of a wrong word, would otherwise count against this one.
+        ...(clearlyBefore(ordinal) ? { extra: item.extra, before: item.before, added: item.beforeFrom < 0 ? [] : greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.beforeFrom, item.first - 1) } : {}),
         // [seconds, share of the word's letters said] each time a token was committed.
         marks: item.marks.map(([t, share]) => [windowStart + (t + 0.5) * FRAME_SECONDS, share]),
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
@@ -427,11 +431,16 @@ export class FollowSession {
     for (let ordinal = word.ordinal - 10; ordinal <= word.ordinal + 3; ordinal += 1) near.push(...(this.follower.forms[ordinal - this.follower.base] ?? []), this.canonical(ordinal) + this.canonical(ordinal + 1));
     return word.added?.find((heard) => heard.length >= this.addedLetters && !soundsLike(heard, near)) ?? null;
   }
+  /** The word was said with all its own letters and more ("mutasaddiqat" for "musaddiqat"), not swallowed by other speech. */
+  addedLettersIn(word) {
+    if (this.extraThreshold === null || !((word.extraBest ?? 0) < this.extraThreshold) || !((word.sure ?? 0) > this.worstSure) || word.heard.length !== 1) return false;
+    const forms = this.follower.forms[word.ordinal - this.follower.base] ?? [];
+    return (forms[0]?.length ?? 0) >= this.worstMinLetters && forms.some((form) => word.heard[0].length > form.length && sharedLetters(form, word.heard[0]) === form.length);
+  }
   mistaken(word) {
     if (!word.settled) return false;
     if (!word.heard.length) return word.fit < this.skipThreshold;
-    if (this.extraThreshold !== null && (word.extraBest ?? 0) < this.extraThreshold && (word.sure ?? 0) > this.worstSure
-      && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters) return true;
+    if (this.addedLettersIn(word)) return true;
     if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold && word.fit < this.worstFit
       && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters && (word.sure ?? 0) > this.worstSure) return true;
     // Part of the word heard (its start or its end), not a different word:
@@ -483,7 +492,7 @@ export class FollowSession {
     for (const word of this.words) {
       if (word.settled) continue;
       const fresh = update.evidence?.(word.ordinal);
-      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); word.extraBest = Math.max(word.extraBest ?? -Infinity, fresh.extra ?? 0); if (fresh.before !== undefined) { word.beforeBest = Math.max(word.beforeBest ?? -Infinity, fresh.before); word.added = fresh.added; } word.heard = fresh.heard; word.time = fresh.time; }
+      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); if (fresh.before !== undefined) { word.extraBest = Math.max(word.extraBest ?? -Infinity, fresh.extra); word.beforeBest = Math.max(word.beforeBest ?? -Infinity, fresh.before); word.added = fresh.added; } word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }
     this.quiet = update.voiced ? 0 : this.quiet + 1;
