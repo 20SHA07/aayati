@@ -1,0 +1,59 @@
+# Unsigned .ipa of the iPhone app that carries the web app inside it (ios-shell/).
+# Install it with Sideloadly or AltStore using a free Apple ID.
+name: iOS standalone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-standalone]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the large files the app packs.
+      - name: Fetch the voice model, translations and commentaries
+        run: |
+          git lfs pull --include="packages/voice-pack/offline-recitation/**,packages/quran-data/assets/word-translations/**,packages/quran-data/assets/translations/**,packages/quran-data/assets/tafsir/**"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pack the web app
+        run: node ios-shell/scripts/bundle-web.mjs
+
+      - name: Put it into the iPhone project
+        working-directory: ios-shell
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: Build iOS (unsigned release)
+        working-directory: ios-shell
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Package unsigned .ipa
+        working-directory: ios-shell
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr aayati-unsigned.ipa Payload
+          ls -lh aayati-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aayati-unsigned-ipa
+          path: ios-shell/aayati-unsigned.ipa
+          compression-level: 0
+          retention-days: 3
