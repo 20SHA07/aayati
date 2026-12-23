@@ -37,8 +37,8 @@ cells = [
          '!PYTHONPATH= MPLBACKEND=Agg /tmp/nemo/bin/python check_loss.py'),
     writefile("augment.py"),
     writefile("train_vowels.py"),
-    cell("# A short trial first (about 30-60 minutes): proves everything works before the long run.\n!PYTHONPATH= MPLBACKEND=Agg /tmp/nemo/bin/python train_vowels.py --work /kaggle/working/trial --hours 1 --per-reciter-minutes 6 --epochs 1"),
-    cell("# The real run (several hours). On Colab, change /kaggle/working to a Google Drive folder.\n!PYTHONPATH= MPLBACKEND=Agg /tmp/nemo/bin/python train_vowels.py --work /kaggle/working/full --hours 20 --per-reciter-minutes 60 --epochs 6"),
+    cell("# A small trial first: proves everything works before the long run.\n!PYTHONPATH= MPLBACKEND=Agg /tmp/nemo/bin/python train_vowels.py --work /kaggle/working/trial --hours 0.4 --per-reciter-minutes 3 --epochs 1"),
+    cell("# The real run (about 6 hours; a Kaggle session allows 12). On Colab, change /kaggle/working to a Google Drive folder.\n!PYTHONPATH= MPLBACKEND=Agg /tmp/nemo/bin/python train_vowels.py --work /kaggle/working/full --hours 50 --per-reciter-minutes 100 --epochs 8"),
     # The audio is only scratch data; keep the saved output to the model and scores.
     cell("!rm -rf /kaggle/working/trial /kaggle/working/full/wav /kaggle/working/full/train_bad /kaggle/working/full/test_*\n"
          "!cat /kaggle/working/full/scores.json; ls -la /kaggle/working/full/vowels.nemo"),

@@ -106,6 +106,30 @@ def splice(audio, span, insert, fade=160):
     return np.concatenate([head, mid, tail]).astype(np.float32)
 
 
+def roughen(audio, rng):
+    """Makes clean studio audio sound more like a learner's laptop or phone:
+    a little room echo, a duller microphone, background noise, a quieter level."""
+    gen = np.random.default_rng(rng.getrandbits(32))
+    out = audio.astype(np.float32)
+    if rng.random() < 0.5:  # short decaying echo
+        tail = int(SR * rng.uniform(0.05, 0.25))
+        room = gen.standard_normal(tail).astype(np.float32) * np.exp(-6.0 * np.arange(tail) / tail).astype(np.float32)
+        room *= rng.uniform(0.15, 0.5) / max(float(np.sqrt((room ** 2).sum())), 1e-6)
+        room[0] = 1.0
+        size = len(out) + tail - 1
+        out = np.fft.irfft(np.fft.rfft(out, size) * np.fft.rfft(room, size), size)[: len(audio)].astype(np.float32)
+    if rng.random() < 0.4:  # weak high frequencies
+        width = rng.choice([2, 3, 4])
+        out = np.convolve(out, np.full(width, 1.0 / width, dtype=np.float32), mode="same")
+    noise = gen.standard_normal(len(out)).astype(np.float32)
+    if rng.random() < 0.6:  # rumble rather than hiss
+        noise = np.convolve(noise, np.full(8, 1.0 / 8, dtype=np.float32), mode="same")
+    power = float(np.sqrt(np.mean(out ** 2))) if len(out) else 0.0
+    noise *= power / max(float(np.sqrt(np.mean(noise ** 2))), 1e-6) / 10 ** (rng.uniform(12, 35) / 20)
+    out = (out + noise) * rng.uniform(0.3, 1.0)
+    return np.clip(out, -1.0, 1.0).astype(np.float32)
+
+
 def make_mistake(audio, words, spans, bank, load, rng=random, kinds=("vowel", "word", "skip"), weights=(0.6, 0.25, 0.15)):
     """One mistaken rendering of a verse.
 

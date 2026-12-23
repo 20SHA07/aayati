@@ -23,7 +23,7 @@ import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from augment import SR, ctc_align, make_mistake, skeleton, vowel_conflict, word_spans  # noqa: E402
+from augment import SR, ctc_align, make_mistake, roughen, skeleton, vowel_conflict, word_spans  # noqa: E402
 
 CHECKPOINT = ("dev-ahmedhany/stt_ar_fastconformer_hybrid_large_streaming_pcd_v1.1-mirror", "streaming_v11_epoch7.nemo")
 DATASET = "tarteel-ai/everyayah"
@@ -109,6 +109,17 @@ def mistakes(verses, bank, out_dir, share, rng, kinds=None, weights=None):
         path = os.path.join(out_dir, f"{n:06d}.wav")
         sf.write(path, made.pop("audio"), SR, subtype="PCM_16")
         out.append({**made, "path": path, "seconds": sf.info(path).duration, "words": verse["words"]})
+    return out
+
+
+def rough_copies(rows, out_dir, rng):
+    """The same clips as heard through a poor microphone, for a second score."""
+    os.makedirs(out_dir, exist_ok=True)
+    out = []
+    for n, row in enumerate(rows):
+        path = os.path.join(out_dir, f"{n:06d}.wav")
+        sf.write(path, roughen(load(row["path"]), rng), SR, subtype="PCM_16")
+        out.append({**row, "path": path})
     return out
 
 
@@ -229,6 +240,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--lr", type=float, default=5e-5)
     parser.add_argument("--share", type=float, default=0.4, help="share of verses that also get a mistaken copy")
+    parser.add_argument("--noisy", type=float, default=0.5, help="share of training clips made to sound like a poor microphone")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--smoke-data")
     args = parser.parse_args()
@@ -263,17 +275,29 @@ def main():
         broken_test += mistakes(test, test_bank, os.path.join(args.work, f"test_{kind}"), 1.0, rng, kinds=(kind,), weights=(1,))
     print(f"train {len(train)} + {len(broken_train)} mistaken; test {len(test)} clean, {len(broken_test)} mistaken; held-out {sorted(held)}")
 
-    before = score(model, test, broken_test)
+    rough_test = rough_copies(test, os.path.join(args.work, "test_noisy_clean"), rng)
+    rough_broken = rough_copies(broken_test, os.path.join(args.work, "test_noisy_bad"), rng)
+    before, before_noisy = score(model, test, broken_test), score(model, rough_test, rough_broken)
     print("BEFORE", json.dumps(before))
+    print("BEFORE noisy", json.dumps(before_noisy))
+    # Only now: the banks and test clips above were cut from the clean audio.
+    roughened = 0
+    for row in train + broken_train:
+        if rng.random() < args.noisy:
+            sf.write(row["path"], roughen(load(row["path"]), rng), SR, subtype="PCM_16")
+            roughened += 1
+    print(f"roughened {roughened} training clips", flush=True)
     train_json, val_json = os.path.join(args.work, "train.json"), os.path.join(args.work, "val.json")
     manifest(train_json, train + broken_train)
     manifest(val_json, (broken_test or test)[:200])
     fine_tune(model, train_json, val_json, args)
-    after = score(model.to(device), test, broken_test)
+    model.to(device)
+    after, after_noisy = score(model, test, broken_test), score(model, rough_test, rough_broken)
     print("AFTER ", json.dumps(after))
+    print("AFTER noisy", json.dumps(after_noisy))
     model.save_to(os.path.join(args.work, "vowels.nemo"))
     with open(os.path.join(args.work, "scores.json"), "w") as handle:
-        json.dump({"before": before, "after": after, "heldOut": sorted(held)}, handle, indent=1)
+        json.dump({"before": before, "after": after, "beforeNoisy": before_noisy, "afterNoisy": after_noisy, "heldOut": sorted(held)}, handle, indent=1)
 
 
 if __name__ == "__main__":
