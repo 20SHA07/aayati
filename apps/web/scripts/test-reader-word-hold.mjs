@@ -2,6 +2,8 @@
 // Voice input and the browser shell are deterministic doubles; these checks do
 // not measure ASR accuracy, audio playback or physical-device rendering.
 import { movesByItself } from '../app/jump-rule.ts';
+import { wordKeyAt } from '../app/verse-keys.ts';
+import { changeReview } from '../../../packages/recitation-core/src/review.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -107,9 +109,9 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-offline-recitation': { useOfflineRecitation: (callback, _active, options) => { receive = callback; jumpHandler = options && options.onJump; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
-    './jump-rule': { movesByItself },
+    './jump-rule': { movesByItself }, './review-management': { changeReview },
     './use-vowel-check': { wordRuns, useVowelCheck: (enabled, onReports) => { vowelReports = onReports; return { ready: enabled, accept() {}, check: (...args) => vowelChecks.push(args) }; } },
-    './verse-keys': { wordKeyAt: (ordinal) => (ordinal >= 56000 ? '36:5:1' : '1:4:1') },
+    './verse-keys': { wordKeyAt },
     './letter-reveal': { WordGlide: class { reset() {} shown() { return null; } forget() {} aim() {} step() { return { changes: [], moving: false }; } }, LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
     './quran-knowledge-sheets': { SurahInfoSheet: 'SurahInfoSheet', TopicsSheet: 'TopicsSheet', VerseKnowledge: 'VerseKnowledge' },
     './use-mushaf-fit': { useMushafLineFit: () => {} },
@@ -496,6 +498,17 @@ test('beginning a verse of another surah moves there without asking, and Go back
   before = host.voiceActions.length;
   await host.jump(far); await host.settle();
   assert.equal(bars().length, 0, 'it does not move there again'); assert.ok(!kinds(before).includes('reseat'));
+});
+test('the first word of the new surah is not left as a mistake at the old place (14:23, 2026-12-23), but a real one is', async () => {
+  for (const [said, flagged, kept] of [['بسم الله الرحمن الرحيم خطأ لله رب العالمين', '1:2:1', 0], ['بسم خطأ الرحمن الرحيم', '1:1:2', 1]]) {
+    const host = readerHost({ preferences: { followPastMistakes: true } }); await host.ready(); await host.click('Start recitation');
+    await host.emit(said);
+    const id = host.current().id;
+    assert.deepEqual(host.current().reviewWords.map((word) => word.key), [flagged], said);
+    await host.jump({ here: 4, start: 56684, completed: 56686 }); await host.settle();
+    const left = host.store.getSession(id);
+    assert.equal(left.reviewWords.filter((word) => !word.dismissedAt).length, kept, `${flagged} after moving`);
+  }
 });
 test('Move here keeps the microphone running and reseats the engine at the new place', async () => {
   const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');

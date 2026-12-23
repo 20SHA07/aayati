@@ -60,6 +60,7 @@ import { getProgressStats, getVerseWordKeys, getWordPage, parseWordKey, type Rec
 import { mistakeHeat } from './mistake-heat';
 import { deleteSessionRecordings, saveRecording } from './session-recordings';
 import { useRecitationSessions } from './use-recitation-sessions';
+import { changeReview } from './review-management';
 import {
   findAyahIdBySurah,
   findPage,
@@ -895,7 +896,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const backKey = wordKeyAt(here);
     if (journalRef.current.isListening && voice.status === 'listening' && backKey
       && movesByItself({ hereKey: backKey, heardKey, words: completed - start + 1, practicing: !!practiceRangeRef.current })) {
-      void moveTo(resumeKey).then((moved) => {
+      void moveTo(resumeKey, backKey).then((moved) => {
         if (!moved) return;
         setMovedNotice({ heardKey, start, backKey });
         jumpTimerRef.current = window.setTimeout(dismissJump, 12000);
@@ -912,13 +913,22 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // Starting again forgets earlier answers, so remember this one afterwards.
     if (await moveTo(moved.backKey)) jumpDeclinedRef.current = moved.start;
   }
-  /** Carries on reciting from `resumeKey`; false when that could not start. */
-  async function moveTo(resumeKey: string): Promise<boolean> {
+  /** Carries on reciting from `resumeKey`; false when that could not start. `leftKey`: the word due at the place left behind. */
+  async function moveTo(resumeKey: string, leftKey?: string | null): Promise<boolean> {
     if (movingRef.current) return false;
     movingRef.current = true;
-    try { return await openPlace(resumeKey); } finally { movingRef.current = false; }
+    try { return await openPlace(resumeKey, leftKey); } finally { movingRef.current = false; }
   }
-  async function openPlace(resumeKey: string): Promise<boolean> {
+  // Until the move is noticed, the first word of the new place is heard where the
+  // old one's next word belongs. That was not a mistake there: withdraw it.
+  function withdrawMistakenFlag(leftKey: string) {
+    const session = journalRef.current.getSnapshot();
+    const flagged = session?.reviewWords.find((word) => word.key === leftKey && !word.resolvedAt && !word.dismissedAt);
+    if (!session || !flagged || Date.now() - Date.parse(flagged.flaggedAt ?? session.updatedAt) > 20_000) return;
+    const changed = changeReview(session, leftKey, 'dismiss');
+    if (changed) persistSession(changed.session);
+  }
+  async function openPlace(resumeKey: string, leftKey?: string | null): Promise<boolean> {
     dismissJump();
     const [chapterId, verseId] = resumeKey.split(':').map(Number);
     if (journalRef.current.isListening && voice.status === 'listening') {
@@ -927,6 +937,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       // place on the same audio stream instead of a full stop and restart.
       cancelWordPlayback(); resetLetters(); cancelLocationJump();
       checkpointSession('paused');
+      if (leftKey) withdrawMistakenFlag(leftKey);
       alignerRef.current = null; trackingGenerationRef.current++;
       lastSnapshotRef.current = null; clearCarriedAlignment();
       practiceRangeRef.current = null; setPracticeRange(null); setPracticeComplete(false); setTestMode(false); setPausedForWord(null);
@@ -1695,7 +1706,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
         const ahead = jumpPrompt.start - jumpPrompt.here;
         return <div className="reader-hold-bar reader-jump-prompt" role="alertdialog" aria-live="assertive" aria-label="Move to a different place?">
           <span><b>Move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place.' : 'It sounds like you started here, somewhere else in the Quran.'}</small></span>
-          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey); }}>Move here</button></span>
+          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey, wordKeyAt(jumpPrompt.here)); }}>Move here</button></span>
         </div>;
       })() : null}
       {movedNotice && recitation === 'live' ? (() => {
