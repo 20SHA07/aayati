@@ -57,6 +57,10 @@ export class StartFinder {
     // window: evidence adds up as more is heard, so a long common phrase
     // still has to be outscored by real differences.
     this.margin = options.margin ?? 6;
+    // With `short`, two words are enough when they are long and far ahead of every
+    // other passage. Measured on 97 verse openings by 3 reciters: found 75 -> 81,
+    // 0.3 s sooner, none in the wrong place either way.
+    this.shortMargin = options.shortMargin ?? 9; this.shortLetters = options.shortLetters ?? 8;
     this.candidates = options.candidates ?? 60;
     this.span = options.span ?? 14;                 // words aligned per candidate
     // word bigram index: gram -> ordinals whose main spelling contains it
@@ -104,7 +108,7 @@ export class StartFinder {
    * @returns null while listening, else { start, completed, words } — the first
    *   word of the passage and the last word the audio has finished.
    */
-  find(logProbs, frames) {
+  find(logProbs, frames, { short = false } = {}) {
     const scores = frameScores(this.vocabulary, logProbs, frames);
     const heard = greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, 0, frames - 1).filter((word) => word.length > 0);
     if (heard.length < 2) return null;
@@ -130,7 +134,9 @@ export class StartFinder {
     // The runner-up must be a different passage, not the same one entered a word earlier or later.
     const rival = results.find((item) => Math.abs(item.completed - best.completed) > 3);
     const lead = rival ? (best.score - rival.score) * frames : Infinity;
-    const sure = best.words >= this.minWords && lead >= this.margin;
+    const letters = () => this.forms.slice(best.start, best.completed + 1).reduce((sum, forms) => sum + forms[0].length, 0);
+    const sure = (best.words >= this.minWords && lead >= this.margin)
+      || (short && best.words === 2 && lead >= this.shortMargin && letters() >= this.shortLetters);
     return { listening: !sure, heard, best, lead: Number.isFinite(lead) ? lead : null, ...(sure ? { start: best.start, completed: best.completed } : {}) };
   }
 

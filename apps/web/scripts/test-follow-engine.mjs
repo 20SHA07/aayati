@@ -183,6 +183,17 @@ test('the start finder locks only when one passage clearly explains the audio', 
   assert.equal(found.completed, 9);
 });
 
+test('two long words far ahead of every other passage are enough only when asked for', async () => {
+  const { StartFinder } = await import('../public/offline-recitation/follow/start-finder.mjs');
+  const words = ['قل', 'هو', 'الله', 'احد', 'الله', 'الصمد', 'لم', 'يلد', 'ولم', 'يولد', 'قل', 'هو'];
+  const said = speak(SAID.slice(5, 8), 4);            // الله الصمد
+  const find = (options, how) => new StartFinder(vocabulary, skeletons, wordStart, words, { shortMargin: 1, ...options }).find(said.logProbs, said.frames, how);
+  assert.equal(find({}).listening, true);
+  assert.equal(find({}, { short: true }).listening, false);
+  assert.equal(find({}, { short: true }).start, 4);
+  assert.equal(find({ shortLetters: 20 }, { short: true }).listening, true);
+});
+
 test('each word reports when its parts were said, as a growing share of its letters', () => {
   const graph = buildGraph(vocabulary, WORDS);
   const all = speak(SAID);                       // every token held 2 frames then a blank: 3 frames per token
@@ -344,4 +355,12 @@ test('after a pause, a phrase shared with the next verse does not step over its 
   assert.equal(run(20, ['_ولم', '_يولد', '_هو', '_الله']), 0);   // a pause, other words, then two shared ones: another passage
   assert.equal(run(20, ['_ولم', '_هو', '_الله']), 3);            // one wrong word in its place is a mistake, reported at once
   assert.equal(run(1, ['_هو', '_الله']), 3);                      // no pause: a missed word is still stepped over
+});
+
+test('a noon that melts into the next letter is not a mistake (man dha heard as madha)', () => {
+  const judge = (words, heard) => new FollowSession({ forms: words.map((word) => [word]), base: 0 }).mistaken({ ordinal: 0, settled: true, fit: -6.37, sure: -0.01, heard: [heard] });
+  assert.equal(judge(['من', 'ذا'], 'ما'), false);
+  assert.equal(judge(['من', 'عند'], 'ما'), true);   // the noon is said clearly before a throat letter
+  assert.equal(judge(['من', 'ذا'], 'لا'), true);
+  assert.equal(judge(['هو', 'ذا'], 'ما'), true);
 });

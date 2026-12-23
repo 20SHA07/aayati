@@ -306,6 +306,9 @@ export function parseTokens(text) {
   };
 }
 
+// Before these letters a noon keeps its own sound (hamza is written as alif here), or turns to meem.
+const CLEAR_NOON = new Set(['ا', 'ء', 'ه', 'ع', 'ح', 'غ', 'خ', 'ب']);
+
 /**
  * Turns the follower's word-by-word findings into the partial/final
  * transcripts the reader already understands. A word the audio fits is
@@ -404,6 +407,10 @@ export class FollowSession {
     const heard = word.heard.join('');
     const forms = this.follower.forms[word.ordinal - this.follower.base] ?? [];
     if (forms.some((form) => form !== heard && (form.startsWith(heard) || form.endsWith(heard)))) return false;
+    // A closing noon melts into most following letters (ikhfa, idgham): "man dha" is
+    // correctly said, and heard, as "madha" (2:255, by Sudais, 2026-12-23).
+    const next = this.follower.forms[word.ordinal + 1 - this.follower.base]?.[0]?.[0];
+    if (next && !CLEAR_NOON.has(next) && forms.some((form) => form.endsWith('ن') && heard === `${form.slice(0, -1)}ا`)) return false;
     // A mismatch too large to be unclear speech needs no second opinion.
     if (word.fit < this.skipThreshold) return true;
     // Short words are easily misheard: demand more certainty for them.
