@@ -109,7 +109,7 @@ export function buildGraph(vocabulary, words) {
  */
 export function align(vocabulary, graph, scores, options = {}) {
   const { count, incoming, held, nodeWord, nodeInside, nodeLength, boundary } = graph;
-  const { frames, skeleton, silent, best } = scores;
+  const { frames, skeleton, silent, best, bestToken } = scores;
   const V = vocabulary.count;
   const lastFrame = options.lastFrame ?? frames;
   let previous = new Float64Array(count);          // free start: every node costs nothing
@@ -144,6 +144,8 @@ export function align(vocabulary, graph, scores, options = {}) {
   for (let t = lastFrame - 1, n = end; t >= 0; t -= 1) { path[t] = n; n = back[t * count + n]; }
   const evidence = new Map();
   let entered = lastFrame ? back[path[0]] : end;   // node before the first frame
+  // Speech between two words that neither of them has: how badly the text explains it, and where it is.
+  let between = 0, betweenFrom = -1;
   for (let t = 0; t < lastFrame; t += 1) {
     const n = path[t];
     const moved = n !== entered;
@@ -151,7 +153,8 @@ export function align(vocabulary, graph, scores, options = {}) {
     // reached by a token, the word that token finished.
     const word = nodeInside[n] ? nodeWord[n] : moved ? nodeWord[n] - 1 : -1;
     if (word >= 0) {
-      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0, marks: [], worst: 0 };
+      const item = evidence.get(word) ?? { first: t, last: t, emitted: 0, fit: 0, bestFit: 0, marks: [], worst: 0, extra: 0, before: between, beforeFrom: betweenFrom };
+      between = 0; betweenFrom = -1;
       const row = t * V;
       let step = NEG;
       if (moved) for (const [source, s] of incoming[n]) if (source === entered && skeleton[row + s] > step) step = skeleton[row + s];
@@ -167,7 +170,13 @@ export function align(vocabulary, graph, scores, options = {}) {
         // word's letters had been said (a boundary reached by a token = all).
         item.marks.push([t, nodeInside[n] ? nodeInside[n] / nodeLength[n] : 1]);
       }
+      // Letters the word does not have, said inside it: held over by the alignment, so no step shows them.
+      else if (bestToken && vocabulary.tokenSkeleton[bestToken[t]] >= 0) item.extra = Math.min(item.extra, step - best[t]);
       evidence.set(word, item);
+    } else if (bestToken && vocabulary.tokenSkeleton[bestToken[t]] >= 0) {
+      let stay = silent[t]; for (const s of held[n]) if (skeleton[t * V + s] > stay) stay = skeleton[t * V + s];
+      if (stay - best[t] < -1 && betweenFrom < 0) betweenFrom = t;
+      between = Math.min(between, stay - best[t]);
     }
     entered = n;
   }

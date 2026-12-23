@@ -112,6 +112,10 @@ export class Follower {
         emitted: item.emitted,
         // The worst single letter-group of the word (0 = every one as good as the model's best).
         worst: item.worst,
+        // The same for letters said that the word does not have: inside it, and between it and the word before.
+        extra: item.extra,
+        // Only between two words this window heard: before its first word it may have cut one in half.
+        ...(result.evidence.has(ordinal - 1 - first) ? { before: item.before, added: item.beforeFrom < 0 ? [] : greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.beforeFrom, item.first - 1) } : {}),
         // [seconds, share of the word's letters said] each time a token was committed.
         marks: item.marks.map(([t, share]) => [windowStart + (t + 0.5) * FRAME_SECONDS, share]),
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
@@ -316,6 +320,10 @@ export function parseTokens(text) {
 }
 
 // Before these letters a noon keeps its own sound (hamza is written as alif here), or turns to meem.
+// Said by a reciter around the verses without being part of them: the opening
+// formulas, and ameen. Never reported as an added word.
+const FORMULAS = ['بسم', 'الله', 'الرحمن', 'الرحيم', 'اعوذ', 'بالله', 'من', 'الشيطان', 'الشيطن', 'الرجيم', 'السميع', 'العليم', 'امين', 'اامين', 'صدق', 'العظيم'];
+
 const CLEAR_NOON = new Set(['ا', 'ء', 'ه', 'ع', 'ح', 'غ', 'خ', 'ب']);
 
 /**
@@ -359,6 +367,10 @@ export class FollowSession {
     this.worstMinLetters = options.worstMinLetters ?? 3;
     this.worstSure = options.worstSure ?? -0.5;
     this.worstFit = options.worstFit ?? -0.4;
+    // Letters or a word the reciter added (null = off): how far the text is from explaining them.
+    this.extraThreshold = options.extraThreshold === undefined ? -3 : options.extraThreshold;
+    this.addedThreshold = options.addedThreshold === undefined ? -4 : options.addedThreshold;
+    this.addedLetters = options.addedLetters ?? 3;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     // A wrong last word is reported at a pause, or after this many updates.
@@ -406,9 +418,20 @@ export class FollowSession {
   }
 
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
+  /** A word said between the one before and this one that the text does not have, or null. */
+  addedBefore(word) {
+    if (this.addedThreshold === null || !word.settled || !((word.beforeBest ?? 0) < this.addedThreshold) || word.ordinal <= this.floor) return null;
+    // Starting a word again, or going back over a few, is not adding one; nor is
+    // running two of them together ("man dha" heard as "madha").
+    const near = [...FORMULAS];
+    for (let ordinal = word.ordinal - 10; ordinal <= word.ordinal + 3; ordinal += 1) near.push(...(this.follower.forms[ordinal - this.follower.base] ?? []), this.canonical(ordinal) + this.canonical(ordinal + 1));
+    return word.added?.find((heard) => heard.length >= this.addedLetters && !soundsLike(heard, near)) ?? null;
+  }
   mistaken(word) {
     if (!word.settled) return false;
     if (!word.heard.length) return word.fit < this.skipThreshold;
+    if (this.extraThreshold !== null && (word.extraBest ?? 0) < this.extraThreshold && (word.sure ?? 0) > this.worstSure
+      && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters) return true;
     if (this.worstThreshold !== null && word.worstBest !== undefined && word.worstBest < this.worstThreshold && word.fit < this.worstFit
       && (this.follower.forms[word.ordinal - this.follower.base]?.[0]?.length ?? 0) >= this.worstMinLetters && (word.sure ?? 0) > this.worstSure) return true;
     // Part of the word heard (its start or its end), not a different word:
@@ -427,13 +450,20 @@ export class FollowSession {
     return word.fit < this.fitThreshold && (word.sure ?? 0) > sure;
   }
   wordText(word) { return this.mistaken(word) ? word.heard.join(' ') : this.canonical(word.ordinal); }
-  text(words) { return words.map((word) => this.wordText(word)).filter(Boolean).join(' '); }
+  text(words) {
+    return words.map((word, i) => {
+      const added = this.addedBefore(word);
+      if (!added) return this.wordText(word);
+      // The reader places an added word by the one before it, which an earlier phrase may have ended with.
+      return [i ? '' : this.canonical(word.ordinal - 1), added, this.wordText(word)].filter(Boolean).join(' ');
+    }).filter(Boolean).join(' ');
+  }
 
   emit(results, words, isFinal) {
     const text = this.text(words);
     if (isFinal) {
       if (!words.length) return;
-      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), worst: Number((word.worstBest ?? word.worst ?? 0).toFixed(2)), heard: word.heard.join(' '), flagged: this.mistaken(word) })) });
+      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), worst: Number((word.worstBest ?? word.worst ?? 0).toFixed(2)), extra: Number((word.extraBest ?? 0).toFixed(2)), before: Number((word.beforeBest ?? 0).toFixed(2)), heard: word.heard.join(' '), ...(this.addedBefore(word) ? { added: this.addedBefore(word) } : {}), flagged: this.mistaken(word) })) });
       this.utterance += 1; this.lastText = null;
     } else if (text !== this.lastText) { results.push({ text, isFinal: false, utteranceId: this.utterance }); this.lastText = text; }
   }
@@ -448,12 +478,12 @@ export class FollowSession {
       for (const word of this.words) word.settled = true;
       this.emit(results, this.words, true); this.words = [];
     }
-    for (const item of update.reached) if (item.ordinal >= this.floor) this.words.push({ ...item, settled: false, worstBest: item.worst });
+    for (const item of update.reached) if (item.ordinal >= this.floor) this.words.push({ ...item, settled: false, worstBest: item.worst, extraBest: item.extra, beforeBest: item.before, added: item.added });
     // Re-judge words that are still inside the window with the newest alignment.
     for (const word of this.words) {
       if (word.settled) continue;
       const fresh = update.evidence?.(word.ordinal);
-      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); word.heard = fresh.heard; word.time = fresh.time; }
+      if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); word.extraBest = Math.max(word.extraBest ?? -Infinity, fresh.extra ?? 0); if (fresh.before !== undefined) { word.beforeBest = Math.max(word.beforeBest ?? -Infinity, fresh.before); word.added = fresh.added; } word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }
     this.quiet = update.voiced ? 0 : this.quiet + 1;
