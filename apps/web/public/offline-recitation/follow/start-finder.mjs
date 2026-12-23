@@ -22,7 +22,8 @@ function orthographic(text) {
   const expanded = text.replace(/(ه[ـً-ٟ]*)([ۥۦ])/g, '$1').replace(/ۥ/g, 'و').replace(/ۦ/g, 'ي');
   const maqsura = (value) => value.replace(/(ى[ً-ٟ]*)ٰ/g, '$1');
   const forms = new Set();
-  for (const source of [text, expanded, maqsura(text), maqsura(expanded)]) {
+  const medial = (value) => value.replace(/ى[\u064b-\u065f]*\u0670[\u064b-\u065f\u06d6-\u06ed]*(?=[\u0621-\u063a\u0641-\u064a\u0671])/g, 'ا');
+  for (const source of [text, expanded, maqsura(text), maqsura(expanded), medial(text), medial(expanded)]) {
     const modernWaw = source.replace(/و[ً-ٟ]*ٰ/g, 'ا');
     const modernHamza = source.replace(/ٰٓ?ؤ[ً-ٟ]*ا[ْ۟]?$/u, 'اء')
       .replace(/َؤ[ً-ٟ]*ا[ْ۟]?$/u, 'َأ');

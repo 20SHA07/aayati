@@ -366,7 +366,11 @@ Set<String> orthographicForms(String text) {
   // (سكارى, تعالى) need that one expanded and this one not.
   String maqsura(String value) => value.replaceAllMapped(
       RegExp('(\u0649[\u064b-\u065f]*)\u0670'), (match) => match[1]!);
-  for (final source in [text, expanded, maqsura(text), maqsura(expanded)]) {
+  // Inside a word the same pair is read as a long alif and written as one in
+  // modern spelling (هَدَىٰنَا / هدانا).
+  String medial(String value) => value.replaceAll(
+      RegExp('\u0649[\u064b-\u065f]*\u0670[\u064b-\u065f\u06d6-\u06ed]*(?=[\u0621-\u063a\u0641-\u064a\u0671])'), 'ا');
+  for (final source in [text, expanded, maqsura(text), maqsura(expanded), medial(text), medial(expanded)]) {
     final modernWaw =
         source.replaceAll(RegExp('و[\\u064b-\\u065f]*\\u0670'), 'ا');
     final modernHamza = source
