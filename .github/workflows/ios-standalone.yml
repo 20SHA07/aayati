@@ -1,0 +1,69 @@
+# Unsigned .ipa of the iPhone app that carries the web app inside it (ios-shell/).
+# Install it with Sideloadly or AltStore using a free Apple ID.
+name: iOS standalone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-standalone]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the large files the app packs.
+      - name: Fetch the voice model and word translations
+        run: |
+          git lfs pull --include="packages/voice-pack/offline-recitation/**,packages/quran-data/assets/word-translations/**"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Build the web app
+        # The lock file was written on Windows and lacks the Mac builds of some
+        # tools (npm/cli#4828), so it is resolved again here.
+        run: |
+          rm -f package-lock.json
+          npm install
+          npm run build
+
+      # Translations and commentaries are not kept in the repository; the
+      # standalone build copy carries the packed ones, any other checkout
+      # downloads them.
+      - name: Make sure the translations are there
+        run: |
+          [ -f packages/quran-data/assets/translations/catalog.json ] || npm run fetch:tarteel -w @hifz/quran-data
+
+      - name: Pack the web app
+        run: node ios-shell/scripts/bundle-web.mjs
+
+      - name: Put it into the iPhone project
+        working-directory: ios-shell
+        run: |
+          npm ci
+          npx cap sync ios
+
+      - name: Build iOS (unsigned release)
+        working-directory: ios-shell
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Package unsigned .ipa
+        working-directory: ios-shell
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr aayati-unsigned.ipa Payload
+          ls -lh aayati-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aayati-unsigned-ipa
+          path: ios-shell/aayati-unsigned.ipa
+          compression-level: 0
+          retention-days: 3

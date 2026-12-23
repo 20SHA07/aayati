@@ -1,11 +1,8 @@
-// Trial shell: the app shows the running web app, so both always look the same.
-// The address is given at sync time and is not stored in the repository:
-//   AAYATI_SHELL_URL=https://<host> npm run sync
-const url = process.env.AAYATI_SHELL_URL;
-
+// The iPhone app is the web app packed into it: scripts/bundle-web.mjs builds
+// `www-app`, `cap sync` copies it into the Xcode project, and the app serves it
+// to itself (App/CapacitorView.swift). No computer or host is needed.
 module.exports = {
   appId: 'app.aayati.shelltrial',
-  appName: 'Aayati Web',
-  webDir: 'www',
-  ...(url ? { server: { url, errorPath: 'index.html' } } : {}),
+  appName: 'Aayati',
+  webDir: 'www-app',
 };

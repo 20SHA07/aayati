@@ -1,13 +1,28 @@
-# iOS shell (trial)
+# iPhone app (the web app, packed)
 
-A Capacitor app that shows the running web app, to compare against the Flutter
-app in `apps/mobile` before choosing one. It is not part of the root workspaces.
+The web app, as it is, inside an iPhone app. It needs no computer or host: the
+built web app and the voice model are packed in, and the app serves them to its
+own web view (`ios/App/App/CapacitorView.swift`). It is not part of the root
+workspaces.
 
-1. Keep the web app running at an https address the phone can reach, for example
-   `npm run dev:lan` behind `tailscale serve`.
-2. In GitHub, run **Actions → iOS shell trial** with that address.
-3. Download `aayati-shell-unsigned-ipa` and install it with Sideloadly or
-   AltStore. With a free Apple ID the install lasts 7 days.
+## Build
 
-The app needs the web app to be running; it has no offline copy. `cap sync`
-cannot finish on Windows (it needs a symlink); the macOS build runs it.
+Push to the `ios-standalone` branch, or run **Actions → iOS standalone**. It
+builds the web app, packs it (`scripts/bundle-web.mjs`) and uploads
+`aayati-unsigned-ipa`. Install with Sideloadly or AltStore; with a free Apple ID
+the install lasts 7 days.
+
+## Check the pack on a computer
+
+```sh
+npm run build
+node ios-shell/scripts/bundle-web.mjs
+node ios-shell/scripts/serve-bundle.mjs   # http://127.0.0.1:3112/
+```
+
+## Differences from the web app on a computer
+
+- Only the translations and commentaries listed in `scripts/bundle-web.mjs` are
+  packed (all of them come to about 460 MB).
+- The closer vowel check models are not packed.
+- Verse audio still streams from the internet.
