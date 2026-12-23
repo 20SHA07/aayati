@@ -364,3 +364,19 @@ test('a noon that melts into the next letter is not a mistake (man dha heard as 
   assert.equal(judge(['من', 'ذا'], 'لا'), true);
   assert.equal(judge(['هو', 'ذا'], 'ما'), true);
 });
+
+test('a long word with nothing heard between two clearly heard words was skipped, however long the pause (2026-12-23)', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const before = speak(SAID.slice(0, 6));                            // قل هو الله احد الله
+  follower.update(before.logProbs, before.frames, before.frames * 0.08);
+  assert.equal(follower.position, 4);
+  // The next window starts in the pause: the earlier words have left it, and الصمد is never said.
+  const parts = [speak(Array(12).fill(BLANK)), speak([id('_لم'), id('_يلد'), id('_ولم')])];
+  const logProbs = new Float32Array(parts[0].logProbs.length + parts[1].logProbs.length);
+  logProbs.set(parts[0].logProbs); logProbs.set(parts[1].logProbs, parts[0].logProbs.length);
+  const { reached } = follower.update(logProbs, logProbs.length / V, (before.frames + logProbs.length / V) * 0.08);
+  const missed = reached.find((item) => item.ordinal === 5);
+  assert.equal(missed.unheard, true);
+  assert.equal(missed.fit, -99);
+});

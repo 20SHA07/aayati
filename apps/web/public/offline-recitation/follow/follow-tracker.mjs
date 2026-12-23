@@ -41,6 +41,8 @@ export class Follower {
     this.leapPause = options.leapPause ?? 2; this.leapQuiet = options.leapQuiet ?? 1;
     this.pausedAt = null;          // the position a pause was seen at: the silence itself soon leaves the window
     this.leapTarget = null; this.leapVotes = 0;
+    this.lostLetters = options.lostLetters ?? 4; this.clearFit = options.clearFit ?? -0.3;
+    this.lastClear = null;         // the last word, if it was heard clearly
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
     // recording); the false one, other audio resembling an earlier verse, fit -0.57.
     this.backFit = options.backFit ?? -0.3;
@@ -61,7 +63,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.pausedAt = null; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
+  setPosition(ordinal) { this.position = ordinal; this.pausedAt = null; this.lastClear = null; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -208,7 +210,7 @@ export class Follower {
       // (a missed verse). If there was time, the tracker lost its place on
       // unclear audio and they keep the benefit of the doubt.
       for (let i = 0; i < out.reached.length; i += 1) {
-        if (!out.reached[i].unheard) { this.heardUntil = out.reached[i].time; continue; }
+        if (!out.reached[i].unheard) { this.heardUntil = out.reached[i].time; this.lastClear = out.reached[i].heard.length > 0 && out.reached[i].fit > this.clearFit ? out.reached[i].ordinal : null; continue; }
         let j = i; while (j < out.reached.length && out.reached[j].unheard) j += 1;
         const next = j < out.reached.length ? result.evidence.get(out.reached[j].ordinal - first) : null;
         // Where the next heard word ends is reliable; where it starts is not
@@ -227,7 +229,14 @@ export class Follower {
         // Only time is trusted: a pause, a slow start or a word the model
         // merged into its neighbour all leave a word without audio of its own,
         // but none of them leave less time than it takes to say the words.
-        const skipped = !clamped && gap !== null && gap > -0.2 && gap < (j - i) * this.minWordSeconds;
+        let skipped = !clamped && gap !== null && gap > -0.2 && gap < (j - i) * this.minWordSeconds;
+        // A long word with nothing heard between two clearly heard words was skipped,
+        // however long the pause: a word that is said leaves some of its letters.
+        if (!skipped && !clamped && next && j - i === 1 && gap !== null && gap > -0.2 && this.lastClear === out.reached[i].ordinal - 1) {
+          const after = describe(out.reached[j].ordinal);
+          const letters = this.forms[out.reached[i].ordinal - this.base]?.[0]?.length ?? 0;
+          skipped = letters >= this.lostLetters && after.heard.length > 0 && after.fit > this.clearFit;
+        }
         for (let k = i; k < j; k += 1) { out.reached[k].fit = skipped ? UNHEARD : 0; out.reached[k].time = resumed; }
         i = j - 1;
       }
