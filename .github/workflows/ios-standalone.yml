@@ -23,8 +23,11 @@ jobs:
           node-version: '24'
 
       - name: Build the web app
+        # The lock file was written on Windows and lacks the Mac builds of some
+        # tools (npm/cli#4828), so it is resolved again here.
         run: |
-          npm ci
+          rm -f package-lock.json
+          npm install
           npm run build
 
       - name: Pack the web app
