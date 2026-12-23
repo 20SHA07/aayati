@@ -34,6 +34,12 @@ export class Follower {
     this.leapLetters = options.leapLetters ?? 8; this.leapFit = options.leapFit ?? -0.5;
     this.leapPerWord = options.leapPerWord ?? 2;  // extra landing letters needed per word stepped over beyond the first four
     this.leapOverlap = options.leapOverlap ?? 0.5;  // seconds a leap's landing words may overlap audio already credited
+    // After this long a gap, stepping over even one word needs the same proof: the
+    // reciter may have begun another passage that shares a phrase with the next
+    // verse ("O you who believe" shown as 14:23's "...those who believe", 2026-12-23).
+    // Part of the gap must be silence: a slow reciter's wrong word can fill two seconds.
+    this.leapPause = options.leapPause ?? 2; this.leapQuiet = options.leapQuiet ?? 1;
+    this.pausedAt = null;          // the position a pause was seen at: the silence itself soon leaves the window
     this.leapTarget = null; this.leapVotes = 0;
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
     // recording); the false one, other audio resembling an earlier verse, fit -0.57.
@@ -55,7 +61,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
+  setPosition(ordinal) { this.position = ordinal; this.pausedAt = null; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -118,17 +124,36 @@ export class Follower {
         for (let t = from; t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) { sum += scores.best[t]; count += 1; }
         return { words: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, from, frames - 1), sure: count ? sum / count : -Infinity };
       } };
+    // The longest stretch between two times in which the model reads no letters: its length in seconds and the frame it ends at.
+    const quietBetween = (from, to) => {
+      let longest = 0, run = 0, end = 0;
+      const last = Math.min(frames, Math.round((to - windowStart) / FRAME_SECONDS));
+      for (let t = Math.max(0, Math.round((from - windowStart) / FRAME_SECONDS)); t < last; t += 1) {
+        run = this.skeletons[scores.bestToken[t]] ? 0 : run + 1;
+        if (run > longest) { longest = run; end = t + 1; }
+      }
+      return { seconds: longest * FRAME_SECONDS, end };
+    };
     // A leap over several words nobody was heard saying: wait to see it again.
     let leaping = false;
     if (done > this.position) {
       // Words with no audio of their own, or only a poor match, count as unheard.
-      let unheard = 0;
+      let unheard = 0; let firstHeard = null;
       for (let ordinal = this.position + 1; ordinal <= done; ordinal += 1) {
         if (!result.evidence.has(ordinal - first)) { unheard += 1; continue; }
         const word = describe(ordinal);
         if (word.heard.length === 0 || word.fit <= this.leapFit) unheard += 1;
+        else firstHeard ??= { ordinal, start: word.time - this.nominalWordSeconds, last: result.evidence.get(ordinal - first).last };   // its own start may have swallowed other speech
       }
-      if (unheard >= this.leapWords) {
+      let afterPause = false;
+      if (this.heardUntil !== null && firstHeard !== null && firstHeard.ordinal > this.position + 1 && firstHeard.start - this.heardUntil >= this.leapPause) {
+        // One word said before the landing one is a wrong word in the expected one's place, not another passage.
+        const quiet = quietBetween(this.heardUntil, firstHeard.start);
+        const said = greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, quiet.end, firstHeard.last).length;
+        afterPause = this.pausedAt === this.position || (said !== 2 && quiet.seconds >= this.leapQuiet);
+      }
+      if (afterPause) this.pausedAt = this.position;
+      if (unheard >= this.leapWords || afterPause) {
         this.leapVotes = this.leapTarget !== null && Math.abs(this.leapTarget - done) <= 2 ? this.leapVotes + 1 : 1;
         this.leapTarget = done;
         // One lucky short word (a "fihi" that also sits in another verse) must not
@@ -141,7 +166,7 @@ export class Follower {
           const item = result.evidence.get(ordinal - first);
           if (!item) continue;
           const word = describe(ordinal);
-          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; letters += word.heard.join('').length; earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
+          if (word.heard.length > 0 && word.fit > this.leapFit) { landed += 1; letters += Math.min(word.heard.join('').length, Math.max(...this.forms[ordinal - this.base].map((form) => form.length))); earliest = Math.min(earliest, windowStart + item.first * FRAME_SECONDS); }
         }
         // The landing words cannot sit on audio that was already credited to
         // earlier words: that is the same speech explained a second way (a
@@ -151,7 +176,8 @@ export class Follower {
         // The further it claims to leap, the more clearly heard letters it must land on: two chance matches cannot carry the reciter over a whole page.
         // Two long words count as much as three short ones: fast speech merges the short ones away.
         const enough = landed >= this.leapHeard || (landed === this.leapHeard - 1 && letters >= this.leapLong);
-        leaping = this.leapVotes < 2 || !enough || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
+        // A single word stepped over after a pause needs the proof but not the second look: waiting blurs what was said in its place.
+        leaping = (unheard >= this.leapWords && this.leapVotes < 2) || !enough || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
@@ -326,6 +352,10 @@ export class FollowSession {
     // A wrong last word is reported at a pause, or after this many updates.
     this.strayUpdates = options.strayUpdates ?? 4;
     this.strayMinSure = options.strayMinSure ?? -0.6;
+    // The first word the reader wants to hear about. A reciter who starts again
+    // from further back is followed through those words, but the reader does not
+    // know them: a transcript that opens with them cannot be placed.
+    this.floor = options.floor ?? -Infinity;
     this.utterance = 0;
     this.words = [];              // current utterance: { ordinal, time, fit, heard, settled }
     this.lastText = null;
@@ -355,7 +385,7 @@ export class FollowSession {
       } else if (this.stray && !this.stray.reported) this.stray = null;
     }
     const stray = this.stray;
-    if (!stray || stray.reported || stray.seen < 2 || !(paused || stray.seen >= this.strayUpdates)) return;
+    if (!stray || stray.position + 1 < this.floor || stray.reported || stray.seen < 2 || !(paused || stray.seen >= this.strayUpdates)) return;
     for (const item of this.words) item.settled = true;
     this.emit(results, this.words, true); this.words = [];
     results.push({ text: stray.word, isFinal: true, wrongAt: stray.position + 1, utteranceId: this.utterance, words: [{ ordinal: stray.position + 1, fit: this.skipThreshold, sure: 0, worst: 0, heard: stray.word, flagged: true }] });
@@ -402,7 +432,7 @@ export class FollowSession {
       for (const word of this.words) word.settled = true;
       this.emit(results, this.words, true); this.words = [];
     }
-    for (const item of update.reached) this.words.push({ ...item, settled: false, worstBest: item.worst });
+    for (const item of update.reached) if (item.ordinal >= this.floor) this.words.push({ ...item, settled: false, worstBest: item.worst });
     // Re-judge words that are still inside the window with the newest alignment.
     for (const word of this.words) {
       if (word.settled) continue;
@@ -419,7 +449,10 @@ export class FollowSession {
       this.emit(results, this.words.slice(0, ready), true);
       this.words = this.words.slice(ready);
     }
-    if (this.words.length) this.emit(results, this.words, false);
+    // A word that fits badly is not shown before it is judged: it may be one nobody said.
+    const doubtful = this.words.findIndex((word) => !word.settled && word.fit < this.fitThreshold);
+    const shown = doubtful < 0 ? this.words : this.words.slice(0, doubtful);
+    if (shown.length) this.emit(results, shown, false);
     this.checkStray(update, results, paused);
     return { results, update };
   }

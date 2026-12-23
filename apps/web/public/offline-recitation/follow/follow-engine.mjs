@@ -406,7 +406,8 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       // The reader's place wins when the two disagree by more than a re-read
       // or a few words the reader has not credited yet.
       if (!follow || drift > 14 || drift < -40) { follower.setPosition(expected.next - 1); lead.reset(); }
-      if (!follow) { dropFree(); follow = new FollowSession(follower); startLength = 0; }
+      if (!follow) { dropFree(); follow = new FollowSession(follower, { floor: expected.next }); startLength = 0; }
+      else follow.floor = Math.min(follow.floor, expected.next);
     },
     accept(samples) {
       if (!sessionId) return;

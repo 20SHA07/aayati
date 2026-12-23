@@ -306,3 +306,42 @@ test('a hum does not count as a word: enough of its own letters must be heard', 
   assert.equal(heard(2, 'عم'), true, 'a two-letter word');
   assert.equal(heard(3, 'اله'), true, 'one letter dropped');
 });
+
+test('a reciter who starts again from before the session is credited from its first word (93:3, 2026-12-23)', () => {
+  const run = (floor) => {
+    const follower = new Follower(vocabulary, skeletons, wordStart);
+    follower.setWords(0, WORDS); follower.setPosition(-1);
+    const session = new FollowSession(follower, { floor });
+    const heard = speak(SAID);
+    return [...session.update(heard.logProbs, heard.frames, 5).results, ...session.finish()].map((result) => result.text);
+  };
+  for (const text of run(4)) assert.ok('الله الصمد لم يلد ولم يولد'.startsWith(text), text);
+  assert.ok(run(4).length > 0);
+  assert.ok(run(0).some((text) => text.startsWith('قل هو')));
+});
+
+test('a word that fits badly is not shown before it is judged', () => {
+  const words = [{ ordinal: 0, fit: 0, time: 9.9, heard: ['قل'], marks: [] }, { ordinal: 1, fit: -3.45, time: 9.9, heard: ['ولتنظر'], marks: [] }];
+  const follower = { forms: WORDS, base: 0, position: 1, heardUntil: null, update: () => ({ reached: words, voiced: true, wentBack: false, evidence: (ordinal) => words[ordinal] }) };
+  const { results } = new FollowSession(follower).update(null, 0, 10);
+  assert.deepEqual(results.map((result) => result.text), ['قل']);
+});
+
+test('after a pause, a phrase shared with the next verse does not step over its first word (14:22 -> 59:18, 2026-12-23)', () => {
+  // Expected next: لم | هو الله ...; said after a long gap: something else, then the shared "هو الله".
+  const run = (gapFrames, said) => {
+    const follower = new Follower(vocabulary, skeletons, wordStart);
+    follower.setWords(0, [['قل'], ['لم'], ['هو'], ['الله'], ['احد'], ['الصمد'], ['يلد']]); follower.setPosition(-1);
+    const parts = [speak([id('_قل')]), speak(Array(gapFrames).fill(BLANK)), speak(said.map(id))];
+    const logProbs = new Float32Array(parts.reduce((sum, part) => sum + part.logProbs.length, 0));
+    let at = 0; for (const part of parts) { logProbs.set(part.logProbs, at); at += part.logProbs.length; }
+    const frames = logProbs.length / V;
+    const first = speak([id('_قل')]);
+    follower.update(first.logProbs, first.frames, first.frames * 0.08);
+    follower.update(logProbs, frames, frames * 0.08);
+    return follower.update(logProbs, frames, frames * 0.08).position;
+  };
+  assert.equal(run(20, ['_ولم', '_يولد', '_هو', '_الله']), 0);   // a pause, other words, then two shared ones: another passage
+  assert.equal(run(20, ['_ولم', '_هو', '_الله']), 3);            // one wrong word in its place is a mistake, reported at once
+  assert.equal(run(1, ['_هو', '_الله']), 3);                      // no pause: a missed word is still stepped over
+});
