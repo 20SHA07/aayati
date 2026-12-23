@@ -136,7 +136,9 @@ export function letterEdge(text: string, share: number): number {
 // word must be on screen before the next one starts. maxStepSeconds: a slow
 // frame moves the sweep by no more than this, so it never jumps; nor does any
 // frame add more than maxStep of a word.
-export const GLIDE_TUNING = Object.freeze({ followSeconds: 0.06, fullWordSeconds: 0.18, lead: 0.6, maxStepSeconds: 0.034, maxStep: 0.2 });
+// maxFrameSeconds: the longest frame made up for in full. maxWaiting: words that
+// may still be sweeping in; older ones are finished at once.
+export const GLIDE_TUNING = Object.freeze({ maxFrameSeconds: 0.5, maxWaiting: 5, followSeconds: 0.06, fullWordSeconds: 0.18, lead: 0.6, maxStepSeconds: 0.034, maxStep: 0.2 });
 
 /**
  * What is really on screen for each word, moving smoothly toward what should
@@ -144,6 +146,7 @@ export const GLIDE_TUNING = Object.freeze({ followSeconds: 0.06, fullWordSeconds
  */
 export class WordGlide {
   private edges = new Map<string, { order: number; shown: number; target: number }>();
+  private lastFrame = 0;
 
   reset(): void { this.edges.clear(); }
   shown(key: string): number | null { return this.edges.get(key)?.shown ?? null; }
@@ -154,8 +157,29 @@ export class WordGlide {
     if (!edge) this.edges.set(key, { order, shown: 0, target: Math.min(1, share) });
     else edge.target = Math.max(edge.target, Math.min(1, share));
   }
+  /**
+   * One screen frame. A single slow frame must not make a word jump, but on a
+   * screen that stays slow (a page out of view may get one frame a second) every
+   * frame's full time counts: otherwise the words fall ever further behind.
+   */
   step(seconds: number): { changes: Array<{ key: string; shown: number }>; moving: boolean } {
-    const dt = Math.min(seconds, GLIDE_TUNING.maxStepSeconds);
+    const steady = Math.min(seconds, this.lastFrame, GLIDE_TUNING.maxFrameSeconds);
+    if (seconds > 0) this.lastFrame = seconds;
+    const total = Math.max(steady, Math.min(seconds, GLIDE_TUNING.maxStepSeconds));
+    const parts = Math.max(1, Math.ceil(total / GLIDE_TUNING.maxStepSeconds - 1e-9));
+    const shown = new Map<string, number>();
+    const late = [...this.edges].filter(([, edge]) => edge.shown < edge.target).sort((a, b) => a[1].order - b[1].order).slice(0, -GLIDE_TUNING.maxWaiting);
+    for (const [key, edge] of late) { edge.shown = edge.target; shown.set(key, edge.shown); }
+    let moving = false;
+    for (let part = 0; part < parts; part += 1) {
+      const result = this.glide(total / parts);
+      moving = result.moving;
+      for (const change of result.changes) shown.set(change.key, change.shown);
+      if (!moving) break;
+    }
+    return { changes: [...shown].map(([key, value]) => ({ key, shown: value })), moving };
+  }
+  private glide(dt: number): { changes: Array<{ key: string; shown: number }>; moving: boolean } {
     const waiting = [...this.edges].filter(([, edge]) => edge.shown < edge.target).sort((a, b) => a[1].order - b[1].order);
     // Two or more words behind: catch up faster, still one after another.
     const behind = waiting.reduce((sum, [, edge]) => sum + edge.target - edge.shown, 0);

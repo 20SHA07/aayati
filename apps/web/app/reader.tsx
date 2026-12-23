@@ -47,6 +47,7 @@ import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
+import { movesByItself } from './jump-rule';
 import { useVowelCheck, wordRuns, type VowelReport } from './use-vowel-check';
 import { LetterReveal, WordGlide, letterEdge, type LetterMessage } from './letter-reveal';
 import { wordKeyAt } from './verse-keys';
@@ -815,7 +816,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     let last = -1;
     const tick = (time: number) => {
       if (last < 0) last = time;
-      const seconds = Math.min(0.1, Math.max(0, (time - last) / 1000)); last = time;
+      const seconds = Math.min(0.5, Math.max(0, (time - last) / 1000)); last = time;
       const frame = letterRevealRef.current.advance(seconds);
       const root = readerRef.current;
       if (root) {
@@ -864,15 +865,19 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers only touch refs
   }, [followedKeys, tentativeKeys, recitationPreviewKeys, letterHold, waitingWordKey, hintedKeys, hiddenLive, recitation]);
   // The reciter started reciting somewhere else, outside what the engine can
-  // follow from their place. Ask before moving there; reciting on from the old
-  // place is the answer "Stay".
+  // follow from their place. Beginning another surah moves there, with a way back
+  // (jump-rule.ts); anything else asks first, and reciting on from the old place
+  // is the answer "Stay".
   const [jumpPrompt, setJumpPrompt] = useState<{ here: number; start: number; heardKey: string; resumeKey: string } | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
+  const [movedNotice, setMovedNotice] = useState<{ heardKey: string; start: number; backKey: string } | null>(null);
+  const movingRef = useRef(false);
   const forcePlaceRef = useRef(false);
   const jumpDeclinedRef = useRef<number | null>(null);
   function dismissJump() {
     if (jumpTimerRef.current !== null) { window.clearTimeout(jumpTimerRef.current); jumpTimerRef.current = null; }
     setJumpPrompt((current) => (current === null ? current : null));
+    setMovedNotice((current) => (current === null ? current : null));
   }
   function stayHere() {
     // Remember the answer: the same place is not offered again this session.
@@ -881,20 +886,41 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   }
   function receiveJump({ here, start, completed }: { here: number; start: number; completed: number }) {
     voice.diagnostics.note('jump', { here, start, completed });
+    if (movingRef.current) return;
     if (jumpDeclinedRef.current !== null && Math.abs(start - jumpDeclinedRef.current) <= 40) return;
     // Resume after the last word heard there: the reciter carries on from it.
     const resumeKey = wordKeyAt(completed + 1) ?? wordKeyAt(start);
     const heardKey = wordKeyAt(start);
     if (!resumeKey || !heardKey) return;
-    if (jumpTimerRef.current !== null) window.clearTimeout(jumpTimerRef.current);
+    const backKey = wordKeyAt(here);
+    if (journalRef.current.isListening && voice.status === 'listening' && backKey
+      && movesByItself({ hereKey: backKey, heardKey, words: completed - start + 1, practicing: !!practiceRangeRef.current })) {
+      void moveTo(resumeKey).then((moved) => {
+        if (!moved) return;
+        setMovedNotice({ heardKey, start, backKey });
+        jumpTimerRef.current = window.setTimeout(dismissJump, 12000);
+      });
+      return;
+    }
+    dismissJump();
     jumpTimerRef.current = window.setTimeout(dismissJump, 20000);
     setJumpPrompt({ here, start, heardKey, resumeKey });
   }
-  async function moveToJump() {
-    const jump = jumpPrompt;
+  async function moveBack() {
+    const moved = movedNotice;
+    if (!moved) return;
+    // Starting again forgets earlier answers, so remember this one afterwards.
+    if (await moveTo(moved.backKey)) jumpDeclinedRef.current = moved.start;
+  }
+  /** Carries on reciting from `resumeKey`; false when that could not start. */
+  async function moveTo(resumeKey: string): Promise<boolean> {
+    if (movingRef.current) return false;
+    movingRef.current = true;
+    try { return await openPlace(resumeKey); } finally { movingRef.current = false; }
+  }
+  async function openPlace(resumeKey: string): Promise<boolean> {
     dismissJump();
-    if (!jump) return;
-    const [chapterId, verseId] = jump.resumeKey.split(':').map(Number);
+    const [chapterId, verseId] = resumeKey.split(':').map(Number);
     if (journalRef.current.isListening && voice.status === 'listening') {
       // Hot move: the reciter is still talking, so keep the microphone and
       // engine running. End the old session, then start a new one at the new
@@ -907,15 +933,16 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       sessionAttachedRef.current = false; explicitResumeRef.current = false;
       setAlignment(null); setConfirmedReviewKeys([]); setConfirmedPage(null); setHintedWordKeys([]);
       forcePlaceRef.current = true;
-      await startRecitation(jump.resumeKey);
-      return;
+      await startRecitation(resumeKey);
+      return journalRef.current.isListening;
     }
     // Opening the page ends this session; a new one starts at the word after the last one heard there.
     const loaded = await loadPage(findPage(surah(chapterId), ayah(verseId)), { chapterId, verseId });
-    if (!loaded) return;
+    if (!loaded) return false;
     forcePlaceRef.current = true;
-    setSelectedWordKey(jump.resumeKey);
+    setSelectedWordKey(resumeKey);
     armAutoStart();
+    return true;
   }
   function receiveLetters(message: LetterMessage) {
     if (!(preferences.letterReveal && preferences.followEngine && hiddenLive)) return;
@@ -1668,7 +1695,14 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
         const ahead = jumpPrompt.start - jumpPrompt.here;
         return <div className="reader-hold-bar reader-jump-prompt" role="alertdialog" aria-live="assertive" aria-label="Move to a different place?">
           <span><b>Move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place.' : 'It sounds like you started here, somewhere else in the Quran.'}</small></span>
-          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveToJump(); }}>Move here</button></span>
+          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey); }}>Move here</button></span>
+        </div>;
+      })() : null}
+      {movedNotice && recitation === 'live' ? (() => {
+        const [chapter, verse] = movedNotice.heardKey.split(':').map(Number);
+        return <div className="reader-hold-bar reader-jump-prompt" role="status" aria-live="polite">
+          <span><b>Moved to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}</b><small>You started reciting here. Your earlier place is saved.</small></span>
+          <span className="reader-jump-actions"><button type="button" onClick={() => { void moveBack(); }}>Go back</button></span>
         </div>;
       })() : null}
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X aria-hidden="true" size={16} /></button></div> : null}

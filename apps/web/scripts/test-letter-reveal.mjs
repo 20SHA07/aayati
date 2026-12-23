@@ -146,3 +146,23 @@ test('a stretched word slows down instead of stopping, and never finishes on its
   }
   assert.ok(before < 0.25 + 0.75 * 0.5, 'no more than half of what was not heard');
 });
+
+test('on a screen that stays slow the words keep up with the reciter', () => {
+  // Two words a second on 3 frames a second; counting only part of each frame left dozens of words blank.
+  const glide = new WordGlide(); let worst = 0;
+  for (let frame = 1; frame <= 3 * 30; frame += 1) {
+    const said = Math.floor(frame * 2 / 3);
+    if (said) glide.aim(`w${said}`, said, 1);
+    glide.step(1 / 3);
+    let behind = 0; for (let word = 1; word <= said; word += 1) if (glide.shown(`w${word}`) < 1) behind += 1;
+    worst = Math.max(worst, behind);
+  }
+  assert.ok(worst <= 2, `${worst} words behind`);
+});
+
+test('a long backlog is finished at once, and only the newest words sweep in', () => {
+  const glide = new WordGlide(); for (let word = 1; word <= 12; word += 1) glide.aim(`w${word}`, word, 1);
+  glide.step(1 / 60);
+  assert.equal(glide.shown('w7'), 1);
+  assert.ok(glide.shown('w8') <= 0.2 && glide.shown('w12') === 0);
+});
