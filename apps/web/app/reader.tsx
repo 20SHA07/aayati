@@ -1565,7 +1565,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
             {Array.from({ length: surfaceLineRows }, (_, index) => index + 1).map((lineNumber) => {
               const specialLine = surfaceSpecialLines.get(lineNumber);
               if (specialLine?.kind === 'surah-header') {
-                return <div className="mushaf-line mushaf-surah-header" data-line={lineNumber} key={`special-${lineNumber}`}><div className="surah-cartouche"><SurahOrnament /><b className="surah-glyph" role="img" aria-label={`سُورَةُ ${chapters[specialLine.chapterId - 1]?.name ?? ''}`}>{`surah${String(specialLine.chapterId).padStart(3, '0')}`}</b><SurahOrnament /></div></div>;
+                return <div className="mushaf-line mushaf-surah-header" data-line={lineNumber} key={`special-${lineNumber}`}><div className="surah-cartouche"><SurahOrnament /><b className="surah-glyph" role="img" aria-label={`سُورَةُ ${chapters[specialLine.chapterId - 1]?.name ?? ''}`}>{`surah${String(specialLine.chapterId).padStart(3, '0')} surah-icon`}</b><SurahOrnament /></div></div>;
               }
               if (specialLine?.kind === 'basmala') {
                 return <div className="mushaf-line mushaf-basmala" data-line={lineNumber} key={`special-${lineNumber}`}><span className="basmala-calligraphy" role="img" aria-label="بسم الله الرحمن الرحيم" /></div>;
