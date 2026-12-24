@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/glass_rim.dart';
+
 /// Bottom bar: Home · Plan · [raised Quran disc] · Memorize · Activity.
 /// The centre disc is an action (opens the reader), not a tab.
 class HifzTabBar extends StatelessWidget {
@@ -57,7 +59,7 @@ class HifzTabBar extends StatelessWidget {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Container(
+          GlassRim(radius: 999, child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLow,
@@ -79,7 +81,7 @@ class HifzTabBar extends StatelessWidget {
                 item(3, Icons.bar_chart_rounded, 'Activity'),
               ],
             ),
-          ),
+          )),
           Positioned(
             top: -14,
             child: Semantics(

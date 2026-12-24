@@ -174,3 +174,14 @@
   .app-root.app-root.app-root .reader-deck .mic-control.recording::before { animation: mic-breathe 1.4s ease-in-out infinite alternate; }
   @keyframes mic-breathe { from { opacity: .55; } to { opacity: 1; } }
 }
+
+/* A thicker, curved rim on whatever floats: lit corners and a soft glow just inside
+   the edge, so the pane reads as a lens of glass and not a flat card. */
+.app-root {
+  --lq-curve: inset 3px 3px .5px -3px rgb(255 255 255 / .6), inset -3px -3px .5px -3px rgb(255 255 255 / .45), inset 1px 1px 1px -.5px rgb(255 255 255 / .3), inset -1px -1px 1px -.5px rgb(255 255 255 / .22), inset 0 0 8px 3px rgb(255 255 255 / .08);
+}
+.app-root:is(.theme-light) {
+  --lq-curve: inset 3px 3px .5px -3px #fff, inset -3px -3px .5px -3px #fff, inset 1px 1px 1px -.5px #fff, inset -1px -1px 1px -.5px rgb(255 255 255 / .9), inset 0 0 8px 4px rgb(255 255 255 / .75), inset 0 -7px 10px -6px rgb(52 74 58 / .22);
+}
+.app-root.app-root.app-root.app-root :is(.home-tabbar, .reader-deck, .verse-quick, .app-toast, .reader-word-hold, .reader-hold-bar, .reader-finding-start, .reader-practice-strip, .reader-jump-prompt) { box-shadow: var(--lq-curve), var(--lq-shadow); }
+.app-root.app-root.app-root.app-root .reader-location-chip { box-shadow: var(--lq-curve); }

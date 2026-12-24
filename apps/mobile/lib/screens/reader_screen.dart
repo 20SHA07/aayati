@@ -13,6 +13,7 @@ import 'package:recitation_core/recitation_core.dart';
 import '../audio/word_audio.dart';
 import '../audio/voice_meter.dart';
 import '../capture.dart';
+import '../ui/glass_rim.dart';
 import '../widgets/voice_wave.dart';
 import '../practice/practice_sheet.dart';
 import '../practice/spot_bag.dart';
@@ -874,7 +875,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
         title: GestureDetector(
           onTap: _openNav,
-          child: Container(
+          child: GlassRim(radius: 8, child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(10, 3, 0, 3),
           decoration: BoxDecoration(
@@ -930,7 +931,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ]);
           },
           ),
-          ),
+          )),
         ),
         actions: [
           IconButton(
