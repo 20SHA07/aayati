@@ -7,21 +7,29 @@ import WebKit
 // and served to a web view by a small server inside the app. A real http address
 // on the phone itself gives the web app what it has on a computer: microphone,
 // saved voice files (Cache API) and the headers that allow several threads.
+// The voice model itself runs natively (VoiceModel.mm): /native/voice.
 
 struct WebAppView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> WebAppController { WebAppController() }
     func updateUIViewController(_ controller: WebAppController, context: Context) {}
 }
 
-/// Serves the packed files to this phone only.
+/// Serves the packed files, and the voice model, to this phone only.
 final class LocalServer {
     // A fixed port: saved settings and progress belong to this address.
     static let port: UInt16 = 47321
     private let root: URL
     private let queue = DispatchQueue(label: "app.aayati.server", attributes: .concurrent)
     private var listener: NWListener?
+    private let voice: VoiceModel
+    // One audio window at a time, ahead of other work: the reciter is waiting for it.
+    private let voiceQueue = DispatchQueue(label: "app.aayati.voice", qos: .userInteractive)
 
-    init(root: URL) { self.root = root.standardizedFileURL }
+    init(root: URL) {
+        self.root = root.standardizedFileURL
+        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        voice = VoiceModel(pack: root.path, cache: caches.appendingPathComponent("voice").path)
+    }
 
     private static let types: [String: String] = [
         "html": "text/html; charset=utf-8", "js": "text/javascript", "mjs": "text/javascript", "css": "text/css",
@@ -51,11 +59,16 @@ final class LocalServer {
     }
 
     private func read(_ connection: NWConnection, received: Data) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self] data, _, complete, error in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) { [weak self] data, _, complete, error in
             var all = received
             if let data { all.append(data) }
-            if all.range(of: Data("\r\n\r\n".utf8)) != nil {
-                self?.respond(connection, to: String(decoding: all, as: UTF8.self))
+            if let end = all.range(of: Data("\r\n\r\n".utf8)) {
+                let request = String(decoding: all[..<end.lowerBound], as: UTF8.self)
+                if request.hasPrefix("POST /native/voice ") {
+                    self?.readFeatures(connection, request: request, body: Data(all[end.upperBound...]))
+                } else {
+                    self?.respond(connection, to: request)
+                }
             } else if complete || error != nil || all.count > 64 * 1024 {
                 connection.cancel()
             } else {
@@ -64,12 +77,51 @@ final class LocalServer {
         }
     }
 
+    /// The sound features of one window, from this app's own page only.
+    private func readFeatures(_ connection: NWConnection, request: String, body: Data) {
+        let headers = request.components(separatedBy: "\r\n").dropFirst().map { $0.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) } }
+        func header(_ name: String) -> String? { headers.first { $0.count == 2 && $0[0].lowercased() == name }?[1] }
+        guard header("origin") == "http://127.0.0.1:\(Self.port)" else { return fail(connection, "403 Forbidden") }
+        // 80 values per 10 ms: 30 seconds is about 1 MB.
+        guard let length = Int(header("content-length") ?? ""), length > 0, length <= 2 << 20 else { return fail(connection, "413 Payload Too Large") }
+        receive(connection, body: body, length: length)
+    }
+
+    private func receive(_ connection: NWConnection, body: Data, length: Int) {
+        if body.count >= length {
+            voiceQueue.async { [weak self] in
+                guard let self else { return }
+                guard let scores = self.voice.run(body.prefix(length)) else { return self.fail(connection, "503 Service Unavailable") }
+                self.send(scores, type: "application/octet-stream", over: connection)
+            }
+            return
+        }
+        connection.receive(minimumIncompleteLength: 1, maximumLength: length - body.count) { [weak self] data, _, complete, error in
+            guard let data, !data.isEmpty else { if complete || error != nil { connection.cancel() }; return }
+            self?.receive(connection, body: body + data, length: length)
+        }
+    }
+
+    private func send(_ body: Data, type: String, over connection: NWConnection) {
+        let head = "HTTP/1.1 200 OK\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCross-Origin-Resource-Policy: same-origin\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+        connection.send(content: Data(head.utf8) + body, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
+    }
+
     private func respond(_ connection: NWConnection, to request: String) {
         let lines = request.components(separatedBy: "\r\n")
         let parts = lines.first?.split(separator: " ") ?? []
         guard parts.count >= 2, parts[0] == "GET" || parts[0] == "HEAD" else { return fail(connection, "405 Method Not Allowed") }
         var path = String(parts[1].split(separator: "?", maxSplits: 1).first ?? "/")
         path = path.removingPercentEncoding ?? path
+        if path == "/native/voice" {
+            // Loads the model the first time it is asked for.
+            voiceQueue.async { [weak self] in
+                guard let self else { return }
+                guard let report = self.voice.report(), let json = try? JSONSerialization.data(withJSONObject: report) else { return self.fail(connection, "503 Service Unavailable") }
+                self.send(json, type: "application/json", over: connection)
+            }
+            return
+        }
         if path == "/" { path = "/index.html" }
         let file = root.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
         var isDirectory: ObjCBool = false
@@ -135,6 +187,8 @@ final class WebAppController: UIViewController, WKUIDelegate, WKNavigationDelega
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
+        // Tells the web app that this app runs the voice model for it.
+        configuration.userContentController.addUserScript(WKUserScript(source: "window.aayatiApp = { voice: true };", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         web = WKWebView(frame: view.bounds, configuration: configuration)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.uiDelegate = self

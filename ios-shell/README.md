@@ -12,12 +12,21 @@ builds the web app, packs it (`scripts/bundle-web.mjs`) and uploads
 `aayati-unsigned-ipa`. Install with Sideloadly or AltStore; with a free Apple ID
 the install lasts 7 days.
 
+## Voice
+
+The word-by-word engine is the web app's own code. Only its audio model runs
+outside the web view, natively (`ios/App/App/VoiceModel.mm`, ONNX Runtime from
+Microsoft's NuGet package): faster than WebAssembly, and the web view never has
+to hold the model. The page sends sound features to `/native/voice` and gets
+letter probabilities back. If the runner cannot start, the browser engine is
+used. The build checks the runner against the browser's answer on the Mac.
+
 ## Check the pack on a computer
 
 ```sh
 npm run build
 node ios-shell/scripts/bundle-web.mjs
-node ios-shell/scripts/serve-bundle.mjs   # http://127.0.0.1:3112/
+node ios-shell/scripts/serve-bundle.mjs --native   # http://127.0.0.1:3112/
 ```
 
 ## Differences from the web app on a computer

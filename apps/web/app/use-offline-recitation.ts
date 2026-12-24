@@ -264,7 +264,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       worker.onmessage = ({ data }: MessageEvent<RuntimeMessage>) => { if (workerRef.current === worker) handleMessage(data); };
       worker.onerror = () => { if (workerRef.current === worker) fail('The voice engine could not run in this browser. Reload the pack or try a device with more available memory.'); };
       worker.onmessageerror = () => { if (workerRef.current === worker) fail('The voice engine returned an unreadable response. Please reload it.'); };
-      worker.postMessage({ type: 'load', ...(desktopMode ? { serverUrl: 'http://127.0.0.1:8765/' } : {}) });
+      worker.postMessage({ type: 'load', ...(desktopMode ? { serverUrl: 'http://127.0.0.1:8765/' } : (window as { aayatiApp?: { voice?: boolean } }).aayatiApp?.voice === true ? { native: true } : {}) });
       armWatchdog(desktopMode ? 15000 : 180000, desktopMode ? 'Start the desktop engine on this computer, then retry or switch to the browser engine.' : 'The voice engine took too long to load. Check your connection and available storage, then retry.');
       void navigator.storage?.persist?.().catch(() => false);
     } catch { fail('The voice engine could not be loaded. Please try again.'); }

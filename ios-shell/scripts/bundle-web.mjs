@@ -5,6 +5,8 @@ import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildHeadModel } from '../../apps/web/public/offline-recitation/follow/head-model.mjs';
+import { shortenEncoder } from '../../apps/web/public/offline-recitation/follow/short-encoder.mjs';
 
 const shell = join(dirname(fileURLToPath(import.meta.url)), '..');
 const root = join(shell, '..');
@@ -56,4 +58,17 @@ assertPulled(join(out, 'tafsir', TAFSIRS[0], '1.json'));
 if (existsSync(join(data, 'word-translations'))) cpSync(join(data, 'word-translations'), join(out, 'word-translations'), { recursive: true });
 
 for (const file of ['index.html', 'offline-recitation/models/encoder.onnx', 'offline-recitation/models/decoder.onnx', 'offline-recitation/models/joiner.onnx', 'offline-recitation/follow/ctc-head.bin']) assertPulled(join(out, file));
+// What the app's own model runner (VoiceModel.mm) needs beside the voice pack:
+// the byte edits the web app makes to the encoder in memory, and the head.
+const pack = join(out, 'offline-recitation');
+const original = readFileSync(join(pack, 'models/encoder.onnx'));
+const edited = new Uint8Array(original);
+if (!shortenEncoder(edited)) throw new Error('The encoder is not the shape short-encoder.mjs expects');
+const encoderEdits = [];
+for (let at = 0; at < edited.length; at += 1) if (edited[at] !== original[at]) encoderEdits.push([at, edited[at]]);
+const vocab = readFileSync(join(pack, 'models/tokens.txt'), 'utf8').split(/\r?\n/).filter(Boolean).length;
+const head = new Float32Array(new Uint8Array(readFileSync(join(pack, 'follow/ctc-head.bin'))).buffer);
+mkdirSync(join(out, 'native-voice'), { recursive: true });
+writeFileSync(join(out, 'native-voice/head.onnx'), buildHeadModel(head, vocab, (head.length - vocab) / vocab));
+writeFileSync(join(out, 'native-voice/native-voice.json'), JSON.stringify({ packVersion: JSON.parse(readFileSync(join(pack, 'model-manifest.json'), 'utf8')).packVersion, encoderEdits }));
 console.log('Packed the web app into', out);

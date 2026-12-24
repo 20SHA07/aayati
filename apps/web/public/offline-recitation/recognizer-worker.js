@@ -99,6 +99,7 @@ function send(message) { self.postMessage(message); }
 // per-frame output instead of transcribing phrases. It reuses the verified
 // encoder bytes of the loaded pack; its code and runtime live in follow/.
 let followAssets = null;      // { encoder, tokens }: verified bytes of the loaded pack
+let nativeVoice = null;       // the iPhone app runs the audio model itself: what it reported about it
 let followEngine = null;
 let followThreads = 1;
 let followLoading = null;
@@ -124,6 +125,16 @@ function ensureFollowEngine() {
   if (!followAssets) return Promise.reject(new Error('The follow engine needs the browser voice pack.'));
   followLoading ??= (async () => {
     const builtFrom = Date.now();
+    const loadReference = () => fetch(new URL('../quran-reference-v1.json', BASE).href).then(response => { if (!response.ok) throw new Error('Quran reference unavailable'); return response.json(); }).then(data => data.words);
+    const output = {
+      post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
+      diag: (event, data) => diag(event, data),
+    };
+    if (nativeVoice) {
+      const engine = await import(new URL('follow/follow-engine.mjs', BASE).href);
+      followEngine = await engine.createFollowEngine({ tokensText: new TextDecoder().decode(followAssets.tokens), nativeModel: runNativeModel, loadReference, ...output });
+      return followEngine;
+    }
     const [ort, engine, headResponse] = await Promise.all([
       import(new URL('follow/ort/ort.wasm.min.mjs', BASE).href),
       import(new URL('follow/follow-engine.mjs', BASE).href),
@@ -141,9 +152,7 @@ function ensureFollowEngine() {
     let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(8, Math.max(Math.floor(cores / 2), cores - 4))) : 1;
     const create = () => engine.createFollowEngine({
       ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head,
-      post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
-      diag: (event, data) => diag(event, data),
-      loadReference: () => fetch(new URL('../quran-reference-v1.json', BASE).href).then(response => { if (!response.ok) throw new Error('Quran reference unavailable'); return response.json(); }).then(data => data.words),
+      ...output, loadReference,
     });
     ort.env.wasm.numThreads = threads;
     try { followEngine = await create(); }
@@ -167,10 +176,11 @@ async function startFollow(session) {
     if (followExpected) engine.expect(followExpected);
     const queued = followPending; followPending = null;
     for (const samples of queued) engine.accept(samples);
-    diag('follow-ready', { threads: followThreads, isolated: self.crossOriginIsolated === true });
+    diag('follow-ready', nativeVoice ? { native: true, ...nativeVoice } : { threads: followThreads, isolated: self.crossOriginIsolated === true });
   } catch (error) {
     // Fall back to the classic recognizer for this session; nothing is lost.
     if (sessionId !== session) return;
+    if (nativeVoice) { followActive = false; followPending = null; freeStream(); send({ type: 'error', sessionId: session, message: 'The voice engine could not start. Please try again.' }); return; }
     const queued = followPending || []; followActive = false; followPending = null;
     diag('follow-unavailable', { message: String((error && error.message) || error) });
     for (const samples of queued) acceptAudio(samples);
@@ -414,6 +424,37 @@ async function loadDesktop(serverUrl) {
     if (signal.aborted) return;
     throw new Error('Start the desktop engine on this computer, then retry. You can also switch to the browser engine.');
   } finally { if (generation === currentGeneration) abortController = null; }
+}
+
+// The iPhone app (ios-shell) carries the audio model and runs it natively:
+// faster than WebAssembly, and the model is never held in the web view's
+// limited memory. The word following stays the same code as on the web.
+async function runNativeModel(features) {
+  const response = await fetch(new URL('/native/voice', BASE).href, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: features, cache: 'no-store' });
+  if (!response.ok) throw new Error('The voice engine stopped responding. Please restart recitation.');
+  return new Float32Array(await response.arrayBuffer());
+}
+/** @returns {Promise<boolean>} false when the app cannot run the model; the browser engine is used then */
+async function loadNative() {
+  if (recognizer) { send({ type: 'ready', packVersion: manifest?.packVersion }); return true; }
+  const currentGeneration = generation;
+  send({ type: 'progress', phase: 'loading', loaded: 0, total: 1 });
+  try {
+    const [status, tokens] = await Promise.all([fetch(new URL('/native/voice', BASE).href, { cache: 'no-store' }), fetch(new URL('models/tokens.txt', BASE).href)]);
+    if (!status.ok || !tokens.ok) return false;
+    const report = await status.json();
+    if (report.ready !== true || typeof report.packVersion !== 'string') return false;
+    const bytes = new Uint8Array(await tokens.arrayBuffer());
+    if (generation !== currentGeneration) return true;
+    nativeVoice = { threads: report.threads, runMs: report.runMs, loadMs: report.loadMs };
+    followAssets = { tokens: bytes }; followEngine = null; followLoading = null;
+    supportsHotwords = false; hybridDecoder = false; vad = null;
+    manifest = { packVersion: report.packVersion };
+    // Every session uses the follow engine; there is no phrase recognizer here.
+    recognizer = { handle: 1, free() {} };
+    send({ type: 'ready', packVersion: report.packVersion, saved: true, backend: 'native' });
+    return true;
+  } catch { return false; }
 }
 
 async function load() {
@@ -886,7 +927,7 @@ function acceptAudio(samples) {
 self.onmessage = async ({ data }) => {
   try {
     switch (data.type) {
-      case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else await load(); break;
+      case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else if (data.native !== true || !await loadNative()) await load(); break;
       // Build the follow engine (its audio model session and the Quran start
       // index, several seconds in all) before a session asks for it, so the
       // first words of a recitation are not spent waiting for it.
@@ -906,10 +947,10 @@ self.onmessage = async ({ data }) => {
         lastInferenceMs = 0;
         biasText = '';
         if (vad) vad.reset();
-        if (!vad) diag('vad-fallback', {});
+        if (!vad && !nativeVoice) diag('vad-fallback', {});
         if (followEngine) followEngine.cancel();
         followActive = false; followPending = null;
-        if (data.engine === 'follow' && followAssets) void startFollow(data.sessionId);
+        if ((data.engine === 'follow' || nativeVoice) && followAssets) void startFollow(data.sessionId);
         break;
       case 'expect':
         if (!sessionId || data.sessionId !== sessionId || !followActive) return;
@@ -940,7 +981,7 @@ self.onmessage = async ({ data }) => {
         if (data.sessionId !== sessionId || !recognizer) return;
         diag('endpoint', { reason: 'stop', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
         if (followActive && !followPending && followEngine) { await followEngine.finish(); followActive = false; }
-        else { followActive = false; followPending = null; decodePhrase(true); }
+        else { followActive = false; followPending = null; if (!nativeVoice) decodePhrase(true); }
         freeStream();
         send({ type: 'stopped', sessionId: data.sessionId });
         break;

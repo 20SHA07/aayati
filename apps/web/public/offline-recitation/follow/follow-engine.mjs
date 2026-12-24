@@ -36,15 +36,19 @@ export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds:
  * @param {Float32Array} deps.head CTC head: [vocab * dim] weights then [vocab] bias
  * @param {(message: object) => void} deps.post result messages
  * @param {(event: string, data: object) => void} deps.diag
+ * @param {(features: Float32Array) => Promise<Float32Array>} [deps.nativeModel] runs encoder and head outside the browser
+ *   (the iPhone app): [80 * frames] features in, [frames * vocab] log-probabilities out. `ort`, `encoder` and `head` are then unused.
  * @param {() => Promise<string[]>} [deps.loadReference] the whole Quran word list, for finding where a recitation starts
  */
-export async function createFollowEngine({ ort, encoder, tokensText, head, post, diag, loadReference }) {
+export async function createFollowEngine({ ort, encoder, tokensText, head, nativeModel, post, diag, loadReference }) {
   const { skeletons, wordStart } = parseTokens(tokensText);
   const vocabulary = createVocabulary(skeletons);
   const V = skeletons.length;
-  const D = (head.length - V) / V;
-  if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
-  diag('follow-encoder', { shortened: shortenEncoder(encoder) });
+  const D = nativeModel ? 0 : (head.length - V) / V;
+  if (!nativeModel) {
+    if (!Number.isInteger(D) || D < 1) throw new Error('The follow engine add-on does not match this voice pack.');
+    diag('follow-encoder', { shortened: shortenEncoder(encoder) });
+  }
   // Started before the audio model loads and built beside it (about 2 s): until it is ready the reader finds
   // the start from the plain reading, as the standard engine does.
   let finder = null;
@@ -53,10 +57,10 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
       .catch((error) => diag('follow-finder-unavailable', { message: String((error && error.message) || error) }));
   }
 
-  const session = await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+  const session = nativeModel ? null : await ort.InferenceSession.create(encoder, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   // The head runs in the runtime too (several threads); the plain sums below are the fallback.
   let headSession = null;
-  try { headSession = await ort.InferenceSession.create(buildHeadModel(head, V, D), { executionProviders: ['wasm'] }); }
+  if (!nativeModel) try { headSession = await ort.InferenceSession.create(buildHeadModel(head, V, D), { executionProviders: ['wasm'] }); }
   catch (error) { diag('follow-head-fallback', { message: String((error && error.message) || error) }); }
 
   const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
@@ -90,6 +94,11 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, post,
 
   async function logProbs(samples) {
     const { data, frames } = encoderInput(samples);
+    if (nativeModel) {
+      const lp = await nativeModel(data);
+      if (!lp.length || lp.length % V) throw new Error('The voice engine returned an unreadable answer. Please restart recitation.');
+      return { lp, frames: lp.length / V };
+    }
     const out = await session.run({ audio_signal: new ort.Tensor('float32', data, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]) });
     const tensor = out.outputs ?? Object.values(out)[0];
     const T = tensor.dims[2];

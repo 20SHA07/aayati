@@ -46,6 +46,21 @@ jobs:
           npm ci
           npx cap sync ios
 
+      - name: Fetch ONNX Runtime for the voice model
+        run: sh ios-shell/scripts/fetch-onnxruntime.sh
+
+      # The model runner the app uses, on this Mac: it must hear what the
+      # browser hears. Also shows how much faster it is.
+      - name: Check the voice model runner
+        working-directory: ios-shell
+        run: |
+          node scripts/voice-reference.mjs /tmp/voice 2
+          headers=$(dirname "$(find ios/App/Frameworks/onnxruntime.xcframework -name onnxruntime_c_api.h | head -1)")
+          library=$(find ios/App/Frameworks/mac -name 'libonnxruntime*.dylib' | head -1)
+          clang++ -std=c++17 -fobjc-arc -O2 -I "$headers" scripts/check-voice-model.mm ios/App/App/VoiceModel.mm \
+            "$library" -framework Foundation -o /tmp/check-voice-model
+          DYLD_LIBRARY_PATH=ios/App/Frameworks/mac /tmp/check-voice-model www-app /tmp/voice /tmp/voice-cache
+
       - name: Build iOS (unsigned release)
         working-directory: ios-shell
         run: |
