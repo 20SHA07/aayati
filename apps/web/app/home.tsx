@@ -5,6 +5,8 @@ import { ChevronRight, Leaf, Mic2, Moon, Play, Plus, RotateCcw, Settings, Sun } 
 import { chapters, type ArabicChapter } from './data';
 import { juzProgress, weekOf } from './home-progress';
 import { BrandMark, GoalRing } from './ui';
+import { VerseWave } from './verse-wave';
+import { wordsOf } from './verse-wave-shape';
 import type { HomeTab, ManualSession } from './app-model';
 import { getGoalProgress, getProgressStats, parseWordKey, type RecitationSession } from './recitation-sessions';
 import type { SavedGoal } from './home-pages';
@@ -74,11 +76,16 @@ function ContinueCard(props: HomePageProps) {
     }).catch(() => { /* The card still works without the verse. */ });
     return () => { cancelled = true; };
   }, [chapter.id, verseId]);
+  // Words before the one to resume at are done; the last word heard is done too.
+  const position = parseWordKey(lastKey)?.position ?? 0;
+  const said = resumable ? position - 1 : latest ? position : 0;
+  const wave = verse.key === verseKey ? wordsOf(verse.text).map((text, index) => ({ text, state: index < said ? 'said' as const : resumable && index === said ? 'now' as const : 'ahead' as const })) : [];
   const openAt = (recite: boolean) => props.onReaderAt ? props.onReaderAt(chapter.id, verseId, recite) : props.onReader();
   return (
     <section className="continue-card" aria-label={resumable ? 'Resume recitation' : 'Continue reading'}>
       <button className="continue-place" type="button" onClick={() => openAt(false)} aria-label={`Read ${chapter.transliteration}, verse ${verseId}`}>
         <span className="continue-ayah" dir="rtl" lang="ar" aria-hidden="true">{verse.key === verseKey ? verse.text : ''}</span>
+        <span className="continue-wave"><VerseWave words={wave} /></span>
         <span className="continue-name"><b>{chapter.transliteration}</b><small>Verse {verseId} of {chapter.total_verses}</small></span>
       </button>
       {resumable
