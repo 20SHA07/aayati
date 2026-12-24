@@ -319,6 +319,7 @@
 					CoreML,
 					"-lc++",
 					"-lsqlite3",
+					"-lz",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.aayati.shelltrial;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/App-Bridging-Header.h";
@@ -348,6 +349,7 @@
 					CoreML,
 					"-lc++",
 					"-lsqlite3",
+					"-lz",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.aayati.shelltrial;
 				SWIFT_OBJC_BRIDGING_HEADER = "App/App-Bridging-Header.h";
