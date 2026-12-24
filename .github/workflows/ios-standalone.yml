@@ -59,6 +59,8 @@ jobs:
           library=$(find ios/App/Frameworks/mac -name 'libonnxruntime*.dylib' | head -1)
           clang++ -std=c++17 -fobjc-arc -O2 -I "$headers" scripts/check-voice-model.mm ios/App/App/VoiceModel.mm \
             "$library" -framework Foundation -o /tmp/check-voice-model
+          # The program asks for the library by its versioned name.
+          [ -e ios/App/Frameworks/mac/libonnxruntime.1.dylib ] || cp "$library" ios/App/Frameworks/mac/libonnxruntime.1.dylib
           DYLD_LIBRARY_PATH=ios/App/Frameworks/mac /tmp/check-voice-model www-app /tmp/voice /tmp/voice-cache
 
       - name: Build iOS (unsigned release)
