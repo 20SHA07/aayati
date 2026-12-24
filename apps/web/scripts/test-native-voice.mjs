@@ -23,7 +23,7 @@ function worker(answer) {
 
 test('the app runs the model: ready without fetching the browser model', async () => {
   const { messages, asked, send } = worker((path) => (path === '/native/voice' ? Response.json({ ready: true, packVersion: 'pack-1', threads: 2, runMs: 40, loadMs: 900 }) : new Response(tokensText)));
-  await send({ type: 'load', native: true });
+  await send({ type: 'load', native: true, engine: 'follow' });   // as the page asks
   const ready = messages.find((message) => message.type === 'ready');
   assert.deepEqual([ready.packVersion, ready.saved, ready.backend], ['pack-1', true, 'native']);
   assert.deepEqual(asked.sort(), ['/native/voice', '/offline-recitation/models/tokens.txt']);

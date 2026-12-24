@@ -27,6 +27,7 @@ test('the dev server sends the same two headers', () => {
 
 test('the voice worker only uses threads after checking they can start', () => {
   const text = read('public/offline-recitation/recognizer-worker.js');
-  assert.ok(text.includes('crossOriginIsolated === true && await threadWorkersStart()'));
+  assert.ok(text.includes('crossOriginIsolated === true ? threadWorkersStart() : false'));
+  assert.ok(text.includes('threaded ? Math.max('), 'the check decides the thread count');
   assert.ok(text.includes('ort.env.wasm.numThreads = 1;'), 'a one-thread fallback exists');
 });

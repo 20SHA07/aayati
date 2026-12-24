@@ -83,7 +83,16 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   const [cacheWarning, setCacheWarning] = useState<string | null>(null);
   const [packUpdate, setPackUpdate] = useState(false);
   const [savedPack, setSavedPack] = useState<{ version: string } | null>(null);
-  const [micLevel, setMicLevel] = useState(0);
+  // The worker was loaded with the word-by-word engine alone.
+  const followOnlyRef = useRef(false);
+  // The loudness changes many times a second and only moves the ring round the
+  // microphone, so it goes straight to that button instead of through a render.
+  const micButtonRef = useRef<HTMLButtonElement | null>(null);
+  const showLevel = useCallback((level: number) => {
+    const value = (Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 0).toFixed(2);
+    const button = micButtonRef.current;
+    if (button && button.style.getPropertyValue('--mic-level') !== value) button.style.setProperty('--mic-level', value);
+  }, []);
   const [elapsed, setElapsed] = useState(0);
   const [transcript, setTranscript] = useState('');
   const [inputKind, setInputKind] = useState<'microphone' | 'sample'>('microphone');
@@ -134,8 +143,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     const context = contextRef.current; contextRef.current = null; preparedAudioRef.current = null;
     if (context) { context.onstatechange = null; if (context.state !== 'closed') void context.close().catch(() => undefined); }
     voiceMeter.reset();
-    if (mountedRef.current) setMicLevel(0);
-  }, [stopInput]);
+    showLevel(0);
+  }, [showLevel, stopInput]);
   const clearWatchdog = useCallback(() => {
     if (watchdogRef.current) clearTimeout(watchdogRef.current);
     watchdogRef.current = null;
@@ -266,7 +275,9 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       worker.onmessage = ({ data }: MessageEvent<RuntimeMessage>) => { if (workerRef.current === worker) handleMessage(data); };
       worker.onerror = () => { if (workerRef.current === worker) fail('The voice engine could not run in this browser. Reload the pack or try a device with more available memory.'); };
       worker.onmessageerror = () => { if (workerRef.current === worker) fail('The voice engine returned an unreadable response. Please reload it.'); };
-      worker.postMessage({ type: 'load', ...(desktopMode ? { serverUrl: 'http://127.0.0.1:8765/' } : (window as { aayatiApp?: { voice?: boolean } }).aayatiApp?.voice === true ? { native: true } : {}) });
+      const native = (window as { aayatiApp?: { voice?: boolean } }).aayatiApp?.voice === true;
+      worker.postMessage({ type: 'load', ...(desktopMode ? { serverUrl: 'http://127.0.0.1:8765/' } : optionsRef.current.followEngine === true ? { engine: 'follow' } : {}), ...(!desktopMode && native ? { native: true } : {}) });
+      followOnlyRef.current = !desktopMode && optionsRef.current.followEngine === true;
       armWatchdog(desktopMode ? 15000 : 180000, desktopMode ? 'Start the desktop engine on this computer, then retry or switch to the browser engine.' : 'The voice engine took too long to load. Check your connection and available storage, then retry.');
       void navigator.storage?.persist?.().catch(() => false);
     } catch { fail('The voice engine could not be loaded. Please try again.'); }
@@ -335,7 +346,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
         fail(kind === 'sample' ? 'This device could not keep up with the sample. Close other apps and try again.' : 'This device could not keep up with live recognition. The microphone has stopped. Close other apps and try again.');
         return;
       }
-      if (mountedRef.current) setMicLevel(Number.isFinite(data.level) ? Math.max(0, Math.min(1, data.level)) : 0);
+      showLevel(data.level);
       recordingRef.current?.recorder.addPcm(samples);
       voiceMeter.push(samples);
       if (diagnosticsRef.current.active) {
@@ -634,9 +645,11 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
   // ready (not when recitation starts), so the first words are already followed.
   const followWanted = options.followEngine === true;
   useEffect(() => {
+    // Loaded for the word-by-word engine alone, and it was switched off: load again with the standard one.
+    if (status === 'ready' && !followWanted && followOnlyRef.current) { cancel(); return; }
     if (status === 'ready' && followWanted && !desktopMode) workerRef.current?.postMessage({ type: 'warm', engine: 'follow' });
-  }, [status, followWanted, desktopMode]);
+  }, [status, followWanted, desktopMode, cancel]);
   const useDesktopEngine = useCallback(() => { cancel(); setDesktopMode(true); setCacheWarning(null); }, [cancel]);
   const useBrowserEngine = useCallback(() => { cancel(); setDesktopMode(false); setCacheWarning(null); }, [cancel]);
-  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micLevel, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect, queuedSamples };
+  return { desktopMode, desktopAvailable, useDesktopEngine, useBrowserEngine, status, progress, error, cacheWarning, micButtonRef, elapsed, transcript, inputKind, load, prepareAudio, start, reseat, startSample, stop, cancel, removePack, diagnostics, recording, savedPack, packUpdate, sendBias, sendExpect, queuedSamples };
 }
