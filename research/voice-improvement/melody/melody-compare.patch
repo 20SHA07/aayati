@@ -1,0 +1,583 @@
+From 2305661b82c182bd66ce43598fbea49342b5bf40 Mon Sep 17 00:00:00 2001
+From: Shahad Mohamed Rikas <170943064+20SHA07@users.noreply.github.com>
+Date: Sun, 22 Nov 2026 16:12:11 +0400
+Subject: [PATCH] Tajweed drill: see your melody against the qari's
+
+After recording an attempt, "See the melody" draws the pitch of the
+recording over the qari's clip of the same word. Pitch is a YIN tracker
+on 10 ms hops, in semitones around each speaker's median (register- and
+octave-free), stretched end to end so pace does not matter. It runs on
+audio already in memory; the recording still never leaves the device.
+
+There is deliberately no score: on the benchmark fixtures two expert
+qaris' contours for the same ayah correlate no better than unrelated
+ayahs, so murattal melody is per-qari style and a number would mark a
+perfect Husary-style reading as wrong against Alafasy. The caption says
+it is pitch shape only, to follow the chosen qari.
+
+Surah-file packs show a note instead of decoding a whole surah.
+
+Also fixes word audio for packs with protocol-relative urls (husary):
+"https://verses.quran.com/" + "//mirrors..." produced a 404 url; urls
+now resolve against the base.
+
+Tests: new test-melody (pitch accuracy, silence, register/pace
+invariance, too little pitch) in test:practice; drill tests cover the
+overlay, gaps for silence, no score text, and the two notes; word-audio
+covers protocol-relative urls. typecheck, lint and npm test pass.
+Checked in the browser: decode under cross-origin isolation, overlay
+renders, no console errors.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ apps/web/app/melody.ts                  | 176 ++++++++++++++++++++++++
+ apps/web/app/reader-tajweed-drill.css   |  10 ++
+ apps/web/app/reader-tajweed-drill.tsx   |  69 +++++++++-
+ apps/web/app/use-word-audio.ts          |   5 +-
+ apps/web/package.json                   |   2 +-
+ apps/web/scripts/test-melody.mjs        |  66 +++++++++
+ apps/web/scripts/test-tajweed-drill.mjs |  54 +++++++-
+ apps/web/scripts/test-word-audio.mjs    |  11 ++
+ 8 files changed, 385 insertions(+), 8 deletions(-)
+ create mode 100644 apps/web/app/melody.ts
+ create mode 100644 apps/web/scripts/test-melody.mjs
+
+diff --git a/apps/web/app/melody.ts b/apps/web/app/melody.ts
+new file mode 100644
+index 0000000..11cad17
+--- /dev/null
++++ b/apps/web/app/melody.ts
+@@ -0,0 +1,176 @@
++// Melody comparison for the tajweed drill: the pitch shape of the learner's
++// recorded word against the qari's clip of the same word.
++//
++// Pitch comes from a YIN estimator on 10 ms hops, converted to semitones
++// around each speaker's own median so a different voice register (or octave)
++// does not shift the line. Each contour is stretched over the same width, so
++// a slower or faster word still lines up end to end.
++//
++// Deliberately no score. Measured on the benchmark fixtures (2026-11-22), two
++// expert qaris' contours for the same ayah are as far apart as unrelated
++// ayahs (shape correlation about 0): murattal melody is each qari's own
++// style, so a similarity number would mark a perfect Husary-style recitation
++// as "wrong" against Alafasy. The overlay only shows the shape to copy for
++// the chosen qari. It says nothing about pronunciation or tajweed rules.
++//
++// Everything runs on audio already in memory: the learner's recording never
++// leaves the device, and the qari's clip is the same file "Play word" streams.
++
++export type MelodyOverlay = {
++  /** Both contours resampled to the same number of points for drawing, in
++   * semitones around each speaker's median; null where no pitch was heard. */
++  qari: (number | null)[];
++  learner: (number | null)[];
++};
++
++const TARGET_RATE = 16000;
++const HOP_SECONDS = 0.01;
++const FRAME_SECONDS = 0.04;
++const MIN_HZ = 70;
++const MAX_HZ = 500;
++const YIN_THRESHOLD = 0.15;
++/** Frames quieter than this share of the loudest frame are treated as silence. */
++const ENERGY_GATE = 0.1;
++/** At least this many voiced 10 ms frames are needed to draw a shape. */
++const MIN_VOICED_FRAMES = 15;
++const DRAW_POINTS = 100;
++
++function downsample(samples: Float32Array, sampleRate: number): { data: Float32Array; rate: number } {
++  const factor = Math.max(1, Math.floor(sampleRate / TARGET_RATE));
++  if (factor === 1) return { data: samples, rate: sampleRate };
++  const data = new Float32Array(Math.floor(samples.length / factor));
++  for (let i = 0; i < data.length; i++) {
++    let sum = 0;
++    for (let j = 0; j < factor; j++) sum += samples[i * factor + j];
++    data[i] = sum / factor;
++  }
++  return { data, rate: sampleRate / factor };
++}
++
++/** Fundamental frequency in Hz per 10 ms hop, or null where the frame is
++ * silent or has no clear periodicity. */
++export function pitchTrack(samples: Float32Array, sampleRate: number): (number | null)[] {
++  const { data, rate } = downsample(samples, sampleRate);
++  const hop = Math.max(1, Math.round(rate * HOP_SECONDS));
++  const width = Math.round(rate * FRAME_SECONDS);
++  const tauMin = Math.max(2, Math.floor(rate / MAX_HZ));
++  const tauMax = Math.ceil(rate / MIN_HZ);
++  const starts: number[] = [];
++  for (let start = 0; start + width + tauMax <= data.length; start += hop) starts.push(start);
++  const energy = starts.map((start) => {
++    let sum = 0;
++    for (let i = start; i < start + width; i++) sum += data[i] * data[i];
++    return Math.sqrt(sum / width);
++  });
++  const loudest = Math.max(0, ...energy);
++  const diff = new Float64Array(tauMax + 1);
++  return starts.map((start, frame) => {
++    if (!(energy[frame] >= loudest * ENERGY_GATE && energy[frame] > 1e-3)) return null;
++    diff.fill(0);
++    for (let tau = 1; tau <= tauMax; tau++) {
++      let sum = 0;
++      for (let i = start; i < start + width; i++) {
++        const d = data[i] - data[i + tau];
++        sum += d * d;
++      }
++      diff[tau] = sum;
++    }
++    // Cumulative mean normalised difference (YIN step 3).
++    let running = 0;
++    const cmnd = new Float64Array(tauMax + 1);
++    cmnd[0] = 1;
++    for (let tau = 1; tau <= tauMax; tau++) {
++      running += diff[tau];
++      cmnd[tau] = running > 0 ? diff[tau] * tau / running : 1;
++    }
++    for (let tau = tauMin; tau < tauMax; tau++) {
++      if (cmnd[tau] < YIN_THRESHOLD) {
++        while (tau + 1 < tauMax && cmnd[tau + 1] < cmnd[tau]) tau++;
++        const a = cmnd[tau - 1], b = cmnd[tau], c = cmnd[tau + 1];
++        const denominator = a - 2 * b + c;
++        const shift = denominator !== 0 ? Math.max(-1, Math.min(1, (a - c) / (2 * denominator))) : 0;
++        return rate / (tau + shift);
++      }
++    }
++    return null;
++  });
++}
++
++function median(values: number[]): number {
++  const sorted = [...values].sort((a, b) => a - b);
++  const mid = sorted.length >> 1;
++  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
++}
++
++/** Semitones around the speaker's median, with single-frame octave slips
++ * folded back and a 5-frame median smooth. Leading/trailing silence trimmed. */
++export function semitoneContour(hz: (number | null)[]): (number | null)[] {
++  const voiced = hz.filter((value): value is number => value != null);
++  if (!voiced.length) return [];
++  const reference = median(voiced);
++  const raw = hz.map((value) => (value == null ? null : 12 * Math.log2(value / reference)));
++  const smoothed = raw.map((value, index) => {
++    if (value == null) return null;
++    const near = raw.slice(Math.max(0, index - 2), index + 3).filter((v): v is number => v != null);
++    const local = median(near);
++    const folded = Math.abs(value - local) > 9 ? value - 12 * Math.round((value - local) / 12) : value;
++    return folded;
++  });
++  const out = smoothed.map((value, index) => {
++    if (value == null) return null;
++    return median(smoothed.slice(Math.max(0, index - 2), index + 3).filter((v): v is number => v != null));
++  });
++  let first = 0, last = out.length - 1;
++  while (first <= last && out[first] == null) first++;
++  while (last >= first && out[last] == null) last--;
++  return out.slice(first, last + 1);
++}
++
++function resample(values: (number | null)[], points: number): (number | null)[] {
++  if (!values.length) return [];
++  return Array.from({ length: points }, (_, i) => values[Math.min(values.length - 1, Math.round(i * (values.length - 1) / Math.max(1, points - 1)))]);
++}
++
++/** Contours ready to overlay; null when either has too little pitched
++ * audio to show a shape. */
++export function overlayContours(qari: (number | null)[], learner: (number | null)[]): MelodyOverlay | null {
++  const voiced = (values: (number | null)[]) => values.filter((v) => v != null).length;
++  if (voiced(qari) < MIN_VOICED_FRAMES || voiced(learner) < MIN_VOICED_FRAMES) return null;
++  return { qari: resample(qari, DRAW_POINTS), learner: resample(learner, DRAW_POINTS) };
++}
++
++export function melodyOverlay(qari: { samples: Float32Array; sampleRate: number }, learner: { samples: Float32Array; sampleRate: number }): MelodyOverlay | null {
++  return overlayContours(semitoneContour(pitchTrack(qari.samples, qari.sampleRate)), semitoneContour(pitchTrack(learner.samples, learner.sampleRate)));
++}
++
++async function decode(bytes: ArrayBuffer): Promise<{ samples: Float32Array; sampleRate: number }> {
++  const context = new OfflineAudioContext(1, 1, 44100);
++  const buffer = await context.decodeAudioData(bytes);
++  const samples = new Float32Array(buffer.length);
++  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
++    const data = buffer.getChannelData(channel);
++    for (let i = 0; i < data.length; i++) samples[i] += data[i] / buffer.numberOfChannels;
++  }
++  return { samples, sampleRate: buffer.sampleRate };
++}
++
++/** Browser glue: decodes the learner's in-memory recording and the qari's
++ * clip of the word (`window` in seconds inside the qari file) and returns
++ * both pitch contours. Null when either has no clear pitch. */
++export async function wordMelodyOverlay({ learnerUrl, qariUrl, window }: {
++  learnerUrl: string;
++  qariUrl: string;
++  window: { startSeconds: number; endSeconds: number };
++}): Promise<MelodyOverlay | null> {
++  const [learnerBytes, qariBytes] = await Promise.all([
++    fetch(learnerUrl).then((response) => response.arrayBuffer()),
++    fetch(qariUrl, { mode: 'cors' }).then((response) => {
++      if (!response.ok) throw new Error(`qari audio ${response.status}`);
++      return response.arrayBuffer();
++    }),
++  ]);
++  const [learner, qariFull] = await Promise.all([decode(learnerBytes), decode(qariBytes)]);
++  const from = Math.max(0, Math.floor(window.startSeconds * qariFull.sampleRate));
++  const to = Math.min(qariFull.samples.length, Math.ceil(window.endSeconds * qariFull.sampleRate));
++  return melodyOverlay({ samples: qariFull.samples.subarray(from, to), sampleRate: qariFull.sampleRate }, learner);
++}
+diff --git a/apps/web/app/reader-tajweed-drill.css b/apps/web/app/reader-tajweed-drill.css
+index 499fc0c..cf0428a 100644
+--- a/apps/web/app/reader-tajweed-drill.css
++++ b/apps/web/app/reader-tajweed-drill.css
+@@ -5,6 +5,16 @@
+ .tajweed-drill-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+ .tajweed-drill-controls .secondary-action { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; border-radius: var(--r-sm); font-size: 12px; }
+ .tajweed-drill-verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++.tajweed-melody { margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
++.tajweed-melody svg { display: block; width: 100%; height: 96px; }
++.tajweed-melody path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
++.tajweed-melody-qari { stroke: var(--accent); }
++.tajweed-melody-mine { stroke: var(--text-2); stroke-dasharray: 5 4; }
++.tajweed-melody figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
++.tajweed-melody-key { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
++.tajweed-melody-key::before { content: ''; width: 16px; border-top: 2.5px solid var(--accent); }
++.tajweed-melody-key-mine::before { border-top: 2.5px dashed var(--text-2); }
++.tajweed-melody-note { flex-basis: 100%; }
+ 
+ .recitation-mode-options { display: grid; gap: 8px; margin: 12px 0; }
+ .recitation-mode-option { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--text); text-align: start; }
+diff --git a/apps/web/app/reader-tajweed-drill.tsx b/apps/web/app/reader-tajweed-drill.tsx
+index 481aeea..5de17d7 100644
+--- a/apps/web/app/reader-tajweed-drill.tsx
++++ b/apps/web/app/reader-tajweed-drill.tsx
+@@ -6,8 +6,11 @@
+ // The recording stays in memory (Blob + object URL) and is discarded on the
+ // next word, on close, on unmount and when the tab is hidden — it is never
+ // persisted, uploaded, or handed to any session/recording store.
++// "See the melody" draws the recording's pitch over the qari's clip of the
++// word (melody.ts). It is analysed in memory and, like the recording, never
++// leaves the device; there is deliberately no score (see melody.ts).
+ import { useCallback, useEffect, useRef, useState } from 'react';
+-import { AudioLines, Mic, Play, Square, Volume2 } from 'lucide-react';
++import { Activity, AudioLines, Mic, Play, Square, Volume2 } from 'lucide-react';
+ import { VERSE_WORD_COUNTS } from '@hifz/recitation-core';
+ import { Sheet } from './ui';
+ import { TAJWEED_COLORS, TAJWEED_LEGEND, loadTajweedWords, parseTajweed } from './tajweed';
+@@ -19,9 +22,48 @@ import {
+   appendTajweedDrillId, drawTajweedDrillId, loadTajweedQuizState,
+   saveTajweedDrillScores, type TajweedQuizState,
+ } from './tajweed-quiz-store';
+-import { fetchSegmentCatalog, resolveSegmentReciter, useWordAudio, type SegmentCatalog } from './use-word-audio';
++import { fetchSegmentCatalog, resolveAyahAudio, resolveSegmentReciter, useWordAudio, wordWindow, type SegmentCatalog } from './use-word-audio';
++import { wordMelodyOverlay, type MelodyOverlay } from './melody';
+ import type { Preferences } from './app-model';
+ 
++type MelodyState = { url: string; status: 'loading' | 'ready' | 'unclear' | 'unavailable' | 'error'; overlay?: MelodyOverlay };
++
++/** One SVG path per run of heard pitch, so silences show as gaps. */
++function contourPath(values: (number | null)[], low: number, high: number): string {
++  const span = Math.max(1, high - low);
++  let path = '';
++  let open = false;
++  values.forEach((value, index) => {
++    if (value == null) { open = false; return; }
++    const x = (index / Math.max(1, values.length - 1)) * 100;
++    const y = 36 - ((value - low) / span) * 32;
++    path += `${open ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `;
++    open = true;
++  });
++  return path.trim();
++}
++
++function melodyPanel(melody: MelodyState, reciter: string) {
++  if (melody.status === 'loading') return <p className="practice-note" role="status">Reading the pitch…</p>;
++  if (melody.status === 'unavailable') return <p className="practice-note" role="status">The melody needs word timings for {reciter}, which aren&apos;t available.</p>;
++  if (melody.status === 'unclear') return <p className="practice-note" role="status">No clear pitch was heard. Try again a little louder or closer to the microphone.</p>;
++  if (melody.status === 'error' || !melody.overlay) return <p className="practice-note" role="status">The melody couldn&apos;t be loaded. Check your connection and try again.</p>;
++  const values = [...melody.overlay.qari, ...melody.overlay.learner].filter((value): value is number => value != null);
++  const low = Math.min(...values) - 1;
++  const high = Math.max(...values) + 1;
++  return <figure className="tajweed-melody">
++    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={`Pitch of your recording against ${reciter}`}>
++      <path className="tajweed-melody-qari" d={contourPath(melody.overlay.qari, low, high)} />
++      <path className="tajweed-melody-mine" d={contourPath(melody.overlay.learner, low, high)} />
++    </svg>
++    <figcaption>
++      <span className="tajweed-melody-key tajweed-melody-key-qari">{reciter}</span>
++      <span className="tajweed-melody-key tajweed-melody-key-mine">You</span>
++      <span className="tajweed-melody-note">Pitch shape only, not a grade. Every qari has their own melody; use this to follow {reciter}&apos;s.</span>
++    </figcaption>
++  </figure>;
++}
++
+ const FALLBACK_RECITER = 'Mishari Al-Afasy';
+ const RULE_NAMES = new Map(TAJWEED_LEGEND.map((entry) => [entry.rule, entry.name]));
+ const RULE_NOTES = new Map(TAJWEED_LEGEND.map((entry) => [entry.rule, entry.note]));
+@@ -57,6 +99,7 @@ export function TajweedDrillSheet({
+   const [recordingState, setRecordingState] = useState<'idle' | 'recording' | 'unavailable' | 'denied'>(
+     () => (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia ? 'unavailable' : 'idle'));
+   const [mineUrl, setMineUrl] = useState<string | null>(null);
++  const [melody, setMelody] = useState<MelodyState | null>(null);
+   const seedIndexRef = useRef(0);
+   const streamRef = useRef<MediaStream | null>(null);
+   const recorderRef = useRef<MediaRecorder | null>(null);
+@@ -96,6 +139,7 @@ export function TajweedDrillSheet({
+     streamRef.current?.getTracks().forEach((track) => track.stop());
+     streamRef.current = null;
+     releaseMineAudio();
++    setMelody(null);
+     setMineUrl((current) => {
+       if (current) URL.revokeObjectURL(current);
+       return null;
+@@ -228,6 +272,25 @@ export function TajweedDrillSheet({
+     playMine();
+   }
+ 
++  async function showMelody() {
++    if (!word || !mineUrl) return;
++    const url = mineUrl;
++    const target = word;
++    // A result only lands if the same recording is still the current one.
++    const settle = (next: MelodyState) => { if (mountedRef.current) setMelody((current) => (current?.url === url ? next : current)); };
++    setMelody({ url, status: 'loading' });
++    try {
++      const resolved = await resolveAyahAudio(reciter, target.chapterId, target.verseId, segmentCatalog);
++      // Surah-file packs would mean decoding a whole surah for one word.
++      const clip = resolved.ayah && resolved.ayah.startMs == null ? wordWindow(resolved.ayah, target.position) : null;
++      if (!clip) { settle({ url, status: 'unavailable' }); return; }
++      const overlay = await wordMelodyOverlay({ learnerUrl: url, qariUrl: resolved.url, window: clip });
++      settle(overlay ? { url, status: 'ready', overlay } : { url, status: 'unclear' });
++    } catch {
++      settle({ url, status: 'error' });
++    }
++  }
++
+   function playMine() {
+     if (!mineUrl) return;
+     releaseMineAudio();
+@@ -302,7 +365,9 @@ export function TajweedDrillSheet({
+           ) : null}
+           {mineUrl ? <button type="button" className="secondary-action" onClick={playMine}><Play size={16} />Play mine</button> : null}
+           {mineUrl ? <button type="button" className="secondary-action" onClick={() => void compare()}>Compare</button> : null}
++          {mineUrl ? <button type="button" className="secondary-action" onClick={() => void showMelody()}><Activity size={16} />See the melody</button> : null}
+         </div>
++        {melody && melody.url === mineUrl ? melodyPanel(melody, reciter) : null}
+         {recordingState === 'unavailable' ? <p className="practice-note" role="status">Recording isn&apos;t available in this browser.</p> : null}
+         {recordingState === 'denied' ? <p className="practice-note" role="status">Microphone permission was denied.</p> : null}
+         <div className="tajweed-drill-verdict">
+diff --git a/apps/web/app/use-word-audio.ts b/apps/web/app/use-word-audio.ts
+index 0003ffe..c470603 100644
+--- a/apps/web/app/use-word-audio.ts
++++ b/apps/web/app/use-word-audio.ts
+@@ -90,7 +90,10 @@ export async function resolveAyahAudio(reciter: string, chapterId: number, verse
+   const resolved = resolveSegmentReciter(reciter, catalog);
+   const pack = resolved ? await loadSegments(resolved.slug) : null;
+   const ayah = pack?.ayahs[`${chapterId}:${verseId}`];
+-  if (pack && ayah) return { url: `${pack.audioBase}${ayah.url}`, startMs: ayah.startMs, endMs: ayah.endMs, ayah };
++  // Resolve against the base rather than concatenating: some packs (husary)
++  // store protocol-relative urls ("//mirrors…"), which string concatenation
++  // turned into "https://verses.quran.com///mirrors…" (404).
++  if (pack && ayah) return { url: new URL(ayah.url, pack.audioBase).href, startMs: ayah.startMs, endMs: ayah.endMs, ayah };
+   if (!ayah && isPracticeReciter(reciter)) return { url: recitationAudioUrl(chapterId, verseId, reciter) };
+   throw new Error('no audio for reciter');
+ }
+diff --git a/apps/web/package.json b/apps/web/package.json
+index 4485341..55f1907 100644
+--- a/apps/web/package.json
++++ b/apps/web/package.json
+@@ -20,7 +20,7 @@
+     "test:recitation": "node scripts/test-recitation-audio.mjs && node --experimental-strip-types scripts/test-recitation-protocol.mjs && node --experimental-strip-types --test scripts/test-recitation-capture.mjs scripts/test-recitation-segmentation.cjs scripts/test-recitation-desktop.cjs scripts/test-recitation-warning.mjs scripts/test-recitation-cache.cjs scripts/test-recitation-diagnostics.mjs scripts/test-recitation-audio-start.mjs scripts/test-recitation-quality-scorecard.mjs",
+     "test:offline": "node scripts/test-offline-support.mjs && node --experimental-strip-types --test scripts/test-isolation-headers.mjs scripts/test-bug-reports.mjs scripts/test-voice-pack-sheet.mjs",
+     "test:sessions": "node --experimental-strip-types --test scripts/test-recitation-sessions.mjs scripts/test-reader-session.mjs scripts/test-reader-word-hold.mjs scripts/test-review-management.mjs scripts/test-mistake-heat.mjs scripts/test-goto-query.mjs",
+-    "test:practice": "node --experimental-strip-types --test scripts/test-practice-tools.mjs scripts/test-reader-practice.mjs scripts/test-quran-search.mjs scripts/test-settings-capabilities.mjs scripts/test-mushaf-manifest.mjs scripts/test-tajweed.mjs scripts/test-tajweed-quiz.mjs scripts/test-tajweed-drill.mjs scripts/test-recitation-mode.mjs scripts/test-word-audio.mjs"
++    "test:practice": "node --experimental-strip-types --test scripts/test-practice-tools.mjs scripts/test-reader-practice.mjs scripts/test-quran-search.mjs scripts/test-settings-capabilities.mjs scripts/test-mushaf-manifest.mjs scripts/test-tajweed.mjs scripts/test-tajweed-quiz.mjs scripts/test-tajweed-drill.mjs scripts/test-melody.mjs scripts/test-recitation-mode.mjs scripts/test-word-audio.mjs"
+   },
+   "dependencies": {
+     "@fontsource/noto-naskh-arabic": "^5.3.0",
+diff --git a/apps/web/scripts/test-melody.mjs b/apps/web/scripts/test-melody.mjs
+new file mode 100644
+index 0000000..62c09c6
+--- /dev/null
++++ b/apps/web/scripts/test-melody.mjs
+@@ -0,0 +1,66 @@
++// Tests the drill's melody overlay on synthetic voices: pitch accuracy,
++// silence, and that the drawn shape ignores voice register and pace while
++// still showing a rising word as rising and a falling one as falling.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { melodyOverlay, overlayContours, pitchTrack, semitoneContour } from '../app/melody.ts';
++
++/** A harmonic "voice" whose pitch follows hz(t), t in [0, 1]. */
++function voice(hz, seconds, sampleRate = 48000) {
++  const samples = new Float32Array(Math.round(seconds * sampleRate));
++  let phase = 0;
++  for (let i = 0; i < samples.length; i++) {
++    phase += 2 * Math.PI * hz(i / samples.length) / sampleRate;
++    samples[i] = 0.5 * Math.sin(phase) + 0.25 * Math.sin(2 * phase) + 0.12 * Math.sin(3 * phase);
++  }
++  return { samples, sampleRate };
++}
++const medianOf = (values) => { const s = values.filter((v) => v != null).sort((a, b) => a - b); return s[s.length >> 1]; };
++
++test('a steady voice is tracked within 1% of its pitch', () => {
++  for (const hz of [110, 220, 330]) {
++    const { samples, sampleRate } = voice(() => hz, 1);
++    const track = pitchTrack(samples, sampleRate);
++    assert.ok(track.filter((v) => v != null).length > 80, `${hz} Hz voiced`);
++    assert.ok(Math.abs(medianOf(track) - hz) / hz < 0.01, `${hz} Hz tracked as ${medianOf(track)}`);
++  }
++});
++
++test('silence has no pitch and no contour', () => {
++  const track = pitchTrack(new Float32Array(48000), 48000);
++  assert.ok(track.every((v) => v == null));
++  assert.deepEqual(semitoneContour(track), []);
++});
++
++test('a one-octave glide spans about 12 semitones and rises', () => {
++  const { samples, sampleRate } = voice((t) => 150 * 2 ** t, 1);
++  const contour = semitoneContour(pitchTrack(samples, sampleRate)).filter((v) => v != null);
++  const span = contour[contour.length - 1] - contour[0];
++  assert.ok(span > 10 && span < 13, `span ${span}`);
++});
++
++const gap = (a, b) => { let sum = 0, n = 0; a.forEach((v, i) => { if (v != null && b[i] != null) { sum += Math.abs(v - b[i]); n++; } }); return sum / n; };
++
++test('the same shape in another register and at another pace draws the same line', () => {
++  const qari = voice((t) => 120 * 2 ** (Math.sin(Math.PI * t) * 0.5), 1);
++  const learner = voice((t) => 240 * 2 ** (Math.sin(Math.PI * t) * 0.5), 1.6, 44100);
++  const overlay = melodyOverlay(qari, learner);
++  assert.ok(overlay, 'drawable');
++  assert.equal(overlay.qari.length, 100);
++  assert.equal(overlay.learner.length, 100);
++  assert.ok(gap(overlay.qari, overlay.learner) < 0.5, `gap ${gap(overlay.qari, overlay.learner)}`);
++});
++
++test('a rising word and a falling one are drawn as rising and falling', () => {
++  const rising = voice((t) => 150 * 2 ** (t * 0.6), 1);
++  const falling = voice((t) => 150 * 2 ** ((1 - t) * 0.6), 1);
++  const overlay = melodyOverlay(rising, falling);
++  const ends = (line) => { const v = line.filter((x) => x != null); return v[v.length - 1] - v[0]; };
++  assert.ok(ends(overlay.qari) > 5, 'qari line rises');
++  assert.ok(ends(overlay.learner) < -5, 'learner line falls');
++});
++
++test('too little pitched audio draws nothing', () => {
++  assert.equal(overlayContours([1, 2, 3], Array(50).fill(0)), null);
++  assert.equal(melodyOverlay(voice(() => 200, 0.08), voice(() => 200, 1)), null);
++});
+diff --git a/apps/web/scripts/test-tajweed-drill.mjs b/apps/web/scripts/test-tajweed-drill.mjs
+index 29c22ec..dd9da61 100644
+--- a/apps/web/scripts/test-tajweed-drill.mjs
++++ b/apps/web/scripts/test-tajweed-drill.mjs
+@@ -70,12 +70,16 @@ test('drill bags validate word keys, draw consumes, refill tops up and Again re-
+   assert.ok(candidates.includes(redrawn.id));
+ });
+ 
+-function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, seedWordKeys, media = false } = {}) {
++const OVERLAY = { qari: Array.from({ length: 100 }, (_, i) => Math.sin(i / 16)), learner: Array.from({ length: 100 }, (_, i) => (i < 10 ? null : Math.sin(i / 15))) };
++const AYAH_AUDIO = { url: 'https://verses.quran.com/Alafasy/mp3/001001.mp3', ayah: { url: 'Alafasy/mp3/001001.mp3', segments: [[1, 0, 500], [2, 500, 1000], [3, 1000, 1500], [4, 1500, 2000]] } };
++
++function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, seedWordKeys, media = false, melodyResult = OVERLAY, melodyAudio = AYAH_AUDIO } = {}) {
++  const melodyRequests = [];
+   let cursor = 0; let effects = []; let dirty = true; let tree;
+   const slots = [];
+   const stored = storageData;
+   const storage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)) };
+-  const counts = { loadWords: 0, audioStop: 0, trackStop: 0, recorderStop: 0, revokeUrl: 0 };
++  const counts = { loadWords: 0, audioStop: 0, trackStop: 0, recorderStop: 0, revokeUrl: 0, resolveAyah: 0 };
+   const listeners = {};
+   const document = {
+     visibilityState: 'visible',
+@@ -145,7 +149,14 @@ function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, s
+     './tajweed': { ...core, loadTajweedWords: async () => { counts.loadWords++; return words; } },
+     './tajweed-quiz': tajweedQuiz,
+     './tajweed-quiz-store': tajweedStore,
+-    './use-word-audio': { fetchSegmentCatalog: async () => ({ version: 1, reciters: [] }), resolveSegmentReciter: (name) => (name === 'Mishari Al-Afasy' ? { slug: 'alafasy' } : null), useWordAudio: () => ({ play: async () => {}, stop: audioStop, hasSegments: true }) },
++    './use-word-audio': {
++      fetchSegmentCatalog: async () => ({ version: 1, reciters: [] }),
++      resolveSegmentReciter: (name) => (name === 'Mishari Al-Afasy' ? { slug: 'alafasy' } : null),
++      useWordAudio: () => ({ play: async () => {}, stop: audioStop, hasSegments: true }),
++      resolveAyahAudio: async () => { counts.resolveAyah++; return melodyAudio; },
++      wordWindow: (ayah, position) => (ayah?.segments.some(([word]) => word === position) ? { startSeconds: 0, endSeconds: 0.5 } : null),
++    },
++    './melody': { wordMelodyOverlay: async (request) => { melodyRequests.push(request); return melodyResult; } },
+     './app-model': { defaultPreferences },
+   };
+   const exports = {};
+@@ -166,7 +177,7 @@ function drillHost({ words = WORDS, storageData = new Map(), preferences = {}, s
+   }
+   const text = (root) => root == null || typeof root === 'boolean' ? '' : typeof root !== 'object' ? String(root) : Array.isArray(root) ? root.map(text).join('') : text(root.props?.children);
+   return {
+-    nodes, stored, counts, mediaFakes, document, listeners, render,
++    nodes, stored, counts, mediaFakes, document, listeners, render, melodyRequests,
+     async ready() { render(); await settle(); },
+     text: () => text(tree),
+     textOf: (root) => text(root),
+@@ -288,3 +299,38 @@ test('a hidden tab discards the recording and releases the mic', async () => {
+   assert.equal(host.counts.trackStop, 1, 'mic released on hide');
+   assert.equal(host.counts.audioStop, 1, 'playback stopped on hide');
+ });
++
++test('the melody draws both pitch lines for the current recording with no score', async () => {
++  const host = drillHost({ media: true, seedWordKeys: ['1:1:2'] });
++  await host.ready();
++  await host.click(host.button('Record my attempt'));
++  await host.click(host.button('Stop'));
++  await host.click(host.button('See the melody'));
++  assert.equal(host.melodyRequests.length, 1);
++  assert.equal(JSON.stringify(host.melodyRequests[0]), JSON.stringify({ learnerUrl: 'blob:fake', qariUrl: AYAH_AUDIO.url, window: { startSeconds: 0, endSeconds: 0.5 } }));
++  const paths = host.nodes((node) => node.type === 'path');
++  assert.equal(paths.length, 2, 'qari and learner lines');
++  assert.ok(paths.every((path) => /^M/.test(path.props.d)), 'both lines drawn');
++  assert.equal((paths[1].props.d.match(/M/g) ?? []).length, 1, 'leading silence is a gap, not a line from zero');
++  assert.match(host.text(), /Pitch shape only, not a grade/);
++  assert.doesNotMatch(host.text(), /\d+\s*%|semitone|score/i, 'no score is shown');
++  // Moving on discards the recording, and the melody goes with it.
++  await host.click(host.button('Got it'));
++  assert.equal(host.nodes((node) => node.type === 'path').length, 0);
++});
++
++test('the melody explains when no pitch was heard or the reciter has no word timings', async () => {
++  const quiet = drillHost({ media: true, seedWordKeys: ['1:1:2'], melodyResult: null });
++  await quiet.ready();
++  await quiet.click(quiet.button('Record my attempt'));
++  await quiet.click(quiet.button('Stop'));
++  await quiet.click(quiet.button('See the melody'));
++  assert.match(quiet.text(), /No clear pitch was heard/);
++  const surah = drillHost({ media: true, seedWordKeys: ['1:1:2'], melodyAudio: { url: 'https://audio.example/surah.mp3', ayah: { url: 'surah.mp3', startMs: 0, endMs: 9000, segments: [[2, 0, 500]] } } });
++  await surah.ready();
++  await surah.click(surah.button('Record my attempt'));
++  await surah.click(surah.button('Stop'));
++  await surah.click(surah.button('See the melody'));
++  assert.match(surah.text(), /needs word timings/);
++  assert.equal(surah.melodyRequests.length, 0, 'a whole surah file is never decoded for one word');
++});
+diff --git a/apps/web/scripts/test-word-audio.mjs b/apps/web/scripts/test-word-audio.mjs
+index c18eb1a..aefed06 100644
+--- a/apps/web/scripts/test-word-audio.mjs
++++ b/apps/web/scripts/test-word-audio.mjs
+@@ -66,6 +66,7 @@ function loadModule() {
+     fetch: async (path) => fetchOverride ? fetchOverride(path) : path === '/recitation-segments/alafasy.json'
+       ? { ok: true, json: async () => pack }
+       : { ok: false, json: async () => ({}) },
++    URL,
+     requestAnimationFrame: callback => {frames.set(++frame, callback);return frame;},
+     cancelAnimationFrame: id => frames.delete(id),
+   };
+@@ -213,3 +214,13 @@ test('word padding stays inside surah ayah bounds and missing from-word timings
+   const api=h.render('Mishari Al-Afasy',h.createAudio);const done=api.play({chapterId:1,verseId:1,position:99,from:true});await h.flush();
+   assert.equal(h.audios[0].currentTime,10);api.stop();assert.equal(await done,false);
+ });
++
++test('protocol-relative pack urls resolve to their own host, plain ones join the audio base', async () => {
++  const h = loadModule();
++  h.setFetch(async () => ({ ok: true, json: async () => ({ audioBase: 'https://verses.quran.com/', ayahs: {
++    '1:1': { url: '//mirrors.quranicaudio.com/everyayah/Husary_64kbps/001001.mp3', segments: [[1, 0, 500]] },
++    '1:2': { url: 'Alafasy/mp3/001002.mp3', segments: [[1, 0, 500]] },
++  } }) }));
++  assert.equal((await h.api.resolveAyahAudio('Mishari Al-Afasy', 1, 1, null)).url, 'https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/001001.mp3');
++  assert.equal((await h.api.resolveAyahAudio('Mishari Al-Afasy', 1, 2, null)).url, 'https://verses.quran.com/Alafasy/mp3/001002.mp3');
++});
+-- 
+2.54.0.windows.1
+

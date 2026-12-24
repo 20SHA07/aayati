@@ -1,0 +1,114 @@
+From 64f145bf8f2f9d42f2f70cbe52104eb0d89c91d5 Mon Sep 17 00:00:00 2001
+From: Shahad Mohamed Rikas <170943064+20SHA07@users.noreply.github.com>
+Date: Sun, 22 Nov 2026 15:38:05 +0400
+Subject: [PATCH] Voice engine: drop overlap repeats and low-confidence words
+ from transcripts
+
+After a forced commit the worker re-decodes a 1 s overlap, so the
+committed final's last word often reappears at the head of the next
+utterance. Drop the next utterance's leading 1-2 words when they exactly
+repeat the committed tail (diacritics ignored). Also drop words whose
+mean token log-prob is below -0.8.
+
+Benchmark, all 15 fixtures (manifest-all.json), vs b4f4b4f:
+- studio clips: mean WER 0.033 -> 0.007, recall unchanged at 1.0
+- real mic WER: ibrahim-0930 0.474 -> 0.454, hud-1515 1.034 -> 1.000,
+  ibrahim-1905 0.485 -> 0.464; no correct word lost on any fixture
+A -0.5 cut was rejected: it lost studio words.
+Details: research/voice-improvement/engine-tuning on
+claude/nextayah-app-review-87bc25.
+
+Tests: test:recitation and test:offline pass.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../offline-recitation/recognizer-worker.js   | 50 ++++++++++++++++++-
+ 1 file changed, 48 insertions(+), 2 deletions(-)
+
+diff --git a/apps/web/public/offline-recitation/recognizer-worker.js b/apps/web/public/offline-recitation/recognizer-worker.js
+index f429732..5614b42 100644
+--- a/apps/web/public/offline-recitation/recognizer-worker.js
++++ b/apps/web/public/offline-recitation/recognizer-worker.js
+@@ -190,6 +190,7 @@ function freeStream() {
+   stream = null;
+   sessionId = null;
+   diagnostics = false;
++  commitTail = null;
+   resetPhrase();
+ }
+ 
+@@ -585,8 +586,51 @@ async function load() {
+   return loading;
+ }
+ 
++// Kept out of TUNING: transcript clean-up measured on the benchmark fixtures
++// (research/voice-improvement/engine-tuning, 2026-11-21). A word whose tokens
++// the model itself scores below this mean log-prob is dropped; at -0.8 no
++// correct word was lost on any fixture, while some hallucinated words on
++// silence or chatter go. Stricter cuts (-0.5) started losing real words.
++const MIN_WORD_LOG_PROB = -0.8;
++// Per-word mean token log-prob of the most recent decode. Applied only when
++// the transcript being emitted is exactly the one it was computed for.
++let lastWordScores = [];
++// After a forced commit, the committed final's last words (diacritics
++// stripped). The 1 s overlap re-decodes them at the head of the next
++// utterance; an exact repeat there is dropped rather than shown twice.
++let commitTail = null;
++const plainWord = word => String(word).normalize('NFKC').replace(/[ؐ-ًؚ-ٰٟۖ-ۭ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي');
++
++function scoreWords(result) {
++  const tokens = result.tokens || [];
++  const logProbs = result.ys_log_probs || result.ysLogProbs || [];
++  const words = [];
++  tokens.forEach((token, i) => {
++    if (!words.length || /^[\s▁]/.test(token)) words.push({ word: '', logProbs: [] });
++    const current = words[words.length - 1];
++    current.word += token.replace(/[\s▁]/g, '');
++    current.logProbs.push(typeof logProbs[i] === 'number' ? logProbs[i] : 0);
++  });
++  return words.filter(w => w.word).map(w => ({ word: w.word, mean: w.logProbs.reduce((a, b) => a + b, 0) / w.logProbs.length }));
++}
++
++function cleanTranscript(text, isFinal) {
++  if (text && lastWordScores.map(w => w.word).join(' ') === text.split(/\s+/).filter(Boolean).join(' ')) {
++    text = lastWordScores.filter(w => w.mean >= MIN_WORD_LOG_PROB).map(w => w.word).join(' ');
++  }
++  if (commitTail && text) {
++    const head = text.split(/\s+/);
++    for (let k = Math.min(2, head.length, commitTail.length); k >= 1; k--) {
++      if (head.slice(0, k).map(plainWord).join(' ') === commitTail.slice(-k).join(' ')) { text = head.slice(k).join(' '); break; }
++    }
++    if (isFinal) commitTail = null;
++  }
++  return text;
++}
++
+ function emitResult(text, isFinal, hardCut = false) {
+   if (!sessionId) return;
++  text = cleanTranscript(text, isFinal);
+   if (isFinal || text !== lastText) {
+     // hardCut: the phrase was ended by the ungated forced commit, which can
+     // land inside a word. The reader then distrusts this final's last word.
+@@ -643,7 +687,9 @@ function decodeRange(start, end, streamArgs) {
+   try {
+     stream.acceptWaveform(SAMPLE_RATE, recognitionPcm(start, end));
+     recognizer.decode(stream);
+-    return ((recognizer.getResult(stream).text) || '').trim();
++    const result = recognizer.getResult(stream);
++    lastWordScores = scoreWords(result);
++    return ((result.text) || '').trim();
+   } finally { stream.free(); stream = null; }
+ }
+ 
+@@ -719,7 +765,7 @@ function decodePhrase(isFinal) {
+   }
+   if (cut > 0) {
+     const committed = decodeRobust(0, cut, [], '', Math.min(cut, speechSamples) / SAMPLE_RATE);
+-    if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds); utteranceId += 1; }
++    if (committed) { emitResult(committed, true, uncommittedSeconds >= TUNING.forcedCommitHardSeconds); utteranceId += 1; commitTail = committed.split(/\s+/).slice(-2).map(plainWord); }
+     // The quietest window can still land inside a word — a sukun or held
+     // vowel gap reads as a dip. Keep a short overlap so the tail re-decodes
+     // the split word whole; the aligner treats the repeat like a re-read.
+-- 
+2.54.0.windows.1
+

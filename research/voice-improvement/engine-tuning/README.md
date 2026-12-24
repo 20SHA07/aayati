@@ -58,3 +58,48 @@ Neither lever improves the current engine. Its real-mic weakness is insertions
 (precision 0.41–0.68), not the bias or the window size. Next candidates:
 dropping immediate repeats / low-confidence words in the worker, and the
 cache-aware fine-tune path (see `../streaming-nemotron/`).
+
+## Insertion filters (2026-11-21, base: feat/voice-engine-recovery @ ce4dabd)
+
+The base worker moved during the session (another session committing); the
+control was rerun at ce4dabd. Variants (`make-variants.py`, results `ins-*.json`):
+
+- `probe`: finals carry per-word confidence (mean/min token log-prob from
+  sherpa's `ys_log_probs`). Same text as control except one studio clip
+  (Alafasy complete P 0.94 vs 1.00) — decode timing under load is not fully
+  deterministic, so treat ±1 word on a single run as noise.
+- `dedupe`: after a forced commit, drop the next utterance's leading 1–2 words
+  when they exactly repeat (no diacritics) the committed final's last words —
+  the re-decoded 1 s overlap.
+- `conf<T>`: drop words with mean token log-prob < T.
+
+Real-mic insertions by kind (probe finals): genuine reciter repeats/restarts
+(real speech, the aligner's job), overlap duplicates at forced cuts, misheard
+Quran words (اسْتَكْرَبَ, مغرورات) and a few hallucinations on silence/chatter
+("نهاية الدرس", "عشان"). Words not in the recited verses: 87 of 456. Mean
+log-prob separates them weakly: < −0.5 removes 19/87 foreign words but 11/369
+real ones; < −0.8 removes 5 and 1.
+
+| Variant | Studio mean WER (min recall) | ibrahim-0930 R/P/WER | hud-1515 | ibrahim-1905 |
+|---|---|---|---|---|
+| control | 0.033 (1.00) | 0.969 / 0.671 / 0.474 | 0.695 / 0.414 / 1.034 | 0.742 / 0.679 / 0.485 |
+| dedupe | **0.007 (1.00)** | 0.969 / 0.681 / 0.454 | unchanged | 0.742 / 0.686 / 0.474 |
+| conf −0.5 | 0.040 (**0.93**) | 0.948 / 0.687 / 0.443 | 0.678 / 0.444 / 0.966 | 0.722 / 0.729 / 0.433 |
+| dedupe + conf −0.5 | 0.013 (0.93) | 0.948 / 0.692 / 0.433 | 0.678 / 0.444 / 0.966 | 0.722 / 0.737 / 0.423 |
+| conf −0.8 | 0.033 (1.00) | 0.969 / 0.676 / 0.464 | 0.695 / 0.418 / 1.034 | 0.742 / 0.686 / 0.474 |
+| **dedupe + conf −0.8** | **0.007 (1.00)** | 0.969 / 0.681 / 0.454 | 0.695 / 0.427 / **1.000** | 0.742 / 0.692 / 0.464 |
+
+Recommendation: **dedupe + conf −0.8** — never loses a correct word on any
+fixture, studio WER 0.033 → 0.007, real-mic WER down 2–3 points each. The −0.5
+cut loses studio words (Husary recall 0.93) and is rejected. Gains on real mic
+are modest: most remaining errors are mishearings, a model limit.
+
+## Patch (2026-11-22)
+
+`voice-filter.patch`: the recommended dedupe + conf −0.8 change as clean
+production code (no probe metadata), committed as 64f145b on the local branch
+`voice-filter-patch` (cut from feat/voice-engine-recovery @ b4f4b4f). Verified:
+benchmark reproduces the experiment (studio mean WER 0.007, min recall 1.0;
+real mic 0.454 / 1.000 / 0.464; 0 errors); `test:recitation` (7 + 107) and
+`test:offline` (23 + 17) pass; `git apply --check` is clean against the main
+checkout. Apply with `git am` from the repo root, or merge the branch.
