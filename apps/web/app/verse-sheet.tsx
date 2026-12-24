@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { referenceOrdinal } from '@hifz/recitation-core';
-import { Bookmark, ChevronLeft, ChevronRight, Copy, Mic, NotebookPen, Play, Share2, X } from 'lucide-react';
+import { Bookmark, BookOpen, ChevronLeft, ChevronRight, Copy, Languages, Mic, NotebookPen, Play, Share2, X } from 'lucide-react';
 import type { Preferences } from './app-model';
 import { chapters } from './data';
 import { fetchAyahTheme, fetchWordMorphology, type AyahTheme, type WordMorphology } from './quran-knowledge';
@@ -12,8 +12,8 @@ import { Sheet } from './ui';
 import './verse-sheet.css';
 
 export type VerseSheetReference = { chapterId: number; verseId: number; position?: number };
-type Tab = 'words' | 'translation' | 'tafsir' | 'similar' | 'about';
-const TABS: Array<[Tab, string]> = [['words', 'Word by word'], ['translation', 'Translation'], ['tafsir', 'Tafsir'], ['similar', 'Similar verses'], ['about', 'Theme']];
+export type VerseTab = 'words' | 'translation' | 'tafsir' | 'similar' | 'about';
+const TABS: Array<[VerseTab, string]> = [['words', 'Word by word'], ['translation', 'Translation'], ['tafsir', 'Tafsir'], ['similar', 'Similar verses'], ['about', 'Theme']];
 const NOTES_KEY = 'hifz-verse-notes-v1';
 const DEFAULT_WORDS = 'en-wbw-qul';
 
@@ -58,14 +58,39 @@ function readNotes(): Record<string, string> {
 /** Languages the reader most likely wants come first. */
 const byLanguage = <T extends { language: string }>(entries: T[]) => [...entries].sort((a, b) => ['ar', 'en'].indexOf(b.language) - ['ar', 'en'].indexOf(a.language));
 
-export function VerseSheet({ reference, verseCount, bookmarked, preferences, updatePreferences, onClose, onNavigate, onPlay, onBookmark, onRecite, onAboutSurah, onTopics, onSelectVerse, notify }: {
-  reference: VerseSheetReference; verseCount: number; bookmarked: boolean; preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void;
+/** What a tapped verse shows first: the everyday actions, leaving the page in view. */
+export function VerseQuickCard({ title, bookmarked, onBookmark, onRecite, onListen, onOpen, onClose }: {
+  title: string; bookmarked: boolean; onBookmark: () => void; onRecite: () => void; onListen: () => void; onOpen: (tab: VerseTab) => void; onClose: () => void;
+}) {
+  const card = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    // Touching anything else puts it away; a click on another verse then opens that one.
+    const outside = (event: PointerEvent) => { if (event.target instanceof Node && !card.current?.contains(event.target)) close.current(); };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, []);
+  return <section ref={card} className="verse-quick" role="dialog" aria-label={title}>
+    <header><b>{title}</b><button type="button" onClick={onClose} aria-label="Close verse actions"><X aria-hidden="true" size={20} /></button></header>
+    <div>
+      <button type="button" aria-pressed={bookmarked} onClick={onBookmark}><Bookmark aria-hidden="true" size={21} fill={bookmarked ? 'currentColor' : 'none'} />{bookmarked ? 'Saved' : 'Bookmark'}</button>
+      <button type="button" onClick={onRecite}><Mic aria-hidden="true" size={21} />Recite</button>
+      <button type="button" onClick={onListen}><Play aria-hidden="true" size={21} />Listen</button>
+      <button type="button" onClick={() => onOpen('words')}><Languages aria-hidden="true" size={21} />Meaning</button>
+      <button type="button" onClick={() => onOpen('tafsir')}><BookOpen aria-hidden="true" size={21} />Tafsir</button>
+    </div>
+  </section>;
+}
+
+export function VerseSheet({ initialTab = 'words', reference, verseCount, bookmarked, preferences, updatePreferences, onClose, onNavigate, onPlay, onBookmark, onRecite, onAboutSurah, onTopics, onSelectVerse, notify }: {
+  initialTab?: VerseTab; reference: VerseSheetReference; verseCount: number; bookmarked: boolean; preferences: Preferences; updatePreferences: (patch: Partial<Preferences>) => void;
   onClose: () => void; onNavigate: (reference: VerseSheetReference) => void; onPlay: () => void; onBookmark: () => void; onRecite: () => void;
   onAboutSurah: () => void; onTopics: () => void; onSelectVerse: (chapterId: number, verseId: number) => void; notify: (message: string) => void;
 }) {
   const { chapterId, verseId, position } = reference;
   const verseKey = `${chapterId}:${verseId}`;
-  const [tab, setTab] = useState<Tab>('words');
+  const [tab, setTab] = useState<VerseTab>(initialTab);
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState(() => ({ key: verseKey, text: readNotes()[verseKey] ?? '' }));
   if (note.key !== verseKey) setNote({ key: verseKey, text: readNotes()[verseKey] ?? '' });

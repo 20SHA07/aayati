@@ -1,0 +1,202 @@
+/* The calm look: a few quiet cards, one clear action each, floating bars.
+   Loaded last, so it settles the layered home, tab bar and phone reader rules. */
+
+/* ---- Everywhere ---- */
+.app-root { --r-md: 20px; --r-lg: 22px; --font-sans: var(--font-ui-stack); }
+/* Titles take focus when a screen opens, for screen readers; they are not controls. */
+.app-root.app-root.app-root h1[tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+.app-root.app-root .subpage-header { background: var(--bg); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app-root.app-root .page-head h1 { font-size: 34px; }
+.app-root.app-root .page-head { min-height: 48px; align-items: center; margin-bottom: 20px; }
+.app-root .overline { font-size: 13px; line-height: 18px; }
+.app-root.app-root.app-root .framed-card { box-shadow: none; }
+.app-root .new-goal-cta { border-color: var(--line); background: var(--surface); }
+.app-root .goals-section.plan-empty { padding: 72px 20px; border: 0; }
+.app-root .memorization-page .memo-layout { display: grid; gap: 14px; }
+.app-root .activity-top-stats .stat-tile { align-content: start; }
+
+/* The calendar is dates, not boxes: a filled circle marks a day you practised. */
+.app-root.app-root.app-root.app-root .calendar-days > button:nth-child(n) { aspect-ratio: 1; min-height: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--text); font-variant-numeric: tabular-nums; }
+.app-root.app-root.app-root.app-root .calendar-days > button.has-activity:nth-child(n) { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.app-root.app-root.app-root.app-root .calendar-days > button:is(.is-today, [aria-pressed="true"]):nth-child(n) { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+.app-root .calendar-days > button i { display: none; }
+
+/* The verse in hand is a soft wash, and the surah frame is ink of gold. */
+.app-root .mushaf-text-line.current-ayah-line { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.app-root .surah-cartouche { border-color: color-mix(in srgb, var(--gold) 65%, transparent); color: var(--gold); box-shadow: none; }
+.app-root .surah-cartouche > b { border-color: color-mix(in srgb, var(--gold) 65%, transparent); color: var(--gold); }
+.app-root .surah-cartouche .surah-ornament { color: color-mix(in srgb, var(--gold) 65%, transparent); }
+
+/* ---- Home ---- */
+.home-page { gap: 20px; }
+.home-top { display: flex; align-items: center; gap: 10px; }
+.home-top .brand-glyph { width: 48px; height: 40px; margin-right: auto; color: var(--text); }
+.app-root.app-root .round-btn {
+  width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--text);
+}
+.home-greeting { display: block; }
+.home-greeting h1 { font-size: 34px; }
+.home-date { font-size: 14px; }
+
+.continue-card { position: relative; padding: 20px 18px 18px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
+.continue-place { width: 100%; display: grid; gap: 18px; padding: 0; border: 0; text-align: left; }
+.continue-ayah {
+  display: -webkit-box; min-height: 3.7em; overflow: hidden;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text); font-family: var(--font-quran); font-size: 25px; line-height: 1.85; text-align: right;
+}
+/* Leaves the lower right corner for the button. */
+.continue-name { display: grid; gap: 2px; min-height: 48px; align-content: center; padding-right: 136px; }
+.continue-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display), Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.continue-name small { color: var(--muted); font-size: 14px; }
+.continue-go { position: absolute; right: 18px; bottom: 18px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 22px 0 18px; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 600; }
+
+/* The week sits straight on the page: no box around it. */
+.app-root.app-root.app-root.app-root.app-root.app-root.app-root .home-week { display: grid; gap: 14px; padding: 4px 6px; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home-week-head { display: flex; }
+.home-week-head b { font-size: 16px; font-weight: 600; }
+.home-week-head small { color: var(--muted); font-size: 14px; }
+.home-week-days { gap: 6px; }
+.home-week-days > span { gap: 7px; }
+.home-week-days i { width: 100%; height: 6px; border: 0; border-radius: 999px; background: var(--surface-3); }
+.home-week-days .active i { background: var(--accent); box-shadow: none; }
+.home-week-days small { color: var(--muted); }
+
+.home-todo { display: grid; }
+.todo-row { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; padding: 4px 6px; border: 0; border-radius: 12px; color: var(--accent); font-size: 16px; font-weight: 500; text-align: left; }
+.todo-row > span { flex: 1; min-width: 0; }
+.todo-row > span small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.todo-row > svg:last-child:not(:first-child) { color: var(--muted); }
+
+.home-page .section-title-row h2 { font-size: 21px; }
+.home-progress { gap: 14px; }
+.quran-progress { width: 100%; display: grid; gap: 14px; padding: 0; border: 0; text-align: left; }
+.quran-progress-total { display: flex; align-items: baseline; gap: 10px; }
+.quran-progress-total strong { font-family: var(--font-display), Georgia, serif; font-size: 42px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.quran-progress-total small { color: var(--muted); font-size: 15px; }
+.juz-map { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.juz-map i { height: 16px; overflow: hidden; border-radius: 5px; background: var(--surface-3); }
+.juz-map u { display: block; height: 100%; min-width: 5px; background: var(--accent); }
+.juz-map-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.app-root.app-root .home-progress .stat-tile { gap: 2px; padding: 16px; border-radius: 18px; }
+.home-progress .stat-tile strong { font-size: 27px; }
+.home-progress .stat-grid > :nth-child(3) { grid-column: auto; }
+
+@media (min-width: 900px) {
+  .home-page {
+    max-width: 1000px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'top top' 'greeting greeting' 'welcome welcome' 'hero week' 'todo progress' 'recent progress';
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 40px;
+  }
+  .home-top { grid-area: top; }
+  .home-welcome { grid-area: welcome; }
+  .continue-card { grid-area: hero; }
+  .app-root.app-root.app-root.app-root.app-root.app-root.app-root .home-week { grid-area: week; grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .home-todo { grid-area: todo; align-self: start; }
+}
+/* The sidebar already carries the mark and Settings. */
+@media (min-width: 1100px) { .home-top { justify-content: flex-end; margin-bottom: -64px; } .home-top .brand-glyph { display: none; } }
+
+/* ---- Floating tab bar: one slim pill where only the current place shows its name ---- */
+@media (max-width: 1099.98px) {
+  .app-root.app-root .home-tabbar {
+    left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%);
+    display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / .24);
+  }
+  .app-root.app-root .home-tabbar > button { flex: 0 0 auto; min-width: 50px; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 999px; }
+  .app-root.app-root .home-tabbar > button.active { transform: none; border-radius: 999px; }
+  .app-root.app-root .home-tabbar > button > span { font-size: 14px; }
+  .app-root.app-root .home-tabbar > button:not(.active) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .app-root.app-root .home-tabbar .tabbar-reader { align-self: center; width: 58px; height: 48px; min-height: 48px; margin: 0; padding: 0; border-radius: 999px; box-shadow: none; }
+}
+@media (max-width: 360px) {
+  .app-root.app-root .home-tabbar { gap: 0; }
+  .app-root.app-root .home-tabbar > button { min-width: 42px; padding: 0 9px; }
+  .app-root.app-root .home-tabbar .tabbar-reader { width: 50px; }
+}
+
+/* ---- Verse card ---- */
+.verse-quick {
+  position: absolute; z-index: 40; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 440px); padding: 12px;
+  transform: translateX(-50%); border: 1px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: 0 16px 44px rgb(0 0 0 / .34);
+}
+.verse-quick header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 10px 8px; }
+.verse-quick header b { font-size: 17px; font-weight: 600; }
+.verse-quick header button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--text); }
+.verse-quick > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.verse-quick > div button { min-height: 62px; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 0; border: 0; border-radius: 14px; background: var(--surface-2); color: var(--accent); font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .verse-quick { animation: verse-quick-in .16s ease-out; }
+  @keyframes verse-quick-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+}
+
+/* ---- Reader ---- */
+.app-root.app-root :is(.reader-home, .reader-tools-toggle, .reader-location-more) { display: none; }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .app-root.app-root .reader-page { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .app-root.app-root .reader-header { gap: 2px; padding-inline: 8px; border-bottom: 0; box-shadow: none; }
+  .app-root.app-root .reader-header > .reader-menu { display: none; }
+  .app-root.app-root .reader-header > .reader-home { display: grid; }
+  .app-root.app-root .reader-header > .icon-btn { flex-basis: 38px; width: 38px; min-width: 38px; }
+  .app-root.app-root .reader-location-chip { height: 50px; margin-inline: 4px; border-radius: 999px; }
+  .app-root.app-root .reader-location { display: flex; align-items: center; gap: 2px; padding: 0 0 0 16px; }
+  .app-root.app-root .reader-location > span { flex: 1; min-width: 0; padding: 0; text-align: left; }
+  .app-root.app-root .reader-location b { font-family: var(--font-display), Georgia, serif; font-size: 16px; font-weight: 600; }
+  .app-root.app-root .reader-location-more { display: block; color: var(--muted); }
+  .app-root.app-root .reader-location-hizb { display: none; }
+  .app-root.app-root .reader-bookmark { flex-basis: 34px; width: 34px; min-width: 34px; margin-right: 4px; }
+
+  /* One pill: the microphone, how far you are, and an arrow for the rest. */
+  .app-root.app-root .reader-deck {
+    position: absolute; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: max-content; min-width: 224px; max-width: calc(100% - 24px); gap: 0 6px; padding: 6px;
+    border: 1px solid var(--line); border-radius: 30px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / .26);
+  }
+  .app-root.app-root .reader-deck .mic-control { order: 1; flex: 0 0 48px; width: 48px; height: 48px; }
+  .app-root.app-root .reader-deck .mic-control > svg { width: 23px; height: 23px; }
+  .app-root.app-root .reader-deck .mic-control.recording > svg { width: 18px; height: 18px; }
+  .app-root.app-root .reader-deck-main { display: contents; }
+  .app-root.app-root .reader-deck .reader-metrics,
+  .app-root.app-root .reader-deck .reader-metrics:not(:has(> :nth-child(2))) { order: 2; flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 0 6px; }
+  .app-root.app-root .reader-metrics > span { height: auto; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .app-root.app-root .reader-metrics > .voice-word-count { color: var(--text); font-size: 16px; }
+  .app-root.app-root .reader-metrics > .voice-word-count > svg { display: none; }
+  .app-root.app-root .reader-metrics b { font-weight: 600; }
+  .app-root.app-root .reader-tools-toggle { order: 4; flex: 0 0 44px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--muted); }
+  .app-root.app-root .reader-tools-toggle > svg { transition: rotate .16s; }
+  .app-root.app-root .tools-open .reader-tools-toggle > svg { rotate: 180deg; }
+
+  /* Closed: only the reveal buttons stay, and only while verses are hidden. */
+  .app-root.app-root .reader-deck:not(.tools-open) .reader-actions { display: contents; }
+  .app-root.app-root .reader-deck:not(.tools-open) .reader-actions > :not(.hidden-verse-controls.enabled) { display: none; }
+  .app-root.app-root .reader-deck:not(.tools-open) .hidden-verse-controls.enabled { order: 3; flex: 0 0 auto; gap: 2px; border: 0; background: none; box-shadow: none; }
+  .app-root.app-root .reader-deck:not(.tools-open) .hidden-verse-controls.enabled > button:first-child { display: none; }
+  .app-root.app-root .reader-deck:not(.tools-open) .hidden-verse-controls.enabled > button { flex: 0 0 46px; height: 48px; gap: 1px; border: 0; }
+  .app-root.app-root .reader-deck:not(.tools-open) > :is(.reader-session-strip, .reader-voice-status):not(.has-error):not(.needs-setup) { display: none; }
+
+  /* Open: the pill grows upwards over the page, which keeps its size. */
+  .app-root.app-root .reader-deck.tools-open { width: calc(100% - 24px); }
+  .app-root.app-root .tools-open .reader-actions { order: 0; flex: 1 0 100%; display: flex; gap: 6px; padding: 4px 4px 8px; }
+  .app-root.app-root .tools-open .reader-actions:has(.hidden-verse-controls.enabled) > :not(.hidden-verse-controls) { display: flex; }
+  .app-root.app-root .tools-open .reader-actions .hidden-verse-controls.enabled { flex: 1 1 0; border: 0; background: none; box-shadow: none; }
+  .app-root.app-root .tools-open .hidden-verse-controls.enabled > button:not(:first-child) { display: none; }
+  .app-root.app-root .tools-open .reader-actions button { height: 60px; border: 0; background: var(--surface-2); }
+  .app-root.app-root .reader-deck > .reader-voice-status,
+  .app-root.app-root .reader-deck > .reader-session-strip { order: 5; padding: 6px 10px 4px; font-size: 13px; }
+  .app-root.app-root .reader-deck > .reader-session-strip > button { min-height: 32px; }
+}
+
+/* Messages sit above the pill, never on it. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .app-root.app-root .reader-page > .app-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .app-root.app-root .reader-page:has(.tools-open) > .app-toast { bottom: calc(164px + env(safe-area-inset-bottom)); }
+}
+
+/* The smallest phones: the surah name keeps its room. Bookmark is on the verse card. */
+@media (max-width: 360px) and (orientation: portrait) {
+  .app-root.app-root .reader-bookmark { display: none; }
+  .app-root.app-root .reader-location-more { flex: 0 0 auto; margin-right: 10px; }
+}

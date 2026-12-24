@@ -71,6 +71,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     },
     useRef(value) { const index = cursor++; if (!slots[index]) slots[index] = { current: value }; return slots[index]; },
     useMemo(callback, deps) { const index = cursor++; if (!slots[index] || !equalDeps(slots[index].deps, deps)) slots[index] = { deps, value: callback() }; return slots[index].value; },
+    useCallback(callback, deps) { return react.useMemo(() => callback, deps); },
     useEffect: effect, useLayoutEffect: effect,
     useEffectEvent(callback) {
       const index = cursor++; if (!slots[index]) slots[index] = { callback, event: (...args) => slots[index].callback(...args) };
@@ -142,7 +143,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
   dependencies['./mushaf-scripts'] = load(source('../app/mushaf-scripts.ts'));
   dependencies['./mistake-heat'] = load(source('../app/mistake-heat.ts'));
   dependencies['./tajweed'] = { TAJWEED_COLORS: {}, TAJWEED_LEGEND: [], parseTajweed: (marked) => [{ rule: null, text: marked }], loadTajweedWords: async () => ({}) };
-  dependencies['./verse-sheet'] = { VerseSheet: 'VerseSheet' };
+  dependencies['./verse-sheet'] = { VerseSheet: 'VerseSheet', VerseQuickCard: 'VerseQuickCard' };
   dependencies['./quran-resources'] = { fetchTranslationCatalog: async () => ({ version: 1, translations: [] }), fetchTafsirCatalog: async () => ({ version: 1, tafsirs: [] }), fetchTranslation: async () => null, fetchTafsirChapter: async () => null, fetchRevelationOrder: async () => ({}), translationLabel: (_catalog, id) => (id === 'quran-en' ? 'Saheeh International' : id) };
   dependencies['./use-word-audio'] = { SEGMENT_RECITERS: {}, useWordAudio: () => wordAudioStub };
   if (realWarning) {

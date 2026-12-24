@@ -9,6 +9,7 @@ import {
   Headphones, Highlighter, Info, Languages, LockKeyhole,
   MessageSquareWarning, Mic2, OctagonAlert, Palette,
   Pause, Play, Share2, Sun, Trash2, Vibrate, Volume2, Waves,
+  UserCircle2,
 } from 'lucide-react';
 import type { ManualSession, Preferences, SettingKey } from './app-model';
 import { settingTitles } from './app-model';
@@ -91,8 +92,9 @@ const settingsSections: Array<{ title: string; rows: Array<{ key: SettingKey; ic
   { title: 'Data', rows: [{ key: 'data-usage', icon: <LockKeyhole /> }, { key: 'delete-audio', icon: <Trash2 />, danger: true }] },
 ];
 
-export function SettingsHubPage({ onBack, onSetting }: { onBack: () => void; onSetting: (key: SettingKey) => void; onReader?: () => void }) {
+export function SettingsHubPage({ onBack, onSetting, onAccount }: { onBack: () => void; onAccount: () => void; onSetting: (key: SettingKey) => void; onReader?: () => void }) {
   return <main className="subpage settings-hub"><SubpageHeader title="Settings" onBack={onBack} /><div className="subpage-scroll">
+    <section className="settings-group"><div className="card"><SettingRow icon={<UserCircle2 />} title="My account" onClick={onAccount} /></div></section>
     {settingsSections.map((section) => <section className="settings-group" key={section.title}><h2 className="overline">{section.title}</h2><div className="card">{section.rows.map((row) => <SettingRow key={row.key} icon={row.icon} title={settingTitles[row.key]} danger={row.danger} onClick={() => onSetting(row.key)} />)}</div></section>)}
   </div></main>;
 }

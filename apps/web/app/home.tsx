@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronRight, Leaf, Mic2, Moon, Play, Settings, Sun, UserCircle2 } from 'lucide-react';
-import { findAyahIdBySurah, findPage, getAyahMeta } from 'quran-meta/hafs';
-import type { AyahNo, Surah } from 'quran-meta/hafs';
+import { ChevronRight, Leaf, Mic2, Moon, Play, Plus, RotateCcw, Settings, Sun } from 'lucide-react';
 import { chapters, type ArabicChapter } from './data';
-import { GoalRing } from './ui';
+import { juzProgress, weekOf } from './home-progress';
+import { BrandMark, GoalRing } from './ui';
 import type { HomeTab, ManualSession } from './app-model';
 import { getGoalProgress, getProgressStats, parseWordKey, type RecitationSession } from './recitation-sessions';
 import type { SavedGoal } from './home-pages';
@@ -30,10 +29,8 @@ export type HomePageProps = {
   onSettings: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
-  onAccount: () => void;
 };
 
-function dateKey(date: Date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
 function durationLabel(seconds: number) { const total = Math.max(0, Math.floor(seconds)); return total >= 3600 ? `${Math.floor(total / 3600)}h ${Math.floor(total % 3600 / 60)}m` : total >= 60 ? `${Math.floor(total / 60)}m${total % 60 ? ` ${total % 60}s` : ''}` : `${total}s`; }
 function percentLabel(value: number) { return `${Number(value.toFixed(1))}%`; }
 function verseLabel(key: string) { const [chapter, verse] = key.split(':').map(Number); return `${chapters.find((item) => item.id === chapter)?.transliteration || 'Quran'} ${verse || 1}`; }
@@ -57,60 +54,49 @@ function dateCaption(now: Date) {
   } catch { return gregorian; }
 }
 
-function ContinueHero(props: HomePageProps) {
-  const resumable = props.sessions.filter((session) => session.kind === 'recitation' && session.resumeWordKey && (session.status === 'paused' || session.status === 'interrupted')).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-  const latest = props.sessions.filter((session) => session.kind === 'recitation').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+/** Where to carry on: the verse itself and one button. The rest of the card opens the page without the microphone. */
+function ContinueCard(props: HomePageProps) {
+  const recitations = props.sessions.filter((session) => session.kind === 'recitation').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const resumable = recitations.find((session) => session.resumeWordKey && (session.status === 'paused' || session.status === 'interrupted'));
+  const latest = recitations[0];
   const lastManual = (props.manualSessions || [])[0];
-  const lastKey = latest ? (latest.confirmedWordKeys.at(-1) || latest.startWordKey) : lastManual?.endVerse || '1:1';
+  const lastKey = resumable?.resumeWordKey || (latest ? latest.confirmedWordKeys.at(-1) || latest.startWordKey : lastManual?.endVerse || '1:1');
   const parsed = parseWordKey(lastKey) || { chapterId: Number(lastKey.split(':')[0]) || 1, verseId: Number(lastKey.split(':')[1]) || 1 };
-  const chapterId = Math.min(114, Math.max(1, parsed.chapterId));
+  const chapter = chapters.find((item) => item.id === parsed.chapterId) || chapters[0];
   const verseId = Math.max(1, parsed.verseId);
-  const chapter = chapters.find((item) => item.id === chapterId) || chapters[0];
-  let location = '';
-  try {
-    const page = findPage(chapterId as Surah, verseId as AyahNo);
-    const juz = getAyahMeta(findAyahIdBySurah(chapterId as Surah, verseId as AyahNo)).juz;
-    location = `Page ${page} · Juz ${juz}`;
-  } catch { location = `${chapterId}:${verseId}`; }
-  const [preview, setPreview] = useState('');
+  const [verse, setVerse] = useState({ key: '', text: '' });
+  const verseKey = `${chapter.id}:${verseId}`;
   useEffect(() => {
     let cancelled = false;
-    fetch(`/quran/${chapterId}.json`).then((response) => response.ok ? response.json() : Promise.reject()).then((data) => {
-      if (cancelled) return;
-      const verse = (data as ArabicChapter).verses?.find((item) => item.id === verseId);
-      if (verse) setPreview(verse.text.split(' ').slice(0, 12).join(' '));
-    }).catch(() => { /* The preview is decorative; the card still works without it. */ });
+    fetch(`/quran/${chapter.id}.json`).then((response) => response.ok ? response.json() : Promise.reject()).then((data) => {
+      const text = (data as ArabicChapter).verses?.find((item) => item.id === verseId)?.text;
+      if (!cancelled && text) setVerse({ key: `${chapter.id}:${verseId}`, text });
+    }).catch(() => { /* The card still works without the verse. */ });
     return () => { cancelled = true; };
-  }, [chapterId, verseId]);
-  if (resumable) {
-    return (
-      <section className="framed-card girih-wash continue-hero" aria-label="Resume recitation">
-        <span className="overline">Last recitation</span>
-        <div className="continue-hero-body">
-          <strong className="surah-glyph" role="img" aria-label={chapter.name}>{`surah${String(chapterId).padStart(3, '0')}`}</strong>
-          <span className="continue-hero-copy"><b>{verseLabel(resumable.resumeWordKey!)}</b><small>{durationLabel(resumable.durationSeconds)} saved · {resumable.confirmedWordKeys.length} confirmed words</small></span>
-        </div>
-        <div className="continue-actions">
-          <button className="primary-action" type="button" onClick={() => props.onResumeSession(resumable.id)}><Play aria-hidden="true" size={17} /> Resume recitation</button>
-          <button className="secondary-action" type="button" onClick={props.onReader}>Open reader</button>
-        </div>
-      </section>
-    );
-  }
-  const openAt = (recitePrompt = false) => props.onReaderAt ? props.onReaderAt(chapterId, verseId, recitePrompt) : props.onReader();
+  }, [chapter.id, verseId]);
+  const openAt = (recite: boolean) => props.onReaderAt ? props.onReaderAt(chapter.id, verseId, recite) : props.onReader();
   return (
-    <section className="framed-card girih-wash continue-hero" aria-label="Continue reading">
-      <span className="overline">{latest || lastManual ? 'Continue' : 'Begin reading'}</span>
-      <div className="continue-hero-body">
-        <strong className="surah-glyph" role="img" aria-label={chapter.name}>{`surah${String(chapterId).padStart(3, '0')}`}</strong>
-        <span className="continue-hero-copy"><b>{chapter.transliteration}</b><small>{chapter.translation}</small><small>{location} · {chapterId}:{verseId}</small></span>
-      </div>
-      <p className={`continue-verse ${preview ? 'loaded' : ''}`} dir="rtl" lang="ar" aria-hidden={preview ? undefined : true}>{preview}</p>
-      <div className="continue-actions">
-        <button className="primary-action" type="button" onClick={() => openAt(true)}><Mic2 aria-hidden="true" size={17} /> Recite</button>
-        <button className="secondary-action" type="button" onClick={() => openAt()}>Continue reading</button>
-      </div>
+    <section className="continue-card" aria-label={resumable ? 'Resume recitation' : 'Continue reading'}>
+      <button className="continue-place" type="button" onClick={() => openAt(false)} aria-label={`Read ${chapter.transliteration}, verse ${verseId}`}>
+        <span className="continue-ayah" dir="rtl" lang="ar" aria-hidden="true">{verse.key === verseKey ? verse.text : ''}</span>
+        <span className="continue-name"><b>{chapter.transliteration}</b><small>Verse {verseId} of {chapter.total_verses}</small></span>
+      </button>
+      {resumable
+        ? <button className="continue-go" type="button" onClick={() => props.onResumeSession(resumable.id)}><Play aria-hidden="true" size={16} fill="currentColor" strokeWidth={0} />Resume</button>
+        : <button className="continue-go" type="button" onClick={() => openAt(true)}><Mic2 aria-hidden="true" size={17} />Recite</button>}
     </section>
+  );
+}
+
+function QuranProgress({ stats, onOpen }: { stats: ProgressStats; onOpen: () => void }) {
+  const juz = juzProgress(stats.completedVerseKeys);
+  const started = juz.filter((share) => share > 0).length;
+  return (
+    <button className="quran-progress" type="button" onClick={onOpen} aria-label={`${percentLabel(stats.completionPercent)} of the Quran recited, in ${started} of 30 juz. View activity`}>
+      <span className="quran-progress-total"><strong>{percentLabel(stats.completionPercent)}</strong><small>of the Quran recited</small></span>
+      <span className="juz-map" aria-hidden="true">{juz.map((share, index) => <i key={index}>{share > 0 ? <u style={{ width: `${share * 100}%` }} /> : null}</i>)}</span>
+      <span className="juz-map-ends" aria-hidden="true"><small>Juz 1</small><small>{started} of 30 juz started</small><small>Juz 30</small></span>
+    </button>
   );
 }
 
@@ -118,43 +104,42 @@ export function HomePage(props: HomePageProps) {
   const { stats, now } = props;
   const manualSessions = props.manualSessions || [];
   const todayGoals = props.goals.filter((goal) => !goal.archived && !getGoalProgress(goal, props.sessions, manualSessions, now).upcoming);
-  const days = Array.from({ length: 7 }, (_, index) => { const day = new Date(now); day.setDate(day.getDate() - 6 + index); const key = dateKey(day); return { key, label: day.toLocaleDateString('en-US', { weekday: 'short' }), active: stats.days.some((item) => item.date === key && item.sessions > 0), today: index === 6 }; });
+  const week = weekOf(now, stats.activeDays);
+  const activeThisWeek = week.filter((day) => day.active).length;
   // Nothing to count yet: show how to start instead of a screen of zeros.
   const fresh = !props.sessions.length && !manualSessions.length && !stats.memorizedVerseKeys.length;
   const recent = [...props.sessions.map((session) => ({ type: 'recitation' as const, session })), ...manualSessions.map((session) => ({ type: 'manual' as const, session }))].sort((a, b) => b.session.startedAt.localeCompare(a.session.startedAt)).slice(0, 3);
   return (
     <main className="home-page">
-      <header className="home-greeting">
-        <div>
-          <h1>Salam</h1>
-          <p className="home-date">{dateCaption(now)}</p>
-        </div>
-        <div className="home-greeting-actions">
-          <button className="icon-btn" type="button" aria-label={props.darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={props.darkMode ? 'Light mode' : 'Dark mode'} onClick={props.onToggleTheme}>{props.darkMode ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}</button>
-          <button className="icon-btn" type="button" aria-label="Account" onClick={props.onAccount}><UserCircle2 aria-hidden="true" size={21} /></button>
-          <button className="icon-btn" type="button" aria-label="Settings" onClick={props.onSettings}><Settings aria-hidden="true" size={20} /></button>
-        </div>
+      <header className="home-top">
+        <BrandMark />
+        <button className="round-btn" type="button" aria-label={props.darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={props.darkMode ? 'Light mode' : 'Dark mode'} onClick={props.onToggleTheme}>{props.darkMode ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}</button>
+        <button className="round-btn" type="button" aria-label="Settings" onClick={props.onSettings}><Settings aria-hidden="true" size={20} /></button>
       </header>
-      {fresh ? <p className="home-welcome">Tap Recite and read aloud. The app follows you word by word.</p> : <button className="home-week" type="button" onClick={props.onStreak} aria-label={`Streak, ${stats.currentStreak} days. Longest ${stats.longestStreak} days. View streak details`}>
-        <span className="home-week-head"><strong>{stats.currentStreak} {stats.currentStreak === 1 ? 'day' : 'days'}</strong><small>Longest streak {stats.longestStreak} {stats.longestStreak === 1 ? 'day' : 'days'}</small></span>
-        <span className="home-week-days" aria-hidden="true">{days.map((day) => <span key={day.key} className={`${day.active ? 'active' : ''} ${day.today ? 'today' : ''}`}><small>{day.label}</small><i /></span>)}</span>
+      <div className="home-greeting">
+        <h1>Salam</h1>
+        <p className="home-date">{dateCaption(now)}</p>
+      </div>
+      {fresh ? <p className="home-welcome">Tap Recite and read aloud. The app follows you word by word.</p> : null}
+      <ContinueCard {...props} />
+      {fresh ? null : <button className="home-week" type="button" onClick={props.onStreak} aria-label={`Streak, ${stats.currentStreak} days. ${activeThisWeek} of 7 days this week. View streak details`}>
+        <span className="home-week-head"><b>{stats.currentStreak ? `${stats.currentStreak} ${stats.currentStreak === 1 ? 'day' : 'days'} in a row` : 'This week'}</b><small>{activeThisWeek} of 7 this week</small></span>
+        <span className="home-week-days" aria-hidden="true">{week.map((day) => <span key={day.key} className={`${day.active ? 'active' : ''} ${day.today ? 'today' : ''} ${day.future ? 'future' : ''}`}><i /><small>{day.letter}</small></span>)}</span>
       </button>}
-      <ContinueHero {...props} />
-      <hr className="rule" />
-      <section className="home-section home-today" aria-labelledby="home-today-title">
-        <div className="section-title-row"><h2 id="home-today-title">Today</h2><button type="button" onClick={() => props.onTabChange('Plan')}>Plan</button></div>
-        {todayGoals.length ? todayGoals.map((goal) => {
+      <section className="home-todo" aria-label="Today">
+        {todayGoals.map((goal) => {
           const progress = getGoalProgress(goal, props.sessions, manualSessions, now);
-          return <button className="list-row" type="button" key={goal.id} onClick={() => props.onTabChange('Plan')}><GoalRing percent={progress.percent} /><span className="list-row-copy"><b>{goal.name}</b><small>{progress.value} / {progress.target} {progress.unit}</small></span><ChevronRight aria-hidden="true" size={18} /></button>;
-        }) : <button className="list-row home-quiet-row" type="button" onClick={props.onNewGoal}><span className="list-row-copy"><b>Set a daily plan</b></span><ChevronRight aria-hidden="true" size={18} /></button>}
+          return <button className="todo-row" type="button" key={goal.id} onClick={() => props.onTabChange('Plan')}><GoalRing percent={progress.percent} /><span>{goal.name}<small>{progress.value} / {progress.target} {progress.unit}</small></span><ChevronRight aria-hidden="true" size={18} /></button>;
+        })}
+        {todayGoals.length ? null : <button className="todo-row" type="button" onClick={props.onNewGoal}><Plus aria-hidden="true" size={20} /><span>Choose a goal for today</span></button>}
+        {stats.reviewQueue.length ? <button className="todo-row" type="button" onClick={props.onReview}><RotateCcw aria-hidden="true" size={19} /><span>{stats.reviewQueue.length} {stats.reviewQueue.length === 1 ? 'word' : 'words'} to revisit</span><ChevronRight aria-hidden="true" size={18} /></button> : null}
       </section>
-      {stats.reviewQueue.length ? <button className="list-row home-review-row" type="button" onClick={props.onReview}><span className="list-row-copy"><b>{stats.reviewQueue.length} {stats.reviewQueue.length === 1 ? 'word' : 'words'} to revisit</b></span><ChevronRight aria-hidden="true" size={18} /></button> : null}
       {fresh ? null : <><section className="home-section home-progress" aria-labelledby="home-progress-title">
         <div className="section-title-row"><h2 id="home-progress-title">Progress</h2></div>
+        <QuranProgress stats={stats} onOpen={() => props.onTabChange('Activity')} />
         <div className="stat-grid">
-          <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><small>Quran covered</small><strong>{percentLabel(stats.completionPercent)}</strong></button>
-          <button className="stat-tile" type="button" onClick={() => props.onTabChange('Memorize')}><small>Memorized verses</small><strong>{stats.memorizedVerseKeys.length}</strong></button>
-          <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><small>Practice time</small><strong>{durationLabel(stats.durationSeconds)}</strong></button>
+          <button className="stat-tile" type="button" onClick={() => props.onTabChange('Memorize')}><strong>{stats.memorizedVerseKeys.length}</strong><small>{stats.memorizedVerseKeys.length === 1 ? 'verse' : 'verses'} practised</small></button>
+          <button className="stat-tile" type="button" onClick={() => props.onTabChange('Activity')}><strong>{stats.durationSeconds >= 60 ? durationLabel(Math.floor(stats.durationSeconds / 60) * 60) : durationLabel(stats.durationSeconds)}</strong><small>of practice</small></button>
         </div>
       </section>
       <section className="home-section home-recent" aria-labelledby="home-recent-title">
