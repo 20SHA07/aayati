@@ -80,13 +80,20 @@ export class Follower {
     let spoken = 0;
     for (let t = frames - recent; t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) spoken += 1;
     const voiced = spoken >= this.voicedFrames;
+    // A sound held for seconds brings no new letters either. Letters heard since the
+    // last credited word are still evidence for the next ones, however long ago.
+    const windowStart = windowEnd - frames * FRAME_SECONDS;
+    let unread = 0;
+    if (!voiced && this.heardUntil !== null) {
+      for (let t = Math.max(0, Math.ceil((this.heardUntil - windowStart) / FRAME_SECONDS)); t < frames; t += 1) if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) unread += 1;
+    }
     // How clearly the newest second was heard (0 = certain), over its spoken frames.
     let clarity = 0, clarityFrames = 0;
     for (let t = Math.max(0, frames - Math.round(1 / FRAME_SECONDS)); t < frames; t += 1) {
       if (this.vocabulary.tokenSkeleton[scores.bestToken[t]] >= 0) { clarity += scores.best[t]; clarityFrames += 1; }
     }
     const idle = { reached: [], position: this.position, inside: null, insideFraction: 0, voiced, wentBack: false };
-    if (!voiced || !this.forms.length) return idle;
+    if ((!voiced && unread < this.voicedFrames) || !this.forms.length) return idle;
 
     const first = Math.max(this.base, this.position + 1 - this.back);
     const last = Math.min(this.loadedEnd, this.position + 1 + this.ahead);
@@ -95,7 +102,6 @@ export class Follower {
     if (key !== this.graphKey) { this.graph = buildGraph(this.vocabulary, this.forms.slice(first - this.base, last - this.base)); this.graphKey = key; }
     const result = align(this.vocabulary, this.graph, scores, { prefer: this.position + 1 - first, pull: 0.02 });
     let done = first + result.completed;       // absolute ordinal of the last finished word
-    const windowStart = windowEnd - frames * FRAME_SECONDS;
     const clearlyBefore = (ordinal) => {
       const item = result.evidence.get(ordinal - 1 - first);
       return !!item && (item.fit - item.bestFit) / (item.last - item.first + 1) > this.clearFit;
@@ -191,6 +197,8 @@ export class Follower {
       }
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
+    // Without new speech only going forward is believed: old audio is no sign of a re-read.
+    if (!voiced && done <= this.position) return idle;
     if (leaping) {
       // not believed yet: no progress on this update
     } else if (done > this.position) {
@@ -268,6 +276,7 @@ export class Follower {
     // No progress on this update: remember how clear the speech was meanwhile.
     if (!out.reached.length) { this.stallClarity += clarity; this.stallFrames += clarityFrames; }
     out.position = this.position;
+    out.voiced = voiced || out.reached.length > 0;
     return out;
   }
 

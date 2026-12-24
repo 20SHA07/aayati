@@ -6,7 +6,7 @@
 //
 //   node --experimental-strip-types apps/web/scripts/follow-lag.mjs \
 //     --wav <16 kHz mono.wav> --start 18:1:1 [--from 0] [--seconds 40]
-//     [--slow 1] [--swap 9] [--set fullShare=0.35,leadWindowSeconds=2.5] [--truth times.json] [--output out.json]
+//     [--slow 1] [--swap 9] [--set fullShare=0.35,leadWindowSeconds=2.5] [--truth times.json] [--output out.json] [--verbose]
 //
 // --slow multiplies the model's cost (1 = a 12-thread laptop: 200 ms for a quick
 // look, 355 ms for a full update). --truth: word start times to measure from,
@@ -18,7 +18,8 @@ import { dirname, join } from 'node:path';
 import { referenceOrdinal } from '../../../packages/recitation-core/src/recitation-reference.ts';
 import { LetterReveal, WordGlide, letterEdge } from '../app/letter-reveal.ts';
 import { shortenEncoder } from '../public/offline-recitation/follow/short-encoder.mjs';
-import { parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
+import { createVocabulary, frameScores, greedyWords } from '../public/offline-recitation/follow/ctc-align.mjs';
+import { Follower, FollowSession, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
 import { buildHeadModel } from '../public/offline-recitation/follow/head-model.mjs';
 import { quranWordForms } from '../public/offline-recitation/follow/start-finder.mjs';
 import { createFollowEngine, FOLLOW_TUNING } from '../public/offline-recitation/follow/follow-engine.mjs';
@@ -42,10 +43,25 @@ ort.env.wasm.numThreads = Number(arg('threads', '6'));
 const bytes = new Uint8Array(readFileSync(join(pack, 'models/encoder.onnx'))); shortenEncoder(bytes);
 const tokensText = readFileSync(join(pack, 'models/tokens.txt'), 'utf8');
 const head = new Float32Array(readFileSync(join(pack, 'follow/ctc-head.bin')).buffer.slice(0));
-const V = parseTokens(tokensText).skeletons.length;
+const { skeletons, wordStart } = parseTokens(tokensText); const vocabulary = createVocabulary(skeletons);
+const V = skeletons.length;
 const encoder = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 const headSession = await ort.InferenceSession.create(buildHeadModel(head, V, (head.length - V) / V), { executionProviders: ['wasm'] });
 
+if (args.includes('--verbose')) {
+  const judge = FollowSession.prototype.emit;
+  FollowSession.prototype.emit = function (out, words, isFinal) {
+    if (isFinal) for (const word of words) if (word.fit < -0.3) console.log(`   judged ${word.ordinal} expected ${this.canonical(word.ordinal)} heard [${word.heard.join('+')}] fit ${word.fit.toFixed(2)} sure ${(word.sure ?? 0).toFixed(2)} worst ${(word.worstBest ?? 0).toFixed(1)} -> ${this.mistaken(word) ? 'WRONG' : 'accepted'}`);
+    return judge.call(this, out, words, isFinal);
+  };
+  const update = Follower.prototype.update;
+  Follower.prototype.update = function (...given) {
+    const before = this.position; const out = update.apply(this, given);
+    const next = [1, 2, 3].map((step) => out.evidence?.(before + step)).filter(Boolean).map((item) => `${item.ordinal}@${item.time.toFixed(1)} fit ${item.fit.toFixed(2)} [${item.heard.join('+')}]`);
+    console.log(`   place ${before} -> ${this.position} voiced ${out.voiced} heardUntil ${this.heardUntil?.toFixed(1)} leap ${this.leapVotes}/${this.leapTarget} unsure ${this.unsure} | ${next.join(' | ')}`);
+    return out;
+  };
+}
 // The simulated clock (seconds). Audio reaches the engine in 0.1 s pieces.
 let clock = 0, fed = 0, engine;
 performance.now = () => clock * 1000;
@@ -58,12 +74,13 @@ const nativeModel = async (features) => {
   const frames = features.length / 80;
   const out = await encoder.run({ audio_signal: new ort.Tensor('float32', features, [1, 80, frames]), length: new ort.Tensor('int64', BigInt64Array.from([BigInt(frames)]), [1]) });
   const lp = (await headSession.run({ encoded: out.outputs })).logProbs.data;
+  if (args.includes('--verbose')) { const n = lp.length / V; const scores = frameScores(vocabulary, lp, n); console.log(`${clock.toFixed(1)}s ${(frames / 100).toFixed(1)}s window: ${greedyWords(vocabulary, scores, skeletons, wordStart, 0, n - 1).join(' ')}`); }
   advance(clock + slow * (0.019 + 0.0517 * frames / 100));
   return lp;
 };
 engine = await createFollowEngine({
   ort, tokensText, nativeModel, tuning,
-  post: (message) => { if (message.type === 'letters') letterMessages.push({ at: clock, ...message }); if (message.type === 'result') results.push({ at: clock, ...message }); if (message.type === 'error') throw new Error(message.message); },
+  post: (message) => { if (message.type === 'letters') { letterMessages.push({ at: clock, ...message }); if (args.includes('--verbose')) console.log(`   ${clock.toFixed(2)} letters ${message.words.map((word) => `${word.ordinal}${word.done ? '*' : ''}`).join(' ')}`); } if (message.type === 'result') results.push({ at: clock, ...message }); if (message.type === 'error') throw new Error(message.message); },
   diag: (event) => { if (event === 'follow-look') runs.look += 1; if (event === 'follow-update') runs.update += 1; },
 });
 const reference = JSON.parse(readFileSync(join(root, 'packages/quran-data/assets/quran-reference-v1.json'), 'utf8')).words;

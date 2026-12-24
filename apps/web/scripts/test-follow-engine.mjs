@@ -111,6 +111,35 @@ test('the follower advances with the reciter, ignores silence and believes a re-
   assert.equal(update.wentBack, true); assert.equal(follower.position, 102);
 });
 
+// Al-Fatihah sample, 2026-12-25: a word held for two seconds brings no new letters, which looked like silence.
+const thenHeld = (ids, seconds) => {
+  const said = speak(ids); const rest = Math.round(seconds / 0.08);
+  const logProbs = new Float32Array((said.frames + rest) * V).fill(Math.log(0.05 / (V - 1))); logProbs.set(said.logProbs);
+  for (let t = said.frames; t < said.frames + rest; t += 1) logProbs[t * V + BLANK] = Math.log(0.95);
+  return { logProbs, frames: said.frames + rest, end: (said.frames + rest) * 0.08 };
+};
+test('words heard before a long held sound are credited, though its newest seconds bring no letters', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const first = speak(SAID.slice(0, 2)); follower.update(first.logProbs, first.frames, first.frames * 0.08);
+  assert.equal(follower.position, 1);
+  const held = thenHeld(SAID.slice(0, 5), 3);
+  const update = follower.update(held.logProbs, held.frames, held.end);
+  assert.equal(follower.position, 3); assert.equal(update.voiced, true);
+  // Nothing new since: that is a pause.
+  const later = follower.update(held.logProbs, held.frames, held.end);
+  assert.equal(later.voiced, false); assert.equal(follower.position, 3);
+});
+test('old audio before a silence never takes the reciter back', () => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, WORDS); follower.setPosition(-1);
+  const all = speak(SAID.slice(0, 8)); follower.update(all.logProbs, all.frames, all.frames * 0.08);
+  assert.equal(follower.position, 5);
+  const back = thenHeld(SAID.slice(0, 3), 3);
+  for (let i = 1; i < 4; i += 1) follower.update(back.logProbs, back.frames, all.frames * 0.08 + back.end * i);
+  assert.equal(follower.position, 5);
+});
+
 test('the session reports expected words while they fit and the heard word when they do not', () => {
   const follower = new Follower(vocabulary, skeletons, wordStart);
   follower.setWords(0, WORDS); follower.setPosition(-1);
