@@ -11,7 +11,9 @@ import 'package:flutter/services.dart';
 import 'package:recitation_core/recitation_core.dart';
 
 import '../audio/word_audio.dart';
+import '../audio/voice_meter.dart';
 import '../capture.dart';
+import '../widgets/voice_wave.dart';
 import '../practice/practice_sheet.dart';
 import '../practice/spot_bag.dart';
 import '../mushaf/mushaf_script.dart';
@@ -81,6 +83,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   String? _packVersion;
   Map<String, String> _paths = const {};
   Capture? _capture;
+  final _voice = VoiceMeter();
   StreamSubscription<SegmentResult>? _sub;
   MushafScript _script = fallbackScript;
 
@@ -327,12 +330,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
         (_prefs.saveAudio ? (SessionRecordingBuffer()..begin()) : null);
     _recording = recording;
     session.onFlag = recording?.noteFlag;
-    if (diagnostics != null || recording != null) {
-      _capture!.onPcm = (pcm) {
-        diagnostics?.addPcm(pcm);
-        recording?.addPcm(pcm);
-      };
-    }
+    _voice.reset();
+    _capture!.onPcm = (pcm) {
+      diagnostics?.addPcm(pcm);
+      recording?.addPcm(pcm);
+      _voice.push(pcm);
+    };
     _sub = _capture!.results.listen((result) {
       diagnostics?.event(result.isFinal ? 'final' : 'partial',
           {'text': result.text});
@@ -807,6 +810,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _audio?.dispose();
     _sub?.cancel();
     _capture?.dispose();
+    _voice.dispose();
     unawaited(_recognizer?.dispose() ?? Future.value());
     _pageController.dispose();
     super.dispose();
@@ -989,6 +993,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         tajweedOn: _prefs.tajweedColors,
                         wordState: _wordState,
                         listeningKey: _listeningWordKey,
+                        followKey:
+                            _listeningWordKey ?? (_listening ? _session?.followKey : null),
                         onWordTap: _onWordTap,
                         onWordLongPress: _onWordLongPress,
                         isWordHidden: _isWordHidden,
@@ -1003,6 +1009,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     tajweedOn: _prefs.tajweedColors,
                     wordState: _wordState,
                     listeningKey: _listeningWordKey,
+                    followKey:
+                        _listeningWordKey ?? (_listening ? _session?.followKey : null),
                     onWordTap: _onWordTap,
                     onWordLongPress: _onWordLongPress,
                     isWordHidden: _isWordHidden,
@@ -1035,6 +1043,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
           children: [
             ?_correctionCard,
             ?_practiceStrip,
+            if (_listening)
+              VoiceWave(
+                  meter: _voice,
+                  color: Theme.of(context).colorScheme.secondary),
             _BottomBar(
               listening: _listening,
               status: _statusText,

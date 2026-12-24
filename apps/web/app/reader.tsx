@@ -465,8 +465,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     return lines;
   }, [mushafPage]);
   const specialLines = useMemo(() => new Map((mushafPage?.specialLines ?? []).map((line) => [line.lineNumber, line])), [mushafPage]);
+  // Reciting somewhere new is only noticed a few words in. Those words were
+  // said, so they stay revealed in the session that starts after them.
+  const [heardAtMove, setHeardAtMove] = useState<{ sessionId: string; keys: string[] } | null>(null);
   // Words that stayed matched through several partials count as followed at once. Saved credit still waits for the final transcript.
-  const followedKeys = useMemo(() => new Set([...(currentSession?.confirmedWordKeys ?? []), ...(alignment?.confirmedWordKeys ?? []), ...(alignment?.stableWordKeys ?? [])]), [alignment, currentSession]);
+  const followedKeys = useMemo(() => new Set([...(currentSession?.confirmedWordKeys ?? []), ...(alignment?.confirmedWordKeys ?? []), ...(alignment?.stableWordKeys ?? []), ...(heardAtMove && heardAtMove.sessionId === currentSession?.id ? heardAtMove.keys : [])]), [alignment, currentSession, heardAtMove]);
   // Live hypotheses may reveal words immediately, but never enter the saved
   // count. Replace the entire tentative set on each ASR revision or stop.
   const tentativeKeys = useMemo(() => new Set(recitation === 'idle' ? [] : [...(alignment?.tentativeWordKeys ?? []), ...(carried?.tentative ?? [])].filter((key) => !followedKeys.has(key))), [alignment, carried, followedKeys, recitation]);
@@ -532,11 +535,11 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const highlightGlobalWord = highlightWordKey === activeWordKey ? activeGlobalWord : allWords.findIndex((word) => referenceWordKey(word) === highlightWordKey);
   const activeReference = activeGlobalWord >= 0 ? allWords[activeGlobalWord] ?? null : null;
   const displayReference = activeReference ?? selectedReference ?? { chapterId: pageMeta.first[0], verseId: pageMeta.first[1] };
-  // Landscape Book layout scrolls the frame: keep the active word in view.
+  // A page that scrolls (landscape, or the text layouts): keep the active word in view.
   // When the frame fits (portrait fit-to-height) nothing scrolls, so this is
   // a no-op and never produces jank.
   useEffect(() => {
-    if (!activeWordKey || preferences.readingLayout !== 'Book') return;
+    if (!activeWordKey) return;
     const frame = pageSurfaceRef.current;
     if (!frame || frame.scrollHeight <= frame.clientHeight + 1) return;
     const token = frame.querySelector<HTMLElement>(`[data-word-key="${activeWordKey}"]`);
@@ -881,7 +884,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   // follow from their place. Beginning another surah moves there, with a way back
   // (jump-rule.ts); anything else asks first, and reciting on from the old place
   // is the answer "Stay".
-  const [jumpPrompt, setJumpPrompt] = useState<{ here: number; start: number; heardKey: string; resumeKey: string } | null>(null);
+  const [jumpPrompt, setJumpPrompt] = useState<{ here: number; start: number; completed: number; heardKey: string; resumeKey: string } | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
   const [movedNotice, setMovedNotice] = useState<{ heardKey: string; start: number; backKey: string } | null>(null);
   const movingRef = useRef(false);
@@ -908,7 +911,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const backKey = wordKeyAt(here);
     if (journalRef.current.isListening && voice.status === 'listening' && backKey
       && movesByItself({ hereKey: backKey, heardKey, words: completed - start + 1, practicing: !!practiceRangeRef.current })) {
-      void moveTo(resumeKey, backKey).then((moved) => {
+      void moveTo(resumeKey, backKey, { start, completed }).then((moved) => {
         if (!moved) return;
         setMovedNotice({ heardKey, start, backKey });
         jumpTimerRef.current = window.setTimeout(dismissJump, 12000);
@@ -917,7 +920,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     }
     dismissJump();
     jumpTimerRef.current = window.setTimeout(dismissJump, 20000);
-    setJumpPrompt({ here, start, heardKey, resumeKey });
+    setJumpPrompt({ here, start, completed, heardKey, resumeKey });
   }
   async function moveBack() {
     const moved = movedNotice;
@@ -926,10 +929,18 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     if (await moveTo(moved.backKey)) jumpDeclinedRef.current = moved.start;
   }
   /** Carries on reciting from `resumeKey`; false when that could not start. `leftKey`: the word due at the place left behind. */
-  async function moveTo(resumeKey: string, leftKey?: string | null): Promise<boolean> {
+  async function moveTo(resumeKey: string, leftKey?: string | null, heard?: { start: number; completed: number }): Promise<boolean> {
     if (movingRef.current) return false;
     movingRef.current = true;
-    try { return await openPlace(resumeKey, leftKey); } finally { movingRef.current = false; }
+    try {
+      const moved = await openPlace(resumeKey, leftKey);
+      const sessionId = journalRef.current.getSnapshot()?.id;
+      if (moved && heard && sessionId) {
+        const keys = Array.from({ length: Math.max(0, heard.completed - heard.start + 1) }, (_, index) => wordKeyAt(heard.start + index)).filter((key): key is string => !!key);
+        setHeardAtMove({ sessionId, keys });
+      }
+      return moved;
+    } finally { movingRef.current = false; }
   }
   // Until the move is noticed, the first word of the new place is heard where the
   // old one's next word belongs. That was not a mistake there: withdraw it.
@@ -1105,6 +1116,9 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const confirmedKey = snapshot.blockedWordKey ?? snapshot.confirmedWordKeys.at(-1);
     const activePage = confirmedKey ? wordPagesRef.current.get(confirmedKey) : undefined;
     if (followPage && result.isFinal && activePage) setConfirmedPage(activePage);
+    // Turn as soon as the word due is on the next page, not at the next pause.
+    const due = snapshot.activeWordKey;
+    if (followPage && due && (snapshot.confirmedWordKeys.length || snapshot.stableWordKeys.length) && getWordPage(due) === pageNumber + 1) setConfirmedPage(pageNumber + 1);
   }
   const followConfirmedPage = useEffectEvent(() => {
     if (!confirmedPage || confirmedPage <= pageNumber || autoTurnRef.current || locationJumpRef.current || manualNavigationRef.current !== null || pageLoading || pageError || overlay || contextVerse || voicePackOpen || practiceOpen || view !== 'reader' || !isActive) return;
@@ -1678,7 +1692,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       <header><button type="button" onClick={() => { void stopRecitation().then(() => setView('reader')); }} aria-label="Back to Quran"><ChevronLeft aria-hidden="true" size={28} /></button><h1>Search</h1></header>
       <section className="search-results" aria-label="Quran search results">{searchResults.map((result) => <button type="button" key={`${result.id}-${'targetVerse' in result ? result.targetVerse ?? '' : ''}-${'targetPage' in result ? result.targetPage ?? '' : ''}`} onClick={() => openSearchResult(result)}><span>{result.id}</span><span><b>{result.transliteration}</b><small>{'targetPage' in result && result.targetPage ? `Page ${result.targetPage}` : 'targetVerse' in result && result.targetVerse ? `${result.id}:${result.targetVerse}` : `${result.translation} · ${result.total_verses} verses`}</small></span><strong className="surah-glyph" role="img" aria-label={result.name}>{`surah${String(result.id).padStart(3, '0')}`}</strong><ChevronRight aria-hidden="true" size={16} /></button>)}<QuranSearchPanel query={query} onSelect={changeReference} /></section>
       {voiceSearch ? <div className="voice-search-message" role="status"><Mic aria-hidden="true" size={42} /><h2>Recite a few words</h2><p>I will look for them in the Quran. Your voice stays on this device.</p><button type="button" onClick={() => { void stopVoiceSearch(); }}>Stop voice search</button></div> : null}
-      <form className="search-dock" onSubmit={(event) => { event.preventDefault(); if (searchResults[0]) openSearchResult(searchResults[0]); }}><label><Search aria-hidden="true" size={26} /><input ref={searchInputRef} aria-label="Search by chapter, verse, Arabic words, or English meaning" autoFocus enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(event.target.value); }} placeholder="Chapter, 1:4, Arabic words, English meaning…" />{query ? <button type="button" aria-label="Clear search" onClick={() => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(''); searchInputRef.current?.focus(); }}><X aria-hidden="true" size={17} /></button> : null}</label><button type="button" aria-label="Voice search" onClick={() => { searchInputRef.current?.blur(); if (voiceSearch) void stopVoiceSearch(); else void startVoiceSearch(); }}><Mic aria-hidden="true" size={24} /></button></form>
+      <form className="search-dock" onSubmit={(event) => { event.preventDefault(); if (searchResults[0]) openSearchResult(searchResults[0]); }}><label><Search aria-hidden="true" size={26} /><input ref={searchInputRef} aria-label="Search by chapter, verse, Arabic words, or English meaning" autoFocus enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(event.target.value); }} placeholder="Surah, 1:4 or words" />{query ? <button type="button" aria-label="Clear search" onClick={() => { if (voiceSearchRef.current) void stopVoiceSearch(); setQuery(''); searchInputRef.current?.focus(); }}><X aria-hidden="true" size={17} /></button> : null}</label><button type="button" aria-label="Voice search" onClick={() => { searchInputRef.current?.blur(); if (voiceSearch) void stopVoiceSearch(); else void startVoiceSearch(); }}><Mic aria-hidden="true" size={24} /></button></form>
       {toast ? <Toast>{toast}</Toast> : null}
       {voicePackOpen ? <VoicePackSheet desktopMode={voice.desktopMode} desktopAvailable={voice.desktopAvailable} onDesktop={voice.useDesktopEngine} onBrowser={voice.useBrowserEngine} status={voice.status} progress={voice.progress} error={voice.error} cacheWarning={voice.cacheWarning} transcript={voice.transcript} savedPack={voice.savedPack} packUpdate={voice.packUpdate} onLoad={voice.load} onStart={() => { void startVoiceSearch(); }} onSample={() => { setView('reader'); setVoicePackOpen(false); void trySample(); }} onStop={() => { void stopVoiceSearch(); }} onCancel={() => { void stopVoiceSearch(); voice.cancel(); }} onRemove={voice.removePack} onClose={() => setVoicePackOpen(false)} diagnostics={voice.diagnostics} diagnosticsEnabled={preferences.voiceDiagnostics} /> : null}
     </main>
@@ -1720,7 +1734,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
         const ahead = jumpPrompt.start - jumpPrompt.here;
         return <div className="reader-hold-bar reader-jump-prompt" role="alertdialog" aria-live="assertive" aria-label="Move to a different place?">
           <span><b>Move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place.' : 'It sounds like you started here, somewhere else in the Quran.'}</small></span>
-          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey, wordKeyAt(jumpPrompt.here)); }}>Move here</button></span>
+          <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey, wordKeyAt(jumpPrompt.here), jumpPrompt); }}>Move here</button></span>
         </div>;
       })() : null}
       {movedNotice && recitation === 'live' ? (() => {

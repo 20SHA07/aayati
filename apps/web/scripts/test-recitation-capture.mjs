@@ -61,7 +61,7 @@ function hookHost(environment, results) {
     },
   };
   const exports = {};
-  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { if (name === './recitation-diagnostics.ts') return diagnosticsExports; if (name === './bug-reports.ts') return { saveBugReport: async () => false, bugReportSummary: () => '' }; if (name === './recitation-audio-start.js') return { prepareRecitationAudio }; assert.equal(name, 'react'); return react; } });
+  vm.runInNewContext(hookSource, { ...environment.globals, exports, require: (name) => { if (name === './recitation-diagnostics.ts') return diagnosticsExports; if (name === './bug-reports.ts') return { saveBugReport: async () => false, bugReportSummary: () => '' }; if (name === './recitation-audio-start.js') return { prepareRecitationAudio }; if (name === './voice-shape.ts') return { voiceMeter: { push() {}, reset() {} } }; assert.equal(name, 'react'); return react; } });
   let active = true;
   return {
     render(nextActive = active) {

@@ -37,6 +37,7 @@ class MushafTextPage extends StatelessWidget {
     this.tajweedOn = false,
     this.wordState,
     this.listeningKey,
+    this.followKey,
     this.onWordTap,
     this.onWordLongPress,
     this.isWordHidden,
@@ -50,6 +51,9 @@ class MushafTextPage extends StatelessWidget {
   final bool tajweedOn;
   final RecitationWordState Function(String wordKey)? wordState;
   final String? listeningKey;
+
+  /// The word being recited or played: the page scrolls to keep it in view.
+  final String? followKey;
   final void Function(MushafWord word)? onWordTap;
   final void Function(MushafWord word)? onWordLongPress;
 
@@ -248,7 +252,32 @@ class MushafTextPage extends StatelessWidget {
     return WidgetSpan(
       alignment: PlaceholderAlignment.baseline,
       baseline: TextBaseline.alphabetic,
-      child: child,
+      child: key == followKey ? _KeepInView(key: Key(key), child: child) : child,
     );
   }
+}
+
+/// Scrolls the page to its child when the child takes over as the followed word.
+class _KeepInView extends StatefulWidget {
+  const _KeepInView({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepInView> createState() => _KeepInViewState();
+}
+
+class _KeepInViewState extends State<_KeepInView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(context,
+          alignment: 0.4, duration: const Duration(milliseconds: 250));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
