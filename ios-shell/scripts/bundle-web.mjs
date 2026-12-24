@@ -41,6 +41,14 @@ try {
   server.kill();
 }
 
+// Offer only the mushafs whose pages are packed: some (IndoPak) are not in git,
+// so a build from a fresh checkout has none, and choosing one would show nothing.
+const mushafs = JSON.parse(readFileSync(join(out, 'mushaf-manifest.json'), 'utf8'));
+const packed = mushafs.scripts.filter((script) => existsSync(join(out, script.pagesPath, '1.json')) && existsSync(join(out, script.pagesPath, `${script.pages}.json`)));
+if (!packed.some((script) => script.id === mushafs.default)) throw new Error(`The pages of the default mushaf (${mushafs.default}) are missing`);
+for (const script of mushafs.scripts) if (!packed.includes(script)) console.warn(`Left out ${script.name}: its pages are not in this checkout`);
+writeFileSync(join(out, 'mushaf-manifest.json'), JSON.stringify({ ...mushafs, scripts: packed }));
+
 const catalogs = [
   { dir: 'translations', key: 'translations', ids: TRANSLATIONS, path: (id) => `${id}.json` },
   { dir: 'tafsir', key: 'tafsirs', ids: TAFSIRS, path: (id) => id },
