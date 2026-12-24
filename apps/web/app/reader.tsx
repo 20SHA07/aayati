@@ -51,7 +51,6 @@ import { useOfflineRecitation, type VoiceResult } from './use-offline-recitation
 import { useRecitationWarning } from './use-recitation-warning';
 import { VoicePackSheet } from './voice-pack-sheet';
 import { followForms } from './follow-forms';
-import { movesByItself } from './jump-rule';
 import { useVowelCheck, wordRuns, type VowelReport } from './use-vowel-check';
 import { LetterReveal, WordGlide, letterEdge, type LetterMessage } from './letter-reveal';
 import { wordKeyAt } from './verse-keys';
@@ -889,19 +888,18 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the helpers only touch refs
   }, [followedKeys, tentativeKeys, recitationPreviewKeys, letterHold, waitingWordKey, hintedKeys, hiddenLive, recitation]);
   // The reciter started reciting somewhere else, outside what the engine can
-  // follow from their place. Beginning another surah moves there, with a way back
-  // (jump-rule.ts); anything else asks first, and reciting on from the old place
-  // is the answer "Stay".
+  // follow from their place. Verses often open alike, so it may be a mistake at
+  // the place they are in: always ask before moving. Reciting on from the old
+  // place answers "Stay", and the mistake there stands.
   const [jumpPrompt, setJumpPrompt] = useState<{ here: number; start: number; completed: number; heardKey: string; resumeKey: string } | null>(null);
   const jumpTimerRef = useRef<number | null>(null);
-  const [movedNotice, setMovedNotice] = useState<{ heardKey: string; start: number; backKey: string } | null>(null);
+  const jumpBaselineRef = useRef<{ prompt: object; words: number } | null>(null);
   const movingRef = useRef(false);
   const forcePlaceRef = useRef(false);
   const jumpDeclinedRef = useRef<number | null>(null);
   function dismissJump() {
     if (jumpTimerRef.current !== null) { window.clearTimeout(jumpTimerRef.current); jumpTimerRef.current = null; }
     setJumpPrompt((current) => (current === null ? current : null));
-    setMovedNotice((current) => (current === null ? current : null));
   }
   function stayHere() {
     // Remember the answer: the same place is not offered again this session.
@@ -916,26 +914,16 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     const resumeKey = wordKeyAt(completed + 1) ?? wordKeyAt(start);
     const heardKey = wordKeyAt(start);
     if (!resumeKey || !heardKey) return;
-    const backKey = wordKeyAt(here);
-    if (journalRef.current.isListening && voice.status === 'listening' && backKey
-      && movesByItself({ hereKey: backKey, heardKey, words: completed - start + 1, practicing: !!practiceRangeRef.current })) {
-      void moveTo(resumeKey, backKey, { start, completed }).then((moved) => {
-        if (!moved) return;
-        setMovedNotice({ heardKey, start, backKey });
-        jumpTimerRef.current = window.setTimeout(dismissJump, 12000);
-      });
-      return;
-    }
     dismissJump();
     jumpTimerRef.current = window.setTimeout(dismissJump, 20000);
     setJumpPrompt({ here, start, completed, heardKey, resumeKey });
   }
-  async function moveBack() {
-    const moved = movedNotice;
-    if (!moved) return;
-    // Starting again forgets earlier answers, so remember this one afterwards.
-    if (await moveTo(moved.backKey)) jumpDeclinedRef.current = moved.start;
-  }
+  // Two more words heard at the old place: they never left it.
+  useEffect(() => {
+    if (!jumpPrompt) { jumpBaselineRef.current = null; return; }
+    if (jumpBaselineRef.current?.prompt !== jumpPrompt) { jumpBaselineRef.current = { prompt: jumpPrompt, words: followedKeys.size }; return; }
+    if (followedKeys.size >= jumpBaselineRef.current.words + 2) dismissJump();
+  }, [jumpPrompt, followedKeys]);
   /** Carries on reciting from `resumeKey`; false when that could not start. `leftKey`: the word due at the place left behind. */
   async function moveTo(resumeKey: string, leftKey?: string | null, heard?: { start: number; completed: number }): Promise<boolean> {
     if (movingRef.current) return false;
@@ -950,12 +938,12 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
       return moved;
     } finally { movingRef.current = false; }
   }
-  // Until the move is noticed, the first word of the new place is heard where the
+  // Until the move is agreed, the first word of the new place is heard where the
   // old one's next word belongs. That was not a mistake there: withdraw it.
   function withdrawMistakenFlag(leftKey: string) {
     const session = journalRef.current.getSnapshot();
     const flagged = session?.reviewWords.find((word) => word.key === leftKey && !word.resolvedAt && !word.dismissedAt);
-    if (!session || !flagged || Date.now() - Date.parse(flagged.flaggedAt ?? session.updatedAt) > 20_000) return;
+    if (!session || !flagged || Date.now() - Date.parse(flagged.flaggedAt ?? session.updatedAt) > 45_000) return;   // the question stays up for 20 s
     const changed = changeReview(session, leftKey, 'dismiss');
     if (changed) persistSession(changed.session);
   }
@@ -1741,15 +1729,8 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
         const [chapter, verse] = jumpPrompt.heardKey.split(':').map(Number);
         const ahead = jumpPrompt.start - jumpPrompt.here;
         return <div className="reader-hold-bar reader-jump-prompt" role="alertdialog" aria-live="assertive" aria-label="Move to a different place?">
-          <span><b>Move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place.' : 'It sounds like you started here, somewhere else in the Quran.'}</small></span>
+          <span><b>Did you move to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}?</b><small>{ahead > 0 && ahead <= 300 ? `It sounds like you started here, ${ahead} word${ahead === 1 ? '' : 's'} ahead of your place. To stay, just carry on.` : ahead <= 0 && ahead >= -300 ? 'It sounds like you started here, before your place. To stay, just carry on.' : 'It sounds like you started here, somewhere else in the Quran. To stay, just carry on.'}</small></span>
           <span className="reader-jump-actions"><button type="button" onClick={stayHere}>Stay</button><button className="primary" type="button" onClick={() => { void moveTo(jumpPrompt.resumeKey, wordKeyAt(jumpPrompt.here), jumpPrompt); }}>Move here</button></span>
-        </div>;
-      })() : null}
-      {movedNotice && recitation === 'live' ? (() => {
-        const [chapter, verse] = movedNotice.heardKey.split(':').map(Number);
-        return <div className="reader-hold-bar reader-jump-prompt" role="status" aria-live="polite">
-          <span><b>Moved to {chapters[chapter - 1]?.transliteration} {chapter}:{verse}</b><small>You started reciting here. Your earlier place is saved.</small></span>
-          <span className="reader-jump-actions"><button type="button" onClick={() => { void moveBack(); }}>Go back</button></span>
         </div>;
       })() : null}
       {practiceRange ? <div className={`reader-practice-strip ${practiceComplete ? 'complete' : ''}`} role="status"><span><b>{practiceComplete ? 'You finished this part!' : testMode ? 'Memory test' : 'From memory'}</b><small>{practiceRange.chapterId}:{practiceRange.firstVerse}{practiceRange.lastVerse !== practiceRange.firstVerse ? `–${practiceRange.lastVerse}` : ''} · {hintedWordKeys.length} {hintedWordKeys.length === 1 ? 'word' : 'words'} peeked at</small></span><button type="button" onClick={() => { void preparePractice(practiceRange, testMode); }}>Try again</button><button type="button" onClick={() => { void openPractice(); }}>Change</button><button type="button" aria-label="End practice range" onClick={() => { void stopRecitation().then(() => { practiceRangeRef.current = null; setPracticeRange(null); setTestMode(false); setPracticeComplete(false); }); }}><X aria-hidden="true" size={16} /></button></div> : null}

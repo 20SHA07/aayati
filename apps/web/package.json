@@ -14,7 +14,7 @@
     "start": "vinext start",
     "pretest": "node scripts/sync-shared-assets.mjs",
     "test": "npm run test:recitation && npm run test:sessions && npm run test:practice && npm run test:offline && npm run test:follow",
-    "test:follow": "node --experimental-strip-types --test scripts/test-follow-engine.mjs scripts/test-native-voice.mjs scripts/test-jump-rule.mjs scripts/test-follow-added.mjs scripts/test-follow-cursor.mjs scripts/test-follow-lead.mjs scripts/test-follow-head.mjs scripts/test-short-encoder.mjs scripts/test-follow-mistake.mjs scripts/test-letter-reveal.mjs scripts/test-verse-keys.mjs scripts/test-vowel-check.mjs",
+    "test:follow": "node --experimental-strip-types --test scripts/test-follow-engine.mjs scripts/test-native-voice.mjs scripts/test-follow-added.mjs scripts/test-follow-cursor.mjs scripts/test-follow-lead.mjs scripts/test-follow-head.mjs scripts/test-short-encoder.mjs scripts/test-follow-mistake.mjs scripts/test-letter-reveal.mjs scripts/test-verse-keys.mjs scripts/test-vowel-check.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "test:recitation": "node scripts/test-recitation-audio.mjs && node --experimental-strip-types scripts/test-recitation-protocol.mjs && node --experimental-strip-types --test scripts/test-recitation-capture.mjs scripts/test-recitation-segmentation.cjs scripts/test-recitation-desktop.cjs scripts/test-recitation-warning.mjs scripts/test-recitation-cache.cjs scripts/test-recitation-diagnostics.mjs scripts/test-recitation-audio-start.mjs scripts/test-recitation-quality-scorecard.mjs",

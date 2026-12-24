@@ -1,7 +1,6 @@
 // Exercises the real ReaderPage JSX, aligner, journal and durable storage path.
 // Voice input and the browser shell are deterministic doubles; these checks do
 // not measure ASR accuracy, audio playback or physical-device rendering.
-import { movesByItself } from '../app/jump-rule.ts';
 import { wordKeyAt } from '../app/verse-keys.ts';
 import { changeReview } from '../../../packages/recitation-core/src/review.ts';
 import assert from 'node:assert/strict';
@@ -110,7 +109,7 @@ function readerHost({ layout = 'Book', storage = memoryStorage(), resumeSessionI
     './use-offline-recitation': { useOfflineRecitation: (callback, _active, options) => { receive = callback; jumpHandler = options && options.onJump; return voiceApi(); } },
     './use-recitation-warning': { useRecitationWarning: () => warning }, './voice-pack-sheet': { VoicePackSheet: warningSheet },
     './follow-forms': { followForms: (text) => [text] },
-    './jump-rule': { movesByItself }, './review-management': { changeReview },
+    './review-management': { changeReview },
     './use-vowel-check': { wordRuns, useVowelCheck: (enabled, onReports) => { vowelReports = onReports; return { ready: enabled, accept() {}, check: (...args) => vowelChecks.push(args) }; } },
     './verse-keys': { wordKeyAt },
     './letter-reveal': { WordGlide: class { reset() {} shown() { return null; } forget() {} aim() {} step() { return { changes: [], moving: false }; } }, LetterReveal: class { reset() {} accept() {} holds() { return false; } advance() { return { changes: [], released: [], active: false }; } }, letterEdge: () => 1 },
@@ -471,7 +470,6 @@ test('asking to recite while the voice engine is still loading starts on its own
 test('speech from a far-off place offers to move there; Stay remembers the answer', async () => {
   const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
   // The follow engine heard recitation that belongs in Ya-Sin (36:5), far from the reader's place.
-  // Two words are not enough to move there without asking (jump-rule.ts).
   const far = { here: 4, start: 56684, completed: 56685 };
   await host.jump(far);
   const prompts = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt'));
@@ -485,22 +483,19 @@ test('speech from a far-off place offers to move there; Stay remembers the answe
   assert.equal(prompts().length, 0, 'the same place is not offered again after Stay');
 });
 
-test('beginning a verse of another surah moves there without asking, and Go back returns for good', async () => {
-  const host = readerHost(); await host.ready(); await host.click('Start recitation'); await host.emit('بسم الله الرحمن الرحيم', false, 'one');
-  const bars = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt')).map((node) => JSON.stringify(node));
-  const kinds = (from) => host.voiceActions.slice(from).map(([kind]) => kind);
-  const far = { here: 4, start: 56684, completed: 56686 };
-  let before = host.voiceActions.length;
-  await host.jump(far); await host.settle();
-  assert.equal(bars().length, 1); assert.ok(bars()[0].includes('Moved to ') && bars()[0].includes('Ya-Sin') && !bars()[0].includes('Stay'), bars()[0].slice(0, 300));
-  assert.ok(kinds(before).includes('reseat') && !kinds(before).includes('stop') && !kinds(before).includes('start'), 'the microphone keeps running: ' + kinds(before));
-  before = host.voiceActions.length;
-  await host.clickText('Go back'); await host.settle();
-  assert.ok(kinds(before).includes('reseat'), 'back at the old place: ' + kinds(before));
-  assert.equal(bars().length, 0);
-  before = host.voiceActions.length;
-  await host.jump(far); await host.settle();
-  assert.equal(bars().length, 0, 'it does not move there again'); assert.ok(!kinds(before).includes('reseat'));
+test('beginning a verse of another surah asks before moving, and reciting on from the old place answers it', async () => {
+  const host = readerHost({ preferences: { followPastMistakes: true } }); await host.ready(); await host.click('Start recitation');
+  await host.emit('بسم الله الرحمن الرحيم خطأ لله رب', false, 'one');
+  const bars = () => host.nodes((node) => node.props && typeof node.props.className === 'string' && node.props.className.includes('reader-jump-prompt'));
+  const before = host.voiceActions.length; const id = host.current().id;
+  // Five words that open a verse of Ya-Sin, as clear as it gets.
+  await host.jump({ here: 7, start: 56684, completed: 56688 }); await host.settle();
+  assert.equal(bars().length, 1); assert.ok(JSON.stringify(bars()[0]).includes('Did you move to '));
+  assert.ok(!host.voiceActions.slice(before).some(([kind]) => kind === 'reseat'), 'nothing moves before the answer');
+  await host.emit('بسم الله الرحمن الرحيم خطأ لله رب العالمين الرحمن الرحيم', true, 'one'); await host.settle();
+  assert.equal(bars().length, 0, 'they carried on where they were');
+  assert.equal(host.current().id, id, 'the same session goes on');
+  assert.ok(host.current().reviewWords.some((word) => word.key === '1:2:1' && !word.dismissedAt), 'and the mistake there stands');
 });
 test('the first word of the new surah is not left as a mistake at the old place (14:23, 2026-12-23), but a real one is', async () => {
   for (const [said, flagged, kept] of [['بسم الله الرحمن الرحيم خطأ لله رب العالمين', '1:2:1', 0], ['بسم خطأ الرحمن الرحيم', '1:1:2', 1]]) {
@@ -508,7 +503,7 @@ test('the first word of the new surah is not left as a mistake at the old place 
     await host.emit(said);
     const id = host.current().id;
     assert.deepEqual(host.current().reviewWords.map((word) => word.key), [flagged], said);
-    await host.jump({ here: 4, start: 56684, completed: 56686 }); await host.settle();
+    await host.jump({ here: 4, start: 56684, completed: 56686 }); await host.clickText('Move here'); await host.settle();
     const left = host.store.getSession(id);
     assert.equal(left.reviewWords.filter((word) => !word.dismissedAt).length, kept, `${flagged} after moving`);
   }
