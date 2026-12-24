@@ -18,7 +18,7 @@ export function GlassBubble({ surfaceRef, live }: { surfaceRef: RefObject<HTMLEl
   useEffect(() => {
     const surface = surfaceRef.current; const layer = layerRef.current; const drop = layer?.firstElementChild as HTMLElement | null;
     if (!live || !surface || !layer || !drop) return;
-    let frame = 0; let later = 0; let at: { key: string; top: number; left: number; width: number; since: number } | null = null;
+    let frame = 0; let later = 0; let flow: Animation | null = null; let at: { key: string; top: number; left: number; width: number; since: number } | null = null;
     const place = (moved: boolean) => {
       frame = 0;
       const tokens = [...surface.querySelectorAll<HTMLElement>('[data-word-key]')];
@@ -43,13 +43,19 @@ export function GlassBubble({ surfaceRef, live }: { surfaceRef: RefObject<HTMLEl
       if (at && key === at.key && Math.abs(top - at.top) < 1 && Math.abs(left - at.left) < 1 && Math.abs(word.width - at.width) < 1) return;
       const shifted = moved && key === at?.key;
       const line = !at || Math.abs(top - at.top) > word.height / 2;
-      // Along a line the drop flows; to another line it lands afresh.
-      if (line || shifted) drop.style.transition = 'none';
+      // Along a line the drop flows; to another line it lands afresh. The flow is a
+      // transform only, so the graphics chip draws it and a busy page cannot make it stutter.
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const before = !line && !shifted && !still ? drop.getBoundingClientRect() : null;
+      flow?.cancel(); flow = null;
       drop.style.top = `${top - ROOM}px`; drop.style.height = `${word.height + 2 * ROOM}px`;
       drop.style.left = `${Math.max(EDGE, left)}px`; drop.style.right = `${Math.max(EDGE, box.right - word.right)}px`;
       drop.classList.add('shown');
-      if (line || shifted) { void drop.offsetWidth; drop.style.transition = ''; }
-      if (line && key !== at?.key && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) drop.animate([{ opacity: 0, scale: '.72' }, { opacity: 1, scale: '1.05', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'ease-out' });
+      if (before) {
+        const to = drop.getBoundingClientRect();
+        flow = drop.animate([{ transform: `translateX(${before.left + before.width / 2 - to.left - to.width / 2}px) scaleX(${before.width / Math.max(1, to.width)})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+      }
+      if (line && key !== at?.key && !still) flow = drop.animate([{ opacity: 0, scale: '.72' }, { opacity: 1, scale: '1.05', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'ease-out' });
       at = { key, top, left, width: word.width, since: key === at?.key ? at.since : performance.now() };
     };
     function soon() { if (!frame) frame = requestAnimationFrame(() => place(false)); }
@@ -60,7 +66,7 @@ export function GlassBubble({ surfaceRef, live }: { surfaceRef: RefObject<HTMLEl
     // The page can shift under the glass without changing size: a short page is
     // centred again when the bars around it come and go, or a font arrives.
     const check = window.setInterval(() => { if (!frame) frame = requestAnimationFrame(() => place(true)); }, 250);
-    return () => { window.clearInterval(check); marks.disconnect(); size.disconnect(); cancelAnimationFrame(frame); window.clearTimeout(later); drop.classList.remove('shown'); };
+    return () => { window.clearInterval(check); marks.disconnect(); size.disconnect(); cancelAnimationFrame(frame); window.clearTimeout(later); flow?.cancel(); drop.classList.remove('shown'); };
   }, [live, surfaceRef]);
   return <div ref={layerRef} className={live ? 'glass-layer live' : 'glass-layer'} aria-hidden="true"><i /></div>;
 }

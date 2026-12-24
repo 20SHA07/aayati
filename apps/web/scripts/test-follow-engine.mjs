@@ -194,6 +194,14 @@ test('two long words far ahead of every other passage are enough only when asked
   assert.equal(find({ shortLetters: 20 }, { short: true }).listening, true);
 });
 
+test('the start finder works out each different Quran word once, with the same spellings as one by one', async () => {
+  const { StartFinder, quranWordForms } = await import('../public/offline-recitation/follow/start-finder.mjs');
+  const finder = new StartFinder(vocabulary, skeletons, wordStart, reference);
+  // One by one, the whole Quran took several seconds and held up the voice engine.
+  assert.equal(new Set(finder.forms).size, new Set(reference).size);
+  for (let i = 0; i < reference.length; i += 97) assert.deepEqual(finder.forms[i], quranWordForms(reference[i]));
+});
+
 test('each word reports when its parts were said, as a growing share of its letters', () => {
   const graph = buildGraph(vocabulary, WORDS);
   const all = speak(SAID);                       // every token held 2 frames then a blank: 3 frames per token

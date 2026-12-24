@@ -181,7 +181,8 @@ export function orthographicForms(text: string): Set<string> {
   // keeps the waw seat (ٱمۡرُؤٌاْ / امرؤ), so that ending is not rewritten.
   const expanded = text.replace(/(ه[\u0640\u064b-\u065f]*)([\u06e5\u06e6])/g, '$1')
     .replace(/\u06e5/g, 'و').replace(/\u06e6/g, 'ي');
-  const forms = new Set<string>();
+  // Most of the variants below are the same text: normalize each different one once.
+  const variants = new Set<string>();
   // A dagger alif over a final alif maqsura (ىٰ) only marks how the ى is read;
   // it is never a written alif. Words that also carry a real one earlier
   // (سُكَٰرَىٰ / سكارى, تَعَٰلَىٰ / تعالى) need that one expanded and this one not.
@@ -193,8 +194,10 @@ export function orthographicForms(text: string): Set<string> {
     const modernWaw = source.replace(/و[\u064b-\u065f]*\u0670/g, 'ا');
     const modernHamza = source.replace(/\u0670\u0653?\u0624[\u064b-\u065f]*\u0627[\u06df\u0652]?$/u, 'اء')
       .replace(/\u064e\u0624[\u064b-\u065f]*\u0627[\u06df\u0652]?$/u, '\u064eأ');
-    for (const variant of [source, modernWaw, source.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا'), modernHamza, modernHamza.replace(/\u0670/g, 'ا')]) forms.add(normalizeArabic(variant));
+    for (const variant of [source, modernWaw, source.replace(/\u0670/g, 'ا'), modernWaw.replace(/\u0670/g, 'ا'), modernHamza, modernHamza.replace(/\u0670/g, 'ا')]) variants.add(variant);
   }
+  const forms = new Set<string>();
+  for (const variant of variants) forms.add(normalizeArabic(variant));
   forms.delete('');
   return forms;
 }

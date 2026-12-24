@@ -234,3 +234,29 @@ test('the default decoder stays unbiased even when a pack contains BPE and hotwo
   assert.equal(f.configs[0].decodingMethod, 'greedy_search');
   assert.equal(f.configs[0].modelConfig.bpeVocab, undefined);
 });
+
+test('the word-by-word engine loads alone, without a second copy of the model', async () => {
+  const storage = memoryStorage(), pack = fixturePack('one');
+  const f = worker(storage, network(pack), { locks: true });
+  vm.runInContext('ensureFollowEngine = async () => { followEngine = { begin() {}, accept() {}, cancel() {}, expect() {}, async finish() {} }; return followEngine; };', f.context);
+  await f.context.onmessage({ data: { type: 'load', engine: 'follow' } });
+  assert.ok(f.messages.some(m => m.type === 'ready' && m.saved)); assert.equal(await savedVersion(storage), 'one');
+  assert.equal(f.configs.length, 0, 'the standard recognizer was not built');
+  await f.context.onmessage({ data: { type: 'start', sessionId: 's', engine: 'follow' } });
+  await f.context.onmessage({ data: { type: 'audio', sessionId: 's', sequence: 1, sampleRate: 16000, samples: new Float32Array(160) } });
+  assert.ok(f.messages.some(m => m.type === 'consumed' && m.sequence === 1));
+  await f.context.onmessage({ data: { type: 'stop', sessionId: 's' } });
+  assert.ok(f.messages.some(m => m.type === 'stopped')); assert.ok(!f.messages.some(m => m.type === 'error'));
+});
+
+test('when the word-by-word engine cannot start, the standard one is loaded from clean model bytes', async () => {
+  const storage = memoryStorage(), pack = fixturePack('one');
+  const f = worker(storage, network(pack), { locks: true });
+  const given = [];
+  f.sandbox.fakeRuntime.FS_createDataFile = (_root, name, data) => { given.push([name, Buffer.from(data).toString()]); };
+  f.sandbox.console = { warn() {} };
+  vm.runInContext('ensureFollowEngine = async () => { followAssets.encoder.fill(0); throw new Error("no memory"); };', f.context);
+  await f.context.onmessage({ data: { type: 'load', engine: 'follow' } });
+  assert.ok(f.messages.some(m => m.type === 'ready')); assert.equal(f.configs.length, 1);
+  assert.deepEqual(given.find(([name]) => name === 'encoder.onnx'), ['encoder.onnx', 'models/encoder.onnx']);
+});

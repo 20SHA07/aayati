@@ -22,14 +22,17 @@ export function quranWordForms(text) {
 function orthographic(text) {
   const expanded = text.replace(/(ه[ـً-ٟ]*)([ۥۦ])/g, '$1').replace(/ۥ/g, 'و').replace(/ۦ/g, 'ي');
   const maqsura = (value) => value.replace(/(ى[ً-ٟ]*)ٰ/g, '$1');
-  const forms = new Set();
+  // Most of these variants are the same text: clean each different one once.
+  const variants = new Set();
   const medial = (value) => value.replace(/ى[\u064b-\u065f]*\u0670[\u064b-\u065f\u06d6-\u06ed]*(?=[\u0621-\u063a\u0641-\u064a\u0671])/g, 'ا');
   for (const source of [text, expanded, maqsura(text), maqsura(expanded), medial(text), medial(expanded)]) {
     const modernWaw = source.replace(/و[ً-ٟ]*ٰ/g, 'ا');
     const modernHamza = source.replace(/ٰٓ?ؤ[ً-ٟ]*ا[ْ۟]?$/u, 'اء')
       .replace(/َؤ[ً-ٟ]*ا[ْ۟]?$/u, 'َأ');
-    for (const variant of [source, modernWaw, source.replace(/ٰ/g, 'ا'), modernWaw.replace(/ٰ/g, 'ا'), modernHamza, modernHamza.replace(/ٰ/g, 'ا')]) forms.add(bareLetters(variant));
+    for (const variant of [source, modernWaw, source.replace(/ٰ/g, 'ا'), modernWaw.replace(/ٰ/g, 'ا'), modernHamza, modernHamza.replace(/ٰ/g, 'ا')]) variants.add(variant);
   }
+  const forms = new Set();
+  for (const variant of variants) forms.add(bareLetters(variant));
   forms.delete('');
   return forms;
 }
@@ -52,7 +55,16 @@ export class StartFinder {
     this.vocabulary = vocabulary;
     this.skeletons = skeletons;
     this.wordStart = wordStart;
-    this.forms = words.map(quranWordForms);
+    // 77,000 words but far fewer different ones: work each out once and share it.
+    // One by one this took 7 to 10 s, holding up the voice engine beside it.
+    const known = new Map();
+    const entries = words.map((word) => {
+      let entry = known.get(word);
+      if (!entry) { const forms = quranWordForms(word); entry = { forms, grams: grams(forms[0]) }; known.set(word, entry); }
+      return entry;
+    });
+    this.forms = entries.map((entry) => entry.forms);
+    this.wordGrams = entries.map((entry) => entry.grams);
     this.minWords = options.minWords ?? 3;          // words the winner must have aligned
     // Lead over the best different passage, in total log-probability over the
     // window: evidence adds up as more is heard, so a long common phrase
@@ -66,13 +78,12 @@ export class StartFinder {
     this.span = options.span ?? 14;                 // words aligned per candidate
     // word bigram index: gram -> ordinals whose main spelling contains it
     this.index = new Map();
-    this.forms.forEach((forms, ordinal) => {
-      for (const gram of grams(forms[0])) {
+    this.wordGrams.forEach((own, ordinal) => {
+      for (const gram of own) {
         const list = this.index.get(gram);
         if (list) list.push(ordinal); else this.index.set(gram, [ordinal]);
       }
     });
-    this.wordGrams = this.forms.map((forms) => grams(forms[0]));
   }
 
   // Similarity of a heard word to a Quran word, 0..1 (Dice over letter pairs).

@@ -151,7 +151,9 @@ let knownWordsCache: ReadonlySet<string> | null = null;
 function knownQuranWords(referenceText: readonly string[]) {
   if (!knownWordsCache) {
     const words = new Set<string>();
-    for (const word of referenceText) for (const form of orthographicForms(word)) words.add(form);
+    // Most of the 77,000 words repeat: going through each different one once keeps
+    // the first tap on the microphone from freezing the page.
+    for (const word of new Set(referenceText)) for (const form of orthographicForms(word)) words.add(form);
     knownWordsCache = words;
   }
   return knownWordsCache;
@@ -375,21 +377,27 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const voiceSearchGenerationRef = useRef(0);
   const readerRef = useRef<HTMLElement | null>(null);
   // The control deck floats over the page; keep the last line scrollable above it at any deck height.
+  // A prompt card or the practice strip above the deck needs clearance too. The browser reports each
+  // size when it changes: asking after every render made it lay the page out again on every word.
+  const clearanceRef = useRef<{ observer: ResizeObserver; watched: Set<Element> } | null>(null);
   useEffect(() => {
     const root = readerRef.current;
-    const deck = root?.querySelector<HTMLElement>('.reader-deck');
-    if (!root || !deck) return;
-    const apply = () => {
-      root.style.setProperty('--reader-deck-clearance', `${Math.ceil(deck.offsetHeight + 32)}px`);
-      // A prompt card floating above the deck (finding the start, a held word) needs clearance too.
-      const card = root.querySelector<HTMLElement>('.reader-word-hold, .reader-hold-bar');
-      root.style.setProperty('--reader-page-clearance', `${Math.ceil(deck.offsetHeight + 32 + (card ? card.offsetHeight + 8 : 0))}px`);
-    };
-    apply();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
-    observer?.observe(deck);
-    return () => observer?.disconnect();
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const find = (selector: string) => root.querySelector<HTMLElement>(selector);
+    clearanceRef.current ??= { watched: new Set(), observer: new ResizeObserver(() => {
+      const deck = find('.reader-deck')?.offsetHeight ?? 0;
+      const card = find('.reader-word-hold, .reader-hold-bar')?.offsetHeight ?? 0;
+      const strip = find('.reader-practice-strip')?.offsetHeight ?? 0;
+      const set = (name: string, value: number) => { const next = `${Math.ceil(value)}px`; if (root.style.getPropertyValue(name) !== next) root.style.setProperty(name, next); };
+      if (deck) { set('--reader-deck-clearance', deck + 32); set('--reader-page-clearance', deck + 32 + (card ? card + 16 : 0)); }
+      set('--reader-strip-clearance', strip ? strip + 16 : 0);
+    }) };
+    const { observer, watched } = clearanceRef.current;
+    const present = new Set<Element>(root.querySelectorAll('.reader-deck, .reader-word-hold, .reader-hold-bar, .reader-practice-strip'));
+    for (const element of watched) if (!present.has(element)) { observer.unobserve(element); watched.delete(element); for (const other of present) { observer.unobserve(other); observer.observe(other); } }
+    for (const element of present) if (!watched.has(element)) { observer.observe(element); watched.add(element); }
   });
+  useEffect(() => () => { clearanceRef.current?.observer.disconnect(); clearanceRef.current = null; }, []);
   const [drawerOffset, setDrawerOffset] = useState(0);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const drawerStartY = useRef<number | null>(null);
@@ -425,7 +433,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     loadVoice();
   }, [isActive, voiceDesktopMode, voiceStatus, voiceError, voiceSavedPack, loadVoice]);
   const warning = useRecitationWarning(preferences.detectMistakes && preferences.mistakeSound, isActive);
-  const { elapsed, micLevel } = voice;
+  const { elapsed, micButtonRef } = voice;
   const recitation = voice.status === 'listening' ? 'live' : voice.status === 'starting' || voice.status === 'stopping' || referenceLoading ? 'connecting' : 'idle';
   // eslint-disable-next-line -- clearCarriedAlignment is a hoisted function declared below
   useEffect(() => { if (recitation === 'idle') clearCarriedAlignment(false); }, [recitation]);
@@ -1734,7 +1742,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
       <span className="reader-page-announcement" role="status" aria-live="polite" aria-atomic="true">Page {pageNumber} of {mushafScript.pages}. {chapterMeta.transliteration}.</span>
       <section className={toolsOpen ? 'reader-deck tools-open' : 'reader-deck'}>
         <div className="reader-deck-main">
-        <div className="reader-metrics"><span className="voice-word-count" title="Words followed so far: those held steady while you speak count at once, and are saved when the phrase ends. This is not a pronunciation score."><Mic aria-hidden="true" size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span>{reviewKeys.size > 0 ? <span title="Words to revisit; recognition may miss words"><b>{reviewKeys.size} to review</b></span> : null}<VerseWave words={verseWaveWords} />{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
+        <div className="reader-metrics"><span className="voice-word-count" title="Words followed so far: those held steady while you speak count at once, and are saved when the phrase ends. This is not a pronunciation score."><Mic aria-hidden="true" size={16} /><b>{followedKeys.size} {followedKeys.size === 1 ? 'word' : 'words'}</b></span><VerseWave words={verseWaveWords} />{recitation !== 'idle' ? <span className={`recitation-timer ${recitation}`}><i />{formatTimer(elapsed)}<small>ON DEVICE</small></span> : null}</div>
         <div className="reader-actions">
           <button type="button" onClick={() => setOverlay('layout')} aria-label="Mushaf layout"><BookOpen aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Layout</span></button>
           <div className={`hidden-verse-controls ${hiddenLive ? 'enabled' : ''}`}><button type="button" aria-pressed={hiddenLive} onClick={() => { void toggleHiddenVerses(); }} aria-label="Toggle hidden verses"><EyeOff aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Hide</span></button>{hiddenLive ? <><button type="button" disabled={!nextHint.length} onClick={revealNextWord} aria-label="Reveal next word"><ChevronLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Word</span></button><button type="button" disabled={!nextHint.length} onClick={revealNextVerse} aria-label="Reveal next verse"><ChevronsLeft aria-hidden="true" size={24} /><span className="action-label" aria-hidden="true">Verse</span></button></> : null}</div>
@@ -1742,7 +1750,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
           <button className={preferences.similarPhrases ? 'active' : ''} type="button" aria-pressed={preferences.similarPhrases} onClick={() => { void stopRecitation().then(() => updatePreferences({ similarPhrases: !preferences.similarPhrases })); }} aria-label="Similar phrases"><Layers3 aria-hidden="true" size={23} /><span className="action-label" aria-hidden="true">Similar</span></button>
         </div>
         </div>
-        <button className={`mic-control ${recitation !== 'idle' ? 'recording' : ''}`} style={{ '--mic-level': micLevel } as React.CSSProperties} type="button" disabled={voice.status === 'stopping' || pageLoading && recitation === 'idle' || !sessionsReady} onClick={() => { if (recitation === 'idle') { if (preferences.askRecitationMode) setModeChooserOpen(true); else void startRecitation(); } else void stopRecitation(); }} aria-label={recitation === 'idle' ? 'Start recitation' : 'Stop recitation'}>{recitation === 'connecting' ? <span className="mic-spinner" /> : recitation === 'live' ? <Square aria-hidden="true" size={36} fill="currentColor" strokeWidth={0} /> : <Mic aria-hidden="true" size={40} />}</button>
+        <button ref={micButtonRef} className={`mic-control ${recitation !== 'idle' ? 'recording' : ''}`} type="button" disabled={voice.status === 'stopping' || pageLoading && recitation === 'idle' || !sessionsReady} onClick={() => { if (recitation === 'idle') { if (preferences.askRecitationMode) setModeChooserOpen(true); else void startRecitation(); } else void stopRecitation(); }} aria-label={recitation === 'idle' ? 'Start recitation' : 'Stop recitation'}>{recitation === 'connecting' ? <span className="mic-spinner" /> : recitation === 'live' ? <Square aria-hidden="true" size={36} fill="currentColor" strokeWidth={0} /> : <Mic aria-hidden="true" size={40} />}</button>
         <button className="reader-tools-toggle" type="button" aria-label="Reading tools" aria-expanded={toolsOpen} onClick={() => setToolsOpen((open) => !open)}><ChevronUp aria-hidden="true" size={20} /></button>
         {currentSession || storageError ? <div className={`reader-session-strip ${!sessionSaved || storageError ? 'has-error' : ''}`}>
           <button className="reader-session-summary" type="button" onClick={() => setVoicePackOpen(true)} title={storageError ?? (tentativeKeys.size ? 'Highlighted words are being followed live. They can change until the phrase is complete.' : undefined)} aria-label="Session status and voice settings">{!sessionSaved || storageError ? 'Session not saved' : referenceLoading ? 'Preparing Quran words…' : voice.status === 'stopping' ? 'Saving final words…' : waitingWordKey ? 'Waiting for the highlighted word' : currentSession?.kind === 'sample' ? `Sample test · ${tentativeKeys.size ? `${tentativeKeys.size} pending` : currentSession.status === 'active' ? 'Listening' : 'Saved'}` : currentSession?.status === 'active' ? tentativeKeys.size ? `Following live · ${tentativeKeys.size} pending` : 'Listening on this device' : currentSession?.status === 'completed' ? 'Session complete' : `${currentSession?.status === 'interrupted' ? 'Interrupted' : 'Paused'} · ${formatTimer(currentSession?.durationSeconds ?? 0)}`}</button>

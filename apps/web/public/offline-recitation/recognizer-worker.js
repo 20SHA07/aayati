@@ -119,26 +119,37 @@ function threadWorkersStart() {
     } catch { done(false); }
   });
 }
+// Everything the engine needs besides the model: its code, a small add-on and
+// whether threads work here. Fetched while the 200 MB pack is still being read.
+let followParts = null;
+function loadFollowParts() {
+  followParts ??= Promise.all([
+    import(new URL('follow/ort/ort.wasm.min.mjs', BASE).href),
+    import(new URL('follow/follow-engine.mjs', BASE).href),
+    fetch(new URL('follow/ctc-head.bin', BASE).href).then(async response => {
+      if (!response.ok) throw new Error('The follow engine add-on could not be downloaded.');
+      return new Float32Array(await response.arrayBuffer());
+    }),
+    self.crossOriginIsolated === true ? threadWorkersStart() : false,
+  ]);
+  followParts.catch(() => { followParts = null; });      // a later try fetches again
+  return followParts;
+}
 function ensureFollowEngine() {
   if (followEngine) return Promise.resolve(followEngine);
   if (!followAssets) return Promise.reject(new Error('The follow engine needs the browser voice pack.'));
   followLoading ??= (async () => {
     const builtFrom = Date.now();
-    const [ort, engine, headResponse] = await Promise.all([
-      import(new URL('follow/ort/ort.wasm.min.mjs', BASE).href),
-      import(new URL('follow/follow-engine.mjs', BASE).href),
-      fetch(new URL('follow/ctc-head.bin', BASE).href),
-    ]);
-    if (!headResponse.ok) throw new Error('The follow engine add-on could not be downloaded.');
+    const [ort, engine, head, threaded] = await loadFollowParts();
     ort.env.wasm.wasmPaths = new URL('follow/ort/', BASE).href;
     // Several threads when the page is cross-origin isolated (it is when the
     // server sends the isolation headers); otherwise, or if that fails, one.
-    // Timed on a 10-core, 12-thread laptop: 8 was fastest (6.5 s of audio in
-    // ~228 ms, 6 threads ~272 ms) and 12 was slower than 4. Devices reporting 8
-    // or fewer (phones) keep half.
-    const head = new Float32Array(await headResponse.arrayBuffer());
+    // Timed on a 10-core, 12-thread laptop: with nothing else running 8 is a
+    // little faster than 6 (6.5 s of audio in ~228 against ~272 ms). With other
+    // programs busy it is far slower (6 s in ~450 against ~300 ms), because every
+    // thread waits for the slowest. Devices reporting 8 or fewer (phones) keep half.
     const cores = (self.navigator && self.navigator.hardwareConcurrency) || 2;
-    let threads = self.crossOriginIsolated === true && await threadWorkersStart() ? Math.max(1, Math.min(8, Math.max(Math.floor(cores / 2), cores - 4))) : 1;
+    let threads = threaded ? Math.max(1, Math.min(6, Math.max(Math.floor(cores / 2), cores - 4))) : 1;
     const create = () => engine.createFollowEngine({
       ort, encoder: followAssets.encoder, tokensText: new TextDecoder().decode(followAssets.tokens), head,
       post: message => { if (message.sessionId === sessionId || message.type === 'error') send(message); },
@@ -153,6 +164,7 @@ function ensureFollowEngine() {
       followEngine = await create();
     }
     followThreads = threads;
+    followAssets.encoder = null;      // the engine holds its own copy; this one is 174 MB
     diag('follow-engine-built', { ms: Date.now() - builtFrom, threads: followThreads, isolated: self.crossOriginIsolated === true, duringSession: sessionId != null });
     return followEngine;
   })().catch(error => { followLoading = null; throw error; });
@@ -171,6 +183,7 @@ async function startFollow(session) {
   } catch (error) {
     // Fall back to the classic recognizer for this session; nothing is lost.
     if (sessionId !== session) return;
+    if (!recognizer) { freeStream(); send({ type: 'error', sessionId: session, message: 'The voice engine could not start. Please try again.' }); return; }
     const queued = followPending || []; followActive = false; followPending = null;
     diag('follow-unavailable', { message: String((error && error.message) || error) });
     for (const samples of queued) acceptAudio(samples);
@@ -416,12 +429,17 @@ async function loadDesktop(serverUrl) {
   } finally { if (generation === currentGeneration) abortController = null; }
 }
 
-async function load() {
-  if (recognizer) { send({ type: 'ready', packVersion: manifest?.packVersion }); return; }
+// engine 'follow': build only the word-by-word engine. The standard recognizer
+// holds a second copy of the same 174 MB model, which costs a phone seconds and
+// hundreds of megabytes for something that session never uses. It is built when
+// asked for, or when the word-by-word engine cannot start on this device.
+async function load(engine) {
+  if (recognizer || (engine === 'follow' && followEngine)) { send({ type: 'ready', packVersion: manifest?.packVersion }); return; }
   if (loading) return loading;
   const currentGeneration = generation;
   abortController = new AbortController();
   const { signal } = abortController;
+  if (engine === 'follow') void loadFollowParts().catch(() => { /* reported when the engine is built */ });
   loading = packLock(async () => {
     cancelled(signal);
     let bootstrap;
@@ -482,76 +500,89 @@ async function load() {
     }
     if (signal.aborted || generation !== currentGeneration) return;
     send({ type: 'progress', phase: 'loading', loaded: 0, total: 1 });
-    if (!runtime) {
-      if (runtimeImported) throw new Error('The voice engine needs a fresh start. Close this panel and try again.');
-      runtime = await new Promise((resolve, reject) => {
-        self.Module = {
-          wasmBinary: assets.get('runtime/sherpa-onnx-wasm-main-asr.wasm'),
-          locateFile: name => new URL('runtime/' + name, BASE).href,
-          noInitialRun: true,
-          print: () => {},
-          printErr: text => console.warn('[offline-recitation]', text),
-          onAbort: () => reject(new Error('This device could not start the voice engine. Try closing other tabs and retrying.')),
-          onRuntimeInitialized: () => resolve(self.Module),
-        };
-        runtimeImported = true;
-        // Execute exactly the SHA-256-verified bytes, also on offline reload.
-        for (const name of ['sherpa-onnx-wasm-main-asr.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js']) {
-          if (name === 'sherpa-onnx-vad.js' && !assets.has('runtime/' + name)) continue;
-          const scriptUrl = URL.createObjectURL(new Blob([assets.get('runtime/' + name)], { type: 'text/javascript' }));
-          try { importScripts(scriptUrl); } finally { URL.revokeObjectURL(scriptUrl); }
-        }
-      });
-    }
-    if (signal.aborted || generation !== currentGeneration) return;
     // Shared, read-only: the follow engine builds its own session from these.
     followAssets = assets.has('models/encoder.onnx') && assets.has('models/tokens.txt')
       ? { encoder: assets.get('models/encoder.onnx'), tokens: assets.get('models/tokens.txt') } : null;
     followEngine = null; followLoading = null;
-    for (const file of manifest.files.filter(file => file.path.startsWith('models/'))) {
-      const name = file.path.slice('models/'.length);
-      try { runtime.FS_unlink('/' + name); } catch { /* First load. */ }
-      runtime.FS_createDataFile('/', name, assets.get(file.path), true, false, true);
-      assets.delete(file.path);
+    let followOnly = engine === 'follow' && Boolean(followAssets);
+    if (followOnly) {
+      try { await ensureFollowEngine(); }
+      catch (error) {
+        // Building it may have edited the model bytes, so read them again.
+        console.warn('[offline-recitation] word-by-word engine unavailable, using the standard one', error);
+        followOnly = false; followAssets = null; assets.clear();
+        await loadAssets();
+      }
+      if (signal.aborted || generation !== currentGeneration) return;
     }
-    // Older saved packs have no BPE vocabulary or hotword runtime export.
-    // Keep them usable offline with the decoder they originally shipped with.
-    const contextualMode = ['contextual-beam-v1', 'greedy-with-context-verification-v1'].includes(manifest.recognitionDecoder);
-    supportsHotwords = contextualMode && manifest.files.some(file => file.path === 'models/bpe.vocab')
-      && typeof runtime._SherpaOnnxCreateOfflineStreamWithHotwords === 'function';
-    // This mode shares one model between greedy live following and a
-    // contextual beam decoder used only for completed phrases.
-    hybridDecoder = supportsHotwords && manifest.recognitionDecoder === 'greedy-with-context-verification-v1';
-    recognizer = new OfflineRecognizer({
-      featConfig: { sampleRate: 16000, featureDim: 80 },
-      modelConfig: {
-        transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
-        tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0,
-        modelType: 'nemo_transducer',
-        ...(supportsHotwords ? { modelingUnit: 'bpe', bpeVocab: '/bpe.vocab' } : {}),
-      },
-      // Greedy is the measured default. Context modes require an explicit
-      // experimental manifest; their boosted scores are not probabilities.
-      decodingMethod: hybridDecoder ? 'greedy_search_with_hotwords' : supportsHotwords ? 'modified_beam_search' : 'greedy_search', maxActivePaths: TUNING.maxActivePaths, hotwordsScore: TUNING.hotwordsScore,
-    }, runtime);
-    if (!recognizer.handle) { recognizer = null; throw new Error('The voice engine could not load this model. Please retry.'); }
-    // Silero VAD supplies segment boundaries; a load failure keeps the
-    // adaptive-energy decision path (diagnosed as 'vad-fallback' at start).
-    vad = null;
-    try {
-      vad = createVad(runtime, {
-        sileroVad: { model: '/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.1, windowSize: 512, maxSpeechDuration: 30 },
-        tenVad: { model: '', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.25, windowSize: 256, maxSpeechDuration: 20 },
-        sampleRate: 16000, numThreads: 1, provider: 'cpu', debug: 0, bufferSizeInSeconds: 40,
-      });
-      if (!vad || !vad.handle) vad = null;
-    } catch (error) {
+    if (!followOnly) {
+      if (!runtime) {
+        if (runtimeImported) throw new Error('The voice engine needs a fresh start. Close this panel and try again.');
+        runtime = await new Promise((resolve, reject) => {
+          self.Module = {
+            wasmBinary: assets.get('runtime/sherpa-onnx-wasm-main-asr.wasm'),
+            locateFile: name => new URL('runtime/' + name, BASE).href,
+            noInitialRun: true,
+            print: () => {},
+            printErr: text => console.warn('[offline-recitation]', text),
+            onAbort: () => reject(new Error('This device could not start the voice engine. Try closing other tabs and retrying.')),
+            onRuntimeInitialized: () => resolve(self.Module),
+          };
+          runtimeImported = true;
+          // Execute exactly the SHA-256-verified bytes, also on offline reload.
+          for (const name of ['sherpa-onnx-wasm-main-asr.js', 'sherpa-onnx-asr.js', 'sherpa-onnx-vad.js']) {
+            if (name === 'sherpa-onnx-vad.js' && !assets.has('runtime/' + name)) continue;
+            const scriptUrl = URL.createObjectURL(new Blob([assets.get('runtime/' + name)], { type: 'text/javascript' }));
+            try { importScripts(scriptUrl); } finally { URL.revokeObjectURL(scriptUrl); }
+          }
+        });
+      }
+      if (signal.aborted || generation !== currentGeneration) return;
+      for (const file of manifest.files.filter(file => file.path.startsWith('models/'))) {
+        const name = file.path.slice('models/'.length);
+        try { runtime.FS_unlink('/' + name); } catch { /* First load. */ }
+        runtime.FS_createDataFile('/', name, assets.get(file.path), true, false, true);
+        assets.delete(file.path);
+      }
+      // Older saved packs have no BPE vocabulary or hotword runtime export.
+      // Keep them usable offline with the decoder they originally shipped with.
+      const contextualMode = ['contextual-beam-v1', 'greedy-with-context-verification-v1'].includes(manifest.recognitionDecoder);
+      supportsHotwords = contextualMode && manifest.files.some(file => file.path === 'models/bpe.vocab')
+        && typeof runtime._SherpaOnnxCreateOfflineStreamWithHotwords === 'function';
+      // This mode shares one model between greedy live following and a
+      // contextual beam decoder used only for completed phrases.
+      hybridDecoder = supportsHotwords && manifest.recognitionDecoder === 'greedy-with-context-verification-v1';
+      recognizer = new OfflineRecognizer({
+        featConfig: { sampleRate: 16000, featureDim: 80 },
+        modelConfig: {
+          transducer: { encoder: '/encoder.onnx', decoder: '/decoder.onnx', joiner: '/joiner.onnx' },
+          tokens: '/tokens.txt', numThreads: 1, provider: 'cpu', debug: 0,
+          modelType: 'nemo_transducer',
+          ...(supportsHotwords ? { modelingUnit: 'bpe', bpeVocab: '/bpe.vocab' } : {}),
+        },
+        // Greedy is the measured default. Context modes require an explicit
+        // experimental manifest; their boosted scores are not probabilities.
+        decodingMethod: hybridDecoder ? 'greedy_search_with_hotwords' : supportsHotwords ? 'modified_beam_search' : 'greedy_search', maxActivePaths: TUNING.maxActivePaths, hotwordsScore: TUNING.hotwordsScore,
+      }, runtime);
+      if (!recognizer.handle) { recognizer = null; throw new Error('The voice engine could not load this model. Please retry.'); }
+      // Silero VAD supplies segment boundaries; a load failure keeps the
+      // adaptive-energy decision path (diagnosed as 'vad-fallback' at start).
       vad = null;
-      console.warn('[offline-recitation] VAD unavailable, using energy detection', error);
-    }
-    // ONNX sessions now own the parameters; remove MEMFS copies.
-    for (const name of ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt', 'silero_vad.onnx']) {
-      try { runtime.FS_unlink('/' + name); } catch { /* Some builds do not expose unlink. */ }
+      try {
+        vad = createVad(runtime, {
+          sileroVad: { model: '/silero_vad.onnx', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.1, windowSize: 512, maxSpeechDuration: 30 },
+          tenVad: { model: '', threshold: 0.5, minSilenceDuration: 0.5, minSpeechDuration: 0.25, windowSize: 256, maxSpeechDuration: 20 },
+          sampleRate: 16000, numThreads: 1, provider: 'cpu', debug: 0, bufferSizeInSeconds: 40,
+        });
+        if (!vad || !vad.handle) vad = null;
+      } catch (error) {
+        vad = null;
+        console.warn('[offline-recitation] VAD unavailable, using energy detection', error);
+      }
+      // ONNX sessions now own the parameters; remove MEMFS copies.
+      for (const name of ['encoder.onnx', 'decoder.onnx', 'joiner.onnx', 'tokens.txt', 'silero_vad.onnx']) {
+        try { runtime.FS_unlink('/' + name); } catch { /* Some builds do not expose unlink. */ }
+      }
     }
     assets.clear();
     // Only a complete, verified, initialized and durably saved pack may replace
@@ -886,7 +917,7 @@ function acceptAudio(samples) {
 self.onmessage = async ({ data }) => {
   try {
     switch (data.type) {
-      case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else await load(); break;
+      case 'load': if (data.serverUrl) await loadDesktop(data.serverUrl); else await load(data.engine); break;
       // Build the follow engine (its audio model session and the Quran start
       // index, several seconds in all) before a session asks for it, so the
       // first words of a recitation are not spent waiting for it.
@@ -894,7 +925,7 @@ self.onmessage = async ({ data }) => {
         if (data.engine === 'follow' && followAssets) void ensureFollowEngine().catch(() => { /* a session falls back to the standard engine */ });
         break;
       case 'start':
-        if (!recognizer) throw new Error('Download the voice pack before starting recitation.');
+        if (!recognizer && !(data.engine === 'follow' && followEngine)) throw new Error('Download the voice pack before starting recitation.');
         freeStream();
         sessionId = data.sessionId;
         diagnostics = data.diagnostics === true;
@@ -928,7 +959,7 @@ self.onmessage = async ({ data }) => {
         diag('bias', { words: (data.words || []).length, applied: supportsHotwords, verificationOnly: hybridDecoder });
         break;
       case 'audio':
-        if (data.sessionId !== sessionId || !recognizer) return;
+        if (data.sessionId !== sessionId || !(recognizer || followEngine)) return;
         if (data.sampleRate !== 16000 || !(data.samples instanceof Float32Array)) throw new Error('The microphone supplied an unsupported audio format.');
         if (data.samples.length > 16000 * 12) throw new Error('The microphone supplied too much audio at once. Please restart recitation.');
         if (!data.samples.every(Number.isFinite)) throw new Error('The microphone supplied invalid audio. Please restart recitation.');
@@ -937,10 +968,10 @@ self.onmessage = async ({ data }) => {
         send({ type: 'consumed', sessionId, sequence: data.sequence });
         break;
       case 'stop':
-        if (data.sessionId !== sessionId || !recognizer) return;
+        if (data.sessionId !== sessionId || !(recognizer || followEngine)) return;
         diag('endpoint', { reason: 'stop', phraseSeconds: phraseLength / SAMPLE_RATE, speechSeconds: speechSamples / SAMPLE_RATE, trailingSilenceSeconds: trailingSilence / SAMPLE_RATE, noiseFloor });
         if (followActive && !followPending && followEngine) { await followEngine.finish(); followActive = false; }
-        else { followActive = false; followPending = null; decodePhrase(true); }
+        else { followActive = false; followPending = null; if (recognizer) decodePhrase(true); }
         freeStream();
         send({ type: 'stopped', sessionId: data.sessionId });
         break;
@@ -961,6 +992,7 @@ self.onmessage = async ({ data }) => {
         if (vad) { vad.free(); vad = null; }
         if (recognizer) recognizer.free();
         recognizer = null;
+        followEngine = null; followLoading = null; followAssets = null;
         loading = null;
         await packLock(async () => { for (const key of await caches.keys()) if (key.startsWith(CACHE_PREFIX)) await caches.delete(key); });
         send({ type: 'cleared' });
