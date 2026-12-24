@@ -193,7 +193,7 @@
 
 /* Home lists (Today, Recent) read as one calm group: flat rows split by a
    hairline, not a stack of bordered glass slabs. */
-.app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row {
+.app-root.app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row {
   border: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--gl-edge) 55%, transparent);
   border-radius: 0;
@@ -203,7 +203,22 @@
   backdrop-filter: none;
   margin-top: 0;
 }
-.app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row:last-of-type { border-bottom: 0; }
+.app-root.app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row:last-of-type { border-bottom: 0; }
 @media (hover: hover) {
-  .app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row:hover { background: color-mix(in srgb, var(--gl-edge) 45%, transparent); }
+  .app-root.app-root.app-root.app-root.app-root :is(.home-today, .home-recent) .list-row:hover { background: color-mix(in srgb, var(--gl-edge) 45%, transparent); }
 }
+
+/* Search has no mic bar, so it keeps no room for one; its title sits by the back arrow. */
+.app-root.app-root.app-root .reader-page.search-page { padding-bottom: 0; }
+.app-root.app-root .search-page > header { justify-content: flex-start; }
+
+/* The opened reading tools: the microphone row sits in the middle under them. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .app-root.app-root.app-root .reader-deck.tools-open { justify-content: center; }
+  .app-root.app-root.app-root .reader-deck.tools-open .reader-metrics:not(:has(> .verse-wave)) { flex: 0 1 auto; }
+}
+
+/* Statistics: one panel, with every period on one line. */
+.app-root.app-root.app-root.app-root.app-root.app-root.app-root .statistics-card { border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app-root.app-root .statistics-card .period-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.app-root.app-root .statistics-card .period-tabs button { min-width: 0; padding-inline: 0; font-size: 11px; letter-spacing: 0; }

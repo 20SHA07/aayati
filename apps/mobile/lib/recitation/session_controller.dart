@@ -450,6 +450,9 @@ class SessionController extends ChangeNotifier {
     }
   }
 
+  /// The word due, for keeping it on screen.
+  String? followKey;
+
   void _apply(TranscriptUpdate update, {required bool followPage}) {
     final aligner = _aligner;
     if (aligner == null) return;
@@ -548,13 +551,13 @@ class SessionController extends ChangeNotifier {
       _practiceComplete = true;
       onPracticeComplete?.call();
     }
-    // followConfirmedPage equivalent: only forward, only to the next page,
-    // only on finals, using the confirmed/blocked word's page.
-    if (followPage && update.isFinal) {
+    // followConfirmedPage equivalent: only forward, only to the next page, as
+    // soon as the word due is on it.
+    if (followPage && _confirmed.isNotEmpty) {
       final key = snapshot.blockedWordKey ??
-          (snapshot.confirmedWordKeys.isEmpty
-              ? null
-              : snapshot.confirmedWordKeys.last);
+          snapshot.nextWordKey ??
+          snapshot.confirmedWordKeys.lastOrNull;
+      followKey = key;
       final page = key == null ? null : wordPage(key);
       if (page != null && page == _currentPage + 1) {
         _currentPage = page;

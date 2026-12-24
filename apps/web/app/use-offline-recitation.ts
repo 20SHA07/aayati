@@ -1,5 +1,6 @@
 'use client';
 
+import { voiceMeter } from './voice-shape.ts';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { RecitationDiagnosticsRecorder } from './recitation-diagnostics.ts';
 import { bugReportSummary, saveBugReport } from './bug-reports.ts';
@@ -132,6 +133,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     if (capture) { capture.port.onmessage = null; capture.port.close(); capture.disconnect(); }
     const context = contextRef.current; contextRef.current = null; preparedAudioRef.current = null;
     if (context) { context.onstatechange = null; if (context.state !== 'closed') void context.close().catch(() => undefined); }
+    voiceMeter.reset();
     if (mountedRef.current) setMicLevel(0);
   }, [stopInput]);
   const clearWatchdog = useCallback(() => {
@@ -335,6 +337,7 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       }
       if (mountedRef.current) setMicLevel(Number.isFinite(data.level) ? Math.max(0, Math.min(1, data.level)) : 0);
       recordingRef.current?.recorder.addPcm(samples);
+      voiceMeter.push(samples);
       if (diagnosticsRef.current.active) {
         diagnosticsRef.current.addPcm(samples);
         const now = performance.now();
