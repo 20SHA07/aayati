@@ -185,3 +185,6 @@
 }
 .app-root.app-root.app-root.app-root :is(.home-tabbar, .reader-deck, .verse-quick, .app-toast, .reader-word-hold, .reader-hold-bar, .reader-finding-start, .reader-practice-strip, .reader-jump-prompt) { box-shadow: var(--lq-curve), var(--lq-shadow); }
 .app-root.app-root.app-root.app-root .reader-location-chip { box-shadow: var(--lq-curve); }
+
+/* The wave of the voice has many bars: its own fine spacing keeps them inside it, clear of the timer. */
+.app-root.app-root.app-root.app-root .reader-metrics > .verse-wave { gap: clamp(1px, 1.2%, 3px); }
