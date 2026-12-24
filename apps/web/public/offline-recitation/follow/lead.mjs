@@ -5,6 +5,14 @@
 import { align, buildGraph, frameScores, greedyWords } from './ctc-align.mjs';
 import { FRAME_SECONDS, soundsLike } from './follow-tracker.mjs';
 
+/** The longer of the two is the other with one letter added. */
+function oneLetterApart(a, b) {
+  const [long, short] = a.length > b.length ? [a, b] : [b, a];
+  if (long.length !== short.length + 1) return false;
+  let at = 0; while (at < short.length && long[at] === short[at]) at += 1;
+  return long.slice(at + 1) === short.slice(at);
+}
+
 export class Lead {
   /** @param {{ minFit?: number, back?: number, ahead?: number, reach?: number }} options */
   constructor(vocabulary, skeletons, wordStart, options = {}) {
@@ -52,12 +60,23 @@ export class Lead {
       return heard.length === 1 && marks.at(-1)[1] < 1 && fitOf(item) >= this.clearFit && (forms[ordinal - base] ?? []).some((form) => form.startsWith(heard))
         && said.length >= 2 && fitOf(before) >= this.clearFit && soundsLike(said, forms[ordinal - 1 - base] ?? []);
     };
+    const clear = (ordinal, letters) => {
+      const item = evidence.get(ordinal - first); const heard = reading(item);
+      return heard.length >= letters && fitOf(item) >= this.clearFit && soundsLike(heard, forms[ordinal - base] ?? []);
+    };
+    // One letter too many or too few in a word ("wa-la" for "la") is the model's own
+    // slip when the word after it is heard clearly: without this, that one word
+    // would hide every word after it until the follower had judged it.
+    const slipped = (ordinal, heard) => heard.length > 0 && ordinal + 1 < last && clear(ordinal + 1, 3) && (forms[ordinal - base] ?? []).some((form) => oneLetterApart(heard, form));
+    // A held ending runs into the next word's time. When the word before is heard
+    // in this same audio, ahead of this one, the audio is not being used twice.
+    const follows = (ordinal, item) => ordinal > first && clear(ordinal - 1, 2) && evidence.get(ordinal - 1 - first).last < item.first;
     for (let ordinal = position + 1; ordinal < last; ordinal += 1) {
       const item = evidence.get(ordinal - first);
       const known = this.words.get(ordinal);
       const marks = item ? item.marks.map(([t, share]) => [start + (t + 0.5) * FRAME_SECONDS, share]) : [];
       const heard = marks.length ? reading(item) : '';
-      const supported = marks.length > 0 && marks[0][0] > after && ((heard.length >= 2 && fitOf(item) >= this.minFit && soundsLike(heard, forms[ordinal - base] ?? [])) || opens(ordinal, item, heard, marks));
+      const supported = marks.length > 0 && (marks[0][0] > after || follows(ordinal, item)) && ((heard.length >= 2 && fitOf(item) >= this.minFit && soundsLike(heard, forms[ordinal - base] ?? [])) || opens(ordinal, item, heard, marks) || slipped(ordinal, heard));
       if (supported) {
         // The window can open in the middle of a word: keep the fuller reading.
         if (!known || (marks.at(-1)[1] >= known.at(-1)[1] && marks[0][0] <= known[0][0] + 0.2)) this.words.set(ordinal, marks);

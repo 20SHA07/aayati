@@ -41,6 +41,26 @@ test('a different word shows nothing, and nothing after it', () => {
   assert.deepEqual(look(lead, { position: 0 }, ['_قل', '_يلد', '_الله']), []);
 });
 
+test('one letter misheard in a word does not hide the words after it, once the next is clear', () => {
+  const tokens = ['_لا', '_ولا', '_ما', '_يستوي', '_قل', '<blk>']; const letters = tokens.map((token) => (token === '<blk>' ? '' : token.slice(1)));
+  const words = createVocabulary(letters); const size = tokens.length;
+  const shown = (...said) => {
+    const rows = said.flatMap((token) => [tokens.indexOf(token), tokens.indexOf(token), size - 1]);
+    const logProbs = new Float32Array(rows.length * size).fill(Math.log(0.05 / (size - 1)));
+    rows.forEach((id, t) => { logProbs[t * size + id] = Math.log(0.95); });
+    return new Lead(words, letters, tokens.map((token) => token.startsWith('_'))).update({ base: 0, forms: [['قل'], ['لا'], ['يستوي']], position: 0, heardUntil: null }, logProbs, rows.length, rows.length * FRAME_SECONDS).map((word) => word.ordinal);
+  };
+  assert.deepEqual(shown('_قل', '_ولا', '_يستوي'), [1, 2]);
+  assert.deepEqual(shown('_قل', '_ولا'), [], 'not before the next word is heard');
+  assert.deepEqual(shown('_قل', '_ما', '_يستوي'), [], 'another word is still another word');
+});
+
+test('a held ending that runs into the next word does not hide it when both are heard', () => {
+  const said = speak(['_الله', '_لم']);
+  const words = make().update({ base: 0, forms: [['الله'], ['لم'], ['يلد']], position: 0, heardUntil: said.end + 1 }, said.logProbs, said.frames, said.end);
+  assert.deepEqual(words.map((word) => word.ordinal), [1]);
+});
+
 test('audio already credited to an earlier word does not show the same word further on', () => {
   const lead = make();
   // الله was credited as word 2, ending at 1 s; the next الله is word 4.

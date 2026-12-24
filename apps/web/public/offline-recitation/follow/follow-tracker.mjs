@@ -421,6 +421,9 @@ export class FollowSession {
     stray.reported = true;
   }
 
+  /** A word still being judged fits the audio worse than `fit`. */
+  doubtful(fit) { return this.words.some((word) => !word.settled && word.fit < fit); }
+
   canonical(ordinal) { return this.follower.forms[ordinal - this.follower.base]?.[0] ?? ''; }
   /** A word said between the one before and this one that the text does not have, or null. */
   addedBefore(word) {

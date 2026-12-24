@@ -21,12 +21,19 @@ import { buildHeadModel } from './head-model.mjs';
 // the word being said (lead.mjs). With less than 3 s the model loses a stretched
 // word and reads nonsense; more only costs time. A device that needs longer than
 // slowLookSeconds three times running goes down to shortLeadSeconds. fullShare: how much of the time full updates
-// may take; the rest goes to those quick looks.
+// may take; the rest goes to those quick looks. No word can appear while a full
+// update runs, so as long as the quick looks keep finding the next letters they
+// read only shortLeadSeconds and full updates take followingShare of the time.
+// After patientSeconds with nothing new (a stretched word, a pause, a
+// mistake), or while a word that fits worse than doubtFit is still being judged
+// (each full update is another chance to hear that it was wrong), both go back
+// to the longer window and the closer checking.
+// A slow device keeps to the closer checking throughout: measured, it gains nothing from fewer.
 // openingSeconds: until the first word is found, everything said so far (up to
 // this much) is read, not just the newest window. Otherwise an opening word that
 // was missed once, as when the engine was still loading as the reciter began,
 // slides out of the window and nothing after it is ever shown.
-export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, relocateSeconds: 1.6, relocateTries: 6, leadWindowSeconds: 3, shortLeadSeconds: 2, slowLookSeconds: 0.3, leadHopSeconds: 0.1, fullShare: 0.5, minFullHopSeconds: 0.6, openingSeconds: 10 });
+export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds: 3, slowUpdateSeconds: 0.6, fastUpdateSeconds: 0.3, minHopSeconds: 0.3, maxHopSeconds: 1.5, hopHeadroom: 1.15, silenceShare: 0.06, silenceFloor: 0.0004, lettersMinFit: -1.5, padSeconds: 0.5, padNoise: 0, relocateAfter: 2, relocateSeconds: 1.6, relocateTries: 6, leadWindowSeconds: 3, shortLeadSeconds: 2, slowLookSeconds: 0.3, leadHopSeconds: 0.1, fullShare: 0.5, followingShare: 0.3, patientSeconds: 0.9, doubtFit: -0.3, minFullHopSeconds: 0.6, openingSeconds: 10 });
 
 /**
  * @param {object} deps
@@ -38,9 +45,10 @@ export const FOLLOW_TUNING = Object.freeze({ windowSeconds: 6, minWindowSeconds:
  * @param {(event: string, data: object) => void} deps.diag
  * @param {(features: Float32Array) => Promise<Float32Array>} [deps.nativeModel] runs encoder and head outside the browser
  *   (the iPhone app): [80 * frames] features in, [frames * vocab] log-probabilities out. `ort`, `encoder` and `head` are then unused.
+ * @param {typeof FOLLOW_TUNING} [deps.tuning] other settings, for measuring (follow-lag.mjs)
  * @param {() => Promise<string[]>} [deps.loadReference] the whole Quran word list, for finding where a recitation starts
  */
-export async function createFollowEngine({ ort, encoder, tokensText, head, nativeModel, post, diag, loadReference }) {
+export async function createFollowEngine({ ort, encoder, tokensText, head, nativeModel, post, diag, loadReference, tuning = FOLLOW_TUNING }) {
   const { skeletons, wordStart } = parseTokens(tokensText);
   const vocabulary = createVocabulary(skeletons);
   const V = skeletons.length;
@@ -63,7 +71,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
   if (!nativeModel) try { headSession = await ort.InferenceSession.create(buildHeadModel(head, V, D), { executionProviders: ['wasm'] }); }
   catch (error) { diag('follow-head-fallback', { message: String((error && error.message) || error) }); }
 
-  const capacity = FOLLOW_TUNING.windowSeconds * SAMPLE_RATE;
+  const capacity = tuning.windowSeconds * SAMPLE_RATE;
   const buffer = new Float32Array(capacity);
   // While the start is not known yet, everything heard (up to 20 s) is kept so
   // the first word actually said can be found once the passage is locked.
@@ -75,9 +83,12 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
   let lastRun = 0;                // `total` at the last full update
   let lastLook = 0;               // `total` at the last update of either kind
   const lead = new Lead(vocabulary, skeletons, wordStart);
-  let leadSeconds = FOLLOW_TUNING.leadWindowSeconds;
+  let leadSeconds = tuning.leadWindowSeconds;
   let slowLooks = 0;              // slow quick looks in a row
-  let hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
+  let hop = tuning.minHopSeconds * SAMPLE_RATE;
+  let easyHop = hop;              // the same while the quick looks are finding every word
+  let newsAt = -Infinity;         // `total` when a quick look last heard something new
+  let newest = '';                // the last letters a quick look heard
   let opened = false;             // a word has been heard at the reader's place
   let busy = false;
   let generation = 0;
@@ -90,7 +101,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
   let lastLocated = '';
   let peakRms = 0;
   let idle = null;                // resolves when the current update ends
-  let windowSeconds = FOLLOW_TUNING.windowSeconds;   // shrinks on a slow device so updates stay frequent
+  let windowSeconds = tuning.windowSeconds;   // shrinks on a slow device so updates stay frequent
 
   async function logProbs(samples) {
     const { data, frames } = encoderInput(samples);
@@ -167,7 +178,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     if (!update) return [];
     const words = [];
     const add = (item, done) => {
-      if (!item || item.unheard || !item.marks?.length || item.fit < FOLLOW_TUNING.lettersMinFit) return;
+      if (!item || item.unheard || !item.marks?.length || item.fit < tuning.lettersMinFit) return;
       words.push({ ordinal: item.ordinal, done, marks: roundMarks(item.marks) });
     };
     for (const item of update.reached) add(item, true);
@@ -248,7 +259,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     const from = Math.max(bufferStart, (follower.heardUntil ?? bufferStart) - 0.4, total / SAMPLE_RATE - 14);
     const skip = Math.round((from - bufferStart) * SAMPLE_RATE);
     const slice = startBuffer.slice(skip, startLength);
-    if (slice.length < SAMPLE_RATE * FOLLOW_TUNING.relocateSeconds) return false;
+    if (slice.length < SAMPLE_RATE * tuning.relocateSeconds) return false;
     let peak = 0; for (const v of slice) peak = Math.max(peak, Math.abs(v));
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     for (let i = 0; i < slice.length; i += 1) slice[i] *= gain;
@@ -268,34 +279,38 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     // The reader is told where the audio is, to offer moving there.
     post({ type: 'jump', sessionId, here, start: found.start, completed: found.completed });
     diag('follow-relocated', { here, start: found.start, completed: found.completed, words: found.best.words, lead: found.lead });
-    searches = FOLLOW_TUNING.relocateTries;   // told: no hurry to search again
+    searches = tuning.relocateTries;   // told: no hurry to search again
     return true;
   }
 
+  /** The quick looks are finding what is being said, so nothing needs a closer look yet. */
+  const following = () => leadSeconds > tuning.shortLeadSeconds && total - newsAt < tuning.patientSeconds * SAMPLE_RATE && !stalled && !follow?.stray && !follow?.doubtful(tuning.doubtFit);
   // A quick look at the newest audio, to show the word being said.
   async function look() {
     const mine = generation;
     const end = total / SAMPLE_RATE;
-    const used = Math.min(length, Math.round(leadSeconds * SAMPLE_RATE));
+    const used = Math.min(length, Math.round((following() ? tuning.shortLeadSeconds : leadSeconds) * SAMPLE_RATE));
     lastLook = total;
-    const fed = new Float32Array(used + Math.round(FOLLOW_TUNING.padSeconds * SAMPLE_RATE));
+    const fed = new Float32Array(used + Math.round(tuning.padSeconds * SAMPLE_RATE));
     fed.set(buffer.subarray(length - used, length));
-    let recent = 0, newest = 0, peak = 0;
+    let recent = 0, latest = 0, peak = 0;
     const tail = Math.min(used, SAMPLE_RATE);
     for (let i = used - tail; i < used; i += 1) recent += fed[i] * fed[i];
-    for (let i = Math.max(0, used - 4800); i < used; i += 1) newest += fed[i] * fed[i];
-    if (Math.sqrt(recent / Math.max(1, tail)) < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) return;
+    for (let i = Math.max(0, used - 4800); i < used; i += 1) latest += fed[i] * fed[i];
+    if (Math.sqrt(recent / Math.max(1, tail)) < Math.max(tuning.silenceFloor, peakRms * tuning.silenceShare)) return;
     for (let i = 0; i < used; i += 1) peak = Math.max(peak, Math.abs(fed[i]));
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     for (let i = 0; i < used; i += 1) fed[i] *= gain;
     const began = performance.now();
     const { lp, frames } = await logProbs(fed.subarray(leadingQuiet(fed.subarray(0, used))));
     if (mine !== generation || !follow || follow.stray) return;
-    const ahead = lead.update(follower, lp, frames, end + FOLLOW_TUNING.padSeconds);
+    const ahead = lead.update(follower, lp, frames, end + tuning.padSeconds);
     const delay = (performance.now() - began) / 1000;
-    slowLooks = delay > FOLLOW_TUNING.slowLookSeconds ? slowLooks + 1 : 0;
-    if (slowLooks >= 3) leadSeconds = FOLLOW_TUNING.shortLeadSeconds;
-    if (ahead.length) { sendLetters(withLead([]), end, delay); sendCursor(end, Math.sqrt(newest / Math.min(used, 4800)) * gain < 0.03, delay); }
+    slowLooks = delay > tuning.slowLookSeconds ? slowLooks + 1 : 0;
+    if (slowLooks >= 3) leadSeconds = tuning.shortLeadSeconds;
+    const heard = ahead.length ? `${ahead.at(-1).ordinal}:${ahead.at(-1).marks.at(-1)[1]}` : '';
+    if (heard && heard !== newest) { newest = heard; newsAt = total; }
+    if (ahead.length) { sendLetters(withLead([]), end, delay); sendCursor(end, Math.sqrt(latest / Math.min(used, 4800)) * gain < 0.03, delay); }
     diag('follow-look', { seconds: Number(end.toFixed(2)), ms: Math.round(delay * 1000), front: lead.front(follower.position) });
   }
 
@@ -303,7 +318,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     const mine = generation;
     const end = total / SAMPLE_RATE;
     const windowed = Math.min(length, Math.round(windowSeconds * SAMPLE_RATE));
-    const opening = follow && !opened ? Math.min(startLength, FOLLOW_TUNING.openingSeconds * SAMPLE_RATE) : 0;
+    const opening = follow && !opened ? Math.min(startLength, tuning.openingSeconds * SAMPLE_RATE) : 0;
     const used = Math.max(windowed, opening);
     const samples = opening > windowed ? startBuffer.slice(startLength - used, startLength) : buffer.slice(length - used, length);
     lastRun = total; lastLook = total;
@@ -315,7 +330,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     if (recent > peakRms) peakRms = recent;
     const began = performance.now();
     let searchMs = 0;
-    if (recent < Math.max(FOLLOW_TUNING.silenceFloor, peakRms * FOLLOW_TUNING.silenceShare)) {
+    if (recent < Math.max(tuning.silenceFloor, peakRms * tuning.silenceShare)) {
       if (follow) { deliver(follow.silence()); sendCursor(end, true, 0); }
       else { freeQuiet += 1; if (freeQuiet >= 2) closeFree(); }
       diag('follow-silence', { seconds: Number(end.toFixed(2)) });
@@ -325,12 +340,12 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     for (let i = 0; i < used; i += 1) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
     const gain = peak > 0 ? Math.min(32, 0.5 / peak) : 1;
     if (gain !== 1) for (let i = 0; i < used; i += 1) samples[i] *= gain;
-    const padCount = Math.round(FOLLOW_TUNING.padSeconds * SAMPLE_RATE);
+    const padCount = Math.round(tuning.padSeconds * SAMPLE_RATE);
     let fed = samples;
     if (padCount > 0) {
       fed = new Float32Array(used + padCount);
       fed.set(samples);
-      for (let i = used; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * FOLLOW_TUNING.padNoise;
+      for (let i = used; i < fed.length; i += 1) fed[i] = (Math.random() * 2 - 1) * tuning.padNoise;
     }
     const { lp, frames } = await logProbs(fed.subarray(leadingQuiet(fed.subarray(0, used))));
     if (mine !== generation) return;
@@ -362,10 +377,10 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
       // A quiet update (a held vowel) neither counts nor clears: slow recitation alternates.
       stalled = !u || !u.voiced ? stalled : !heardProgress && !u.wentBack ? stalled + 1 : 0;
       if (!stalled) searches = 0;
-      if (u?.voiced && stalled >= FOLLOW_TUNING.relocateAfter && finder) {
+      if (u?.voiced && stalled >= tuning.relocateAfter && finder) {
         const searchBegan = performance.now();
         // Once lost, search on every update until the place is found; after a few tries, every second one.
-        if (await relocate()) { searches += 1; if (searches >= FOLLOW_TUNING.relocateTries) stalled = 0; }
+        if (await relocate()) { searches += 1; if (searches >= tuning.relocateTries) stalled = 0; }
         searchMs = performance.now() - searchBegan;
       }
       diag('follow-update', {
@@ -381,24 +396,25 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     // An occasional search for a new place is not the cost of following: leave it out.
     const cost = (performance.now() - began - searchMs) / 1000;
     if (used === windowed && used >= windowSeconds * SAMPLE_RATE - 1) {
-      if (cost > FOLLOW_TUNING.slowUpdateSeconds && windowSeconds > FOLLOW_TUNING.minWindowSeconds) windowSeconds -= 1;
-      else if (cost < FOLLOW_TUNING.fastUpdateSeconds && windowSeconds < FOLLOW_TUNING.windowSeconds) windowSeconds += 1;
+      if (cost > tuning.slowUpdateSeconds && windowSeconds > tuning.minWindowSeconds) windowSeconds -= 1;
+      else if (cost < tuning.fastUpdateSeconds && windowSeconds < tuning.windowSeconds) windowSeconds += 1;
     }
-    hop = SAMPLE_RATE * (follow
-      ? Math.min(2 * FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minFullHopSeconds, cost / FOLLOW_TUNING.fullShare))
-      : Math.min(FOLLOW_TUNING.maxHopSeconds, Math.max(FOLLOW_TUNING.minHopSeconds, cost * FOLLOW_TUNING.hopHeadroom)));
+    const share = (part) => Math.min(2 * tuning.maxHopSeconds, Math.max(tuning.minFullHopSeconds, cost / part));
+    hop = SAMPLE_RATE * (follow ? share(tuning.fullShare) : Math.min(tuning.maxHopSeconds, Math.max(tuning.minHopSeconds, cost * tuning.hopHeadroom)));
+    easyHop = follow ? SAMPLE_RATE * share(tuning.followingShare) : hop;
   }
 
+  const fullDue = () => total - lastRun >= (following() ? easyHop : hop);
   function schedule() {
     if (busy || !sessionId || length < SAMPLE_RATE * 0.4) return;
-    if (total - lastRun < hop && !(follow && total - lastLook >= FOLLOW_TUNING.leadHopSeconds * SAMPLE_RATE)) return;
+    if (!fullDue() && !(follow && total - lastLook >= tuning.leadHopSeconds * SAMPLE_RATE)) return;
     busy = true;
     const mine = generation;
     // Take in all the audio already waiting before listening to it. After a
     // stall the messages are queued up, and starting straight away would let
     // only one hop in per update, leaving the display seconds behind.
     idle = new Promise((resolve) => setTimeout(resolve, 0))
-      .then(() => (mine !== generation ? undefined : total - lastRun >= hop ? update() : look()))
+      .then(() => (mine !== generation ? undefined : fullDue() ? update() : look()))
       .catch((error) => { post({ type: 'error', message: (error && error.message) || 'The follow engine stopped. Please restart recitation.' }); })
       .finally(() => { busy = false; idle = null; schedule(); });
   }
@@ -406,9 +422,9 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
   return {
     begin(id) {
       generation += 1; sessionId = id; length = 0; total = 0; startLength = 0; lastRun = 0; lastLook = 0; opened = false; peakRms = 0; lead.reset();
-      hop = FOLLOW_TUNING.minHopSeconds * SAMPLE_RATE;
+      hop = tuning.minHopSeconds * SAMPLE_RATE; easyHop = hop; newsAt = -Infinity; newest = '';
       follower = new Follower(vocabulary, skeletons, wordStart); follow = null;
-      utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = FOLLOW_TUNING.windowSeconds; leadSeconds = FOLLOW_TUNING.leadWindowSeconds; slowLooks = 0;
+      utteranceBase = 0; freeText = ''; freeQuiet = 0; lastLocated = ''; windowSeconds = tuning.windowSeconds; leadSeconds = tuning.leadWindowSeconds; slowLooks = 0;
       lettersSent = ''; stalled = 0; searches = 0; lastJump = null;
       saidAt.clear(); cursorSent = '';
     },
@@ -454,5 +470,6 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     },
     cancel() { generation += 1; sessionId = null; follow = null; },
     frameSeconds: FRAME_SECONDS,
+    busy: () => busy,
   };
 }
