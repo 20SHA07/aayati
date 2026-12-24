@@ -26,6 +26,7 @@ import './glass.css';
 import './ios-feel.css';
 import './reader-phone.css';
 import './calm.css';
+import './liquid.css';
 
 const inter = Inter({ variable: '--font-ui', subsets: ['latin'], display: 'swap' });
 const fraunces = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz'], display: 'swap', adjustFontFallback: true });

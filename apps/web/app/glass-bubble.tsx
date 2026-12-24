@@ -5,6 +5,8 @@ import { glassTarget, SETTLE_MS, staysAhead } from './glass-target';
 
 /** Space above and below the word, for the marks that reach past its line. */
 const ROOM = 5;
+/** The drop reaches 8px past the word on each side, but never past the page. */
+const EDGE = 9;
 
 /**
  * A drop of glass that rides over the word being recited. It watches the page
@@ -16,8 +18,8 @@ export function GlassBubble({ surfaceRef, live }: { surfaceRef: RefObject<HTMLEl
   useEffect(() => {
     const surface = surfaceRef.current; const layer = layerRef.current; const drop = layer?.firstElementChild as HTMLElement | null;
     if (!live || !surface || !layer || !drop) return;
-    let frame = 0; let later = 0; let at: { key: string; top: number; since: number } | null = null;
-    const place = (resized: boolean) => {
+    let frame = 0; let later = 0; let at: { key: string; top: number; left: number; width: number; since: number } | null = null;
+    const place = (moved: boolean) => {
       frame = 0;
       const tokens = [...surface.querySelectorAll<HTMLElement>('[data-word-key]')];
       const words = tokens.map((item) => ({
@@ -34,25 +36,31 @@ export function GlassBubble({ surfaceRef, live }: { surfaceRef: RefObject<HTMLEl
       if (!token) { drop.classList.remove('shown'); at = null; return; }
       drop.classList.toggle('held', token.classList.contains('waiting-word'));
       const key = token.dataset.wordKey ?? '';
-      if (key === at?.key && !resized) return;
+      if (key === at?.key && !moved) return;
       const word = token.getClientRects()[0]; const box = layer.getBoundingClientRect();
       if (!word) return;
-      const top = word.top - box.top; const line = !at || Math.abs(top - at.top) > word.height / 2;
+      const top = word.top - box.top; const left = word.left - box.left;
+      if (at && key === at.key && Math.abs(top - at.top) < 1 && Math.abs(left - at.left) < 1 && Math.abs(word.width - at.width) < 1) return;
+      const shifted = moved && key === at?.key;
+      const line = !at || Math.abs(top - at.top) > word.height / 2;
       // Along a line the drop flows; to another line it lands afresh.
-      if (line || resized) drop.style.transition = 'none';
+      if (line || shifted) drop.style.transition = 'none';
       drop.style.top = `${top - ROOM}px`; drop.style.height = `${word.height + 2 * ROOM}px`;
-      drop.style.left = `${word.left - box.left}px`; drop.style.right = `${box.right - word.right}px`;
+      drop.style.left = `${Math.max(EDGE, left)}px`; drop.style.right = `${Math.max(EDGE, box.right - word.right)}px`;
       drop.classList.add('shown');
-      if (line || resized) { void drop.offsetWidth; drop.style.transition = ''; }
-      if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) drop.animate([{ opacity: 0, scale: '.72' }, { opacity: 1, scale: '1.05', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'ease-out' });
-      at = { key, top, since: key === at?.key ? at.since : performance.now() };
+      if (line || shifted) { void drop.offsetWidth; drop.style.transition = ''; }
+      if (line && key !== at?.key && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) drop.animate([{ opacity: 0, scale: '.72' }, { opacity: 1, scale: '1.05', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: 260, easing: 'ease-out' });
+      at = { key, top, left, width: word.width, since: key === at?.key ? at.since : performance.now() };
     };
     function soon() { if (!frame) frame = requestAnimationFrame(() => place(false)); }
     const marks = new MutationObserver(soon);
     marks.observe(surface, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-letters'] });
     const size = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => place(true)); });
     size.observe(surface);
-    return () => { marks.disconnect(); size.disconnect(); cancelAnimationFrame(frame); window.clearTimeout(later); drop.classList.remove('shown'); };
+    // The page can shift under the glass without changing size: a short page is
+    // centred again when the bars around it come and go, or a font arrives.
+    const check = window.setInterval(() => { if (!frame) frame = requestAnimationFrame(() => place(true)); }, 250);
+    return () => { window.clearInterval(check); marks.disconnect(); size.disconnect(); cancelAnimationFrame(frame); window.clearTimeout(later); drop.classList.remove('shown'); };
   }, [live, surfaceRef]);
   return <div ref={layerRef} className={live ? 'glass-layer live' : 'glass-layer'} aria-hidden="true"><i /></div>;
 }

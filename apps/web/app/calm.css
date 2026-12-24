@@ -21,8 +21,10 @@
 .app-root.app-root.app-root.app-root .calendar-days > button:is(.is-today, [aria-pressed="true"]):nth-child(n) { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .app-root .calendar-days > button i { display: none; }
 
-/* The verse in hand is a soft wash, and the surah frame is ink of gold. */
-.app-root .mushaf-text-line.current-ayah-line { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+/* The surah frame is ink of gold. */
+/* A tapped verse stays as it is while the rest of the page steps back. */
+.mushaf-token { transition: opacity .2s ease-out; }
+.quran-lines.verse-picked .mushaf-token:not(.picked) { opacity: .3; }
 .app-root .surah-cartouche { border-color: color-mix(in srgb, var(--gold) 65%, transparent); color: var(--gold); box-shadow: none; }
 .app-root .surah-cartouche > b { border-color: color-mix(in srgb, var(--gold) 65%, transparent); color: var(--gold); }
 .app-root .surah-cartouche .surah-ornament { color: color-mix(in srgb, var(--gold) 65%, transparent); }
@@ -45,6 +47,7 @@
   display: -webkit-box; min-height: 3.7em; overflow: hidden;
   -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--text); font-family: var(--font-quran); font-size: 25px; line-height: 1.85; text-align: right;
 }
+.continue-ayah:not(:empty) { min-height: 0; }
 /* Leaves the lower right corner for the button. */
 .continue-name { display: grid; gap: 2px; min-height: 48px; align-content: center; padding-right: 136px; }
 .continue-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display), Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
@@ -238,7 +241,7 @@
     inset 0 1px 0 rgb(255 255 255 / .55), inset 1px 0 0 rgb(255 255 255 / .16), inset -1px 0 0 rgb(255 255 255 / .16),
     inset 0 -1px 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 4px 14px rgb(0 0 0 / .22);
   /* Reading runs right to left: the leading edge reaches out first and the rest is drawn after it. */
-  transition: left .17s cubic-bezier(.2, .8, .3, 1), right .34s cubic-bezier(.3, .9, .3, 1), top .17s, height .17s, opacity .2s;
+  transition: left .17s cubic-bezier(.2, .8, .3, 1), right .34s cubic-bezier(.3, .9, .3, 1), top .17s, height .17s;
 }
 .glass-layer > i.shown { opacity: 1; }
 .glass-layer > i.held { --accent: var(--danger); }
@@ -248,5 +251,5 @@
     inset 0 -2px 3px color-mix(in srgb, var(--accent) 22%, transparent), 0 4px 12px rgb(30 60 45 / .16);
 }
 /* The glass is the highlight, so the flat one steps aside. */
-.app-root :is(.mushaf-frame, .flow-reading):has(> .glass-layer.live) :is(.active-word, .listening-word) { background: none; box-shadow: none; }
+.app-root :is(.mushaf-frame, .flow-reading):has(> .glass-layer.live) :is(.active-word, .listening-word, .tentative-word) { background: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .glass-layer > i { transition: none; } }

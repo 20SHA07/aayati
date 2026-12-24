@@ -1249,12 +1249,6 @@ to { opacity: 1; }
 /* Surah title as the Mushaf's calligraphic glyph (KFGQPC surah-names), not typed text. */
 .surah-cartouche > b.surah-glyph { font-family: 'surah-names'; font-feature-settings: 'liga' 1; direction: ltr; font-weight: 400; font-size: calc(var(--responsive-quran-font, 22px) * 1.4); padding: 0 6px; white-space: nowrap; }
 
-/* Full-bleed band behind every line of the current ayah. */
-.mushaf-text-line.current-ayah-line {
-  background: var(--reader-band);
-  margin-inline: -6px;
-  padding-inline: 6px;
-}
 
 /* Deck: translucent chrome, surface metric chips and the accent mic. */
 .reader-deck {

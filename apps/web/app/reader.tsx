@@ -532,7 +532,6 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   const highlightGlobalWord = highlightWordKey === activeWordKey ? activeGlobalWord : allWords.findIndex((word) => referenceWordKey(word) === highlightWordKey);
   const activeReference = activeGlobalWord >= 0 ? allWords[activeGlobalWord] ?? null : null;
   const displayReference = activeReference ?? selectedReference ?? { chapterId: pageMeta.first[0], verseId: pageMeta.first[1] };
-  const currentAyahReference = contextVerse ?? activeReference ?? selectedReference;
   // Landscape Book layout scrolls the frame: keep the active word in view.
   // When the frame fits (portrait fit-to-height) nothing scrolls, so this is
   // a no-op and never produces jank.
@@ -1607,7 +1606,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     return (
 preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neighbor} data-reader-page={surfacePageNumber} aria-hidden={preview || undefined} inert={preview} className={preview ? "mushaf-frame reader-neighbor" : "mushaf-frame"}>
           <div
-            className={`quran-lines ${colorFont ? 'tajweed-font' : ''} ${shortPage ? 'quran-lines-short' : ''} ${hiddenLive ? 'verses-hidden' : ''} ${surfaceFontFamily ? 'qcf-ready' : tajweedText && mushafScript.kind !== 'text' ? 'tajweed-book' : 'qcf-pending'}`}
+            className={`quran-lines ${colorFont ? 'tajweed-font' : ''} ${shortPage ? 'quran-lines-short' : ''} ${hiddenLive ? 'verses-hidden' : ''} ${!preview && contextVerse ? 'verse-picked' : ''} ${surfaceFontFamily ? 'qcf-ready' : tajweedText && mushafScript.kind !== 'text' ? 'tajweed-book' : 'qcf-pending'}`}
             dir="rtl"
             key={surfacePageNumber}
             data-page={surfacePageNumber}
@@ -1623,8 +1622,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
               }
               const lineWords = surfaceLines.get(lineNumber) ?? [];
               const centeredLine = shouldCenterMushafLine(mushafScript, surfacePageData, surfacePageNumber, lineNumber);
-              const currentAyahLine = !preview && currentAyahReference != null && lineWords.some((word) => word.chapterId === currentAyahReference.chapterId && word.verseId === currentAyahReference.verseId);
-              return <div className={`mushaf-line mushaf-text-line ${centeredLine ? 'centered-line' : ''} ${lineWords.length === 0 ? 'empty-line' : ''} ${currentAyahLine ? 'current-ayah-line' : ''}`} id={preview ? undefined : `Page${surfacePageNumber}-Line${lineNumber}`} data-line={lineNumber} key={lineNumber} aria-label={lineWords.length > 0 ? `Quran page ${surfacePageNumber}, line ${lineNumber}` : undefined} aria-hidden={lineWords.length === 0 ? true : undefined}>
+              return <div className={`mushaf-line mushaf-text-line ${centeredLine ? 'centered-line' : ''} ${lineWords.length === 0 ? 'empty-line' : ''}`} id={preview ? undefined : `Page${surfacePageNumber}-Line${lineNumber}`} data-line={lineNumber} key={lineNumber} aria-label={lineWords.length > 0 ? `Quran page ${surfacePageNumber}, line ${lineNumber}` : undefined} aria-hidden={lineWords.length === 0 ? true : undefined}>
                 {lineWords.map((word) => {
                   const reference = { chapterId: word.chapterId, verseId: word.verseId };
                   const globalIndex = surfaceIndexes.get(word.id);
@@ -1644,7 +1642,7 @@ preferences.readingLayout === 'Book' ? <div ref={surfaceRef} data-neighbor={neig
                   const clickWord = isEndMarker ? () => setContextVerse(reference) : waiting && wordKey ? () => { playWordAudio(wordKey); } : openVerse;
                   return <span
                     style={word.fontPage && surfaceFontFamily ? { fontFamily: `"${mushafScript.fontFamilyPrefix}${word.fontPage}"` } : undefined}
-                    className={`mushaf-token ${word.charType === 'word' ? 'quran-word' : 'mushaf-sign'} ${isEndMarker ? 'ayah-marker' : ''} ${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${currentAyah ? 'current-ayah' : ''} ${similar ? 'similar-word' : ''} ${revealed ? '' : 'hidden-word'} ${isEndMarker && hiddenLive && preferences.hideMarkers ? 'hidden-marker' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(referenceWordKey(word)) || historyHeat.has(referenceWordKey(word))) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(referenceWordKey(word)) ? `history-heat-${historyHeat.get(referenceWordKey(word))}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(referenceWordKey(word)) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(referenceWordKey(word)) && !followedKeys.has(referenceWordKey(word)) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(referenceWordKey(word)) ? 'tashkeel-word' : ''}`}
+                    className={`mushaf-token ${word.charType === 'word' ? 'quran-word' : 'mushaf-sign'} ${isEndMarker ? 'ayah-marker' : ''} ${active ? 'active-word' : ''} ${waiting ? 'waiting-word' : ''} ${tentative ? 'tentative-word' : ''} ${listening ? 'listening-word' : ''} ${currentAyah ? 'current-ayah' : ''} ${!preview && contextVerse?.chapterId === word.chapterId && contextVerse.verseId === word.verseId ? 'picked' : ''} ${similar ? 'similar-word' : ''} ${revealed ? '' : 'hidden-word'} ${isEndMarker && hiddenLive && preferences.hideMarkers ? 'hidden-marker' : ''} ${!preview && preferences.detectMistakes && (reviewKeys.has(referenceWordKey(word)) || historyHeat.has(referenceWordKey(word))) ? 'review-word' : ''} ${!preview && revealed && preferences.detectMistakes && historyHeat.has(referenceWordKey(word)) ? `history-heat-${historyHeat.get(referenceWordKey(word))}` : ''} ${!preview && preferences.correctedHighlight && correctedKeys.includes(referenceWordKey(word)) ? 'corrected-word' : ''} ${!preview && hintedKeys.has(referenceWordKey(word)) && !followedKeys.has(referenceWordKey(word)) ? 'hinted-word' : ''} ${!preview && tashkeelKeys.has(referenceWordKey(word)) ? 'tashkeel-word' : ''}`}
                     lang={isEndMarker ? undefined : 'ar'}
                     aria-hidden={!isEndMarker && !revealed || undefined}
                     data-recitation-waiting={waiting || undefined}
