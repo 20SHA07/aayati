@@ -136,7 +136,7 @@ export class Follower {
         heard: greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, item.first, item.last),
       };
     };
-    const out = { reached: [], position: this.position, inside: result.insideWord == null ? null : first + result.insideWord, insideFraction: result.insideFraction, voiced, wentBack: false,
+    const out = { reached: [], position: this.position, inside: result.insideWord == null ? null : first + result.insideWord, insideFraction: result.insideFraction, insideRest: result.insideRest, voiced, wentBack: false,
       evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null),
       // What the model itself reads in the audio after `time`, and how sure it is.
       heardSince: (time) => {
@@ -210,7 +210,11 @@ export class Follower {
     }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
     // Without new speech only going forward is believed: old audio is no sign of a re-read.
-    if (!voiced && done <= this.position) return idle;
+    if (!voiced && done <= this.position) {
+      // ...but a word begun since the last credited one may be the reciter's last, read only now.
+      const started = result.insideWord === null || first + result.insideWord !== this.position + 1 ? null : out.evidence(this.position + 1);
+      return started ? { ...idle, unread: { inside: started.ordinal, insideRest: result.insideRest, item: started } } : idle;
+    }
     if (leaping) {
       // not believed yet: no progress on this update
     } else if (done > this.position) {
@@ -453,6 +457,7 @@ export class FollowSession {
     this.addedThreshold = options.addedThreshold === undefined ? -4 : options.addedThreshold;
     this.addedLetters = options.addedLetters ?? 3;
     this.fitGood = options.fitGood ?? -0.5;
+    this.faintEnding = options.faintEnding ?? -3;        // how far an unread -een/-oon before a pause may be from heard
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     // A wrong last word is reported at a pause, or after this many updates.
@@ -468,6 +473,7 @@ export class FollowSession {
     this.quiet = 0;
     this.freeText = '';
     this.nearly = null;           // the next word, heard but for its last letter
+    this.full = null;             // the next word, read to its end by a quick look (lead.mjs)
     this.stray = null;            // a word said that is not the next one: { position, word, seen, reported }
   }
 
@@ -501,24 +507,31 @@ export class FollowSession {
   }
 
   /**
-   * The last letter before a pause is often too faint to be read ("السعي" for
-   * السعير, 22:4), and with nothing said after it the word would never count.
-   * Remember such a word while speech goes on...
+   * The end of a word before a pause is often too faint to be read ("السعي" for
+   * السعير, 22:4; "الرازق" for الرازقين, 62:11), and with nothing said after it
+   * the word would never count. Remember such a word while speech goes on...
    */
   noteNearly(update) {
     const { follower } = this;
     if (this.nearly && this.nearly.ordinal !== follower.position + 1) this.nearly = null;
-    if (!update.voiced) return;                 // the pause itself says nothing new
     const ordinal = follower.position + 1;
-    const item = update.inside === ordinal ? update.evidence?.(ordinal) : null;
-    const oneShort = item?.heard.length === 1 && (follower.forms[ordinal - follower.base] ?? []).some((form) => form.length >= 4 && item.heard[0] === form.slice(0, -1));
-    this.nearly = oneShort && item.fit > this.fitGood && item.sure > this.sureThreshold ? item : null;
+    // In the pause the word may be read for the first time, but a blurred reading then undoes nothing.
+    const reading = update.voiced ? update : update.unread;
+    const item = reading?.inside !== ordinal ? null : update.voiced ? update.evidence?.(ordinal) : reading.item;
+    const heard = item?.heard.length === 1 && item.fit > this.fitGood && item.sure > this.sureThreshold ? item.heard[0] : null;
+    const missing = (count, ending) => heard !== null && (follower.forms[ordinal - follower.base] ?? []).some((form) => form.length >= 3 + count && ending.test(form) && heard === form.slice(0, -count));
+    const plural = missing(2, /[يو]ن$/);
+    if (!plural && !missing(1, /./)) { if (update.voiced) this.nearly = null; return; }
+    // Two letters are more than a slip of the model: the audio must nearly have had them at some moment.
+    const rest = Math.max(this.nearly?.rest ?? -Infinity, reading.insideRest ?? -Infinity);
+    this.nearly = { ...item, rest, counts: !plural || rest > this.faintEnding };
   }
   /** ...and count it once the reciter has paused or stopped. */
   creditNearly() {
-    const item = this.nearly;
-    this.nearly = null;
-    if (!item || item.ordinal !== this.follower.position + 1 || item.ordinal < this.floor) return;
+    const next = this.follower.position + 1;
+    const item = this.full?.ordinal === next && this.full.sure > this.sureThreshold ? { ...this.full, counts: true } : this.nearly;
+    this.nearly = null; this.full = null;
+    if (!item?.counts || item.ordinal !== this.follower.position + 1 || item.ordinal < this.floor) return;
     this.follower.position = item.ordinal; this.follower.heardUntil = item.time;
     this.words.push({ ...item, settled: true });
   }

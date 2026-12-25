@@ -4,7 +4,7 @@ import { FollowSession } from '../public/offline-recitation/follow/follow-tracke
 
 const VOICED = { reached: [], wentBack: false, voiced: true, inside: null, insideFraction: 0, evidence: () => null };
 const QUIET = { ...VOICED, voiced: false, evidence: undefined };
-const inside = (heard, fraction, more = {}) => ({ ...VOICED, inside: 1, insideFraction: fraction, evidence: (ordinal) => (ordinal === 1 ? { ordinal: 1, time: 2, fit: 0, sure: 0, worst: 0, heard: [heard], ...more } : null) });
+const inside = (heard, fraction, more = {}, insideRest = -Infinity) => ({ ...VOICED, inside: 1, insideRest, insideFraction: fraction, evidence: (ordinal) => (ordinal === 1 ? { ordinal: 1, time: 2, fit: 0, sure: 0, worst: 0, heard: [heard], ...more } : null) });
 /** Plays the follower's findings (null = silence) and returns the words credited. */
 function play(steps, { word = 'السعير', stop = false } = {}) {
   const follower = { base: 0, forms: [['عذاب'], [word], ['يايها']], position: 0, heardUntil: 1, update: () => steps[at] };
@@ -20,6 +20,36 @@ function play(steps, { word = 'السعير', stop = false } = {}) {
 test('the last word counts at a pause when only its final letter was too faint', () => {
   assert.deepEqual(play([inside('السعي', 5 / 6), QUIET, null]), { words: ['السعير'], position: 1 });
   assert.deepEqual(play([inside('السعي', 5 / 6)], { stop: true }), { words: ['السعير'], position: 1 });
+});
+
+test('a faint -een or -oon ending counts when the audio nearly had it', () => {
+  const said = (rest, heard = 'الرازق') => inside(heard, 6 / 8, {}, rest);
+  const word = 'الرازقين';
+  assert.deepEqual(play([said(-0.6), QUIET, null], { word }), { words: [word], position: 1 });
+  assert.deepEqual(play([said(-0.6), said(-6)], { word, stop: true }).words, [word]); // the clearest moment decides
+  assert.deepEqual(play([said(-6), QUIET, null], { word }).words, []);                // left out, not faint
+  assert.deepEqual(play([said(-0.6), VOICED, QUIET, null], { word }).words, []);      // still speaking
+  assert.deepEqual(play([said(-0.6, 'السع'), QUIET, null]).words, []);                // other endings need all but one letter
+});
+
+test('a word first read after the reciter went quiet counts too, and a later blurred reading does not undo it', () => {
+  const late = (heard, rest) => ({ ...QUIET, unread: { inside: 1, insideRest: rest, item: { ordinal: 1, time: 2, fit: 0, sure: 0, worst: 0, heard: [heard] } } });
+  const word = 'الرازقين';
+  assert.deepEqual(play([late('الرازق', -0.6)], { word, stop: true }), { words: [word], position: 1 });
+  assert.deepEqual(play([late('الرازق', -6)], { word, stop: true }).words, []);
+  assert.deepEqual(play([inside('السعي', 5 / 6), late('السع', -9), null]).words, ['السعير']);
+});
+
+test('a last word that only a quick look read to its end counts at the stop, and only as the next word', () => {
+  const stopAfter = (full) => {
+    const follower = { base: 0, forms: [['خير'], ['الرزقين', 'الرازقين'], ['اذا']], position: 0, heardUntil: 1 };
+    const session = new FollowSession(follower);
+    session.full = { time: 2, fit: 0, sure: -0.05, worst: 0, heard: ['الرازقين'], ...full };
+    return session.finish().filter((result) => result.isFinal).map((result) => result.text);
+  };
+  assert.deepEqual(stopAfter({ ordinal: 1 }), ['الرزقين']);
+  assert.deepEqual(stopAfter({ ordinal: 2 }), []);
+  assert.deepEqual(stopAfter({ ordinal: 1, sure: -1 }), []);
 });
 
 test('it is not counted while the reciter is still speaking', () => {

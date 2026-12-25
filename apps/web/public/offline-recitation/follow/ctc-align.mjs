@@ -185,6 +185,8 @@ export function align(vocabulary, graph, scores, options = {}) {
   return {
     completed, insideWord,
     insideFraction: insideWord == null ? 0 : nodeInside[end] / nodeLength[end],
+    // How much worse the audio fits if that word was finished after all (0 = just as well).
+    insideRest: insideWord == null ? NEG : previous[boundary[insideWord + 1]] - previous[end],
     score: lastFrame ? previous[end] / lastFrame : 0,
     evidence,
     boundaryReached: boundary.includes(end),

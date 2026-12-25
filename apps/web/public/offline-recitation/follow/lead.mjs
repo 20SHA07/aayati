@@ -1,7 +1,8 @@
 // What to show right now. The follower judges words over several seconds of
 // audio, which is slow; this reads only the newest seconds, between those
-// updates, to find the word being said. Display only: nothing here credits or
-// judges a word, and the follower's own place always wins.
+// updates, to find the word being said. For display: nothing here judges a word,
+// and the follower's own place always wins. Only `full` counts for more: the next
+// word, read exactly and to its end, is credited if the reciter then stops.
 import { align, buildGraph, frameScores, greedyWords } from './ctc-align.mjs';
 import { FRAME_SECONDS, soundsLike } from './follow-tracker.mjs';
 
@@ -23,10 +24,11 @@ export class Lead {
     this.reach = options.reach ?? 8;     // never further than this past the follower
     this.clearFit = options.clearFit ?? -0.5;   // how well one letter, and the word before it, must fit
     this.words = new Map();              // ordinal -> [[audio seconds, share of letters]], words past the follower
+    this.full = null;                    // the word after the follower's place, when one look read all of it
     this.graphKey = '';
   }
 
-  reset() { this.words.clear(); this.graphKey = ''; }
+  reset() { this.words.clear(); this.full = null; this.graphKey = ''; }
 
   /** The newest word heard, or `position` when nothing past it was. */
   front(position) { let front = position; while (this.words.has(front + 1)) front += 1; return front; }
@@ -38,6 +40,7 @@ export class Lead {
   update(follower, logProbs, frames, windowEnd) {
     const { base, forms, position } = follower;
     for (const ordinal of [...this.words.keys()]) if (ordinal <= position || ordinal > position + this.reach) this.words.delete(ordinal);
+    if (this.full && this.full.ordinal !== position + 1) this.full = null;
     const front = this.front(position);
     const first = Math.max(base, position + 1 - this.back);
     const last = Math.min(base + forms.length, position + 1 + this.reach, front + 1 + this.ahead);
@@ -77,6 +80,10 @@ export class Lead {
       const marks = item ? item.marks.map(([t, share]) => [start + (t + 0.5) * FRAME_SECONDS, share]) : [];
       const heard = marks.length ? reading(item) : '';
       const supported = marks.length > 0 && (marks[0][0] > after || follows(ordinal, item)) && ((heard.length >= 2 && fitOf(item) >= this.minFit && soundsLike(heard, forms[ordinal - base] ?? [])) || opens(ordinal, item, heard, marks) || slipped(ordinal, heard));
+      if (ordinal === position + 1 && supported && marks[0][0] > after && marks.at(-1)[1] === 1 && fitOf(item) >= this.clearFit && (forms[ordinal - base] ?? []).includes(heard)) {
+        const count = item.last - item.first + 1;
+        this.full = { ordinal, time: start + (item.last + 1) * FRAME_SECONDS, fit: fitOf(item), sure: item.bestFit / count, worst: item.worst, heard: [heard] };
+      }
       if (supported) {
         // The window can open in the middle of a word: keep the fuller reading.
         if (!known || (marks.at(-1)[1] >= known.at(-1)[1] && marks[0][0] <= known[0][0] + 0.2)) this.words.set(ordinal, marks);

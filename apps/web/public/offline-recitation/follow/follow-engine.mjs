@@ -305,6 +305,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
     const { lp, frames } = await logProbs(fed.subarray(leadingQuiet(fed.subarray(0, used))));
     if (mine !== generation || !follow || follow.stray) return;
     const ahead = lead.update(follower, lp, frames, end + tuning.padSeconds);
+    follow.full = lead.full;                 // counts only if the reciter stops here
     const delay = (performance.now() - began) / 1000;
     slowLooks = delay > tuning.slowLookSeconds ? slowLooks + 1 : 0;
     if (slowLooks >= 3) leadSeconds = tuning.shortLeadSeconds;
