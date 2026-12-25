@@ -133,7 +133,7 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
   }
 
   const deliver = (results) => {
-    for (const result of results) post({ type: 'result', sessionId, utteranceId: utteranceBase + result.utteranceId, text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt });
+    for (const result of results) post({ type: 'result', sessionId, utteranceId: utteranceBase + result.utteranceId, text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt, wrongText: result.wrongText });
   };
   const closeFree = () => {
     if (freeText) { post({ type: 'result', sessionId, utteranceId: utteranceBase, text: freeText, isFinal: true }); utteranceBase += 1; freeText = ''; }
@@ -442,7 +442,11 @@ export async function createFollowEngine({ ort, encoder, tokensText, head, nativ
       // or a few words the reader has not credited yet.
       if (!follow || drift > 14 || drift < -40) { follower.setPosition(expected.next - 1); lead.reset(); }
       if (!follow) { dropFree(); follow = new FollowSession(follower, { floor: expected.next }); startLength = 0; }
-      else follow.floor = Math.min(follow.floor, expected.next);
+      else {
+        follow.floor = Math.min(follow.floor, expected.next);
+        // The reader does not wait at that mistake (any more).
+        if (follow.wrong && expected.next > follow.wrong.ordinal) follow.wrong = null;
+      }
     },
     accept(samples) {
       if (!sessionId) return;

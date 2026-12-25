@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { normalizeArabic, orthographicForms } from '../../../packages/recitation-core/src/recitation-alignment.ts';
 import { encoderInput, leadingQuiet, logMel } from '../public/offline-recitation/follow/features.mjs';
 import { align, buildGraph, createVocabulary, frameScores, greedyWords } from '../public/offline-recitation/follow/ctc-align.mjs';
-import { Follower, FollowSession, bareLetters, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
+import { Follower, FollowSession, FRAME_SECONDS, bareLetters, parseTokens } from '../public/offline-recitation/follow/follow-tracker.mjs';
 
 const packTokens = readFileSync(new URL('../../../packages/voice-pack/offline-recitation/models/tokens.txt', import.meta.url), 'utf8');
 const reference = JSON.parse(readFileSync(new URL('../../../packages/quran-data/assets/quran-reference-v1.json', import.meta.url), 'utf8')).words;
@@ -210,6 +210,77 @@ test('the start finder locks only when one passage clearly explains the audio', 
   assert.equal(found.listening, false);
   assert.equal(found.start, 5);
   assert.equal(found.completed, 9);
+});
+
+// Real letters, so the opening formulas and any Quran word can be "said".
+const pack = parseTokens(packTokens);
+const letterTokens = new Map();
+pack.skeletons.forEach((text, i) => { if (text.length === 1) { const k = `${pack.wordStart[i]}${text}`; if (!letterTokens.has(k)) letterTokens.set(k, i); } });
+const letterList = [...new Set([...letterTokens.keys()].map((k) => k.replace(/^(true|false)/, '')))];
+const WHOLE = ['والله', 'الذي'];   // the pack too has one token for each of these
+const LETTERS = [...letterList.map((c) => [c, true]), ...letterList.map((c) => [c, false]), ...WHOLE.map((word) => [word, true]), ['', false]];
+const letterVocabulary = createVocabulary(LETTERS.map(([c]) => c));
+function sayWords(text) {
+  const ids = text.split(' ').flatMap((word) => (WHOLE.includes(word) ? [word] : [...word]).map((c, i) => { if (c === '~') return LETTERS.length - 1;   /* a pause */ const at = LETTERS.findIndex(([l, start]) => l === c && start === (i === 0)); assert.ok(at >= 0, `no token for ${c}`); return at; }));
+  const size = LETTERS.length, rows = ids.flatMap((i) => [i, size - 1]);
+  const out = new Float32Array(rows.length * size).fill(Math.log(0.05 / (size - 1)));
+  rows.forEach((i, t) => { out[t * size + i] = Math.log(0.95); });
+  return [out, rows.length];
+}
+test('words said before the verse are not taken for a place in the Quran', async () => {
+  const { StartFinder } = await import('../public/offline-recitation/follow/start-finder.mjs');
+  const { referenceOrdinal } = await import('../../../packages/recitation-core/src/recitation-reference.ts');
+  const finder = new StartFinder(letterVocabulary, LETTERS.map(([c]) => c), LETTERS.map(([, start]) => start), reference);
+  const refuge = 'اعوذ بالله من الشيطان الرجيم', basmala = 'بسم الله الرحمن الرحيم';
+  const place = (text) => { const found = finder.find(...sayWords(text)); return found && !found.listening ? finder.firstSpoken(...sayWords(text), found) : null; };
+  // On their own they are no place at all (the first was taken for 16:98).
+  assert.equal(place(refuge), null);
+  assert.equal(place(basmala), null);
+  assert.equal(place(`${refuge} ${basmala}`), null);
+  // Then a verse: that verse, from its first word ("الرحمن الرحيم … خلق السماوات" was taken for 2:163).
+  const verse = 'الم تر ان الله خلق السماوات والارض بالحق';
+  for (const before of [refuge, basmala, `${refuge} ${basmala}`, 'الرحمن الرحيم']) assert.equal(place(`${before} ${verse}`), referenceOrdinal('14:19:1'), before);
+  // Al-Fatihah's own basmala still counts, and so does 16:98 when it is recited.
+  assert.equal(place(`${basmala} الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين`), 0);
+  assert.equal(place(`${refuge} ${basmala} الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين`), 0);
+  assert.equal(place('فاذا قرات القران فاستعذ بالله من الشيطان الرجيم'), referenceOrdinal('16:98:1'));
+});
+
+// The follower and the reader's transcripts, over windows that grow as the text is "said".
+function recite(expected, text, everyLetters = 6) {
+  const follower = new Follower(letterVocabulary, LETTERS.map(([c]) => c), LETTERS.map(([, start]) => start));
+  follower.setWords(0, expected.split(' ').map((word) => [word])); follower.setPosition(-1);
+  const session = new FollowSession(follower);
+  const [all, total] = sayWords(text);
+  const size = LETTERS.length, out = [];
+  for (let end = everyLetters * 2; ; end += everyLetters * 2) {
+    const last = Math.min(end, total), first = Math.max(0, last - 75);
+    out.push(...session.update(all.slice(first * size, last * size), last - first, last * FRAME_SECONDS).results);
+    if (last === total) break;
+  }
+  out.push(...session.finish());
+  return out.filter((result) => result.isFinal);
+}
+test('"huwa" run into the words around it is not a mistake', () => {
+  const verse = 'الغيب والشهادة هو الرحمن الرحيم هو الله الذي لا اله الا هو';
+  const said = recite(verse, 'الغيب والشهادة هو الرحمن الرحيم والله الذي لا اله الا هو');
+  assert.equal(said.map((result) => result.text).join(' '), verse);
+  assert.ok(said.every((result) => result.wrongAt === undefined));
+  // After a pause the h is always heard, so there it is a mistake.
+  assert.ok(recite(verse, 'الغيب والشهادة هو الرحمن الرحيم ~~~~~~~~~~~~~~~~ والله الذي لا اله الا هو').some((result) => result.wrongAt === 5));
+  // A different word there still is one.
+  const other = recite(verse, 'الغيب والشهادة هو الرحمن الرحيم قالوا الذي لا اله الا هو');
+  assert.notEqual(other.map((result) => result.text).join(' '), verse);
+});
+test('a wrong word is named although more was said after it, and counts once it is said right', () => {
+  const verse = 'لا تجعل مع الله الها اخر فتقعد مذموما مخذولا وقضي ربك';
+  const wrong = recite(verse, 'لا تجعل مع الله الها اخر فتلقي مذموما مخذولا وقضي ربك').find((result) => result.wrongAt !== undefined);
+  assert.equal(wrong.wrongAt, 6);
+  assert.match(wrong.wrongText, /فتلقي/);
+  const fixed = recite(verse, 'لا تجعل مع الله الها اخر فتلقي مذموما مخذولا فتقعد مذموما مخذولا وقضي ربك');
+  const at = fixed.findIndex((result) => result.wrongAt === 6);
+  assert.ok(at >= 0);
+  assert.match(fixed.slice(at + 1).map((result) => result.text).join(' '), /فتقعد مذموما مخذولا وقضي ربك$/);
 });
 
 test('two long words far ahead of every other passage are enough only when asked for', async () => {

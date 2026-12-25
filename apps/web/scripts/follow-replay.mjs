@@ -138,7 +138,7 @@ function readerCredit(events, startKey) {
   for (const event of events) {
     aligner.addReferenceWords(window.take(aligner.getSnapshot().nextWordKey));
     snapshot = aligner.update({ utteranceId: event.utteranceId, text: event.text, isFinal: event.isFinal });
-    if (event.wrongAt !== undefined && snapshot.nextWordKey && !snapshot.issue && referenceOrdinal(snapshot.nextWordKey) === event.wrongAt) snapshot = aligner.reportWrongWord(snapshot.nextWordKey, event.text);
+    if (event.wrongAt !== undefined && snapshot.nextWordKey && !snapshot.issue && referenceOrdinal(snapshot.nextWordKey) === event.wrongAt) snapshot = aligner.reportWrongWord(snapshot.nextWordKey, event.wrongText ?? event.text);
     if (!event.isFinal) continue;
     const issue = snapshot.issue ? `${snapshot.issue.kind}@${snapshot.issue.wordKey}` : null;
     if (issue && issue !== lastIssue) { holds += 1; heldAt.push(issue); }
@@ -173,7 +173,7 @@ async function run(clip) {
   const judged = new Map();   // index -> flagged in its final transcript
   const deliver = (results, at) => {
     for (const result of results) {
-      events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt === undefined ? undefined : startOrdinal + result.wrongAt, utteranceId: `follow:${result.utteranceId}` });
+      events.push({ t: Math.round(at * 1000), kind: 'result', text: result.text, isFinal: result.isFinal, wrongAt: result.wrongAt === undefined ? undefined : startOrdinal + result.wrongAt, wrongText: result.wrongText, utteranceId: `follow:${result.utteranceId}` });
       for (const word of result.words ?? []) { judged.set(word.ordinal, word.flagged); if (args.includes('--judged')) console.log(`JUDGED ${word.ordinal} ${changed.get(word.ordinal) ?? 'clean'} fit ${word.fit} sure ${word.sure} worst ${word.worst} len ${normalizeArabic(expected[word.ordinal]).length} ${word.flagged ? 'FLAG' : ''}${word.added ? ` ADDED ${word.added} before ${word.before}` : ''} | ${normalizeArabic(expected[word.ordinal])} | ${word.heard}`); }
     }
   };

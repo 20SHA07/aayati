@@ -8,7 +8,7 @@ import type { LetterMessage } from './letter-reveal.ts';
 import { prepareRecitationAudio } from './recitation-audio-start.js';
 
 export type VoiceStatus = 'unloaded' | 'downloading' | 'verifying' | 'loading' | 'ready' | 'starting' | 'listening' | 'stopping' | 'error';
-export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; wrongAt?: number; tailSamples?: number };
+export type VoiceResult = { text: string; isFinal: boolean; utteranceId: string; hardCut?: boolean; wrongAt?: number; wrongText?: string; tailSamples?: number };
 export type VoiceDiagnostics = { available: boolean; seconds: number; events: number; note: (kind: string, data?: Record<string, unknown>) => void; download: () => void; downloadNow: () => void };
 export type RecordingFlag = { wordKey: string; atSeconds: number };
 export type VoiceRecordingTake = { wav: Uint8Array; seconds: number; flags: RecordingFlag[] };
@@ -57,7 +57,7 @@ export class RecitationResultGate {
     if (signature === this.current.signature) return null;
     this.current.signature = signature;
     this.current.final = message.isFinal;
-    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(message.isFinal && typeof message.tailSamples === 'number' ? { tailSamples: message.tailSamples } : {}), ...(typeof message.wrongAt === 'number' ? { wrongAt: message.wrongAt } : {}) };
+    return { text: message.text, isFinal: message.isFinal, utteranceId: `${this.session}:${id}`, ...(message.isFinal && message.hardCut === true ? { hardCut: true } : {}), ...(message.isFinal && typeof message.tailSamples === 'number' ? { tailSamples: message.tailSamples } : {}), ...(typeof message.wrongAt === 'number' ? { wrongAt: message.wrongAt } : {}), ...(typeof message.wrongText === 'string' ? { wrongText: message.wrongText } : {}) };
   }
 }
 

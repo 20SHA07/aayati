@@ -137,6 +137,7 @@ export class Follower {
       };
     };
     const out = { reached: [], position: this.position, inside: result.insideWord == null ? null : first + result.insideWord, insideFraction: result.insideFraction, insideRest: result.insideRest, voiced, wentBack: false,
+      finished: done,                 // the last word this window completes, credited or not
       evidence: (ordinal) => (result.evidence.has(ordinal - first) ? describe(ordinal) : null),
       // What the model itself reads in the audio after `time`, and how sure it is.
       heardSince: (time) => {
@@ -475,6 +476,10 @@ export class FollowSession {
     this.nearly = null;           // the next word, heard but for its last letter
     this.full = null;             // the next word, read to its end by a quick look (lead.mjs)
     this.stray = null;            // a word said that is not the next one: { position, word, seen, reported }
+    this.lastSaid = null;         // the last word already given out as final
+    this.wrong = null;            // the word a mistake was reported at and has not been said right since: { ordinal, time }
+    this.clearUntil = null;       // when the last clearly heard word ended
+    this.joinSeconds = options.joinSeconds ?? 1.5;       // how soon after a word the next two must end to be said in one breath with it
   }
 
   /**
@@ -536,6 +541,24 @@ export class FollowSession {
     this.words.push({ ...item, settled: true });
   }
 
+  /**
+   * "huwa" run into the next word is heard as that word with a w ("والله" for
+   * هو الله, see buildGraph): both were said, unless there was a pause before it.
+   * After a pause the h is always heard, so that is another word.
+   */
+  joinHuwa() {
+    this.words.forEach((word, i) => {
+      const next = this.words[i + 1], before = this.words[i - 1] ?? this.lastSaid;
+      if (word.joined || this.canonical(word.ordinal) !== 'هو' || next?.ordinal !== word.ordinal + 1 || word.heard.join('') === 'هو') return;
+      const heard = [...word.heard, ...next.heard].join('');
+      const form = (this.follower.forms[next.ordinal - this.follower.base] ?? []).find((own) => heard === `و${own}`);
+      if (!form) return;
+      const paused = before?.ordinal === word.ordinal - 1 && next.time - before.time > this.joinSeconds;
+      Object.assign(word, paused ? { fit: UNHEARD, sure: next.sure, heard: [heard] } : { fit: 0, worst: 0, worstBest: 0, heard: ['هو'] }, { settled: true, joined: true });
+      Object.assign(next, { fit: 0, worst: 0, worstBest: 0, heard: [form], settled: true });
+    });
+  }
+
   /** A word still being judged fits the audio worse than `fit`. */
   doubtful(fit) { return this.words.some((word) => !word.settled && word.fit < fit); }
 
@@ -590,16 +613,60 @@ export class FollowSession {
     const text = this.text(words);
     if (isFinal) {
       if (!words.length) return;
-      results.push({ text, isFinal: true, utteranceId: this.utterance, words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), worst: Number((word.worstBest ?? word.worst ?? 0).toFixed(2)), extra: Number((word.extraBest ?? 0).toFixed(2)), before: Number((word.beforeBest ?? 0).toFixed(2)), heard: word.heard.join(' '), ...(this.addedBefore(word) ? { added: this.addedBefore(word) } : {}), flagged: this.mistaken(word) })) });
+      this.lastSaid = words.at(-1);
+      // With more speech behind it the reader's own check may hold at a wrong word without saying so: name it.
+      // Unless it is one of the last words again: a reciter starting a phrase over has made no mistake.
+      const first = words.find((word) => word.heard.length && this.mistaken(word));
+      const again = first ? Array.from({ length: 12 }, (_, i) => this.follower.forms[first.ordinal - 1 - i - this.follower.base] ?? []).flat() : [];
+      const wrong = first && !first.heard.some((heard) => heard.length >= 3 && soundsLike(heard, again)) ? first : null;
+      this.noteWrong(words);
+      results.push({ text, isFinal: true, utteranceId: this.utterance, ...(wrong ? { wrongAt: wrong.ordinal, wrongText: wrong.heard.join(' ') } : {}), words: words.map((word) => ({ ordinal: word.ordinal, fit: Number(word.fit.toFixed(2)), sure: Number((word.sure ?? 0).toFixed(2)), worst: Number((word.worstBest ?? word.worst ?? 0).toFixed(2)), extra: Number((word.extraBest ?? 0).toFixed(2)), before: Number((word.beforeBest ?? 0).toFixed(2)), heard: word.heard.join(' '), ...(this.addedBefore(word) ? { added: this.addedBefore(word) } : {}), flagged: this.mistaken(word) })) });
       this.utterance += 1; this.lastText = null;
     } else if (text !== this.lastText) { results.push({ text, isFinal: false, utteranceId: this.utterance }); this.lastText = text; }
+  }
+
+  /** Remember the first mistake that has not been put right. */
+  noteWrong(words) {
+    if (this.wrong && words.some((word) => word.ordinal === this.wrong.ordinal && word.settled && !this.mistaken(word))) this.wrong = null;
+    const missed = this.wrong ? null : words.find((word) => this.mistaken(word));
+    if (missed) this.wrong = { ordinal: missed.ordinal, time: missed.time };
+  }
+
+  /**
+   * The reader waits at a mistake until that word is said right, but the follower
+   * has gone on past it, and a repeat of the last word or two is too short a step
+   * back for it to notice. Listen for the word itself: heard clearly, all
+   * of it after everything credited so far, it and what was said after it count.
+   */
+  takeCorrection(update, results, before) {
+    const { wrong, follower } = this;
+    if (!wrong || this.clearUntil === null || !update.evidence || update.wentBack || wrong.ordinal > before || update.finished < wrong.ordinal) return;
+    const clear = (ordinal) => {
+      const item = update.evidence(ordinal);
+      return item && item.marks[0]?.[0] > Math.max(this.clearUntil, wrong.time) + 0.1 && item.fit > this.fitGood && item.worst > -2 && item.sure > this.sureThreshold && follower.clearlyHeard(item) ? item : null;
+    };
+    const again = [];
+    for (let ordinal = wrong.ordinal; ordinal <= Math.min(before, update.finished); ordinal += 1) { const item = clear(ordinal); if (!item) break; again.push(item); }
+    if (!again.length) return;
+    this.wrong = null;
+    // The first letters of the repeat may have been taken, badly, for the word after the last one.
+    const said = this.words.filter((word) => word.time <= again[0].marks[0][0]);
+    for (const word of said) word.settled = true;
+    this.emit(results, said, true); this.words = [];
+    // Words after it that were not said again yet are waited for again.
+    if (again.at(-1).ordinal < before && !update.reached.length) { follower.position = again.at(-1).ordinal; follower.heardUntil = again.at(-1).time; }
+    update.reached.unshift(...again);
   }
 
   /** One audio window. Returns transcripts to deliver, oldest first. */
   update(logProbs, frames, windowEnd) {
     const results = [];
     if (!this.follower.forms.length) return { results, update: null };
+    const before = this.follower.position;
     const update = this.follower.update(logProbs, frames, windowEnd);
+    this.takeCorrection(update, results, before);
+    if (update.wentBack) this.clearUntil = null;
+    for (const item of update.reached) if (!item.unheard && (item.fit > this.fitGood || this.clearUntil === null)) this.clearUntil = item.time;
     if (update.wentBack && this.words.length) {
       // A re-read starts a new phrase; what was heard so far stands.
       for (const word of this.words) word.settled = true;
@@ -615,11 +682,13 @@ export class FollowSession {
       if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); if (fresh.before !== undefined) { word.extraBest = Math.max(word.extraBest ?? -Infinity, fresh.extra); word.beforeBest = Math.max(word.beforeBest ?? -Infinity, fresh.before); word.added = fresh.added; } word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }
+    this.joinHuwa();
     this.quiet = update.voiced ? 0 : this.quiet + 1;
     const paused = this.quiet >= this.pauseUpdates;
     this.noteNearly(update);
     if (paused) this.creditNearly();
     if (paused) for (const word of this.words) word.settled = true;
+    this.noteWrong(this.words);
     const settled = this.words.findIndex((word) => !word.settled);
     const ready = settled < 0 ? this.words.length : settled;
     if (ready && (paused || ready >= this.finalWords)) {

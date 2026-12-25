@@ -49,6 +49,28 @@ function grams(word) {
   return out;
 }
 
+// Said before the recitation itself, and not part of the verse that follows: "I seek
+// refuge with Allah…", the basmala, or both. Left out, the first is taken for 16:98 and
+// the second for whichever passage holds the same words (2:163 before "…خلق السماوات").
+const REFUGE = ['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'];
+const BASMALA = ['بسم', 'الله', 'الرحمن', 'الرحيم'];
+const spellings = (words) => words.map((word) => (word === 'الشيطان' ? [word, 'الشيطن'] : [word]));
+const OPENERS = [spellings([...REFUGE, ...BASMALA]), spellings(REFUGE)];
+// Al-Fatihah's basmala is its first verse, never an opener: its second verse starts here.
+const FATIHAH_BODY = 4;
+// The words that show an opener was said ("الله" and "من" are everywhere).
+const OPENER_GRAMS = ['اعوذ', 'الشيطان', 'الرجيم', 'بسم', 'الرحمن', 'الرحيم'].map(grams);
+
+/** Index of the first heard word after an opener, or -1 when none was heard. */
+function afterOpener(heard) {
+  let end = -1;
+  for (let i = 0; i < heard.length && (end < 0 || i - end <= 3); i += 1) {
+    const own = grams(heard[i]);
+    if (OPENER_GRAMS.some((other) => { let shared = 0; for (const g of own) if (other.has(g)) shared += 1; return (2 * shared) / (own.size + other.size) >= 0.6; })) end = i;
+  }
+  return end < 0 ? -1 : end + 1;
+}
+
 export class StartFinder {
   /**
    * @param vocabulary from createVocabulary
@@ -143,9 +165,22 @@ export class StartFinder {
       if (!Number.isFinite(spokenFirst)) continue;
       results.push({ start: first + spokenFirst, completed: first + result.completed, score: result.score, words: result.completed - spokenFirst + 1 });
     }
+    // The same passages said straight after an opener, and the opener on its own.
+    const after = afterOpener(heard);
+    if (after >= 0) {
+      const alone = align(this.vocabulary, buildGraph(this.vocabulary, OPENERS[0]), scores);
+      if (alone.completed >= 0) results.push({ opener: true, start: -1, completed: -100, score: alone.score, words: 0 });
+      const next = after < heard.length ? this.nominate(heard.slice(after)) : [];
+      if (next.includes(FATIHAH_BODY) && !next.includes(0)) next.push(0);
+      for (const start of next) for (const opener of OPENERS) {
+        const result = this.alignAfter(opener, start, Math.min(this.forms.length, start + this.span), scores);
+        if (result) results.push(result);
+      }
+    }
     if (!results.length) return { listening: true, heard };
-    results.sort((a, b) => b.score - a.score);
+    results.sort((a, b) => b.score - a.score || b.words - a.words);
     const best = results[0];
+    if (best.opener) return { listening: true, heard };
     // The runner-up must be a different passage, not the same one entered a word earlier or later.
     const rival = results.find((item) => Math.abs(item.completed - best.completed) > 3);
     const lead = rival ? (best.score - rival.score) * frames : Infinity;
@@ -155,6 +190,16 @@ export class StartFinder {
     return { listening: !sure, heard, best, lead: Number.isFinite(lead) ? lead : null, ...(sure ? { start: best.start, completed: best.completed } : {}) };
   }
 
+  /** Align an opener followed by the words from `start`; null when the audio does not reach them. */
+  alignAfter(opener, start, end, scores) {
+    if (opener === OPENERS[0] && start === FATIHAH_BODY) return null;
+    const result = align(this.vocabulary, buildGraph(this.vocabulary, [...opener, ...this.forms.slice(start, end)]), scores);
+    const words = result.completed - opener.length + 1;
+    // Only when some of the opener was really heard; without it this is the plain passage.
+    if (words < 1 || ![...result.evidence].some(([word, item]) => word < opener.length && item.emitted > 0)) return null;
+    return { start, completed: start + words - 1, score: result.score, words, after: true };
+  }
+
   /**
    * The lock comes from the newest few seconds, so on a common opening the
    * true first words may already have left that window. Given per-frame output
@@ -162,12 +207,24 @@ export class StartFinder {
    * locked passage that was actually said.
    */
   firstSpoken(logProbs, frames, found, back = 30) {
+    // Heard straight after an opener: that is the first word.
+    if (found.best?.after) return found.start;
     const scores = frameScores(this.vocabulary, logProbs, frames);
     const first = Math.max(0, found.start - back);
     const graph = buildGraph(this.vocabulary, this.forms.slice(first, found.completed + 1));
     const result = align(this.vocabulary, graph, scores);
     let spoken = Infinity;
     for (const [word, item] of result.evidence) if (item.emitted > 0 && word < spoken) spoken = word;
-    return Number.isFinite(spoken) && first + spoken <= found.start ? first + spoken : found.start;
+    let start = Number.isFinite(spoken) && first + spoken <= found.start ? first + spoken : found.start;
+    // An opener that has left the newest window must not be forced onto the words before the passage.
+    const heard = greedyWords(this.vocabulary, scores, this.skeletons, this.wordStart, 0, frames - 1).filter((word) => word.length > 0);
+    if (afterOpener(heard) >= 0) {
+      let score = result.score;
+      for (let from = first; from <= found.start; from += 1) for (const opener of OPENERS) {
+        const said = this.alignAfter(opener, from, found.completed + 1, scores);
+        if (said && said.completed === found.completed && said.score > score) { score = said.score; start = from; }
+      }
+    }
+    return start;
   }
 }

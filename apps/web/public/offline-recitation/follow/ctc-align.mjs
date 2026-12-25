@@ -66,32 +66,36 @@ export function buildGraph(vocabulary, words) {
   const edges = [];             // [from, to, skeleton]
   const boundary = [];
   for (let w = 0; w <= words.length; w += 1) { boundary.push(nodeWord.length); nodeWord.push(w); nodeInside.push(0); nodeLength.push(0); }
-  words.forEach((forms, w) => {
-    for (const form of new Set(forms)) {
-      if (!form) continue;
-      const at = new Array(form.length + 1).fill(-1);
-      at[0] = boundary[w]; at[form.length] = boundary[w + 1];
-      // Only keep offsets that some token sequence can actually reach.
-      const reachable = new Array(form.length + 1).fill(false); reachable[0] = true;
-      const steps = [];
-      for (let c = 0; c < form.length; c += 1) {
-        if (!reachable[c]) continue;
-        for (let k = 1; k <= vocabulary.longest && c + k <= form.length; k += 1) {
-          const s = vocabulary.index.get(form.slice(c, c + k));
-          if (s === undefined) continue;
-          reachable[c + k] = true; steps.push([c, c + k, s]);
-        }
-      }
-      if (!reachable[form.length]) continue;        // this spelling cannot be produced
-      // ...and from which the end is reachable.
-      const useful = new Array(form.length + 1).fill(false); useful[form.length] = true;
-      for (let i = steps.length - 1; i >= 0; i -= 1) if (useful[steps[i][1]]) useful[steps[i][0]] = true;
-      for (const [from, to, s] of steps) {
-        if (!useful[to]) continue;
-        for (const c of [from, to]) if (at[c] < 0) { at[c] = nodeWord.length; nodeWord.push(w); nodeInside.push(c); nodeLength.push(form.length); }
-        edges.push([at[from], at[to], s]);
+  // Spell `form` from the boundary before word `from` to the one after word `w`.
+  const spell = (form, w, from = w) => {
+    const at = new Array(form.length + 1).fill(-1);
+    at[0] = boundary[from]; at[form.length] = boundary[w + 1];
+    // Only keep offsets that some token sequence can actually reach.
+    const reachable = new Array(form.length + 1).fill(false); reachable[0] = true;
+    const steps = [];
+    for (let c = 0; c < form.length; c += 1) {
+      if (!reachable[c]) continue;
+      for (let k = 1; k <= vocabulary.longest && c + k <= form.length; k += 1) {
+        const s = vocabulary.index.get(form.slice(c, c + k));
+        if (s === undefined) continue;
+        reachable[c + k] = true; steps.push([c, c + k, s]);
       }
     }
+    if (!reachable[form.length]) return;          // this spelling cannot be produced
+    // ...and from which the end is reachable.
+    const useful = new Array(form.length + 1).fill(false); useful[form.length] = true;
+    for (let i = steps.length - 1; i >= 0; i -= 1) if (useful[steps[i][1]]) useful[steps[i][0]] = true;
+    for (const [a, b, s] of steps) {
+      if (!useful[b]) continue;
+      for (const c of [a, b]) if (at[c] < 0) { at[c] = nodeWord.length; nodeWord.push(w); nodeInside.push(c); nodeLength.push(form.length); }
+      edges.push([at[a], at[b], s]);
+    }
+  };
+  words.forEach((forms, w) => {
+    for (const form of new Set(forms)) if (form) spell(form, w);
+    // "huwa" in one breath with the words around it loses its h: "ar-raheemu huwallahu" is heard as
+    // "الرحيم والله". The w and the next word are both there (the follower checks there was no pause).
+    if (w && words[w - 1].includes('هو')) for (const form of new Set(forms)) if (form) spell(`و${form}`, w, w - 1);
   });
   const count = nodeWord.length;
   const incoming = Array.from({ length: count }, () => []);

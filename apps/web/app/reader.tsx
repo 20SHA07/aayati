@@ -1017,7 +1017,7 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
     let snapshot = alignerRef.current?.update(result);
     // The follow engine heard a different word where the next one belongs.
     if (result.wrongAt !== undefined && snapshot?.nextWordKey && !snapshot.issue && referenceOrdinal(snapshot.nextWordKey) === result.wrongAt) {
-      snapshot = alignerRef.current?.reportWrongWord(snapshot.nextWordKey, result.text);
+      snapshot = alignerRef.current?.reportWrongWord(snapshot.nextWordKey, result.wrongText ?? result.text);
     }
     if (!snapshot) return;
     if (followPage && snapshot.tentativeWordKeys.length) setRecitationPreviewKeys((current) => {
