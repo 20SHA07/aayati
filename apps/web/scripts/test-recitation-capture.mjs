@@ -381,3 +381,25 @@ test('remote web origins cannot select the desktop engine through a query flag',
   const host=hookHost(env,[]);host.render();await tick();const api=host.render();
   assert.equal(api.desktopAvailable,false);assert.equal(api.desktopMode,false);host.unmount();await tick();
 });
+
+test('sound still waiting in the audio buffer is kept when the recitation stops', () => {
+  const processor = captureProcessor();
+  const sent = [];
+  processor.port.postMessage = (message) => sent.push(message);
+  const quantum = (value) => processor.process([[new Float32Array(128).fill(value)]]);
+  quantum(.5);
+  processor.port.onmessage({ data: { type: 'flush', drainFrames: 256 } });
+  assert.equal(sent.length, 0, 'the flush waits for the buffered sound');
+  quantum(.5);
+  processor.process([[]]); // The stopped microphone may supply nothing more.
+  assert.deepEqual(sent.map(({ type }) => type), ['audio', 'flushed']);
+  assert.equal(sent[0].samples.length, 256);
+  quantum(.5);
+  assert.equal(sent.length, 2, 'nothing is captured after the flush');
+});
+
+test('the microphone is read through a buffer large enough not to lose sound', () => {
+  const source = readFileSync(new URL('../app/use-offline-recitation.ts', import.meta.url), 'utf8');
+  assert.match(source, /CAPTURE_BUFFER_SECONDS = 0\.2;/);
+  assert.doesNotMatch(source, /latencyHint: 'interactive'/);
+});

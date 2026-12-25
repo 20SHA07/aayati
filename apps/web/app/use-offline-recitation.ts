@@ -61,6 +61,11 @@ export class RecitationResultGate {
   }
 }
 
+/** How much sound the browser may hold before handing it over. The smallest
+ * buffer ('interactive', 10 ms) silently dropped 0.9 s of a real microphone in
+ * three minutes; 200 ms dropped none of the same stream and adds ~30 ms. */
+const CAPTURE_BUFFER_SECONDS = 0.2;
+
 /** Owns microphone lifetime and sends PCM only to a same-origin local Worker. */
 export function useOfflineRecitation(onResult: (result: VoiceResult) => void, active = true, options: { diagnostics?: boolean; rawMicrophone?: boolean; saveAudio?: boolean; developerMode?: boolean; followEngine?: boolean; onAudio?: (samples: Float32Array, sessionId: string) => void; onLetters?: (message: LetterMessage) => void; onCursor?: (cursor: { ordinal: number; dueIn: number | null; hold: boolean }) => void; onJump?: (jump: { here: number; start: number; completed: number }) => void } = {}) {
   const [status, setStatus] = useState<VoiceStatus>('unloaded');
@@ -287,8 +292,8 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
     if (preparedAudioRef.current && preparedAudioRef.current.context.state !== 'closed') return;
     if (!window.AudioWorkletNode) throw new Error('This browser does not support audio processing. Try a recent Safari, Chrome, or Edge.');
     let context: AudioContext;
-    try { context = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' }); }
-    catch { context = new AudioContext({ latencyHint: 'interactive' }); }
+    try { context = new AudioContext({ sampleRate: 16000, latencyHint: CAPTURE_BUFFER_SECONDS }); }
+    catch { context = new AudioContext({ latencyHint: CAPTURE_BUFFER_SECONDS }); }
     contextRef.current = context;
     preparedAudioRef.current = prepareRecitationAudio(context);
   }, []);
@@ -449,9 +454,11 @@ export function useOfflineRecitation(onResult: (result: VoiceResult) => void, ac
       try {
         const capture = captureRef.current;
         if (capture) await new Promise<void>((resolve) => {
-          const timer = setTimeout(resolve, 200);
+          const context = contextRef.current;
+          const drainFrames = Math.ceil(Math.min(context?.baseLatency || 0, .3) * (context?.sampleRate || 0));
+          const timer = setTimeout(resolve, drainFrames ? 800 : 200);
           flushRef.current = () => { clearTimeout(timer); resolve(); };
-          capture.port.postMessage({ type: 'flush' });
+          capture.port.postMessage(drainFrames ? { type: 'flush', drainFrames } : { type: 'flush' });
         });
         if (sessionRef.current !== sessionId) return;
         closeMicrophone();
