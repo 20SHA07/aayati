@@ -200,6 +200,11 @@ export default function HifzApp() {
             merged.followEngine = true;
             merged.followDefaultVersion = defaultPreferences.followDefaultVersion;
           }
+          // The closer vowel check slows the engine and marked many correct words in fast recitation. Turn it off once.
+          if (saved.vowelDefaultVersion !== defaultPreferences.vowelDefaultVersion) {
+            merged.vowelCheck = false;
+            merged.vowelDefaultVersion = defaultPreferences.vowelDefaultVersion;
+          }
           setPreferences(merged);
         }
       } catch { /* A corrupt record must not prevent opening the app. */ }
