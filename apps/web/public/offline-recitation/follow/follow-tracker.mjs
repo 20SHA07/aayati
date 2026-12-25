@@ -467,6 +467,7 @@ export class FollowSession {
     this.lastText = null;
     this.quiet = 0;
     this.freeText = '';
+    this.nearly = null;           // the next word, heard but for its last letter
     this.stray = null;            // a word said that is not the next one: { position, word, seen, reported }
   }
 
@@ -497,6 +498,29 @@ export class FollowSession {
     results.push({ text: stray.word, isFinal: true, wrongAt: stray.position + 1, utteranceId: this.utterance, words: [{ ordinal: stray.position + 1, fit: this.skipThreshold, sure: 0, worst: 0, heard: stray.word, flagged: true }] });
     this.utterance += 1; this.lastText = null;
     stray.reported = true;
+  }
+
+  /**
+   * The last letter before a pause is often too faint to be read ("السعي" for
+   * السعير, 22:4), and with nothing said after it the word would never count.
+   * Remember such a word while speech goes on...
+   */
+  noteNearly(update) {
+    const { follower } = this;
+    if (this.nearly && this.nearly.ordinal !== follower.position + 1) this.nearly = null;
+    if (!update.voiced) return;                 // the pause itself says nothing new
+    const ordinal = follower.position + 1;
+    const item = update.inside === ordinal ? update.evidence?.(ordinal) : null;
+    const oneShort = item?.heard.length === 1 && (follower.forms[ordinal - follower.base] ?? []).some((form) => form.length >= 4 && item.heard[0] === form.slice(0, -1));
+    this.nearly = oneShort && item.fit > this.fitGood && item.sure > this.sureThreshold ? item : null;
+  }
+  /** ...and count it once the reciter has paused or stopped. */
+  creditNearly() {
+    const item = this.nearly;
+    this.nearly = null;
+    if (!item || item.ordinal !== this.follower.position + 1 || item.ordinal < this.floor) return;
+    this.follower.position = item.ordinal; this.follower.heardUntil = item.time;
+    this.words.push({ ...item, settled: true });
   }
 
   /** A word still being judged fits the audio worse than `fit`. */
@@ -580,6 +604,8 @@ export class FollowSession {
     }
     this.quiet = update.voiced ? 0 : this.quiet + 1;
     const paused = this.quiet >= this.pauseUpdates;
+    this.noteNearly(update);
+    if (paused) this.creditNearly();
     if (paused) for (const word of this.words) word.settled = true;
     const settled = this.words.findIndex((word) => !word.settled);
     const ready = settled < 0 ? this.words.length : settled;
@@ -599,6 +625,7 @@ export class FollowSession {
   silence() {
     const results = [];
     this.quiet += 1;
+    if (this.quiet >= this.pauseUpdates) this.creditNearly();
     if (this.quiet >= this.pauseUpdates && this.words.length) {
       for (const word of this.words) word.settled = true;
       this.emit(results, this.words, true); this.words = [];
@@ -610,6 +637,7 @@ export class FollowSession {
   /** Recitation stopped: everything heard so far is final. */
   finish() {
     const results = [];
+    this.creditNearly();
     for (const word of this.words) word.settled = true;
     this.emit(results, this.words, true); this.words = [];
     this.checkStray(null, results, true);
