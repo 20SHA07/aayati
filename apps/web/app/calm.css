@@ -11,7 +11,7 @@
 .app-root .overline { font-size: 13px; line-height: 18px; }
 .app-root.app-root.app-root .framed-card { box-shadow: none; }
 .app-root .new-goal-cta { border-color: var(--line); background: var(--surface); }
-.app-root .goals-section.plan-empty { padding: 72px 20px; border: 0; }
+.app-root .goals-section.plan-empty { gap: 12px; padding: 72px 20px; border: 0; }
 .app-root .memorization-page .memo-layout { display: grid; gap: 14px; }
 .app-root .activity-top-stats .stat-tile { align-content: start; }
 

@@ -1415,13 +1415,15 @@ export function ReaderPage({ preferences, updatePreferences, onBack, onSettings,
   });
   const invalidateInitialRequest = useEffectEvent((requestId: number) => { if (requestId === chapterRequestRef.current) chapterRequestRef.current++; });
   const initialSessionReady = !resumeSessionId || sessionsReady;
-  // Home's Recite opens the reader and points at the microphone. Starting it
-  // needs a tap on this page: iOS Safari rejects audio started after navigation.
+  // Home's Recite asks how to listen, as the microphone does. Starting needs a
+  // tap on this page (iOS Safari rejects audio started after navigation): the
+  // choice is that tap, and without the question the microphone is pointed at.
   const recitePromptShownRef = useRef(false);
   useEffect(() => {
     if (!recitePrompt || !isActive || pageLoading || recitePromptShownRef.current) return;
     recitePromptShownRef.current = true;
-    flash(voice.status === 'ready' ? 'Tap the microphone to start reciting' : 'Set up offline voice recognition to recite');
+    if (preferences.askRecitationMode) queueMicrotask(() => setModeChooserOpen(true));
+    else flash('Tap the microphone to start reciting');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot prompt per opening
   }, [recitePrompt, isActive, pageLoading]);
   useEffect(() => {
