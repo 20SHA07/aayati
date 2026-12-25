@@ -230,8 +230,10 @@ export class Follower {
       let unsure = lastGood >= 0 ? 0 : this.unsure;
       let keep = lastGood + 1;
       while (keep < out.reached.length && unsure < this.maxUnsure) { keep += 1; unsure += 1; }
-      // A word with no audio of its own is judged by what was said before the word after it: wait for that one.
-      while (keep > 0 && out.reached[keep - 1].unheard) { keep -= 1; unsure = Math.max(0, unsure - 1); }
+      // Another word seems to be said where a word without audio of its own should be: judge
+      // that when the word after it has been heard, not on speech still under way.
+      const another = (ordinal) => this.heardUntil !== null && this.saidInstead(ordinal, scores, windowStart, frames - 1, false).word !== null;
+      while (keep > 0 && out.reached[keep - 1].unheard && another(out.reached[keep - 1].ordinal)) { keep -= 1; unsure = Math.max(0, unsure - 1); }
       this.unsure = unsure;
       out.reached.length = keep;
       done = keep > 0 ? out.reached[keep - 1].ordinal : this.position;
@@ -318,9 +320,9 @@ export class Follower {
     const from = Math.round((this.heardUntil - windowStart) / FRAME_SECONDS);
     const words = readWords(this.vocabulary, scores, this.skeletons, this.wordStart, Math.max(0, from), to);
     if (waiting && words.length && scores.frames - words.at(-1).last < this.insteadHeld) words.pop();   // still being said
-    if (from < -1) words.shift();                 // its beginning may be outside the window
     const letters = words.map((item) => item.word).join('');
     if (this.sharesOwn(ordinal, letters)) return { word: null, own: true };
+    if (from < -1) words.shift();                 // its beginning may be outside the window: no proof of another word
     const near = [...forms(ordinal)];
     for (let at = ordinal - 10; at <= ordinal + (waiting ? 3 : 1); at += 1) if (at !== ordinal) near.push(...forms(at));
     return { word: words.find(({ word, sure }) => word.length >= this.insteadLetters && sure > this.insteadSure && !soundsLike(word, near))?.word ?? null, own: false };

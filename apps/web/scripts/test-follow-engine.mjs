@@ -461,3 +461,10 @@ test('repeating the words before is not another word in the place of the next', 
   const flagged = reached.filter((item) => item.fit < -6);
   assert.deepEqual(flagged.map((item) => item.ordinal), []);
 });
+
+test('a word the window lost does not hold the reciter back when no other word was heard there (the sample recitation, 2026-12-25)', () => {
+  const words = [['قل'], ['هو'], ['الله'], ['احد'], ['الصمد'], ['لم']];
+  // The next window opens on الصمد, just begun.
+  const { follower } = throughWindows(words, [[SAID.slice(0, 3), 3 * SECONDS], [[id('_الص')], 9 * SECONDS]]);
+  assert.equal(follower.position, 3);
+});
