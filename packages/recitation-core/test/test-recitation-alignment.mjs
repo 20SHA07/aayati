@@ -1599,3 +1599,15 @@ test('a word with a real dagger alif and a final alif maqsura matches its modern
   assert.equal(after.issue, null);
   assert.equal(after.nextWordKey, '22:2:22');
 });
+
+test('a final alif that is silent when reading on is not required', () => {
+  // The words as the mushaf data spells them, mark order included.
+  const reference = JSON.parse(readFileSync(new URL('../../quran-data/assets/quran-reference-v1.json', import.meta.url), 'utf8')).words;
+  const written = (bare) => { const word = reference.find((text) => normalizeArabic(text) === bare && /\u064e\u0627[\u06e0\u0652]?$/u.test(text)); assert.ok(word, bare); return orthographicForms(word); };
+  for (const [bare, joined] of [['لكنا', 'لكن'], ['وثمودا', 'وثمود'], ['الظنونا', 'الظنون'], ['قواريرا', 'قوارير']]) {
+    assert.ok(written(bare).has(bare), bare); assert.ok(written(bare).has(joined), joined);
+  }
+  assert.deepEqual([...written('انا')], ['انا']);
+  assert.deepEqual([...written('وانا')], ['وانا']);
+  assert.equal(written('ركبا').has('ركب'), false); // a dual's alif is pronounced
+});

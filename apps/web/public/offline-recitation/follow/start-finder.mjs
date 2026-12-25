@@ -33,6 +33,9 @@ function orthographic(text) {
   }
   const forms = new Set();
   for (const variant of variants) forms.add(bareLetters(variant));
+  if (/\u064e\u0627[\u06e0\u0652\u06df][\u06d6-\u06dc]*$/u.test(text)) {
+    for (const form of [...forms]) if (form.length > 3 && form.endsWith('ا') && !/^[وف]?انا$/u.test(form)) forms.add(form.slice(0, -1));
+  }
   forms.delete('');
   return forms;
 }

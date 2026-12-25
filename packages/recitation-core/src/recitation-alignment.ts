@@ -198,6 +198,12 @@ export function orthographicForms(text: string): Set<string> {
   }
   const forms = new Set<string>();
   for (const variant of variants) forms.add(normalizeArabic(variant));
+  // A marked final alif after a fatha is silent when reading on (لَّٰكِنَّا۠ هُوَ,
+  // ثَمُودَاْ), so the word is right without it. Not أَنَا۠: that is always
+  // spelled with its alif, and the rest of it (ان) is a different common word.
+  if (/\u064e\u0627[\u06e0\u0652\u06df][\u06d6-\u06dc]*$/u.test(text)) {
+    for (const form of [...forms]) if (form.length > 3 && form.endsWith('ا') && !/^[وف]?انا$/u.test(form)) forms.add(form.slice(0, -1));
+  }
   forms.delete('');
   return forms;
 }

@@ -36,6 +36,13 @@ npm ci
 npm run dev
 ```
 
+The IndoPak pages, translations and tafsirs are not committed (licence review
+pending). To use them, fetch them once before `npm run dev`:
+
+```sh
+npm run fetch:tarteel -w @hifz/quran-data
+```
+
 Open the local address printed by the development server (default
 http://localhost:3000).
 

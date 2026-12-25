@@ -391,6 +391,16 @@ Set<String> orthographicForms(String text) {
       forms.add(normalizeArabic(variant));
     }
   }
+  // A marked final alif after a fatha is silent when reading on (لَّٰكِنَّا۠ هُوَ),
+  // so the word is right without it. Not أَنَا۠: ان is a different common word.
+  if (RegExp('\\u064e\\u0627[\\u06e0\\u0652\\u06df][\\u06d6-\\u06dc]*\$').hasMatch(text)) {
+    final always = RegExp('^[وف]?انا\$');
+    for (final form in forms.toList()) {
+      if (form.length > 3 && form.endsWith('ا') && !always.hasMatch(form)) {
+        forms.add(form.substring(0, form.length - 1));
+      }
+    }
+  }
   forms.remove('');
   return forms;
 }
