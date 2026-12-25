@@ -43,6 +43,11 @@ export class Follower {
     this.leapTarget = null; this.leapVotes = 0;
     this.lostLetters = options.lostLetters ?? 4; this.clearFit = options.clearFit ?? -0.3;
     this.lastClear = null;         // the last word, if it was heard clearly
+    // Another word said in place of one with no audio of its own: its letters, how sure
+    // the model must be of its reading, and how much of the expected word may be in it.
+    this.insteadLetters = options.insteadLetters ?? 3; this.insteadSure = options.insteadSure ?? -0.3; this.insteadShare = options.insteadShare ?? 0.6; this.insteadSeen = options.insteadSeen ?? 2;
+    this.insteadHeld = options.insteadHeld ?? 10;  // frames without a new letter after which the newest word is taken as finished
+    this.instead = null;           // such a word, seen while waiting: { ordinal, word, seen }
     // Real re-reads land on words that fit perfectly (0.00 in the 2026-11-22
     // recording); the false one, other audio resembling an earlier verse, fit -0.57.
     this.backFit = options.backFit ?? -0.3;
@@ -63,7 +68,7 @@ export class Follower {
   /** Accepted spellings for a run of words starting at absolute ordinal `base`. */
   setWords(base, forms) { this.base = base; this.forms = forms; this.graphKey = ''; }
   /** The reciter is about to say the word after `ordinal`. */
-  setPosition(ordinal) { this.position = ordinal; this.pausedAt = null; this.lastClear = null; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
+  setPosition(ordinal) { this.position = ordinal; this.instead = null; this.pausedAt = null; this.lastClear = null; this.unsure = this.maxUnsure; this.backVotes = 0; this.backTarget = null; this.heardUntil = null; this.stallClarity = 0; this.stallFrames = 0; this.leapTarget = null; this.leapVotes = 0; }
   get loadedEnd() { return this.base + this.forms.length; }
 
   /**
@@ -196,6 +201,13 @@ export class Follower {
         leaping = (unheard >= this.leapWords && this.leapVotes < 2) || !enough || letters < this.leapLetters + this.leapPerWord * Math.max(0, unheard - 4) || reexplains;
       }
     }
+    // Remember another word said where the next one should be, before the window moves past it.
+    if (this.heardUntil !== null) {
+      const ordinal = this.position + 1, seen = this.instead?.ordinal === ordinal ? this.instead.seen : 0;
+      const { word, own } = this.saidInstead(ordinal, scores, windowStart, frames - 1, true);
+      if (word) this.instead = { ordinal, word, seen: seen + 1 };
+      else if (own || !seen || windowStart <= this.heardUntil) this.instead = null;
+    }
     if (done <= this.position) { this.leapVotes = 0; this.leapTarget = null; }
     // Without new speech only going forward is believed: old audio is no sign of a re-read.
     if (!voiced && done <= this.position) return idle;
@@ -218,6 +230,8 @@ export class Follower {
       let unsure = lastGood >= 0 ? 0 : this.unsure;
       let keep = lastGood + 1;
       while (keep < out.reached.length && unsure < this.maxUnsure) { keep += 1; unsure += 1; }
+      // A word with no audio of its own is judged by what was said before the word after it: wait for that one.
+      while (keep > 0 && out.reached[keep - 1].unheard) { keep -= 1; unsure = Math.max(0, unsure - 1); }
       this.unsure = unsure;
       out.reached.length = keep;
       done = keep > 0 ? out.reached[keep - 1].ordinal : this.position;
@@ -226,6 +240,11 @@ export class Follower {
       // (a missed verse). If there was time, the tracker lost its place on
       // unclear audio and they keep the benefit of the doubt.
       for (let i = 0; i < out.reached.length; i += 1) {
+        // What is left of a wrong word noted earlier can still be aligned, badly, to the expected one.
+        const badly = out.reached[i];
+        if (!badly.unheard && badly.fit <= this.goodFit && this.instead?.ordinal === badly.ordinal && this.instead.seen >= this.insteadSeen && !this.sharesOwn(badly.ordinal, badly.heard.join(''))) {
+          badly.fit = UNHEARD; badly.heard = [this.instead.word]; badly.instead = true;
+        }
         if (!out.reached[i].unheard) { this.heardUntil = out.reached[i].time; this.lastClear = out.reached[i].heard.length > 0 && out.reached[i].fit > this.clearFit ? out.reached[i].ordinal : null; continue; }
         let j = i; while (j < out.reached.length && out.reached[j].unheard) j += 1;
         const next = j < out.reached.length ? result.evidence.get(out.reached[j].ordinal - first) : null;
@@ -254,6 +273,14 @@ export class Follower {
           skipped = letters >= this.lostLetters && after.heard.length > 0 && after.fit > this.clearFit;
         }
         for (let k = i; k < j; k += 1) { out.reached[k].fit = skipped ? UNHEARD : 0; out.reached[k].time = resumed; }
+        // There was time to say it, but another word was clearly said in that time:
+        // read now, or while waiting if a slow reciter's window has moved past it since.
+        if (this.heardUntil !== null) for (let k = i; k < j; k += 1) {
+          const { ordinal } = out.reached[k];
+          const now = j - i === 1 ? this.saidInstead(ordinal, scores, windowStart, next ? next.last : frames - 1, !next) : { word: null, own: false };
+          const word = now.own ? null : now.word ?? (this.instead?.ordinal === ordinal && this.instead.seen >= this.insteadSeen ? this.instead.word : null);
+          if (word) { out.reached[k].fit = UNHEARD; out.reached[k].heard = [word]; out.reached[k].instead = true; }
+        }
         i = j - 1;
       }
       this.position = done; this.backVotes = 0; this.backTarget = null;
@@ -280,12 +307,51 @@ export class Follower {
     return out;
   }
 
+  /**
+   * What the model read after the last credited word, in the place of word `ordinal`
+   * which has no audio of its own. `word` is a clearly read word that is not a repeat
+   * or a piece of a neighbour, or null; `own` tells that it may have been the word itself.
+   * `waiting`: the word after it has not been heard yet, so the reading may run on into the next few.
+   */
+  saidInstead(ordinal, scores, windowStart, to, waiting) {
+    const forms = (at) => this.forms[at - this.base] ?? [];
+    const from = Math.round((this.heardUntil - windowStart) / FRAME_SECONDS);
+    const words = readWords(this.vocabulary, scores, this.skeletons, this.wordStart, Math.max(0, from), to);
+    if (waiting && words.length && scores.frames - words.at(-1).last < this.insteadHeld) words.pop();   // still being said
+    if (from < -1) words.shift();                 // its beginning may be outside the window
+    const letters = words.map((item) => item.word).join('');
+    if (this.sharesOwn(ordinal, letters)) return { word: null, own: true };
+    const near = [...forms(ordinal)];
+    for (let at = ordinal - 10; at <= ordinal + (waiting ? 3 : 1); at += 1) if (at !== ordinal) near.push(...forms(at));
+    return { word: words.find(({ word, sure }) => word.length >= this.insteadLetters && sure > this.insteadSure && !soundsLike(word, near))?.word ?? null, own: false };
+  }
+
+  /** So many of the word's own letters are in `letters`, in order, that it may have been said. */
+  sharesOwn(ordinal, letters) { return (this.forms[ordinal - this.base] ?? []).some((form) => sharedLetters(form, letters) >= Math.max(1, this.insteadShare * form.length)); }
+
   /** Enough of the word's own letters were heard to count as that word. */
   clearlyHeard(item) {
     const heard = item.heard.join('');
     return heard.length >= this.goodLetters && (this.forms[item.ordinal - this.base] ?? [])
       .some((form) => sharedLetters(form, heard) >= Math.max(Math.min(this.goodLetters, form.length), this.goodShare * form.length));
   }
+}
+
+// The model's own reading of a stretch, word by word, with how sure it is of each (0 = certain).
+function readWords(vocabulary, scores, skeletons, wordStart, first, last) {
+  const words = [];
+  let previous = -1;
+  for (let t = first; t <= last; t += 1) {
+    const id = scores.bestToken[t], letters = vocabulary.tokenSkeleton[id];
+    if (letters >= 0) {
+      if (letters !== previous && (wordStart[id] || !words.length)) words.push({ word: '', sum: 0, count: 0, last: t });
+      const item = words.at(-1);
+      if (letters !== previous) item.word += skeletons[id];
+      item.sum += scores.best[t]; item.count += 1; item.last = t;
+    }
+    previous = letters;
+  }
+  return words.map(({ word, sum, count, last: end }) => ({ word, sure: sum / count, last: end }));
 }
 
 // How many letters of `a` appear in `b` in the same order.
@@ -384,6 +450,7 @@ export class FollowSession {
     this.extraThreshold = options.extraThreshold === undefined ? -3 : options.extraThreshold;
     this.addedThreshold = options.addedThreshold === undefined ? -4 : options.addedThreshold;
     this.addedLetters = options.addedLetters ?? 3;
+    this.fitGood = options.fitGood ?? -0.5;
     this.finalWords = options.finalWords ?? 5;
     this.pauseUpdates = options.pauseUpdates ?? 2;
     // A wrong last word is reported at a pause, or after this many updates.
@@ -503,7 +570,9 @@ export class FollowSession {
     // Re-judge words that are still inside the window with the newest alignment.
     for (const word of this.words) {
       if (word.settled) continue;
-      const fresh = update.evidence?.(word.ordinal);
+      let fresh = update.evidence?.(word.ordinal);
+      // Another word was noted in its place: only hearing the word itself takes that back.
+      if (fresh && word.instead && fresh.fit <= this.fitGood) fresh = null;
       if (fresh) { word.fit = fresh.fit; word.sure = fresh.sure; word.worst = fresh.worst; word.worstBest = Math.max(word.worstBest ?? -Infinity, fresh.worst ?? 0); if (fresh.before !== undefined) { word.extraBest = Math.max(word.extraBest ?? -Infinity, fresh.extra); word.beforeBest = Math.max(word.beforeBest ?? -Infinity, fresh.before); word.added = fresh.added; } word.heard = fresh.heard; word.time = fresh.time; }
       if (windowEnd - word.time >= this.settleSeconds || !fresh) word.settled = true;
     }

@@ -417,3 +417,47 @@ test('a long word with nothing heard between two clearly heard words was skipped
   assert.equal(missed.unheard, true);
   assert.equal(missed.fit, -99);
 });
+
+// Windows over one long recitation: each entry is [tokens in the window, seconds heard so far].
+const throughWindows = (expected, windows) => {
+  const follower = new Follower(vocabulary, skeletons, wordStart);
+  follower.setWords(0, expected); follower.setPosition(-1);
+  const reached = [];
+  for (const [ids, end] of windows) { const { logProbs, frames } = speak(ids); reached.push(...follower.update(logProbs, frames, end).reached); }
+  return { follower, reached };
+};
+const SECONDS = 3 * 0.08;                        // one spoken token
+// The reciter says الصمد where the text has a long, quite different word.
+const OTHER = WORDS.map((forms, i) => (i === 5 ? ['قلهوقلهوقل'] : forms));
+const QUIET = Array(4).fill(BLANK);
+
+test('a wrong word said slowly is reported, though it left the window before the next word came (2026-12-25)', () => {
+  const { reached } = throughWindows(OTHER, [
+    [SAID.slice(0, 6), 6 * SECONDS],             // ... احد الله
+    [[...SAID.slice(3, 8), ...QUIET], 12 * SECONDS], [[...SAID.slice(4, 8), ...QUIET, BLANK], 13 * SECONDS],   // الصمد, held
+    [SAID.slice(8), 16 * SECONDS + 3],           // لم يلد ولم يولد: الصمد is gone
+  ]);
+  const wrong = reached.find((item) => item.ordinal === 5);
+  assert.deepEqual(wrong.heard, ['الصمد']);
+  assert.ok(wrong.fit < -6, `fit ${wrong.fit}`);
+  for (const item of reached) if (item.ordinal !== 5) assert.ok(item.fit > -0.5, `word ${item.ordinal} fit ${item.fit}`);
+});
+
+test('a word the window lost, with nothing else heard in its place, keeps the benefit of the doubt', () => {
+  const { reached } = throughWindows(WORDS, [
+    [SAID.slice(0, 6), 6 * SECONDS],
+    [SAID.slice(8), 12 * SECONDS + 3],
+  ]);
+  const lost = reached.find((item) => item.ordinal === 5);
+  assert.equal(lost.fit, 0); assert.deepEqual(lost.heard, []);
+});
+
+test('repeating the words before is not another word in the place of the next', () => {
+  const { reached } = throughWindows(WORDS, [
+    [SAID.slice(0, 6), 6 * SECONDS],
+    [[...SAID.slice(2, 6), ...SAID.slice(2, 6)], 10 * SECONDS], [[...SAID.slice(2, 6), ...SAID.slice(2, 6), BLANK], 11 * SECONDS],
+    [SAID.slice(8), 14 * SECONDS + 3],
+  ]);
+  const flagged = reached.filter((item) => item.fit < -6);
+  assert.deepEqual(flagged.map((item) => item.ordinal), []);
+});
